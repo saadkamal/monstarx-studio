@@ -1,0 +1,247 @@
+/**
+ * Runs the engine: one Python process that holds one model and serves an
+ * OpenAI-compatible API on this computer only.
+ *
+ * A model lives and dies with its process. Unloading ends the process, which
+ * hands all of its memory back to the system at once; nothing is left to a
+ * garbage collector.
+ */
+
+import { type ChildProcess, spawn } from 'node:child_process'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { templateArguments } from '@shared/reasoning'
+import type { AppError, EngineState, GenerationParams, LoadTarget, LocalApi } from '@shared/types'
+import { explainCrash, explainLoadFailure } from './diagnose'
+import type { EngineRuntime } from './environment'
+import { isEngineEventLine, parseEngineEvent } from './events'
+import { createLineSplitter, LogBuffer } from './lines'
+import { choosePort, LOCAL_HOST } from './ports'
+
+export interface EngineManagerOptions {
+  /** Path of `mlx_server.py`. */
+  serverScript: string
+  runtime: () => EngineRuntime | null
+  preferredPort: () => number
+  onState: (state: EngineState) => void
+}
+
+type ReadyState = Extract<EngineState, { phase: 'ready' }>
+
+const LOG_LINES_KEPT = 500
+/** How long a process gets to exit after being asked, before it is killed. */
+const STOP_GRACE_MS = 3000
+const HEALTH_CHECKS = 100
+const HEALTH_CHECK_INTERVAL_MS = 100
+
+export class EngineManager {
+  private state: EngineState = { phase: 'idle' }
+  /** The process behind the current state. A process that is not this one is ignored. */
+  private child: ChildProcess | null = null
+  private readonly log = new LogBuffer(LOG_LINES_KEPT)
+
+  constructor(private readonly options: EngineManagerOptions) {}
+
+  getState(): EngineState {
+    return this.state
+  }
+
+  getLog(): string[] {
+    return this.log.tail()
+  }
+
+  /**
+   * Starts loading a model, replacing any model already loaded. Progress and
+   * the outcome arrive through `onState`.
+   */
+  async load(target: LoadTarget, params: GenerationParams): Promise<void> {
+    await this.stopProcess()
+    this.log.clear()
+
+    const runtime = this.options.runtime()
+    if (!runtime) {
+      this.fail(target, {
+        message: 'The engine is not set up yet.',
+        hint: 'Finish setting up the engine, then load the model again.',
+      })
+      return
+    }
+
+    this.setState({ phase: 'loading', target, startedAt: Date.now() })
+    let api: LocalApi
+    try {
+      const { port, isFallback } = await choosePort(this.options.preferredPort())
+      api = {
+        baseUrl: `http://${LOCAL_HOST}:${port}/v1`,
+        modelId: target.adapter ? `${target.model.name}+${target.adapter.name}` : target.model.name,
+        port,
+        usingFallbackPort: isFallback,
+      }
+    } catch (error) {
+      this.fail(target, { message: error instanceof Error ? error.message : String(error) })
+      return
+    }
+
+    const args = serverArguments(this.options.serverScript, target, params, api)
+    this.log.push(`$ ${runtime.pythonPath} ${args.join(' ')}`)
+    const child = spawn(runtime.pythonPath, args, {
+      // The engine exits when stdin closes, so it cannot outlive the app.
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+    })
+    this.child = child
+
+    let engineError: string | null = null
+    const onLine = (line: string) => {
+      if (this.child !== child) return
+      const event = parseEngineEvent(line)
+      if (!event) {
+        if (!isEngineEventLine(line)) this.log.push(line)
+        return
+      }
+      if (event.event === 'loaded') {
+        void this.becomeReady(child, target, api, {
+          loadSeconds: event.seconds,
+          memoryBytes: event.memoryBytes,
+          contextBytesPerToken: event.contextBytesPerToken,
+        })
+      } else if (event.event === 'load_failed') {
+        engineError = event.error
+      } else if (event.event === 'port_in_use') {
+        engineError = `Port ${api.port} was taken by another app while the engine started.`
+      }
+    }
+    const stdout = createLineSplitter(onLine)
+    const stderr = createLineSplitter(onLine)
+    child.stdout?.setEncoding('utf8').on('data', (chunk: string) => stdout.push(chunk))
+    child.stderr?.setEncoding('utf8').on('data', (chunk: string) => stderr.push(chunk))
+
+    const onGone = (reason: string | null) => {
+      stdout.flush()
+      stderr.flush()
+      if (this.child !== child) return // stopped on purpose, or already replaced
+      this.child = null
+      const wasReady = this.state.phase === 'ready'
+      this.fail(
+        target,
+        wasReady
+          ? explainCrash(this.log.tail())
+          : explainLoadFailure(reason ?? engineError, this.log.tail()),
+      )
+    }
+    child.once('error', (error) => onGone(`Python could not be started: ${error.message}`))
+    child.once('exit', () => onGone(null))
+  }
+
+  /** Ends the engine process and frees the model's memory. */
+  async unload(): Promise<void> {
+    await this.stopProcess()
+    this.setState({ phase: 'idle' })
+  }
+
+  /** Ends the engine at once. For app shutdown, where nothing can be awaited. */
+  dispose(): void {
+    const child = this.child
+    this.child = null
+    child?.kill('SIGKILL')
+  }
+
+  private async becomeReady(
+    child: ChildProcess,
+    target: LoadTarget,
+    api: LocalApi,
+    measured: Pick<ReadyState, 'loadSeconds' | 'memoryBytes' | 'contextBytesPerToken'>,
+  ): Promise<void> {
+    // The engine loads the model and opens its port on separate threads.
+    const healthy = await waitForHealth(api, () => this.child === child)
+    if (this.child !== child) return
+    if (!healthy) {
+      this.child = null
+      child.kill('SIGKILL')
+      this.fail(target, {
+        message: 'The engine loaded the model but did not start answering.',
+        hint: 'Load the model again. If this keeps happening, try another port in Settings.',
+        details: this.log.tail(40).join('\n'),
+      })
+      return
+    }
+    this.setState({ phase: 'ready', target, api, ...measured })
+  }
+
+  private async stopProcess(): Promise<void> {
+    const child = this.child
+    if (!child) return
+    this.child = null // its exit is expected and must not be reported as a failure
+    await terminate(child)
+  }
+
+  private fail(target: LoadTarget, error: AppError): void {
+    this.setState({ phase: 'failed', target, error })
+  }
+
+  private setState(state: EngineState): void {
+    this.state = state
+    this.options.onState(state)
+  }
+}
+
+export function serverArguments(
+  serverScript: string,
+  target: LoadTarget,
+  params: GenerationParams,
+  api: LocalApi,
+): string[] {
+  const templateArgs = templateArguments(target.model.capabilities.reasoning, params.reasoning)
+  const args = [
+    // -I ignores the user's Python settings, -u streams output as it is printed,
+    // and faulthandler prints a traceback if the engine crashes natively.
+    '-I',
+    '-u',
+    '-X',
+    'faulthandler',
+    serverScript,
+    '--model',
+    target.model.path,
+    '--host',
+    LOCAL_HOST,
+    '--port',
+    String(api.port),
+    '--model-id',
+    api.modelId,
+    '--watch-parent',
+    // Defaults for other apps that call the API without their own settings.
+    '--context-length',
+    String(params.contextLength),
+    '--max-tokens',
+    String(params.replyLength),
+    '--temp',
+    String(params.temperature),
+    '--top-p',
+    String(params.topP),
+    '--chat-template-args',
+    JSON.stringify(templateArgs),
+  ]
+  if (target.adapter) args.push('--adapter-path', target.adapter.path)
+  return args
+}
+
+async function waitForHealth(api: LocalApi, stillWanted: () => boolean): Promise<boolean> {
+  const url = `http://${LOCAL_HOST}:${api.port}/health`
+  for (let attempt = 0; attempt < HEALTH_CHECKS && stillWanted(); attempt += 1) {
+    try {
+      if ((await fetch(url)).ok) return true
+    } catch {
+      // The port is not open yet.
+    }
+    await sleep(HEALTH_CHECK_INTERVAL_MS)
+  }
+  return false
+}
+
+async function terminate(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return
+  const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()))
+  child.kill()
+  const killTimer = setTimeout(() => child.kill('SIGKILL'), STOP_GRACE_MS)
+  await exited
+  clearTimeout(killTimer)
+}

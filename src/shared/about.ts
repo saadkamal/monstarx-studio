@@ -1,0 +1,24 @@
+/** Who makes MonstarX Studio and where to find it. Shown on the About page and used by the menu. */
+
+export const ABOUT = {
+  /** The GitHub repository that holds the code and the releases. */
+  repository: { owner: 'saadkamal', name: 'monstarx-studio' },
+  projectUrl: 'https://github.com/saadkamal/monstarx-studio',
+  issuesUrl: 'https://github.com/saadkamal/monstarx-studio/issues/new',
+  /** Where the latest version can be downloaded by hand. */
+  releasesUrl: 'https://github.com/saadkamal/monstarx-studio/releases/latest',
+  license: 'MIT',
+  author: {
+    name: 'Saad Kamal',
+    links: [
+      { label: 'GitHub', url: 'https://github.com/saadkamal' },
+      { label: 'X', url: 'https://x.com/saadkamal' },
+      { label: 'Hugging Face', url: 'https://huggingface.co/saadkamal' },
+    ],
+  },
+  company: {
+    name: 'Monstar Lab Pte Ltd',
+    site: 'monstarx.com',
+    url: 'https://monstarx.com',
+  },
+} as const

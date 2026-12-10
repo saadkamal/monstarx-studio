@@ -1,0 +1,109 @@
+/** Pure helpers for chats; everything here is testable without a window. */
+
+import type {
+  AssistantMessage,
+  Chat,
+  ChatMessage,
+  ChatRequest,
+  ChatSummary,
+  UserMessage,
+} from '@shared/types'
+
+const TITLE_LENGTH = 60
+
+/** A chat is named after its first message. */
+export function titleFrom(text: string): string {
+  const firstLine = text.trim().split('\n')[0]?.replace(/\s+/g, ' ') ?? ''
+  if (firstLine.length <= TITLE_LENGTH) return firstLine || 'New chat'
+  return `${firstLine.slice(0, TITLE_LENGTH - 1).trimEnd()}…`
+}
+
+export function createChat(firstMessage: string, now: number): Chat {
+  return {
+    id: crypto.randomUUID(),
+    title: titleFrom(firstMessage),
+    createdAt: now,
+    updatedAt: now,
+    messages: [],
+  }
+}
+
+export function createUserMessage(content: string, now: number): UserMessage {
+  return { id: crypto.randomUUID(), role: 'user', content, createdAt: now }
+}
+
+export function createAssistantMessage(now: number): AssistantMessage {
+  return {
+    id: crypto.randomUUID(),
+    role: 'assistant',
+    content: '',
+    reasoning: '',
+    reasoningSeconds: null,
+    status: 'streaming',
+    finishReason: null,
+    stats: null,
+    error: null,
+    createdAt: now,
+  }
+}
+
+/**
+ * The history a model is shown. Replies that produced no answer are left out,
+ * and so is thinking: models are trained to see only their past answers.
+ */
+export function toRequestMessages(messages: ChatMessage[]): ChatRequest['messages'] {
+  return messages
+    .filter((message) => message.role === 'user' || message.content.trim() !== '')
+    .map(({ role, content }) => ({ role, content }))
+}
+
+/** Tokens the conversation occupied after the latest reply the engine measured. */
+export function tokensInContext(messages: ChatMessage[]): number | null {
+  for (const message of messages.toReversed()) {
+    if (message.role === 'assistant' && message.stats?.promptTokens != null) {
+      return message.stats.promptTokens + message.stats.replyTokens
+    }
+  }
+  return null
+}
+
+export function replaceMessage(chat: Chat, message: ChatMessage): Chat {
+  return {
+    ...chat,
+    messages: chat.messages.map((other) => (other.id === message.id ? message : other)),
+  }
+}
+
+export function summarize(chat: Chat): ChatSummary {
+  return { id: chat.id, title: chat.title, updatedAt: chat.updatedAt }
+}
+
+/** Puts a chat first in the list, replacing its previous entry. */
+export function upsertSummary(summaries: ChatSummary[], chat: Chat): ChatSummary[] {
+  return [summarize(chat), ...summaries.filter((summary) => summary.id !== chat.id)]
+}
+
+export interface ChatGroup {
+  label: string
+  chats: ChatSummary[]
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Groups chats the way a sidebar reads best: Today, Yesterday, then by age. */
+export function groupByDay(summaries: ChatSummary[], now: Date): ChatGroup[] {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const boundaries: [label: string, from: number][] = [
+    ['Today', startOfToday],
+    ['Yesterday', startOfToday - DAY_MS],
+    ['Previous 7 days', startOfToday - 7 * DAY_MS],
+    ['Previous 30 days', startOfToday - 30 * DAY_MS],
+    ['Older', Number.NEGATIVE_INFINITY],
+  ]
+  const groups = boundaries.map(([label]) => ({ label, chats: [] as ChatSummary[] }))
+  for (const summary of summaries) {
+    const index = boundaries.findIndex(([, from]) => summary.updatedAt >= from)
+    groups[index]?.chats.push(summary)
+  }
+  return groups.filter((group) => group.chats.length > 0)
+}

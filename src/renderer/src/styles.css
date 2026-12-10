@@ -1,0 +1,431 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. The palette is monochrome: the accent is the ink colour, so
+ * the only hues on screen are the three status colours.
+ */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-sidebar: var(--sidebar);
+  --color-selected: var(--selected);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.07);
+  --shadow-menu: 0 0 0 1px var(--edge), 0 10px 32px rgb(0 0 0 / 0.14);
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-pop-in: pop-in 140ms ease-out;
+}
+
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --surface: #f6f6f4;
+  --raised: #ffffff;
+  --hover: rgb(32 33 31 / 0.055);
+  --edge: #e6e6e3;
+  --ink: #20211f;
+  --soft: #656660;
+  --faint: #9b9c95;
+  --accent: #20211f;
+  --on-accent: #ffffff;
+  --selected: #ffffff;
+  --ok: #16a34a;
+  --warn: #c2700a;
+  --danger: #d92d20;
+  /* Translucent, so the Mac sidebar material shows through. */
+  --sidebar: rgb(244 244 241 / 0.62);
+  --code-keyword: #8250df;
+  --code-string: #0a6b3d;
+  --code-number: #b35900;
+  --code-comment: #8b8c85;
+  --code-title: #0550ae;
+}
+
+/* The app core sets the colour scheme from Settings, so this follows it. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #0f0f0f;
+    --surface: #191919;
+    --raised: #1f1f1f;
+    --hover: rgb(245 245 245 / 0.07);
+    --edge: #292929;
+    --ink: #f2f2f0;
+    --soft: #a3a39d;
+    --faint: #70706b;
+    --accent: #f2f2f0;
+    --on-accent: #0f0f0f;
+    --selected: #3a3a3a;
+    --ok: #30c463;
+    --warn: #f0a020;
+    --danger: #f25a4e;
+    --sidebar: rgb(22 22 22 / 0.58);
+    --code-keyword: #c4a7ff;
+    --code-string: #7ee0a6;
+    --code-number: #f2b66d;
+    --code-comment: #7d7d77;
+    --code-title: #8cc4ff;
+  }
+}
+
+/*
+ * Element defaults live in the base layer and the app's own classes in the
+ * components layer, so a utility class on an element always wins over them.
+ */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    /* Chrome behaves like an app, not a page: only content is selectable. */
+    user-select: none;
+    cursor: default;
+  }
+
+  /* Windows and Linux have no sidebar material to show through. */
+  body:not([data-platform="darwin"]) {
+    --sidebar: var(--surface);
+    background: var(--ground);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ink) 50%, transparent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+
+  ::placeholder {
+    color: var(--faint);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
+  }
+
+  /* --- Range inputs ---------------------------------------------------------- */
+
+  input[type="range"] {
+    appearance: none;
+    height: 16px;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      var(--ink) var(--fill, 0%),
+      color-mix(in srgb, var(--ink) 14%, transparent) var(--fill, 0%)
+    );
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* biome-ignore-start lint/complexity/noImportantStyles: has to override every animation in the app */
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    /* biome-ignore-end lint/complexity/noImportantStyles: see above */
+
+    .shimmer {
+      color: var(--soft);
+      background: none;
+    }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@layer components {
+  .selectable {
+    user-select: text;
+    cursor: auto;
+  }
+
+  .drag {
+    -webkit-app-region: drag;
+  }
+
+  .no-drag {
+    -webkit-app-region: no-drag;
+  }
+
+  /* Text with a highlight sweeping across it, for work in progress. */
+  .shimmer {
+    background:
+      linear-gradient(90deg, var(--soft) 35%, var(--ink) 50%, var(--soft) 65%) 0 0 / 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  .progress-slide {
+    animation: slide 1.4s ease-in-out infinite;
+  }
+
+  .caret-blink {
+    animation: blink 1s step-end infinite;
+  }
+
+  /* --- Message text ---------------------------------------------------------- */
+
+  .markdown {
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .markdown > :first-child {
+    margin-top: 0;
+  }
+
+  .markdown > :last-child {
+    margin-bottom: 0;
+  }
+
+  .markdown p,
+  .markdown ul,
+  .markdown ol,
+  .markdown pre,
+  .markdown table,
+  .markdown blockquote {
+    margin: 0 0 0.9em;
+  }
+
+  /* A model's single line breaks are meant: keep them, as chat apps do. */
+  .markdown p {
+    white-space: pre-wrap;
+  }
+
+  .markdown h1,
+  .markdown h2,
+  .markdown h3,
+  .markdown h4 {
+    margin: 1.5em 0 0.5em;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .markdown h1 {
+    font-size: 1.4em;
+  }
+
+  .markdown h2 {
+    font-size: 1.22em;
+  }
+
+  .markdown h3 {
+    font-size: 1.08em;
+  }
+
+  .markdown h4 {
+    font-size: 1em;
+  }
+
+  .markdown ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+
+  .markdown ol {
+    list-style: decimal;
+    padding-left: 1.6em;
+  }
+
+  .markdown li {
+    margin: 0.25em 0;
+  }
+
+  .markdown li > p {
+    margin: 0.25em 0;
+  }
+
+  .markdown a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .markdown a:hover {
+    text-decoration-color: var(--ink);
+  }
+
+  .markdown strong {
+    font-weight: 600;
+  }
+
+  .markdown blockquote {
+    padding-left: 1em;
+    border-left: 2px solid var(--edge);
+    color: var(--soft);
+  }
+
+  .markdown hr {
+    margin: 1.6em 0;
+    border: 0;
+    border-top: 1px solid var(--edge);
+  }
+
+  .markdown code {
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+  }
+
+  .markdown :not(pre) > code {
+    padding: 0.12em 0.36em;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+
+  .markdown pre {
+    overflow-x: auto;
+    padding: 12px 14px;
+    line-height: 1.55;
+  }
+
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.93em;
+  }
+
+  .markdown th,
+  .markdown td {
+    padding: 6px 12px;
+    border: 1px solid var(--edge);
+    text-align: left;
+  }
+
+  .markdown th {
+    background: var(--surface);
+    font-weight: 600;
+  }
+
+  /* Thinking is the model talking to itself: smaller and quieter than the answer. */
+  .markdown.reasoning {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--soft);
+  }
+
+  /* --- Code colours (highlight.js class names) ------------------------------- */
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-built_in,
+  .hljs-type,
+  .hljs-literal {
+    color: var(--code-keyword);
+  }
+
+  .hljs-string,
+  .hljs-attr,
+  .hljs-regexp,
+  .hljs-addition {
+    color: var(--code-string);
+  }
+
+  .hljs-number,
+  .hljs-symbol,
+  .hljs-variable,
+  .hljs-template-variable {
+    color: var(--code-number);
+  }
+
+  .hljs-comment,
+  .hljs-quote,
+  .hljs-meta {
+    color: var(--code-comment);
+    font-style: italic;
+  }
+
+  .hljs-title,
+  .hljs-section,
+  .hljs-name,
+  .hljs-function {
+    color: var(--code-title);
+  }
+
+  .hljs-deletion {
+    color: var(--danger);
+  }
+}

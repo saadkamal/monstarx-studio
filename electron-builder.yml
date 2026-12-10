@@ -1,0 +1,44 @@
+appId: com.monstarx.studio
+productName: MonstarX Studio
+copyright: Copyright © 2026 Saad Kamal
+
+directories:
+  output: dist
+
+# Releases live on GitHub. The app reads them to find and install updates.
+publish:
+  provider: github
+  owner: saadkamal
+  repo: monstarx-studio
+
+# The app is fully bundled into out/, so nothing else from the repository ships.
+files:
+  - out/**
+  - package.json
+
+# The scripts that run inside the engine's Python environment. They sit outside
+# the app archive because Python has to read them as ordinary files.
+extraResources:
+  - from: resources/engine
+    to: engine
+    filter:
+      - "*.py"
+
+mac:
+  category: public.app-category.developer-tools
+  icon: build/icon.icns
+  # Signing and notarization happen when a Developer ID certificate and Apple
+  # credentials are available; see docs/releasing.md. Without them the build
+  # is unsigned.
+  hardenedRuntime: true
+  # MLX needs Apple silicon, so only that build is made.
+  target:
+    - target: dmg
+      arch: arm64
+    - target: zip
+      arch: arm64
+
+win:
+  target: nsis
+  # Converted to an .ico when the installer is built.
+  icon: build/icon.png

@@ -1,0 +1,45 @@
+"""Report what an engine environment can run, as one JSON line on stdout.
+
+    python -I probe.py
+
+The app reads the line to learn the engine version, the architectures it has
+code for and how much GPU memory MLX recommends using.
+"""
+
+import json
+import sys
+
+out = {"python": sys.version.split()[0], "ok": False}
+try:
+    import mlx.core as mx
+
+    out["mlx"] = getattr(mx, "__version__", None)
+    for fn in (getattr(mx, "device_info", None), getattr(getattr(mx, "metal", None), "device_info", None)):
+        if fn is None:
+            continue
+        try:
+            out["device"] = {k: v for k, v in fn().items() if isinstance(v, (int, float, str))}
+            break
+        except Exception:
+            pass
+
+    import pkgutil
+
+    import mlx_lm
+    import mlx_lm.models
+    import mlx_lm.server  # noqa: F401 - the module the app runs
+
+    out["mlx_lm"] = getattr(mlx_lm, "__version__", None)
+    model_types = {m.name for m in pkgutil.iter_modules(mlx_lm.models.__path__)}
+    try:
+        from mlx_lm.utils import MODEL_REMAPPING
+
+        # Architectures that reuse another architecture's code.
+        model_types |= set(MODEL_REMAPPING)
+    except Exception:
+        pass
+    out["model_types"] = sorted(model_types)
+    out["ok"] = True
+except Exception as e:  # noqa: BLE001 - any failure means the engine is unusable
+    out["error"] = f"{type(e).__name__}: {e}"
+print(json.dumps(out), flush=True)

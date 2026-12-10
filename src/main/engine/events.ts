@@ -1,0 +1,53 @@
+/**
+ * The engine server reports what it is doing as one-line JSON events on
+ * stdout, each prefixed with `@@mxs ` (see `resources/engine/mlx_server.py`).
+ * Everything else it prints is ordinary log output.
+ */
+
+import { asNumber, asRecord } from '../files'
+
+const PREFIX = '@@mxs '
+
+export type EngineEvent =
+  | { event: 'loading' }
+  | {
+      event: 'loaded'
+      seconds: number
+      memoryBytes: number | null
+      contextBytesPerToken: number | null
+    }
+  | { event: 'load_failed'; error: string }
+  | { event: 'port_in_use' }
+
+/** Parses an event line; returns null for log output and for events the app does not act on. */
+export function parseEngineEvent(line: string): EngineEvent | null {
+  if (!line.startsWith(PREFIX)) return null
+  let payload: Record<string, unknown>
+  try {
+    payload = asRecord(JSON.parse(line.slice(PREFIX.length)))
+  } catch {
+    return null
+  }
+  switch (payload.event) {
+    case 'loading':
+      return { event: 'loading' }
+    case 'loaded':
+      return {
+        event: 'loaded',
+        seconds: asNumber(payload.seconds) ?? 0,
+        memoryBytes: asNumber(payload.active_memory),
+        contextBytesPerToken: asNumber(payload.context_bytes_per_token),
+      }
+    case 'load_failed':
+      return { event: 'load_failed', error: String(payload.error ?? 'Unknown error') }
+    case 'port_in_use':
+      return { event: 'port_in_use' }
+    default:
+      return null
+  }
+}
+
+/** True for any `@@mxs ` line, whether or not the app acts on it. */
+export function isEngineEventLine(line: string): boolean {
+  return line.startsWith(PREFIX)
+}

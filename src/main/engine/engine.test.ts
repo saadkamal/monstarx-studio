@@ -1,0 +1,184 @@
+import { generationParams, modelInfo } from '@shared/testing'
+import { describe, expect, it } from 'vitest'
+import { explainCrash, explainLoadFailure } from './diagnose'
+import { isEngineEventLine, parseEngineEvent } from './events'
+import { createLineSplitter, LogBuffer } from './lines'
+import { serverArguments } from './manager'
+import { parseProbe } from './probe'
+import { CommandError, run } from './run'
+
+describe('line splitting', () => {
+  it('joins chunks into lines, whatever the line ending', () => {
+    const lines: string[] = []
+    const splitter = createLineSplitter((line) => lines.push(line))
+    splitter.push('first\nsec')
+    splitter.push('ond\r\nprogress 10%\rprogress 20%\r\n\nlast')
+    expect(lines).toEqual(['first', 'second', 'progress 10%', 'progress 20%'])
+    splitter.flush()
+    expect(lines.at(-1)).toBe('last')
+  })
+
+  it('keeps only the most recent log lines', () => {
+    const log = new LogBuffer(3)
+    for (const line of ['a', 'b', 'c', 'd', 'e']) log.push(line)
+    expect(log.tail()).toEqual(['c', 'd', 'e'])
+    expect(log.tail(1)).toEqual(['e'])
+    log.clear()
+    expect(log.tail()).toEqual([])
+  })
+})
+
+describe('engine events', () => {
+  it('reads the events the app acts on', () => {
+    expect(parseEngineEvent('@@mxs {"event": "loading", "model": "/m"}')).toEqual({
+      event: 'loading',
+    })
+    expect(
+      parseEngineEvent(
+        '@@mxs {"event": "loaded", "seconds": 11.2, "active_memory": 32000000000, "context_bytes_per_token": 20480}',
+      ),
+    ).toEqual({
+      event: 'loaded',
+      seconds: 11.2,
+      memoryBytes: 32_000_000_000,
+      contextBytesPerToken: 20_480,
+    })
+    expect(parseEngineEvent('@@mxs {"event": "load_failed", "error": "ValueError: no"}')).toEqual({
+      event: 'load_failed',
+      error: 'ValueError: no',
+    })
+    expect(parseEngineEvent('@@mxs {"event": "port_in_use", "port": 8080}')).toEqual({
+      event: 'port_in_use',
+    })
+  })
+
+  it('separates events from log output', () => {
+    const request = '@@mxs {"event": "request", "generated_tokens": 12}'
+    expect(parseEngineEvent(request)).toBeNull()
+    expect(isEngineEventLine(request)).toBe(true)
+    expect(parseEngineEvent('@@mxs not json')).toBeNull()
+    expect(parseEngineEvent('2026-12-10 INFO Starting httpd')).toBeNull()
+    expect(isEngineEventLine('2026-12-10 INFO Starting httpd')).toBe(false)
+  })
+})
+
+describe('failure explanations', () => {
+  it('explains failures it recognises and keeps the original text', () => {
+    const unsupported = explainLoadFailure('ValueError: Model type qwen9 not supported.', [])
+    expect(unsupported.message).toContain('"qwen9"')
+    expect(unsupported.details).toContain('Model type qwen9 not supported')
+
+    const memory = explainLoadFailure(null, ['RuntimeError: [metal] Insufficient Memory'])
+    expect(memory.message).toContain('ran out of memory')
+
+    const port = explainLoadFailure(
+      'Port 8080 was taken by another app while the engine started.',
+      [],
+    )
+    expect(port.message).toContain('port 8080')
+
+    const layout = explainLoadFailure(
+      'ValueError: [transpose] Received 5 axes for array with 2 dimensions',
+      [],
+    )
+    expect(layout.message).toContain('could not read this model')
+  })
+
+  it('falls back to a general message with the log attached', () => {
+    const error = explainLoadFailure(null, ['Traceback…', 'SomethingError: odd'])
+    expect(error.message).toBe('The model could not be loaded.')
+    expect(error.details).toContain('SomethingError: odd')
+    expect(explainCrash(['Segmentation fault']).message).toBe('The engine stopped unexpectedly.')
+    expect(explainCrash(['MemoryError']).message).toContain('ran out of memory')
+  })
+})
+
+describe('engine probe', () => {
+  it('reads the result line from among other output', () => {
+    const output = [
+      'warning: something unrelated',
+      '{"python": "3.12.16", "ok": true, "mlx_lm": "0.32.3", "model_types": ["qwen3", "qwen4_moe"], "device": {"max_recommended_working_set_size": 40200896512}}',
+    ].join('\n')
+    expect(parseProbe(output)).toEqual({
+      pythonVersion: '3.12.16',
+      mlxLmVersion: '0.32.3',
+      modelTypes: ['qwen3', 'qwen4_moe'],
+      memoryLimitBytes: 40_200_896_512,
+    })
+  })
+
+  it('reports an environment without the engine', () => {
+    const output =
+      '{"python": "3.9.6", "ok": false, "error": "ModuleNotFoundError: No module named \'mlx\'"}'
+    expect(() => parseProbe(output)).toThrow(CommandError)
+    expect(() => parseProbe(output)).toThrow("No module named 'mlx'")
+    expect(parseProbe('no json here')).toBeNull()
+  })
+})
+
+describe('engine command line', () => {
+  const api = {
+    baseUrl: 'http://127.0.0.1:8080/v1',
+    modelId: 'base+tuned',
+    port: 8080,
+    usingFallbackPort: false,
+  }
+  const model = modelInfo({
+    path: '/models/base',
+    capabilities: {
+      reasoning: { canDisable: true, efforts: ['low', 'high'] },
+      tools: false,
+      vision: false,
+    },
+  })
+
+  it('passes the model, the adapter and the defaults for other apps', () => {
+    const adapter = {
+      path: '/adapters/tuned',
+      name: 'tuned',
+      kind: 'lora',
+      rank: 4,
+      targetCount: 1,
+      sizeBytes: 1,
+      issues: [],
+    }
+    const params = generationParams({ reasoning: { enabled: true, effort: 'high' } })
+    const args = serverArguments('/app/mlx_server.py', { model, adapter }, params, api)
+
+    expect(args.slice(0, 5)).toEqual(['-I', '-u', '-X', 'faulthandler', '/app/mlx_server.py'])
+    const value = (flag: string) => args[args.indexOf(flag) + 1]
+    expect(value('--model')).toBe('/models/base')
+    expect(value('--adapter-path')).toBe('/adapters/tuned')
+    expect(value('--host')).toBe('127.0.0.1')
+    expect(value('--port')).toBe('8080')
+    expect(value('--model-id')).toBe('base+tuned')
+    expect(value('--context-length')).toBe('8192')
+    expect(JSON.parse(value('--chat-template-args') ?? '')).toEqual({
+      enable_thinking: true,
+      reasoning_effort: 'high',
+    })
+    expect(args).toContain('--watch-parent')
+  })
+
+  it('leaves the adapter out when there is none', () => {
+    const args = serverArguments(
+      '/app/mlx_server.py',
+      { model, adapter: null },
+      generationParams(),
+      api,
+    )
+    expect(args).not.toContain('--adapter-path')
+  })
+})
+
+describe('run', () => {
+  it('collects output and reports failures with it', async () => {
+    const node = process.execPath
+    await expect(
+      run(node, ['-e', 'console.log("hello"); console.error("there")']),
+    ).resolves.toContain('hello')
+    const failure = run(node, ['-e', 'console.log("before the end"); process.exit(3)'])
+    await expect(failure).rejects.toMatchObject({ name: 'CommandError', output: 'before the end' })
+    await expect(run('/no/such/program', [])).rejects.toThrow('could not be started')
+  })
+})

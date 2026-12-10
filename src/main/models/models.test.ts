@@ -1,0 +1,317 @@
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { safetensors, temporaryFolder, tensorMap, writeFiles } from '../testing'
+import { compareAdapter, inspectAdapter, layerSize } from './adapter'
+import { type Host, inspectModel, memoryFit } from './inspect'
+import { displayName } from './name'
+import { parseHeader, readSafetensorsHeader } from './safetensors'
+import { detectReasoning, detectTools, templateFromTokenizerConfig } from './template'
+
+const HOST: Host = {
+  memoryLimitBytes: 40_000_000_000,
+  supportedArchitectures: new Set(['qwen3', 'qwen4_moe']),
+}
+
+type Tensors = Record<string, [dtype: string, shape: number[]]>
+
+/** A 4-bit layer: 2048 outputs, 4096 inputs packed 8 to a word, one scale per 64 inputs. */
+function layer(prefix: string): Tensors {
+  return {
+    [`${prefix}.weight`]: ['U32', [2048, 512]],
+    [`${prefix}.scales`]: ['BF16', [2048, 64]],
+    [`${prefix}.biases`]: ['BF16', [2048, 64]],
+  }
+}
+
+async function mlxModel(files: Record<string, string | Buffer | object> = {}) {
+  return writeFiles(await temporaryFolder(), {
+    'config.json': {
+      model_type: 'qwen3',
+      max_position_embeddings: 40_960,
+      quantization: { group_size: 64, bits: 4 },
+    },
+    'model.safetensors': safetensors(layer('model.layers.0.self_attn.o_proj')),
+    'chat_template.jinja': '{% if enable_thinking %}<think>{% endif %}{% if tools %}…{% endif %}',
+    'generation_config.json': { temperature: 0.6, top_p: 0.95 },
+    ...files,
+  })
+}
+
+describe('safetensors headers', () => {
+  it('reads tensor names, types, shapes and metadata', async () => {
+    const folder = await writeFiles(await temporaryFolder(), {
+      'model.safetensors': safetensors({ 'a.weight': ['F32', [2, 3]] }, { format: 'mlx' }),
+    })
+    const header = await readSafetensorsHeader(join(folder, 'model.safetensors'))
+    expect(header.metadata).toEqual({ format: 'mlx' })
+    expect(header.tensors.get('a.weight')).toEqual({ dtype: 'F32', shape: [2, 3] })
+  })
+
+  it('rejects files that are not safetensors', async () => {
+    const folder = await writeFiles(await temporaryFolder(), {
+      short: 'abc',
+      text: 'this is a plain text file, not a model',
+    })
+    await expect(readSafetensorsHeader(join(folder, 'short'))).rejects.toThrow('too short')
+    await expect(readSafetensorsHeader(join(folder, 'text'))).rejects.toThrow('header')
+    expect(() => parseHeader('[]')).toThrow('not an object')
+  })
+})
+
+describe('chat template detection', () => {
+  it('finds the thinking switch and effort levels of Qwen4', () => {
+    const template = `
+      {%- set enable_thinking = enable_thinking | default(none) -%}
+      {%- if reasoning_effort is not none and reasoning_effort not in ('xhigh', 'high', 'low', 'off') -%}
+      {%- if reasoning_effort == 'off' -%}`
+    expect(detectReasoning(template)).toEqual({
+      canDisable: true,
+      efforts: ['low', 'high', 'xhigh'],
+    })
+  })
+
+  it('handles a switch without levels, and levels without a switch', () => {
+    expect(detectReasoning('{% if enable_thinking %}')).toEqual({ canDisable: true, efforts: [] })
+    expect(
+      detectReasoning('{% if reasoning_effort == "low" or reasoning_effort == "high" %}'),
+    ).toEqual({
+      canDisable: false,
+      efforts: ['low', 'high'],
+    })
+  })
+
+  it('falls back to common levels when a template names none', () => {
+    expect(detectReasoning('Reasoning: {{ reasoning_effort }}')).toEqual({
+      canDisable: false,
+      efforts: ['low', 'medium', 'high'],
+    })
+  })
+
+  it('treats an "off" level as a way to stop thinking', () => {
+    expect(detectReasoning("{% if reasoning_effort in ['off', 'high'] %}")).toEqual({
+      canDisable: true,
+      efforts: ['high'],
+    })
+  })
+
+  it('reports nothing for a template with no thinking controls', () => {
+    expect(detectReasoning('{{ messages }}')).toBeNull()
+    expect(detectTools('{% if tools %}')).toBe(true)
+    expect(detectTools('{{ messages }}')).toBe(false)
+  })
+
+  it('reads the template from tokenizer_config.json in both of its forms', () => {
+    expect(templateFromTokenizerConfig({ chat_template: 'plain' })).toBe('plain')
+    expect(
+      templateFromTokenizerConfig({
+        chat_template: [
+          { name: 'tool_use', template: 'tools' },
+          { name: 'default', template: 'main' },
+        ],
+      }),
+    ).toBe('main')
+    expect(templateFromTokenizerConfig({})).toBeNull()
+  })
+})
+
+describe('inspectModel', () => {
+  it('describes an MLX model', async () => {
+    const folder = await mlxModel()
+    const model = await inspectModel(folder, HOST)
+    expect(model).toMatchObject({
+      format: 'mlx',
+      layout: 'mlx-lm',
+      architecture: 'qwen3',
+      quantization: { bits: 4, otherBits: [] },
+      contextWindow: 40_960,
+      capabilities: { reasoning: { canDisable: true, efforts: [] }, tools: true, vision: false },
+      sampling: { temperature: 0.6, topP: 0.95 },
+      memory: { fit: 'fits' },
+      issues: [],
+    })
+    expect(model.sizeBytes).toBeGreaterThan(0)
+  })
+
+  it('recognises the mlx-vlm layout, vision and mixed precision', async () => {
+    const folder = await mlxModel({
+      'config.json': {
+        model_type: 'qwen4_moe',
+        vision_config: {},
+        text_config: { max_position_embeddings: 1_048_576 },
+        quantization: {
+          group_size: 64,
+          bits: 4,
+          'language_model.model.layers.5.self_attn.o_proj': { group_size: 64, bits: 8 },
+        },
+      },
+      'model.safetensors': safetensors(layer('language_model.model.layers.5.self_attn.o_proj')),
+    })
+    const model = await inspectModel(folder, HOST)
+    expect(model.layout).toBe('mlx-vlm')
+    expect(model.quantization).toEqual({ bits: 4, otherBits: [8] })
+    expect(model.contextWindow).toBe(1_048_576)
+    expect(model.capabilities.vision).toBe(true)
+  })
+
+  it('names a Hugging Face cache snapshot after its repository', () => {
+    expect(displayName('/hub/models--mlx-community--Qwen3-0.6B-4bit/snapshots/73e3e38d')).toBe(
+      'mlx-community/Qwen3-0.6B-4bit',
+    )
+    expect(displayName('/Users/me/models/Qwen4-35B-A3B-4bit')).toBe('Qwen4-35B-A3B-4bit')
+  })
+
+  it('blocks an architecture the engine has no code for', async () => {
+    const folder = await mlxModel({ 'config.json': { model_type: 'brand_new_arch' } })
+    const { issues } = await inspectModel(folder, HOST)
+    expect(issues).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        message: expect.stringContaining('brand_new_arch'),
+      }),
+    ])
+  })
+
+  it('does not judge architectures before an engine is installed', async () => {
+    const folder = await mlxModel({ 'config.json': { model_type: 'brand_new_arch' } })
+    const host = { memoryLimitBytes: null, supportedArchitectures: null }
+    expect((await inspectModel(folder, host)).issues).toEqual([])
+  })
+
+  it('explains folders that are not MLX models', async () => {
+    const pytorch = await mlxModel({
+      'model.safetensors': safetensors({ 'a.weight': ['F32', [2, 2]] }, { format: 'pt' }),
+    })
+    const gguf = await writeFiles(await temporaryFolder(), { 'model.Q4_K_M.gguf': 'GGUF' })
+    const empty = await temporaryFolder()
+
+    expect((await inspectModel(pytorch, HOST)).issues[0]?.message).toContain('PyTorch')
+    expect(await inspectModel(gguf, HOST)).toMatchObject({ format: 'gguf' })
+    expect((await inspectModel(gguf, HOST)).issues[0]?.message).toContain('GGUF')
+    expect((await inspectModel(empty, HOST)).issues[0]?.message).toContain('no model weights')
+    expect((await inspectModel(join(empty, 'missing'), HOST)).issues[0]?.message).toContain(
+      'not a folder',
+    )
+  })
+
+  it('points an adapter folder to where it belongs', async () => {
+    const adapter = await writeFiles(await temporaryFolder(), {
+      'adapter_config.json': { fine_tune_type: 'lora' },
+      'adapters.safetensors': safetensors({}),
+    })
+    const { issues } = await inspectModel(adapter, HOST)
+    expect(issues).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        message: 'This folder is an adapter, not a model.',
+      }),
+    ])
+  })
+
+  it('warns when a model is close to, or over, the memory limit', async () => {
+    expect(memoryFit(32e9, 40e9)).toEqual({ fit: 'fits', limitBytes: 40e9 })
+    expect(memoryFit(37e9, 40e9)?.fit).toBe('tight')
+    expect(memoryFit(48e9, 40e9)?.fit).toBe('too-large')
+    expect(memoryFit(32e9, null)).toBeNull()
+
+    const folder = await mlxModel()
+    const { sizeBytes } = await inspectModel(folder, HOST)
+    const tight = await inspectModel(folder, { ...HOST, memoryLimitBytes: sizeBytes / 0.9 })
+    expect(tight.issues).toEqual([expect.objectContaining({ level: 'warning' })])
+  })
+})
+
+describe('adapters', () => {
+  const baseLayers = new Map([
+    ['model.layers.0.self_attn.o_proj', { inputs: 4096, outputs: 2048 }],
+    ['model.layers.0.mlp.switch_mlp.down_proj', { inputs: 512, outputs: 2048 }],
+  ])
+
+  it('recovers the true width of a packed, quantized layer', () => {
+    expect(
+      layerSize({ dtype: 'U32', shape: [2048, 512] }, { dtype: 'BF16', shape: [2048, 64] }, 64),
+    ).toEqual({ inputs: 4096, outputs: 2048 })
+    expect(layerSize({ dtype: 'F16', shape: [2048, 4096] }, undefined, 64)).toEqual({
+      inputs: 4096,
+      outputs: 2048,
+    })
+    // Expert layers carry one matrix per expert.
+    expect(
+      layerSize(
+        { dtype: 'U32', shape: [256, 2048, 64] },
+        { dtype: 'BF16', shape: [256, 2048, 8] },
+        64,
+      ),
+    ).toEqual({ inputs: 512, outputs: 2048 })
+  })
+
+  it('accepts an adapter whose layers exist at the right size', () => {
+    const adapter = tensorMap({
+      'model.layers.0.self_attn.o_proj.lora_a': ['F32', [4096, 4]],
+      'model.layers.0.self_attn.o_proj.lora_b': ['F32', [4, 2048]],
+      'model.layers.0.mlp.switch_mlp.down_proj.lora_a': ['F32', [256, 4, 512]],
+      'model.layers.0.mlp.switch_mlp.down_proj.lora_b': ['F32', [256, 2048, 4]],
+    })
+    expect(compareAdapter(adapter, baseLayers)).toEqual({
+      targetCount: 2,
+      missingCount: 0,
+      wrongSizeCount: 0,
+    })
+  })
+
+  it('catches an adapter made for another model', () => {
+    const otherLayers = tensorMap({
+      'model.layers.9.attention.out.lora_a': ['F32', [4096, 4]],
+      'model.layers.9.attention.out.lora_b': ['F32', [4, 2048]],
+    })
+    const otherSize = tensorMap({
+      'model.layers.0.self_attn.o_proj.lora_a': ['F32', [1024, 4]],
+      'model.layers.0.self_attn.o_proj.lora_b': ['F32', [4, 1024]],
+    })
+    expect(compareAdapter(otherLayers, baseLayers)).toMatchObject({ missingCount: 1 })
+    expect(compareAdapter(otherSize, baseLayers)).toMatchObject({ wrongSizeCount: 1 })
+  })
+
+  async function adapterFolder(layerName: string, inputs = 4096) {
+    return writeFiles(await temporaryFolder(), {
+      'adapter_config.json': { fine_tune_type: 'lora', lora_parameters: { rank: 4 } },
+      'adapters.safetensors': safetensors({
+        [`${layerName}.lora_a`]: ['F32', [inputs, 4]],
+        [`${layerName}.lora_b`]: ['F32', [4, 2048]],
+      }),
+    })
+  }
+
+  it('checks an adapter folder against a model in either layout', async () => {
+    const adapter = await adapterFolder('model.layers.0.self_attn.o_proj')
+    for (const prefix of ['model', 'language_model.model']) {
+      const model = await mlxModel({
+        'model.safetensors': safetensors(layer(`${prefix}.layers.0.self_attn.o_proj`)),
+      })
+      const info = await inspectAdapter(adapter, { path: model, name: 'base' })
+      expect(info).toMatchObject({ kind: 'lora', rank: 4, targetCount: 1, issues: [] })
+    }
+  })
+
+  it('refuses an adapter that would silently change nothing', async () => {
+    const model = await mlxModel()
+    const wrongModel = await adapterFolder('model.layers.7.other_proj')
+    const wrongSize = await adapterFolder('model.layers.0.self_attn.o_proj', 1024)
+
+    const missing = await inspectAdapter(wrongModel, { path: model, name: 'base' })
+    expect(missing.issues[0]).toMatchObject({ level: 'error' })
+    expect(missing.issues[0]?.message).toContain('different model')
+    const resized = await inspectAdapter(wrongSize, { path: model, name: 'base' })
+    expect(resized.issues[0]?.message).toContain('does not fit')
+  })
+
+  it('explains folders that are not MLX adapters', async () => {
+    const model = await mlxModel()
+    const peft = await writeFiles(await temporaryFolder(), {
+      'adapter_config.json': { peft_type: 'LORA' },
+      'adapter_model.safetensors': safetensors({}),
+    })
+    const base = { path: model, name: 'base' }
+    expect((await inspectAdapter(peft, base)).issues[0]?.message).toContain('PEFT')
+    expect((await inspectAdapter(model, base)).issues[0]?.message).toContain('not an MLX adapter')
+  })
+})
