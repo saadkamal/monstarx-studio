@@ -80,8 +80,22 @@ describe('buildCompletionBody', () => {
       temperature: 0.2,
       top_p: 0.9,
       context_length: 4096,
+      thinking_budget: 0,
       chat_template_kwargs: { enable_thinking: false },
     })
+  })
+
+  it('carries the thinking limit while thinking is on', () => {
+    const thinking = generationParams({
+      reasoning: { enabled: true, effort: null },
+      replyLength: 8192,
+      thinkingLimit: 2048,
+    })
+    expect(buildCompletionBody({ messages, params: thinking }, model, 'm').thinking_budget).toBe(
+      2048,
+    )
+    const off = { ...thinking, reasoning: { enabled: false, effort: null } }
+    expect(buildCompletionBody({ messages, params: off }, model, 'm').thinking_budget).toBe(0)
   })
 
   it('puts a system prompt first, and leaves a blank one out', () => {
@@ -92,6 +106,16 @@ describe('buildCompletionBody', () => {
     })
     const blank = generationParams({ systemPrompt: '   ' })
     expect(buildCompletionBody({ messages, params: blank }, model, 'm').messages).toEqual(messages)
+  })
+
+  it('asks the engine to continue the last message only when requested', () => {
+    const params = generationParams()
+    expect(buildCompletionBody({ messages, params }, model, 'm')).not.toHaveProperty(
+      'continue_last_message',
+    )
+    expect(buildCompletionBody({ messages, params, continueLast: true }, model, 'm')).toMatchObject(
+      { continue_last_message: true },
+    )
   })
 })
 

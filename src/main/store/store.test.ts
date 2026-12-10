@@ -37,6 +37,14 @@ describe('settings', () => {
     })
   })
 
+  it('keep generation settings saved before thinking limits existed', () => {
+    const { thinkingLimit: _absent, ...older } = generationParams({ replyLength: 4096 })
+    const loaded = normalizeSettings({ modelParams: { '/m': older } })
+    expect(loaded.modelParams['/m']).toEqual(generationParams({ replyLength: 4096 }))
+    const limited = normalizeSettings({ modelParams: { '/m': { ...older, thinkingLimit: 512 } } })
+    expect(limited.modelParams['/m']?.thinkingLimit).toBe(512)
+  })
+
   it('keep valid values', () => {
     const settings: Settings = {
       theme: 'dark',
@@ -46,6 +54,8 @@ describe('settings', () => {
       modelParams: {},
       sidebarOpen: false,
       checkForUpdates: false,
+      language: 'ja',
+      acceptedDisclaimer: '2026-12-10',
     }
     expect(normalizeSettings(settings)).toEqual(settings)
   })
@@ -168,6 +178,9 @@ describe('input from the interface', () => {
     expect(() => toLoadRequest({ adapterPath: '/a' })).toThrow('model folder')
     expect(toLoadRequest({ modelPath: '/m', adapterPath: 5 })).toMatchObject({ adapterPath: null })
     expect(toParams('garbage', model)).toEqual(toParams({}, model))
+    expect(toParams({ replyLength: 4096, thinkingLimit: 1024 }, model).thinkingLimit).toBe(1024)
+    expect(toParams({ thinkingLimit: null }, model).thinkingLimit).toBeNull()
+    expect(toParams({ thinkingLimit: 'lots' }, model).thinkingLimit).toBeNull()
   })
 
   it('cannot change settings that run programs or grant folder access', () => {

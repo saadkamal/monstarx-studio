@@ -6,12 +6,22 @@
  * open, what is being typed) and keeps the two in step through `window.studio`.
  */
 
+import { ABOUT } from '@shared/about'
+import {
+  DEFAULT_LOCALE,
+  type LanguageSetting,
+  type LocaleCode,
+  resolveLocale,
+  setLocale,
+  textDirection,
+} from '@shared/i18n'
 import { reconcileParams } from '@shared/params'
 import type {
   AppError,
   AppInfo,
   AssistantMessage,
   Chat,
+  ChatRequest,
   ChatStreamEvent,
   ChatSummary,
   EngineState,
@@ -51,6 +61,8 @@ export type AboutPage = 'about' | 'disclaimer'
 export interface StudioState {
   /** False until the first data has arrived from the app core. */
   started: boolean
+  /** The language on screen. Changing it redraws the whole interface. */
+  locale: LocaleCode
   app: AppInfo | null
   settings: Settings
   environment: EnvironmentState
@@ -81,10 +93,13 @@ const EMPTY_SETTINGS: Settings = {
   modelParams: {},
   sidebarOpen: true,
   checkForUpdates: true,
+  language: 'system',
+  acceptedDisclaimer: null,
 }
 
 export const useStudio = create<StudioState>(() => ({
   started: false,
+  locale: DEFAULT_LOCALE,
   app: null,
   settings: EMPTY_SETTINGS,
   environment: { phase: 'missing' },
@@ -139,6 +154,7 @@ export async function startStudio(): Promise<() => void> {
     api.chats.list(),
     api.updates.get(),
   ])
+  applyLanguage(settings, app)
   set({ started: true, app, settings, environment, engine, chats, updates })
 
   const unsubscribe = [
@@ -175,6 +191,7 @@ function onSettingsChanged(incoming: Settings): void {
   // While a settings edit is waiting to be saved, the local copy is newer.
   const modelParams = paramsSaveTimer === null ? incoming.modelParams : get().settings.modelParams
   set({ settings: { ...incoming, modelParams } })
+  applyLanguage(incoming, get().app)
 }
 
 const MENU_ACTIONS: Record<MenuCommand, () => void> = {
@@ -275,6 +292,48 @@ export function resetParams(model: ModelInfo): void {
 }
 
 // --- Settings and layout ------------------------------------------------------
+
+/** Sets the language everywhere: the text catalogue, the page and the layout direction. */
+function applyLanguage(settings: Settings, app: AppInfo | null): void {
+  const locale = resolveLocale(settings.language, app?.deviceLanguages ?? [])
+  setLocale(locale)
+  document.documentElement.lang = locale
+  document.documentElement.dir = textDirection(locale)
+  if (get().locale !== locale) set({ locale })
+}
+
+export async function setLanguage(language: LanguageSetting): Promise<void> {
+  // The app core switches its own language before it answers.
+  await saveSettings({ language })
+  applyLanguage(get().settings, get().app)
+  // The notes on a chosen model come from the app core, so ask for them again.
+  void refreshCandidate()
+}
+
+/** Languages written right to left, by the first part of their tag. */
+const RIGHT_TO_LEFT_LANGUAGES = /^(ar|he|fa|ur|ps|sd|ug|yi|dv)\b/i
+
+/**
+ * Whether the Mac window buttons are at the start of the layout.
+ *
+ * macOS puts them on the left, or on the right when the system language is
+ * written right to left. The app's layout follows the app's own language. The
+ * two agree unless someone picks, say, Arabic on an English Mac.
+ */
+export function selectWindowButtonsAtStart(state: StudioState): boolean {
+  const systemIsRightToLeft = RIGHT_TO_LEFT_LANGUAGES.test(state.app?.deviceLanguages[0] ?? '')
+  const layoutIsRightToLeft = textDirection(state.locale) === 'rtl'
+  return systemIsRightToLeft === layoutIsRightToLeft
+}
+
+/** Whether the first-launch step still has to be shown. */
+export function selectNeedsWelcome(state: StudioState): boolean {
+  return state.settings.acceptedDisclaimer !== ABOUT.disclaimerVersion
+}
+
+export function acceptDisclaimer(): void {
+  void saveSettings({ acceptedDisclaimer: ABOUT.disclaimerVersion })
+}
 
 export function setCheckForUpdates(checkForUpdates: boolean): void {
   void saveSettings({ checkForUpdates })
@@ -407,31 +466,71 @@ export async function regenerateReply(): Promise<void> {
 
 /** `chat` ends with the user message to answer. */
 async function startReply(chat: Chat): Promise<void> {
-  const { engine, settings } = get()
-  if (engine.phase !== 'ready') return
   const reply = createAssistantMessage(Date.now())
   const withReply = { ...chat, updatedAt: Date.now(), messages: [...chat.messages, reply] }
+  await runStream(withReply, reply.id, { messages: toRequestMessages(chat.messages) })
+}
+
+/**
+ * Keeps writing a reply that stopped at the length limit, appending to the same
+ * message. The engine continues that message instead of starting a new one, so
+ * the answer reads as one piece.
+ */
+export async function continueReply(): Promise<void> {
+  const state = get()
+  const chat = selectActiveChat(state)
+  if (!chat || state.stream || state.engine.phase !== 'ready') return
+  const last = chat.messages.at(-1)
+  if (last?.role !== 'assistant' || last.finishReason !== 'length' || last.content === '') return
+  const reopened: AssistantMessage = {
+    ...last,
+    status: 'streaming',
+    finishReason: null,
+    error: null,
+  }
+  const reopenedChat = {
+    ...chat,
+    updatedAt: Date.now(),
+    messages: [...chat.messages.slice(0, -1), reopened],
+  }
+  // The request carries the conversation with the partial answer as its final
+  // message, which the engine picks up from.
+  await runStream(reopenedChat, last.id, {
+    messages: toRequestMessages(chat.messages),
+    continueLast: true,
+  })
+}
+
+/** Streams a reply into `messageId`, which `chat` already holds as an empty or partial message. */
+async function runStream(
+  chat: Chat,
+  messageId: string,
+  request: { messages: ChatRequest['messages']; continueLast?: boolean },
+): Promise<void> {
+  const { engine, settings } = get()
+  if (engine.phase !== 'ready') return
   set({
-    activeChatId: withReply.id,
+    activeChatId: chat.id,
     modelViewOpen: false,
     stream: {
       streamId: null,
-      chatId: withReply.id,
-      messageId: reply.id,
+      chatId: chat.id,
+      messageId,
       reasoningStartedAt: null,
       reading: null,
       stopRequested: false,
     },
   })
-  storeChat(withReply)
+  storeChat(chat)
 
   try {
     const streamId = await studio().chat.start({
-      messages: toRequestMessages(chat.messages),
+      messages: request.messages,
       params: paramsFor(engine.target.model, settings),
+      continueLast: request.continueLast,
     })
     const stream = get().stream
-    if (stream?.messageId !== reply.id) return
+    if (stream?.messageId !== messageId) return
     set({ stream: { ...stream, streamId } })
     // Stop was pressed before the reply had an id to stop.
     if (stream.stopRequested) void studio().chat.stop(streamId)

@@ -8,6 +8,11 @@ export const ABOUT = {
   /** Where the latest version can be downloaded by hand. */
   releasesUrl: 'https://github.com/saadkamal/monstarx-studio/releases/latest',
   license: 'MIT',
+  /**
+   * Names the disclaimer a user accepted. Change it when DISCLAIMER.md changes
+   * in substance, and everyone is asked to read and accept it again.
+   */
+  disclaimerVersion: '2026-12-10',
   author: {
     name: 'Saad Kamal',
     links: [

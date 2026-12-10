@@ -4,12 +4,14 @@
  */
 
 import { ABOUT } from '@shared/about'
+import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import type { AppInfo, LoadTarget } from '@shared/types'
 import {
   app,
   type BrowserWindow,
   dialog,
+  Menu,
   nativeTheme,
   type OpenDialogOptions,
   shell,
@@ -128,15 +130,17 @@ async function start(): Promise<void> {
             : 'linux',
         // MLX needs Apple Silicon. Windows support arrives with the llama.cpp engine.
         supported: process.platform === 'darwin' && process.arch === 'arm64',
+        deviceLanguages: app.getPreferredSystemLanguages(),
       }),
+      'app:quit': () => app.quit(),
 
       'environment:get': () => environment.getState(),
       'environment:install': () => void environment.install(),
       'environment:choose-python': async () => {
         const python = await pickPath({
-          title: 'Choose a Python interpreter',
-          message: 'Choose the python file of an environment that has mlx-lm installed.',
-          buttonLabel: 'Use This Python',
+          title: t('dialog.choosePython.title'),
+          message: t('dialog.choosePython.message'),
+          buttonLabel: t('dialog.choosePython.button'),
           // Virtual environments live in hidden folders and link to the real
           // interpreter; following the link would leave the environment.
           properties: [
@@ -158,8 +162,8 @@ async function start(): Promise<void> {
 
       'models:choose': async () => {
         const folder = await pickPath({
-          title: 'Choose a model folder',
-          buttonLabel: 'Choose Model',
+          title: t('dialog.chooseModel.title'),
+          buttonLabel: t('dialog.chooseModel.button'),
           properties: ['openDirectory', 'showHiddenFiles'],
         })
         if (!folder) return null
@@ -170,8 +174,8 @@ async function start(): Promise<void> {
       'adapters:choose': async (modelPath) => {
         const model = await inspectModel(picked.require(modelPath), environment.host())
         const folder = await pickPath({
-          title: 'Choose an adapter folder',
-          buttonLabel: 'Choose Adapter',
+          title: t('dialog.chooseAdapter.title'),
+          buttonLabel: t('dialog.chooseAdapter.button'),
           properties: ['openDirectory', 'showHiddenFiles'],
         })
         if (!folder) return null
@@ -199,7 +203,7 @@ async function start(): Promise<void> {
 
       'chat:start': (raw) => {
         const state = engine.getState()
-        if (state.phase !== 'ready') throw new Error('No model is loaded.')
+        if (state.phase !== 'ready') throw new Error(t('chat.error.noModel.message'))
         return chat.start(toChatRequest(raw, state.target.model))
       },
       'chat:stop': (streamId) => chat.stop(String(streamId)),
@@ -213,6 +217,7 @@ async function start(): Promise<void> {
       'settings:update': (raw) => {
         const updated = settings.update(toSettingsPatch(raw))
         nativeTheme.themeSource = updated.theme
+        applyLanguage()
         return updated
       },
 
@@ -225,10 +230,17 @@ async function start(): Promise<void> {
     () => mainWindow,
   )
 
-  installMenu((command) => {
-    if (!mainWindow) openWindow()
-    send('menu:command', command)
-  })
+  /** Puts the app core's own text (menus, dialogs, messages) into the chosen language. */
+  function applyLanguage(): void {
+    const locale = resolveLocale(settings.get().language, app.getPreferredSystemLanguages())
+    if (locale === getLocale() && Menu.getApplicationMenu()) return
+    setLocale(locale)
+    installMenu((command) => {
+      if (!mainWindow) openWindow()
+      send('menu:command', command)
+    })
+  }
+  applyLanguage()
 
   app.on('activate', () => {
     if (!mainWindow) openWindow()

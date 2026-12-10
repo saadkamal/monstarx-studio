@@ -1,6 +1,7 @@
 /** Where messages are written, with the everyday controls one click away. */
 
 import { formatCount, formatTokensShort } from '@shared/format'
+import { t } from '@shared/i18n'
 import { effortLabel } from '@shared/reasoning'
 import type { GenerationParams, LoadTarget, ModelInfo, ReasoningChoice } from '@shared/types'
 import clsx from 'clsx'
@@ -22,6 +23,9 @@ const MAX_INPUT_HEIGHT = 220
 /** Above this share of the context, the meter turns amber. */
 const CONTEXT_NEARLY_FULL = 0.85
 
+/** What was typed in each chat, so that switching chats or languages does not lose it. */
+const drafts = new Map<string, string>()
+
 /** Generation settings for a model, recomputed only when they change. */
 export function useParams(model: ModelInfo): GenerationParams {
   const settings = useStudio((state) => state.settings)
@@ -40,12 +44,10 @@ export function Composer({ target }: { target: LoadTarget }) {
 
   const [text, setText] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
-  /** What was typed in each chat, so switching chats does not lose it. */
-  const drafts = useRef(new Map<string, string>())
   const draftKey = activeChatId ?? 'new'
 
   useEffect(() => {
-    setText(drafts.current.get(draftKey) ?? '')
+    setText(drafts.get(draftKey) ?? '')
     field.current?.focus()
   }, [draftKey])
 
@@ -59,13 +61,13 @@ export function Composer({ target }: { target: LoadTarget }) {
 
   const change = (value: string) => {
     setText(value)
-    drafts.current.set(draftKey, value)
+    drafts.set(draftKey, value)
   }
 
   const canSend = text.trim() !== '' && stream === null
   const submit = () => {
     if (!canSend) return
-    drafts.current.delete(draftKey)
+    drafts.delete(draftKey)
     setText('')
     void sendMessage(text)
   }
@@ -81,8 +83,9 @@ export function Composer({ target }: { target: LoadTarget }) {
       <textarea
         ref={field}
         rows={1}
-        aria-label="Message"
-        placeholder="Ask anything"
+        dir="auto"
+        aria-label={t('composer.label')}
+        placeholder={t('composer.placeholder')}
         className="selectable block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-[1.55] outline-none"
         value={text}
         onChange={(event) => change(event.target.value)}
@@ -94,12 +97,12 @@ export function Composer({ target }: { target: LoadTarget }) {
         <div className="flex-1" />
         <ContextMeter used={tokensInContext(chat?.messages ?? [])} limit={params.contextLength} />
         {streamingHere ? (
-          <RoundButton label="Stop (Esc)" onClick={stopReply}>
+          <RoundButton label={t('composer.stop')} onClick={stopReply}>
             <Square size={12} fill="currentColor" />
           </RoundButton>
         ) : (
           <RoundButton
-            label={busyElsewhere ? 'Another chat is still getting its reply' : 'Send'}
+            label={busyElsewhere ? t('composer.busyElsewhere') : t('composer.send')}
             disabled={!canSend}
             onClick={submit}
           >
@@ -121,8 +124,11 @@ function ModelPill({ target }: { target: LoadTarget }) {
       className={clsx(PILL, 'text-soft hover:text-ink')}
       title={
         target.adapter
-          ? `${target.model.name} with the ${target.adapter.name} adapter. Click for model settings.`
-          : `${target.model.name}. Click for model settings.`
+          ? t('composer.modelHintWithAdapter', {
+              model: target.model.name,
+              adapter: target.adapter.name,
+            })
+          : t('composer.modelHint', { model: target.model.name })
       }
       onClick={togglePanel}
     >
@@ -138,10 +144,10 @@ function ThinkingControl({ model, choice }: { model: ModelInfo; choice: Reasonin
 
   const setChoice = (reasoning: ReasoningChoice) => updateParams(model, { reasoning })
   const label = !choice.enabled
-    ? 'Thinking off'
+    ? t('composer.thinkingOff')
     : choice.effort
-      ? `Thinking · ${effortLabel(choice.effort)}`
-      : 'Thinking'
+      ? t('composer.thinkingEffort', { effort: effortLabel(choice.effort) })
+      : t('composer.thinking')
   const pill = (onClick: () => void, extra: Record<string, unknown>) => (
     <button
       type="button"
@@ -159,7 +165,7 @@ function ThinkingControl({ model, choice }: { model: ModelInfo; choice: Reasonin
     if (!support.canDisable) return null
     return pill(() => setChoice({ ...choice, enabled: !choice.enabled }), {
       'aria-pressed': choice.enabled,
-      title: 'Let the model think before it answers',
+      title: t('composer.thinkingHint'),
     })
   }
 
@@ -170,7 +176,7 @@ function ThinkingControl({ model, choice }: { model: ModelInfo; choice: Reasonin
       }
     >
       {(close) => (
-        <div role="menu" aria-label="Thinking">
+        <div role="menu" aria-label={t('composer.thinking')}>
           {support.canDisable && (
             <MenuItem
               selected={!choice.enabled}
@@ -179,7 +185,7 @@ function ThinkingControl({ model, choice }: { model: ModelInfo; choice: Reasonin
                 close()
               }}
             >
-              Off
+              {t('composer.thinkingChoiceOff')}
             </MenuItem>
           )}
           {support.efforts.map((effort) => (
@@ -209,10 +215,13 @@ function ContextMeter({ used, limit }: { used: number | null; limit: number }) {
   return (
     <div
       className={clsx(
-        'mr-1.5 flex items-center gap-1.5 text-[12px] tabular-nums',
+        'me-1.5 flex items-center gap-1.5 text-[12px] tabular-nums',
         nearlyFull ? 'text-warn' : 'text-faint',
       )}
-      title={`${formatCount(used ?? 0)} of ${formatCount(limit)} tokens in use. When a chat outgrows the context, its oldest messages are left out.`}
+      title={t('composer.contextHint', {
+        used: formatCount(used ?? 0),
+        limit: formatCount(limit),
+      })}
     >
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="-rotate-90">
         <circle

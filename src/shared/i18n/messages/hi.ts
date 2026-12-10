@@ -1,0 +1,444 @@
+import type { Messages } from '..'
+
+/** Hindi. */
+export const hi: Messages = {
+  // The step every new user sees once, before anything else.
+  'welcome.title': 'शुरू करने से पहले',
+  'welcome.intro': 'MonstarX Studio आपके अपने कंप्यूटर पर AI मॉडल चलाता है। कृपया पहले इसे पढ़ें।',
+  'welcome.pointResearch': 'यह केवल प्रयोग और शोध के लिए बनाया गया है।',
+  'welcome.pointResponsibility':
+    'इसमें कोई मॉडल शामिल नहीं है। क्या लोड करना है, यह आप चुनते हैं, और आप जो मॉडल चलाते हैं तथा उनके आउटपुट का जो करते हैं, उसकी ज़िम्मेदारी आपकी है।',
+  'welcome.pointAbliterated':
+    'कुछ मॉडलों से, जिन्हें अक्सर abliterated या uncensored कहा जाता है, सुरक्षा से जुड़ा व्यवहार हटा दिया गया होता है। अगर आप ऐसा कोई मॉडल चलाते हैं, तो पूरी तरह अपने जोखिम पर चलाते हैं।',
+  'welcome.pointLiability':
+    'यह सॉफ़्टवेयर “जैसा है” के आधार पर, बिना किसी वारंटी के दिया जाता है। इसका इस्तेमाल कैसे किया जाता है, इसके लिए हम कोई दायित्व स्वीकार नहीं करते।',
+  'welcome.acceptance': 'जारी रखकर, आप पूरा अस्वीकरण स्वीकार करते हैं।',
+  'welcome.readDisclaimer': 'पूरा अस्वीकरण पढ़ें',
+  'welcome.backToSummary': 'सारांश पर वापस जाएँ',
+  'welcome.englishOnly': 'पूरा अस्वीकरण अंग्रेज़ी में है।',
+  'welcome.accept': 'मैंने समझ लिया',
+  'welcome.quit': 'बाहर निकलें',
+
+  // The language list.
+  'language.label': 'भाषा',
+  'language.choose': 'भाषा चुनें',
+  'language.search': 'भाषाएँ खोजें',
+  'language.system': 'इस डिवाइस जैसी',
+  'language.systemDetail': 'अभी {language}',
+  'language.noMatch': '“{query}” से मेल खाने वाली कोई भाषा नहीं है।',
+
+  // Small controls used everywhere.
+  'common.close': 'बंद करें',
+  'common.cancel': 'रद्द करें',
+  'common.copy': 'कॉपी करें',
+  'common.copied': 'कॉपी हो गया',
+  'common.copyDetails': 'विवरण कॉपी करें',
+
+  // Shown in place of everything else on a computer that cannot run models.
+  'unsupported.title': 'अभी इस कंप्यूटर पर उपलब्ध नहीं',
+  'unsupported.body':
+    'MonstarX Studio मॉडल को MLX से चलाता है, जिसके लिए Apple silicon वाला Mac चाहिए। llama.cpp के ज़रिए Windows सपोर्ट पर काम चल रहा है।',
+
+  // The sidebar: the list of chats, and the way to models and settings.
+  'sidebar.label': 'चैट',
+  'sidebar.show': 'साइडबार दिखाएँ',
+  'sidebar.hide': 'साइडबार छिपाएँ',
+  'sidebar.newChat': 'नई चैट',
+  'sidebar.empty': 'आपकी चैट यहाँ दिखेंगी।',
+  'sidebar.groupToday': 'आज',
+  'sidebar.groupYesterday': 'बीता कल',
+  'sidebar.groupPrevious7Days': 'पिछले 7 दिन',
+  'sidebar.groupPrevious30Days': 'पिछले 30 दिन',
+  'sidebar.groupOlder': 'इससे पहले',
+  'sidebar.untitledChat': 'नई चैट',
+  'sidebar.deleteChat': 'चैट डिलीट करें',
+  'sidebar.confirmDelete': 'डिलीट करें',
+  'sidebar.models': 'मॉडल',
+  'sidebar.settings': 'सेटिंग्ज़',
+  'sidebar.updateAvailable': 'अपडेट उपलब्ध है',
+  'sidebar.updateReady': 'अपडेट तैयार है',
+  'sidebar.updateVersion': 'संस्करण {version}',
+  'sidebar.updateDownload': 'डाउनलोड करें',
+  'sidebar.updateRestart': 'रीस्टार्ट करें',
+
+  // The title bar: the model's status at a glance.
+  'topBar.showModelSettings': 'मॉडल सेटिंग्ज़ दिखाएँ',
+  'topBar.hideModelSettings': 'मॉडल सेटिंग्ज़ छिपाएँ',
+  'topBar.modelReady': '{model} · तैयार · {size}',
+  'topBar.modelLoading': '{model} लोड हो रहा है',
+  'topBar.modelFailed': '{model} लोड नहीं हुआ',
+  'topBar.noModel': 'कोई मॉडल लोड नहीं है',
+
+  // The open chat, around its messages.
+  'conversation.emptyTitle': 'जब आप तैयार हों, शुरू करें',
+  'conversation.emptyBody': '{model} लोड हो चुका है और पूरी तरह इसी कंप्यूटर पर चलता है।',
+  'conversation.emptyBodyWithAdapter':
+    '{model}, {adapter} के साथ लोड हो चुका है और पूरी तरह इसी कंप्यूटर पर चलता है।',
+  'conversation.scrollToLatest': 'सबसे नए संदेश पर जाएँ',
+  'conversation.loadingModel': '{model} लोड हो रहा है…',
+  'conversation.showLoading': 'दिखाएँ',
+  'conversation.noModel': 'यह चैट जारी रखने के लिए कोई मॉडल लोड करें।',
+  'conversation.chooseModel': 'मॉडल चुनें',
+
+  // One message: the user's own, or a reply with its thinking and its numbers.
+  'message.edit': 'संपादित करके दोबारा भेजें',
+  'message.editField': 'संदेश संपादित करें',
+  'message.sendEdit': 'भेजें',
+  'message.retry': 'दोबारा कोशिश करें',
+  'message.waiting': 'मॉडल का इंतज़ार है',
+  'message.reading': 'चैट पढ़ी जा रही है, {total} में से {processed} टोकन',
+  'message.thinking': 'सोच रहा है',
+  'message.thinkingFor': '{duration} से सोच रहा है',
+  'message.thoughts': 'विचार',
+  'message.thoughtFor': '{duration} तक सोचा',
+  'message.stopped': 'रोका गया',
+  'message.lengthLimit': 'जवाब की लंबाई की सीमा पूरी हो गई',
+  'message.continue': 'जारी रखें',
+  // {setting} is the name of the reply-length control in the model panel.
+  'message.lengthLimitHint': 'लंबे जवाबों के लिए मॉडल पैनल में “{setting}” बढ़ाएँ।',
+  'message.speed': '{rate} टोकन/सेकंड',
+  'message.timeToFirstToken': 'पहला टोकन {duration} में',
+  'message.replyTokens': '{count} टोकन',
+  'message.promptTokens': 'प्रॉम्प्ट: {prompt} टोकन, {cached} पिछली बारी से दोबारा इस्तेमाल हुए',
+
+  // The composer: where messages are written.
+  'composer.label': 'संदेश',
+  'composer.placeholder': 'कुछ भी पूछें',
+  'composer.send': 'भेजें',
+  'composer.stop': 'रोकें (Esc)',
+  'composer.busyElsewhere': 'दूसरी चैट में अभी जवाब आ रहा है',
+  'composer.modelHint': '{model}। मॉडल सेटिंग्ज़ के लिए क्लिक करें।',
+  'composer.modelHintWithAdapter': '{adapter} अडैप्टर के साथ {model}। मॉडल सेटिंग्ज़ के लिए क्लिक करें।',
+  'composer.thinking': 'सोच-विचार',
+  'composer.thinkingOff': 'सोच-विचार बंद',
+  'composer.thinkingEffort': 'सोच-विचार · {effort}',
+  'composer.thinkingHint': 'जवाब देने से पहले मॉडल को सोचने दें',
+  'composer.thinkingChoiceOff': 'बंद',
+  'composer.contextHint':
+    '{limit} में से {used} टोकन इस्तेमाल में हैं। जब चैट कॉन्टेक्स्ट से बड़ी हो जाती है, तो उसके सबसे पुराने संदेश छोड़ दिए जाते हैं।',
+
+  // Choosing a model: picking a folder.
+  'chooser.title': 'मॉडल चुनें',
+  'chooser.intro': 'इस कंप्यूटर पर मौजूद किसी MLX मॉडल का फ़ोल्डर चुनें। लोड होने से पहले आप अडैप्टर जोड़ सकते हैं।',
+  'chooser.chooseFolder': 'मॉडल फ़ोल्डर चुनें',
+  'chooser.loadedNow': 'अभी लोड है',
+  'chooser.inMemory': 'मेमोरी में {size}',
+  'chooser.unload': 'अनलोड करें',
+  'chooser.recent': 'हालिया',
+
+  // Choosing a model: reviewing what the folder holds, before it loads.
+  'modelReview.back': 'सभी मॉडल',
+  'modelReview.showInFolder': 'फ़ोल्डर में दिखाएँ',
+  'modelReview.format': 'फ़ॉर्मैट',
+  'modelReview.architecture': 'आर्किटेक्चर',
+  'modelReview.size': 'आकार',
+  'modelReview.fits': 'मेमोरी में आ जाएगा',
+  'modelReview.tightFit': 'मेमोरी में मुश्किल से आएगा',
+  'modelReview.tooLarge': 'मेमोरी से बड़ा',
+  'modelReview.context': 'कॉन्टेक्स्ट',
+  'modelReview.contextValue': 'अधिकतम {count} टोकन',
+  'modelReview.supports': 'सपोर्ट करता है',
+  'modelReview.supportsThinking': 'सोच-विचार',
+  'modelReview.supportsImages': 'इमेज',
+  'modelReview.supportsTools': 'टूल',
+  'modelReview.adapter': 'अडैप्टर',
+  'modelReview.noAdapter': 'कोई नहीं',
+  'modelReview.addAdapter': 'अडैप्टर जोड़ें',
+  'modelReview.removeAdapter': 'हटाएँ',
+  // {kind} is the adapter's type as its files name it, such as LoRA.
+  'modelReview.adapterKindRank': '{kind} रैंक {rank}',
+  'modelReview.adapterRank': 'अडैप्टर रैंक {rank}',
+  'modelReview.adapterLayers': '{count} लेयर',
+  'modelReview.load': 'मॉडल लोड करें',
+  'modelReview.tryAgain': 'दोबारा कोशिश करें',
+
+  // Choosing a model: while it loads.
+  'modelLoading.progress': '{size} मेमोरी में लोड हो रहा है',
+
+  // A model's format in a few words, shown after its name: "MLX · 4-bit".
+  'modelFormat.unknown': 'अज्ञात',
+  'modelFormat.fullPrecision': 'फ़ुल प्रिसिज़न',
+  'modelFormat.bits': '{bits}-बिट',
+  // {others} is a list of bit widths, such as "6-bit and 8-bit".
+  'modelFormat.mixedBits': '{bits}-बिट, कुछ लेयर {others}',
+
+  // The panel beside the chat.
+  'modelPanel.label': 'मॉडल सेटिंग्ज़',
+  'modelPanel.empty': 'मॉडल लोड होने के बाद सेटिंग्ज़ यहाँ दिखेंगी।',
+  'modelPanel.chooseModel': 'मॉडल चुनें',
+  'modelPanel.adapterOn': 'अडैप्टर चालू',
+  // The last of the facts under the model's name: "MLX · 4-bit · 17.4 GB · loaded in 6.4 s".
+  'modelPanel.loadedIn': '{time} में लोड हुआ',
+  'modelPanel.changeModel': 'मॉडल बदलें',
+  'modelPanel.unload': 'अनलोड करें',
+  'modelPanel.thinking': 'सोच-विचार',
+  'modelPanel.thinkingHint': 'मॉडल को जवाब देने से पहले सोचने देता है। धीमा, पर अक्सर बेहतर।',
+  'modelPanel.thinkingOn': 'चालू',
+  'modelPanel.thinkingOff': 'बंद',
+  'modelPanel.context': 'कॉन्टेक्स्ट',
+  'modelPanel.contextHint':
+    'मॉडल एक बार में चैट का कितना हिस्सा देखता है। ज़्यादा रखने पर ज़्यादा मेमोरी लगती है।',
+  'modelPanel.contextHintMemory':
+    'मॉडल एक बार में चैट का कितना हिस्सा देखता है। हर आकार के साथ दिखता है कि उतनी लंबी चैट कितनी मेमोरी लेती है।',
+  'modelPanel.contextHintOver':
+    'इतनी लंबी चैट को लगभग {needed} चाहिए, और मॉडल लोड होने पर इस कंप्यूटर में लगभग {spare} बचता है। लंबी चैट धीमी हो जाएँगी या रुक जाएँगी।',
+  'modelPanel.tokens': '{count} टोकन',
+  'modelPanel.overMemory': '{size} (मेमोरी से ज़्यादा)',
+  'modelPanel.replyLength': 'जवाब की लंबाई',
+  'modelPanel.replyLengthHint': 'एक जवाब अधिकतम कितना लंबा हो सकता है, सोच-विचार सहित।',
+  'modelPanel.thinkingLimit': 'सोच-विचार की सीमा',
+  'modelPanel.thinkingLimitNone': 'कोई सीमा नहीं',
+  'modelPanel.thinkingLimitHint':
+    'सोच-विचार {limit} टोकन के बाद रुक जाता है, ताकि जवाब की लंबाई में से कम से कम {answer} टोकन असल जवाब के लिए बचे रहें।',
+  'modelPanel.thinkingLimitHintNone':
+    'सोच-विचार जवाब की पूरी लंबाई इस्तेमाल कर सकता है। सीमा तय करें, ताकि असल जवाब के लिए जगह बची रहे।',
+  'modelPanel.systemPrompt': 'सिस्टम प्रॉम्प्ट',
+  'modelPanel.systemPromptHint': 'वे निर्देश जिनका मॉडल हर चैट में पालन करता है।',
+  'modelPanel.systemPromptPlaceholder': 'कोई नहीं',
+  'modelPanel.more': 'अधिक',
+  'modelPanel.temperature': 'टेम्परेचर',
+  'modelPanel.temperatureHint':
+    'ज़्यादा रखने पर जवाबों में विविधता बढ़ती है। कम रखने पर जवाब ज़्यादा एक जैसे रहते हैं।',
+  'modelPanel.topP': 'Top-p',
+  'modelPanel.topPHint':
+    'शब्दों के चुनाव को सबसे संभावित विकल्पों तक सीमित रखता है। 1 रखने पर यह बंद हो जाता है।',
+  'modelPanel.reset': 'मॉडल के डिफ़ॉल्ट पर रीसेट करें',
+  'modelPanel.localApi': 'लोकल API',
+  'modelPanel.localApiIntro':
+    'जब तक यह मॉडल लोड है, OpenAI API के साथ काम करने वाले ऐप इसका इस्तेमाल कर सकते हैं।',
+  'modelPanel.apiAddress': 'पता',
+  'modelPanel.copyApiAddress': 'पता कॉपी करें',
+  'modelPanel.apiModel': 'मॉडल',
+  'modelPanel.copyApiModel': 'मॉडल कॉपी करें',
+  'modelPanel.fallbackPort': 'पोर्ट {preferred} इस्तेमाल में था, इसलिए इस बार मॉडल पोर्ट {port} पर है।',
+  'modelPanel.engineLog': 'इंजन लॉग',
+  'modelPanel.engineLogLoading': 'लोड हो रहा है…',
+  'modelPanel.engineLogEmpty': 'अभी कुछ नहीं है।',
+  'modelPanel.engineLogRefresh': 'रीफ़्रेश करें',
+  'modelPanel.engineLogCopy': 'लॉग कॉपी करें',
+
+  // Installing the engine that runs models.
+  'engineSetup.title': 'इंजन सेटअप करें',
+  'engineSetup.intro':
+    'MonstarX Studio मॉडल को MLX से चलाता है। सेटअप Python और इंजन को ऐप के अपने फ़ोल्डर में डाउनलोड करता है। इस कंप्यूटर पर और कुछ नहीं बदलता।',
+  'engineSetup.start': 'इंजन सेटअप करें',
+  'engineSetup.tryAgain': 'दोबारा कोशिश करें',
+  'engineSetup.useOwnPython': 'मेरा अपना Python एनवायरनमेंट इस्तेमाल करें',
+  'engineSetup.installingTitle': 'इंजन सेटअप हो रहा है',
+  'engineSetup.installingIntro': 'इसमें कुछ मिनट लगते हैं और यह एक ही बार होता है।',
+  'engineSetup.stepTools': 'इंस्टॉलर डाउनलोड करना',
+  'engineSetup.stepPython': 'Python इंस्टॉल करना',
+  'engineSetup.stepEngine': 'MLX इंजन इंस्टॉल करना',
+  'engineSetup.stepVerify': 'जाँचना कि यह काम करता है',
+
+  // Settings.
+  'settings.title': 'सेटिंग्ज़',
+  'settings.appearance': 'रूप-रंग',
+  'settings.themeSystem': 'सिस्टम',
+  'settings.themeLight': 'लाइट',
+  'settings.themeDark': 'डार्क',
+  'settings.apiPort': 'लोकल API पोर्ट',
+  'settings.apiPortHint':
+    'अन्य ऐप लोड किए गए मॉडल तक {url} पर पहुँचते हैं। बदलाव अगली बार मॉडल लोड होने पर लागू होगा।',
+  'settings.engine': 'इंजन',
+  'settings.engineManaged': 'ऐप ने इंस्टॉल किया है और वही इसे संभालता है।',
+  'settings.engineCustom': 'आपका एनवायरनमेंट: {path}',
+  'settings.engineInstalling': 'इंस्टॉल हो रहा है…',
+  'settings.engineMissing': 'अभी इंस्टॉल नहीं है।',
+  'settings.engineSetUp': 'इंजन सेटअप करें',
+  'settings.engineReinstall': 'दोबारा इंस्टॉल करें',
+  'settings.engineUseBuiltIn': 'बिल्ट-इन इंजन इस्तेमाल करें',
+  'settings.engineUseOwnPython': 'मेरा अपना Python इस्तेमाल करें',
+  'settings.engineChooseAnotherPython': 'कोई दूसरा Python चुनें',
+  'settings.updates': 'अपडेट',
+  'settings.updatesDisabled': 'ऐप के सोर्स से चलने पर बंद रहते हैं।',
+  'settings.updatesLatest': 'आपके पास नवीनतम संस्करण है।',
+  'settings.updatesNotChecked': 'अभी तक जाँच नहीं हुई।',
+  'settings.updatesChecking': 'जाँच हो रही है…',
+  'settings.updatesAvailable': 'संस्करण {version} डाउनलोड के लिए उपलब्ध है।',
+  'settings.updatesDownloading': 'संस्करण {version} डाउनलोड हो रहा है, {percent}%',
+  'settings.updatesReady': 'संस्करण {version} तैयार है। ऐप रीस्टार्ट होने पर यह इंस्टॉल हो जाएगा।',
+  'settings.updatesCheckNow': 'अभी जाँचें',
+  'settings.updatesDownload': 'डाउनलोड करें',
+  'settings.updatesRestart': 'अपडेट के लिए रीस्टार्ट करें',
+  'settings.updatesTryAgain': 'दोबारा कोशिश करें',
+  'settings.updatesDownloadFromGitHub': 'GitHub से डाउनलोड करें',
+  'settings.autoUpdate': 'अपडेट अपने-आप जाँचें',
+  'settings.autoUpdateHint': 'ऐप शुरू होने पर और हर कुछ घंटों में GitHub पर नया संस्करण देखता है।',
+  'settings.about': 'परिचय',
+  'settings.aboutHint': 'संस्करण {version}। मुफ़्त और ओपन सोर्स।',
+  'settings.aboutOpen': 'परिचय और अस्वीकरण',
+
+  // About the app and its makers.
+  'about.title': 'MonstarX Studio का परिचय',
+  'about.pages': 'पेज',
+  'about.pageAbout': 'परिचय',
+  'about.pageDisclaimer': 'अस्वीकरण',
+  'about.version': 'संस्करण {version}',
+  'about.summary':
+    'अपने कंप्यूटर के किसी फ़ोल्डर से लोकल मॉडल चलाएँ, चाहें तो अडैप्टर के साथ, एक साफ़-सुथरी चैट विंडो और लोकल API के ज़रिए।',
+  'about.openSource':
+    'MonstarX Studio एक ओपन-सोर्स प्रोजेक्ट है। {license} लाइसेंस के तहत कोई भी इसे इस्तेमाल कर सकता है, इसका कोड पढ़ सकता है, इसे बदल सकता है और शेयर कर सकता है।',
+  'about.author': 'लेखक',
+  'about.company': 'कंपनी',
+  'about.source': 'सोर्स',
+  'about.sourceValue': 'ओपन सोर्स',
+  'about.viewOnGitHub': 'GitHub पर देखें',
+  'about.responsibility':
+    'केवल प्रयोग और शोध के लिए बनाया गया है। आप जो मॉडल चलाते हैं और उनके साथ जो करते हैं, उसकी ज़िम्मेदारी आपकी है।',
+  'about.readDisclaimer': 'अस्वीकरण पढ़ें',
+
+  // The quiet line under the screens where a model is chosen.
+  'disclaimerNote.text': 'केवल प्रयोग और शोध के लिए। आप जो मॉडल चलाते हैं, उनकी ज़िम्मेदारी आपकी है।',
+  'disclaimerNote.link': 'अस्वीकरण',
+
+  // Code blocks in rendered Markdown.
+  'markdown.copyCode': 'कोड कॉपी करें',
+
+  // What inspection finds wrong with a model folder.
+  'model.issue.notAFolder.message': 'यह फ़ोल्डर नहीं है।',
+  'model.issue.notAFolder.hint': 'वह फ़ोल्डर चुनें जिसमें मॉडल की फ़ाइलें हैं।',
+  'model.issue.isAdapter.message': 'यह फ़ोल्डर अडैप्टर है, मॉडल नहीं।',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.isAdapter.hint': 'वह मॉडल चुनें जिसके लिए यह बना है, फिर “{button}” से यह फ़ोल्डर जोड़ें।',
+  'model.issue.noConfig.message': 'इस फ़ोल्डर में पढ़ने लायक़ config.json नहीं है।',
+  'model.issue.noConfig.hint': 'मॉडल फ़ोल्डर में वेट फ़ाइलों के साथ config.json होना ज़रूरी है।',
+  'model.issue.unsupportedArchitecture.message':
+    'इंस्टॉल किया गया इंजन अभी "{architecture}" आर्किटेक्चर नहीं चला सकता।',
+  'model.issue.unsupportedArchitecture.hint': 'हो सकता है नया इंजन इसे सपोर्ट करे। सेटिंग्ज़ में अपडेट जाँचें।',
+  'model.issue.gguf.message': 'GGUF मॉडल अभी सपोर्ट नहीं किए जाते।',
+  'model.issue.gguf.hint': 'llama.cpp के ज़रिए GGUF सपोर्ट की योजना है। फ़िलहाल कोई MLX मॉडल चुनें।',
+  'model.issue.noWeights.message': 'इस फ़ोल्डर में मॉडल वेट नहीं हैं।',
+  'model.issue.noWeights.hint': 'ऐसा फ़ोल्डर चुनें जिसमें .safetensors फ़ाइलें और config.json हों।',
+  'model.issue.pytorch.message': 'यह PyTorch मॉडल है, MLX में कन्वर्ट किया हुआ नहीं।',
+  'model.issue.pytorch.hint': 'इसे mlx_lm.convert से कन्वर्ट करें, या मॉडल का MLX संस्करण डाउनलोड करें।',
+  'model.issue.unreadableWeights.message': '{file} पढ़ी नहीं जा सकी।',
+  // {reason} is the technical error, a full sentence in English.
+  'model.issue.unreadableWeights.hint': '{reason} हो सकता है डाउनलोड अधूरा हो।',
+  'model.issue.memoryTight.message':
+    'इस मॉडल को इस कंप्यूटर की अधिकांश GPU मेमोरी चाहिए ({limit} में से {size})।',
+  'model.issue.memoryTight.hint': 'इसे लोड करने से पहले अन्य ऐप बंद करें और कॉन्टेक्स्ट छोटा रखें।',
+  'model.issue.memoryTooLarge.message':
+    'यह मॉडल इस कंप्यूटर की GPU मेमोरी से बड़ा है ({limit} में से {size})।',
+  'model.issue.memoryTooLarge.hint':
+    'यह बहुत धीमा चलेगा या लोड नहीं हो पाएगा। छोटा क्वांटाइज़ेशन बेहतर रहेगा।',
+
+  // What inspection finds wrong with an adapter folder.
+  'adapter.issue.pytorch.message': 'यह PyTorch (PEFT) अडैप्टर है, MLX अडैप्टर नहीं।',
+  'adapter.issue.pytorch.hint': 'MLX मॉडलों के लिए mlx-lm से ट्रेन या कन्वर्ट किया गया अडैप्टर चाहिए।',
+  'adapter.issue.notAnAdapter.message': 'यह फ़ोल्डर MLX अडैप्टर नहीं है।',
+  // {weights} and {config} are file names.
+  'adapter.issue.notAnAdapter.hint': 'अडैप्टर फ़ोल्डर में {weights} और {config} होती हैं।',
+  'adapter.issue.unreadable': 'अडैप्टर पढ़ा नहीं जा सका।',
+  'adapter.issue.wrongModel.message': 'यह अडैप्टर {model} के लिए नहीं, किसी दूसरे मॉडल के लिए बना है।',
+  'adapter.issue.wrongModel.hint': 'यह {total} लेयर बदलता है, जिनमें से {missing} इस मॉडल में नहीं हैं।',
+  'adapter.issue.wrongSize.message': 'यह अडैप्टर {model} में फ़िट नहीं होता।',
+  'adapter.issue.wrongSize.hint':
+    'यह {total} लेयर बदलता है, जिनमें से {different} का आकार इस मॉडल में अलग है।',
+
+  // Why the engine could not be installed, or the chosen Python cannot be used.
+  'environment.error.installFailed.message': 'इंजन इंस्टॉल नहीं हो सका।',
+  'environment.error.installFailed.hint': 'अपना इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।',
+  'environment.error.customPython.message': 'आपका चुना हुआ Python एनवायरनमेंट MLX मॉडल नहीं चला सकता।',
+  'environment.error.customPython.hint': 'इसमें mlx-lm इंस्टॉल करें, या सेटिंग्ज़ में वापस बिल्ट-इन इंजन चुनें।',
+
+  // Why a model could not be loaded.
+  'engine.error.notSetUp.message': 'इंजन अभी सेटअप नहीं हुआ है।',
+  'engine.error.notSetUp.hint': 'इंजन का सेटअप पूरा करें, फिर मॉडल दोबारा लोड करें।',
+  'engine.error.noFreePort': 'इस कंप्यूटर पर कोई ख़ाली नेटवर्क पोर्ट नहीं मिला।',
+  'engine.error.portTaken.message':
+    'मॉडल लोड होते समय किसी दूसरे ऐप ने पोर्ट {port} इस्तेमाल करना शुरू कर दिया।',
+  'engine.error.portTaken.hint': 'मॉडल दोबारा लोड करें, या सेटिंग्ज़ में दूसरा पोर्ट चुनें।',
+  'engine.error.unsupportedArchitecture.message': 'इंजन "{architecture}" आर्किटेक्चर नहीं चला सकता।',
+  'engine.error.unsupportedArchitecture.hint': 'हो सकता है नया इंजन इसे सपोर्ट करे। सेटिंग्ज़ में अपडेट जाँचें।',
+  'engine.error.outOfMemory.message': 'मॉडल लोड करते समय इस कंप्यूटर की मेमोरी ख़त्म हो गई।',
+  'engine.error.outOfMemory.hint': 'अन्य ऐप बंद करके दोबारा कोशिश करें, या छोटा मॉडल इस्तेमाल करें।',
+  'engine.error.missingFiles.message': 'मॉडल फ़ोल्डर में कुछ फ़ाइलें नहीं हैं।',
+  'engine.error.missingFiles.hint': 'जाँचें कि डाउनलोड पूरा हुआ है, फिर फ़ोल्डर दोबारा चुनें।',
+  'engine.error.unreadableModel.message': 'इंजन इस मॉडल को पढ़ नहीं सका।',
+  'engine.error.unreadableModel.hint':
+    'इसे ऐसे लेआउट में या इंजन के ऐसे संस्करण के लिए कन्वर्ट किया गया है जिसे यह इंजन नहीं समझता।',
+  'engine.error.loadFailed.message': 'मॉडल लोड नहीं हो सका।',
+  'engine.error.loadFailed.hint': 'विवरण में दिखता है कि इंजन ने क्या बताया।',
+  'engine.error.notAnswering.message': 'इंजन ने मॉडल लोड कर लिया, पर जवाब देना शुरू नहीं किया।',
+  'engine.error.notAnswering.hint':
+    'मॉडल दोबारा लोड करें। अगर ऐसा बार-बार हो, तो सेटिंग्ज़ में दूसरा पोर्ट आज़माएँ।',
+
+  // Why the engine stopped while a model was loaded.
+  'engine.error.crashedOutOfMemory.message': 'इंजन की मेमोरी ख़त्म हो गई और वह रुक गया।',
+  'engine.error.crashedOutOfMemory.hint': 'छोटे कॉन्टेक्स्ट के साथ मॉडल दोबारा लोड करें, या अन्य ऐप बंद करें।',
+  'engine.error.crashed.message': 'इंजन अचानक रुक गया।',
+  'engine.error.crashed.hint': 'जारी रखने के लिए मॉडल दोबारा लोड करें।',
+
+  // Why a reply could not be written.
+  'chat.error.noModel.message': 'कोई मॉडल लोड नहीं है।',
+  'chat.error.noModel.hint': 'पहले कोई मॉडल लोड करें।',
+  'chat.error.overContextLimit':
+    'इस चैट को {needed} टोकन चाहिए, पर कॉन्टेक्स्ट की सीमा {limit} है। नई चैट शुरू करें, संदेश छोटा करें या कॉन्टेक्स्ट की सीमा बढ़ाएँ।',
+  'chat.error.noAnswer.message': 'इंजन जवाब नहीं दे सका।',
+  'chat.error.noAnswer.hint': 'विवरण में दिखता है कि उसने क्या बताया।',
+  'chat.error.notResponding.message': 'इंजन ने जवाब देना बंद कर दिया।',
+  'chat.error.notResponding.hint': 'जारी रखने के लिए मॉडल दोबारा लोड करें।',
+
+  // Why an update failed.
+  'updates.error.checkFailed.message': 'अपडेट की जाँच नहीं हो सकी।',
+  'updates.error.checkFailed.hint': 'अपना इंटरनेट कनेक्शन जाँचें और दोबारा कोशिश करें।',
+  'updates.error.installFailed.message': 'अपडेट इंस्टॉल नहीं हो सका।',
+  'updates.error.installFailed.hint': 'इसके बजाय आप नया संस्करण GitHub से डाउनलोड कर सकते हैं।',
+
+  // A request for a folder that did not come from a system file dialog.
+  'access.error.notChosen': 'वह फ़ोल्डर इस ऐप में नहीं चुना गया था।',
+
+  // The system file dialogs.
+  'dialog.choosePython.title': 'Python इंटरप्रेटर चुनें',
+  'dialog.choosePython.message': 'ऐसे एनवायरनमेंट की python फ़ाइल चुनें जिसमें mlx-lm इंस्टॉल हो।',
+  'dialog.choosePython.button': 'यह Python इस्तेमाल करें',
+  'dialog.chooseModel.title': 'मॉडल फ़ोल्डर चुनें',
+  'dialog.chooseModel.button': 'मॉडल चुनें',
+  'dialog.chooseAdapter.title': 'अडैप्टर फ़ोल्डर चुनें',
+  'dialog.chooseAdapter.button': 'अडैप्टर चुनें',
+
+  // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
+  // Quit and Close Window sit in another menu. {app} is the app's name.
+  'menu.app.about': '{app} का परिचय',
+  'menu.app.settings': 'सेटिंग्ज़…',
+  'menu.app.services': 'सेवाएँ',
+  'menu.app.hide': '{app} छिपाएँ',
+  'menu.app.hideOthers': 'अन्य छिपाएँ',
+  'menu.app.showAll': 'सभी दिखाएँ',
+  'menu.app.quit': '{app} छोड़ें',
+  'menu.file.title': 'फ़ाइल',
+  'menu.file.newChat': 'नई चैट',
+  'menu.file.openModel': 'मॉडल खोलें…',
+  'menu.file.closeWindow': 'विंडो बंद करें',
+  'menu.edit.title': 'संपादित करें',
+  'menu.edit.undo': 'पूर्ववत् करें',
+  'menu.edit.redo': 'फिर से करें',
+  'menu.edit.cut': 'कट करें',
+  'menu.edit.copy': 'कॉपी करें',
+  'menu.edit.paste': 'पेस्ट करें',
+  'menu.edit.selectAll': 'सभी चुनें',
+  'menu.view.title': 'दृश्य',
+  'menu.view.toggleSidebar': 'साइडबार दिखाएँ/छिपाएँ',
+  'menu.view.toggleModelPanel': 'मॉडल पैनल दिखाएँ/छिपाएँ',
+  'menu.view.actualSize': 'वास्तविक आकार',
+  'menu.view.zoomIn': 'ज़ूम इन करें',
+  'menu.view.zoomOut': 'ज़ूम आउट करें',
+  'menu.view.toggleFullScreen': 'फ़ुल स्क्रीन',
+  'menu.window.title': 'विंडो',
+  'menu.window.minimize': 'छोटा करें',
+  'menu.window.zoom': 'ज़ूम करें',
+  'menu.window.bringAllToFront': 'सभी को सामने लाएँ',
+  'menu.help.title': 'सहायता',
+  'menu.help.disclaimer': 'अस्वीकरण',
+  'menu.help.github': 'GitHub पर {app}',
+  'menu.help.reportProblem': 'समस्या की रिपोर्ट करें',
+
+  // How hard a model thinks before it answers.
+  'reasoning.effort.minimal': 'न्यूनतम',
+  'reasoning.effort.low': 'कम',
+  'reasoning.effort.medium': 'मध्यम',
+  'reasoning.effort.high': 'अधिक',
+  'reasoning.effort.xhigh': 'बहुत अधिक',
+  'reasoning.effort.max': 'अधिकतम',
+}

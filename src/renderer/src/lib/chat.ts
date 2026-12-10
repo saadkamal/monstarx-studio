@@ -1,5 +1,6 @@
 /** Pure helpers for chats; everything here is testable without a window. */
 
+import { t } from '@shared/i18n'
 import type {
   AssistantMessage,
   Chat,
@@ -14,7 +15,7 @@ const TITLE_LENGTH = 60
 /** A chat is named after its first message. */
 export function titleFrom(text: string): string {
   const firstLine = text.trim().split('\n')[0]?.replace(/\s+/g, ' ') ?? ''
-  if (firstLine.length <= TITLE_LENGTH) return firstLine || 'New chat'
+  if (firstLine.length <= TITLE_LENGTH) return firstLine || t('sidebar.untitledChat')
   return `${firstLine.slice(0, TITLE_LENGTH - 1).trimEnd()}…`
 }
 
@@ -94,11 +95,11 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export function groupByDay(summaries: ChatSummary[], now: Date): ChatGroup[] {
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   const boundaries: [label: string, from: number][] = [
-    ['Today', startOfToday],
-    ['Yesterday', startOfToday - DAY_MS],
-    ['Previous 7 days', startOfToday - 7 * DAY_MS],
-    ['Previous 30 days', startOfToday - 30 * DAY_MS],
-    ['Older', Number.NEGATIVE_INFINITY],
+    [t('sidebar.groupToday'), startOfToday],
+    [t('sidebar.groupYesterday'), startOfToday - DAY_MS],
+    [t('sidebar.groupPrevious7Days'), startOfToday - 7 * DAY_MS],
+    [t('sidebar.groupPrevious30Days'), startOfToday - 30 * DAY_MS],
+    [t('sidebar.groupOlder'), Number.NEGATIVE_INFINITY],
   ]
   const groups = boundaries.map(([label]) => ({ label, chats: [] as ChatSummary[] }))
   for (const summary of summaries) {

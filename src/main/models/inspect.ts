@@ -6,6 +6,7 @@
 
 import { join } from 'node:path'
 import { formatBytes } from '@shared/format'
+import { t } from '@shared/i18n'
 import type {
   Issue,
   MemoryFit,
@@ -60,8 +61,8 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
   if (!(await isDirectory(modelPath))) {
     info.issues.push({
       level: 'error',
-      message: 'This is not a folder.',
-      hint: 'Choose the folder that holds the model files.',
+      message: t('model.issue.notAFolder.message'),
+      hint: t('model.issue.notAFolder.hint'),
     })
     return info
   }
@@ -70,8 +71,8 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
   if (files.some((file) => file.name === 'adapters.safetensors')) {
     info.issues.push({
       level: 'error',
-      message: 'This folder is an adapter, not a model.',
-      hint: 'Choose the model it was made for, then add this folder with "Add adapter".',
+      message: t('model.issue.isAdapter.message'),
+      hint: t('model.issue.isAdapter.hint', { button: t('modelReview.addAdapter') }),
     })
     return info
   }
@@ -96,8 +97,8 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
     if (Object.keys(config).length === 0) {
       info.issues.push({
         level: 'error',
-        message: 'This folder has no readable config.json.',
-        hint: 'A model folder needs config.json next to its weight files.',
+        message: t('model.issue.noConfig.message'),
+        hint: t('model.issue.noConfig.hint'),
       })
     } else if (
       info.architecture &&
@@ -106,8 +107,10 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
     ) {
       info.issues.push({
         level: 'error',
-        message: `The installed engine cannot run the "${info.architecture}" architecture yet.`,
-        hint: 'A newer engine may support it. Check for an update in Settings.',
+        message: t('model.issue.unsupportedArchitecture.message', {
+          architecture: info.architecture,
+        }),
+        hint: t('model.issue.unsupportedArchitecture.hint'),
       })
     }
     info.memory = memoryFit(info.sizeBytes, host.memoryLimitBytes)
@@ -130,8 +133,8 @@ async function classifyWeights(
         issues: [
           {
             level: 'error',
-            message: 'GGUF models are not supported yet.',
-            hint: 'Support for GGUF through llama.cpp is planned. For now, choose an MLX model.',
+            message: t('model.issue.gguf.message'),
+            hint: t('model.issue.gguf.hint'),
           },
         ],
       }
@@ -142,8 +145,8 @@ async function classifyWeights(
       issues: [
         {
           level: 'error',
-          message: 'This folder has no model weights.',
-          hint: 'Choose a folder that contains .safetensors files and a config.json.',
+          message: t('model.issue.noWeights.message'),
+          hint: t('model.issue.noWeights.hint'),
         },
       ],
     }
@@ -159,8 +162,8 @@ async function classifyWeights(
         issues: [
           {
             level: 'error',
-            message: 'This is a PyTorch model, not an MLX conversion.',
-            hint: 'Convert it with mlx_lm.convert, or download an MLX version of the model.',
+            message: t('model.issue.pytorch.message'),
+            hint: t('model.issue.pytorch.hint'),
           },
         ],
       }
@@ -175,8 +178,8 @@ async function classifyWeights(
       issues: [
         {
           level: 'error',
-          message: `${first.name} could not be read.`,
-          hint: `${errorText(error)} The download may be incomplete.`,
+          message: t('model.issue.unreadableWeights.message', { file: first.name }),
+          hint: t('model.issue.unreadableWeights.hint', { reason: errorText(error) }),
         },
       ],
     }
@@ -240,17 +243,17 @@ export function memoryFit(
 
 function describeMemory(memory: ModelInfo['memory'], sizeBytes: number): Issue | null {
   if (!memory || memory.fit === 'fits') return null
-  const sizes = `${formatBytes(sizeBytes)} of ${formatBytes(memory.limitBytes)}`
+  const sizes = { size: formatBytes(sizeBytes), limit: formatBytes(memory.limitBytes) }
   return memory.fit === 'tight'
     ? {
         level: 'warning',
-        message: `This model needs most of this computer's GPU memory (${sizes}).`,
-        hint: 'Close other apps before loading it, and keep the context short.',
+        message: t('model.issue.memoryTight.message', sizes),
+        hint: t('model.issue.memoryTight.hint'),
       }
     : {
         level: 'warning',
-        message: `This model is larger than this computer's GPU memory (${sizes}).`,
-        hint: 'It will run very slowly or fail to load. A smaller quantization will work better.',
+        message: t('model.issue.memoryTooLarge.message', sizes),
+        hint: t('model.issue.memoryTooLarge.hint'),
       }
 }
 

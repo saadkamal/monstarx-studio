@@ -3,6 +3,8 @@
  * the interface (renderer). Everything here is plain data that survives IPC.
  */
 
+import type { LanguageSetting } from './i18n/locales'
+
 /** A failure in plain words: what happened, what to do next, and details for a bug report. */
 export interface AppError {
   message: string
@@ -96,6 +98,11 @@ export interface GenerationParams {
   contextLength: number
   /** Most tokens a single reply may use, thinking included. */
   replyLength: number
+  /**
+   * Most of the reply's tokens the model may spend thinking before it must
+   * answer, or null for no limit. Always less than `replyLength`.
+   */
+  thinkingLimit: number | null
   temperature: number
   topP: number
   systemPrompt: string
@@ -204,6 +211,8 @@ export type ChatSummary = Pick<Chat, 'id' | 'title' | 'updatedAt'>
 export interface ChatRequest {
   messages: { role: 'user' | 'assistant'; content: string }[]
   params: GenerationParams
+  /** Keep writing the final assistant message instead of starting a new reply. */
+  continueLast?: boolean
 }
 
 export type ChatStreamEvent = { streamId: string } & (
@@ -253,12 +262,22 @@ export interface Settings {
   sidebarOpen: boolean
   /** Look for a new version at start-up and every few hours. */
   checkForUpdates: boolean
+  /** The app's language, or `system` to follow the device. */
+  language: LanguageSetting
+  /** The version of the disclaimer the user accepted, or null before they have. */
+  acceptedDisclaimer: string | null
 }
 
 /** The settings the interface may change directly. The rest change through app-core actions. */
 export type EditableSettings = Pick<
   Settings,
-  'theme' | 'apiPort' | 'modelParams' | 'sidebarOpen' | 'checkForUpdates'
+  | 'theme'
+  | 'apiPort'
+  | 'modelParams'
+  | 'sidebarOpen'
+  | 'checkForUpdates'
+  | 'language'
+  | 'acceptedDisclaimer'
 >
 
 export interface AppInfo {
@@ -268,6 +287,8 @@ export interface AppInfo {
   homeDir: string
   /** The app can run models on this computer. */
   supported: boolean
+  /** The device's languages in order of preference, as BCP 47 tags. */
+  deviceLanguages: string[]
 }
 
 /** Commands the application menu sends to the interface. */

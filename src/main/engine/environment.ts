@@ -9,6 +9,7 @@
 
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import { t } from '@shared/i18n'
 import type { AppError, EnvironmentState, InstallStep } from '@shared/types'
 import { asNumber, asRecord, pathExists, readJsonFile, writeJsonFile } from '../files'
 import type { Host } from '../models/inspect'
@@ -134,8 +135,8 @@ export class EngineEnvironment {
       this.setState({
         phase: 'failed',
         error: describeFailure(
-          'The engine could not be installed.',
-          'Check your internet connection, then try again.',
+          t('environment.error.installFailed.message'),
+          t('environment.error.installFailed.hint'),
           error,
         ),
       })
@@ -152,8 +153,8 @@ export class EngineEnvironment {
       this.setState({
         phase: 'failed',
         error: describeFailure(
-          'The Python environment you chose cannot run MLX models.',
-          'Install mlx-lm into it, or switch back to the built-in engine in Settings.',
+          t('environment.error.customPython.message'),
+          t('environment.error.customPython.hint'),
           error,
         ),
       })

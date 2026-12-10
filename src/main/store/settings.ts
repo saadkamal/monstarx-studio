@@ -1,5 +1,6 @@
 /** Settings, kept in one JSON file in the app's data folder. */
 
+import { isLocaleCode } from '@shared/i18n/locales'
 import type { GenerationParams, ReasoningChoice, RecentModel, Settings, Theme } from '@shared/types'
 import { asNumber, asRecord, readJsonFile, writeJsonFile } from '../files'
 
@@ -11,6 +12,8 @@ export const DEFAULT_SETTINGS: Settings = {
   modelParams: {},
   sidebarOpen: true,
   checkForUpdates: true,
+  language: 'system',
+  acceptedDisclaimer: null,
 }
 
 const THEMES: readonly Theme[] = ['system', 'light', 'dark']
@@ -95,6 +98,9 @@ export function normalizeSettings(raw: unknown): Settings {
       typeof record.checkForUpdates === 'boolean'
         ? record.checkForUpdates
         : DEFAULT_SETTINGS.checkForUpdates,
+    language: isLocaleCode(record.language) ? record.language : DEFAULT_SETTINGS.language,
+    acceptedDisclaimer:
+      typeof record.acceptedDisclaimer === 'string' ? record.acceptedDisclaimer : null,
   }
 }
 
@@ -134,10 +140,13 @@ function normalizeParams(raw: unknown): GenerationParams | null {
     enabled: reasoning.enabled,
     effort: typeof reasoning.effort === 'string' ? reasoning.effort : null,
   }
+  // Settings saved before thinking limits existed have none, which means no limit.
+  const thinkingLimit = asNumber(record.thinkingLimit)
   return {
     reasoning: choice,
     contextLength,
     replyLength,
+    thinkingLimit: thinkingLimit !== null && thinkingLimit > 0 ? thinkingLimit : null,
     temperature,
     topP,
     systemPrompt: typeof record.systemPrompt === 'string' ? record.systemPrompt : '',

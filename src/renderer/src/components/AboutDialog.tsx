@@ -1,34 +1,36 @@
 /** About the app and its makers, and the disclaimer that comes with it. */
 
 import { ABOUT } from '@shared/about'
+import { getLocale, t } from '@shared/i18n'
 import type { ReactNode } from 'react'
-// The repository's DISCLAIMER.md is the one source of this text.
-import disclaimer from '../../../../DISCLAIMER.md?raw'
+import { DISCLAIMER_BODY } from '../lib/disclaimer'
 import { type AboutPage, openAbout, useStudio } from '../state/store'
 import { Markdown } from './Markdown'
 import { Button, Dialog, Segmented } from './ui'
 
-const PAGES: { value: AboutPage; label: string }[] = [
-  { value: 'about', label: 'About' },
-  { value: 'disclaimer', label: 'Disclaimer' },
-]
-
-/** The page already says "Disclaimer", so the document's own title is left out. */
-const DISCLAIMER_BODY = disclaimer
-  .replace(/^# .*\n+/, '')
-  // In the repository the link is relative; in the app it has to point at GitHub.
-  .replace('](LICENSE)', `](${ABOUT.projectUrl}/blob/main/LICENSE)`)
+/** Called during render, so the labels are in the app's current language. */
+function pageOptions(): { value: AboutPage; label: string }[] {
+  return [
+    { value: 'about', label: t('about.pageAbout') },
+    { value: 'disclaimer', label: t('about.pageDisclaimer') },
+  ]
+}
 
 export function AboutDialog() {
   const page = useStudio((state) => state.aboutPage)
   if (!page) return null
   return (
     <Dialog
-      title="About MonstarX Studio"
+      title={t('about.title')}
       onClose={closeAbout}
       header={
         <div className="w-52">
-          <Segmented label="Page" value={page} options={PAGES} onChange={openAbout} />
+          <Segmented
+            label={t('about.pages')}
+            value={page}
+            options={pageOptions()}
+            onChange={openAbout}
+          />
         </div>
       }
     >
@@ -49,41 +51,36 @@ function About() {
         <Logo size={56} />
         <div>
           <h2 className="font-semibold text-[19px] tracking-[-0.01em]">MonstarX Studio</h2>
-          <p className="text-soft tabular-nums">Version {version}</p>
+          <p className="text-soft tabular-nums">{t('about.version', { version: version ?? '' })}</p>
         </div>
       </div>
 
-      <p className="selectable mt-5 text-[14px] leading-relaxed">
-        Run a local model from a folder on your computer, with an optional adapter, behind a clean
-        chat window and a local API.
-      </p>
+      <p className="selectable mt-5 text-[14px] leading-relaxed">{t('about.summary')}</p>
       <p className="selectable mt-3 text-[14px] text-soft leading-relaxed">
-        MonstarX Studio is an open-source project. Anyone can use it, read its code, change it and
-        share it under the {ABOUT.license} license.
+        {t('about.openSource', { license: ABOUT.license })}
       </p>
 
       <dl className="mt-5 overflow-hidden rounded-xl border border-edge">
-        <Credit label="Author" value={ABOUT.author.name}>
+        <Credit label={t('about.author')} value={ABOUT.author.name}>
           {ABOUT.author.links.map((link) => (
             <ExternalLink key={link.label} href={link.url}>
               {link.label}
             </ExternalLink>
           ))}
         </Credit>
-        <Credit label="Company" value={ABOUT.company.name}>
+        <Credit label={t('about.company')} value={ABOUT.company.name}>
           <ExternalLink href={ABOUT.company.url}>{ABOUT.company.site}</ExternalLink>
         </Credit>
-        <Credit label="Source" value="Open source">
-          <ExternalLink href={ABOUT.projectUrl}>View on GitHub</ExternalLink>
+        <Credit label={t('about.source')} value={t('about.sourceValue')}>
+          <ExternalLink href={ABOUT.projectUrl}>{t('about.viewOnGitHub')}</ExternalLink>
         </Credit>
       </dl>
 
       <div className="mt-5 flex items-center gap-3 rounded-xl bg-surface px-4 py-3">
         <p className="min-w-0 flex-1 text-[13px] text-soft leading-snug">
-          Made for experiment and research only. You are responsible for the models you run and for
-          what you do with them.
+          {t('about.responsibility')}
         </p>
-        <Button onClick={() => openAbout('disclaimer')}>Read the disclaimer</Button>
+        <Button onClick={() => openAbout('disclaimer')}>{t('about.readDisclaimer')}</Button>
       </div>
     </div>
   )
@@ -91,8 +88,12 @@ function About() {
 
 function Disclaimer() {
   return (
-    <div className="px-6 py-5 [&_.markdown]:text-[13.5px] [&_.markdown]:leading-[1.6]">
-      <Markdown text={DISCLAIMER_BODY} />
+    <div className="px-6 py-5">
+      {getLocale() !== 'en' && <p className="mb-4 text-soft">{t('welcome.englishOnly')}</p>}
+      {/* The legal text is in English whatever the app's language. */}
+      <div lang="en" dir="ltr" className="[&_.markdown]:text-[13.5px] [&_.markdown]:leading-[1.6]">
+        <Markdown text={DISCLAIMER_BODY} />
+      </div>
     </div>
   )
 }
@@ -124,13 +125,13 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 export function DisclaimerNote() {
   return (
     <p className="mx-auto mt-10 max-w-sm text-center text-[12px] text-faint leading-relaxed">
-      For experiment and research only. You are responsible for the models you run.{' '}
+      {t('disclaimerNote.text')}{' '}
       <button
         type="button"
         className="underline decoration-edge underline-offset-2 transition-colors hover:text-soft"
         onClick={() => openAbout('disclaimer')}
       >
-        Disclaimer
+        {t('disclaimerNote.link')}
       </button>
     </p>
   )

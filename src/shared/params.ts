@@ -39,6 +39,25 @@ export function replyLengthOptions(contextLength: number): number[] {
   return options.length > 0 ? options : [max]
 }
 
+const SMALLEST_THINKING_LIMIT = 256
+
+/**
+ * Thinking limits to offer: powers of two below the reply length, so a limit
+ * always leaves room for the answer.
+ */
+export function thinkingLimitOptions(replyLength: number): number[] {
+  const options: number[] = []
+  for (let size = SMALLEST_THINKING_LIMIT; size < replyLength; size *= 2) options.push(size)
+  return options
+}
+
+/** A thinking limit that fits the reply length: the same one, the largest that fits, or none. */
+export function fitThinkingLimit(limit: number | null, replyLength: number): number | null {
+  if (limit === null) return null
+  if (limit < replyLength && limit >= SMALLEST_THINKING_LIMIT) return Math.round(limit)
+  return thinkingLimitOptions(replyLength).findLast((option) => option <= limit) ?? null
+}
+
 /** What a model starts with: its own sampling settings and thinking on. */
 export function defaultParams(model: ModelInfo): GenerationParams {
   const contextLength = Math.min(DEFAULT_CONTEXT_LENGTH, model.contextWindow ?? Infinity)
@@ -46,6 +65,7 @@ export function defaultParams(model: ModelInfo): GenerationParams {
     reasoning: defaultReasoning(model.capabilities.reasoning),
     contextLength,
     replyLength: Math.min(DEFAULT_REPLY_LENGTH, Math.floor(contextLength / 2)),
+    thinkingLimit: null,
     temperature: model.sampling.temperature ?? 0.7,
     topP: model.sampling.topP ?? 0.95,
     systemPrompt: '',
@@ -64,10 +84,12 @@ export function reconcileParams(
     Math.min(MIN_CONTEXT_LENGTH, defaults.contextLength),
     model.contextWindow ?? Number.MAX_SAFE_INTEGER,
   )
+  const replyLength = clamp(Math.round(merged.replyLength), MIN_REPLY_LENGTH, contextLength)
   return {
     reasoning: reconcileReasoning(model.capabilities.reasoning, merged.reasoning),
     contextLength,
-    replyLength: clamp(Math.round(merged.replyLength), MIN_REPLY_LENGTH, contextLength),
+    replyLength,
+    thinkingLimit: fitThinkingLimit(merged.thinkingLimit, replyLength),
     temperature: clamp(merged.temperature, 0, 2),
     topP: clamp(merged.topP, 0, 1),
     systemPrompt: merged.systemPrompt,

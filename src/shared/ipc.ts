@@ -26,6 +26,7 @@ import type {
 /** Requests from the interface, answered by the app core. */
 export interface IpcCalls {
   'app:info': () => AppInfo
+  'app:quit': () => void
 
   'environment:get': () => EnvironmentState
   'environment:install': () => void
@@ -87,7 +88,7 @@ type Call<C extends IpcCall> = (...args: IpcArgs<C>) => Promise<IpcResult<C>>
 
 /** What the interface sees as `window.studio`. */
 export interface StudioApi {
-  app: { info: Call<'app:info'> }
+  app: { info: Call<'app:info'>; quit: Call<'app:quit'> }
   environment: {
     get: Call<'environment:get'>
     install: Call<'environment:install'>

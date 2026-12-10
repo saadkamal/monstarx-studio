@@ -6,7 +6,8 @@
  * they disagree, so the two are always sent as a consistent pair.
  */
 
-import type { ReasoningChoice, ReasoningSupport } from './types'
+import { t } from './i18n'
+import type { GenerationParams, ReasoningChoice, ReasoningSupport } from './types'
 
 /** Weakest to strongest. Levels a template names but this list lacks keep their order. */
 const EFFORT_ORDER = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max']
@@ -14,17 +15,24 @@ const EFFORT_ORDER = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max']
 /** Values that mean "no thinking" and so are not effort levels. */
 const OFF_VALUES = new Set(['off', 'none'])
 
-const EFFORT_LABELS: Record<string, string> = {
-  minimal: 'Minimal',
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  xhigh: 'Extra high',
-  max: 'Maximum',
-}
-
+/** The name of an effort level. A level only its template knows has no translation. */
 export function effortLabel(effort: string): string {
-  return EFFORT_LABELS[effort] ?? effort.charAt(0).toUpperCase() + effort.slice(1)
+  switch (effort) {
+    case 'minimal':
+      return t('reasoning.effort.minimal')
+    case 'low':
+      return t('reasoning.effort.low')
+    case 'medium':
+      return t('reasoning.effort.medium')
+    case 'high':
+      return t('reasoning.effort.high')
+    case 'xhigh':
+      return t('reasoning.effort.xhigh')
+    case 'max':
+      return t('reasoning.effort.max')
+    default:
+      return effort.charAt(0).toUpperCase() + effort.slice(1)
+  }
 }
 
 /** Drops "off" values and duplicates, and sorts the rest weakest first. */
@@ -78,4 +86,16 @@ export function templateArguments(
   if (support.canDisable) args.enable_thinking = enabled
   if (support.efforts.length > 0) args.reasoning_effort = enabled ? effort : null
   return args
+}
+
+/**
+ * The thinking budget the engine should enforce, in tokens: the limit while
+ * thinking is on, otherwise 0, which means none.
+ */
+export function thinkingBudget(
+  support: ReasoningSupport | null,
+  params: Pick<GenerationParams, 'reasoning' | 'thinkingLimit'>,
+): number {
+  if (!support || params.thinkingLimit === null) return 0
+  return reconcileReasoning(support, params.reasoning).enabled ? params.thinkingLimit : 0
 }

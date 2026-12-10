@@ -8,6 +8,8 @@
  */
 
 import { join } from 'node:path'
+import { formatCount } from '@shared/format'
+import { t } from '@shared/i18n'
 import type { AdapterInfo, Issue } from '@shared/types'
 import { asNumber, asRecord, isDirectory, listFiles, readJsonFile } from '../files'
 import { displayName } from './name'
@@ -47,13 +49,16 @@ export async function inspectAdapter(
       files.some((file) => file.name === PEFT_WEIGHTS)
         ? {
             level: 'error',
-            message: 'This is a PyTorch (PEFT) adapter, not an MLX adapter.',
-            hint: 'MLX models need an adapter trained or converted with mlx-lm.',
+            message: t('adapter.issue.pytorch.message'),
+            hint: t('adapter.issue.pytorch.hint'),
           }
         : {
             level: 'error',
-            message: 'This folder is not an MLX adapter.',
-            hint: `An adapter folder contains ${ADAPTER_WEIGHTS} and ${ADAPTER_CONFIG}.`,
+            message: t('adapter.issue.notAnAdapter.message'),
+            hint: t('adapter.issue.notAnAdapter.hint', {
+              weights: ADAPTER_WEIGHTS,
+              config: ADAPTER_CONFIG,
+            }),
           },
     )
     return info
@@ -73,7 +78,7 @@ export async function inspectAdapter(
   } catch (error) {
     info.issues.push({
       level: 'error',
-      message: 'The adapter could not be read.',
+      message: t('adapter.issue.unreadable'),
       hint: error instanceof Error ? error.message : String(error),
     })
   }
@@ -126,8 +131,11 @@ function describeMismatch(result: AdapterComparison, modelName: string): Issue[]
     return [
       {
         level: 'error',
-        message: `This adapter was made for a different model than ${modelName}.`,
-        hint: `${result.missingCount} of the ${result.targetCount} layers it changes do not exist in this model.`,
+        message: t('adapter.issue.wrongModel.message', { model: modelName }),
+        hint: t('adapter.issue.wrongModel.hint', {
+          missing: formatCount(result.missingCount),
+          total: formatCount(result.targetCount),
+        }),
       },
     ]
   }
@@ -135,8 +143,11 @@ function describeMismatch(result: AdapterComparison, modelName: string): Issue[]
     return [
       {
         level: 'error',
-        message: `This adapter does not fit ${modelName}.`,
-        hint: `${result.wrongSizeCount} of the ${result.targetCount} layers it changes are a different size in this model.`,
+        message: t('adapter.issue.wrongSize.message', { model: modelName }),
+        hint: t('adapter.issue.wrongSize.hint', {
+          different: formatCount(result.wrongSizeCount),
+          total: formatCount(result.targetCount),
+        }),
       },
     ]
   }

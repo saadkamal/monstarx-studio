@@ -37,15 +37,15 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 
 ## Where things live
 
-| Folder             | What is in it                                                      |
-| ------------------ | ------------------------------------------------------------------ |
-| `src/shared`       | Types and pure functions used on both sides, and the IPC contract. |
-| `src/main`         | The app core: models, engine, chat, storage.                       |
-| `src/preload`      | The bridge that exposes `window.studio` to the interface.          |
-| `src/renderer`     | The interface: React components and one state store.               |
-| `resources/engine` | Python scripts that run inside the engine's environment.           |
-| `e2e`              | End-to-end tests that drive the built app.                         |
-| `build`            | The app icon, used when packaging.                                 |
+| Folder             | What is in it                                                                   |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `src/shared`       | Types and pure functions used on both sides, the IPC contract and translations. |
+| `src/main`         | The app core: models, engine, chat, storage.                                    |
+| `src/preload`      | The bridge that exposes `window.studio` to the interface.                       |
+| `src/renderer`     | The interface: React components and one state store.                            |
+| `resources/engine` | Python scripts that run inside the engine's environment.                        |
+| `e2e`              | End-to-end tests that drive the built app.                                      |
+| `build`            | The app icon, used when packaging.                                              |
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together.
 
@@ -64,6 +64,18 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 - **Every error says what happened and what to do next**, with the technical details one click away.
 - **Monochrome.** Colour is for status only. Tokens are in `src/renderer/src/styles.css`; use them instead of literal colours, and check both light and dark.
 - **Keyboard and screen readers.** Every control has a name and a visible focus state.
+
+## Translations
+
+Every piece of text the app shows lives in a catalogue under `src/shared/i18n/messages`. English, in the `en` folder, is the source; each other language is one file with the same keys.
+
+- **To fix a translation,** edit the entry in that language's file. Keep each `{placeholder}` exactly as it is; it can move within the sentence.
+- **To add text to the app,** add a key to the English catalogue and use it with `t('your.key')`. The compiler then lists every language file that lacks the key. Never build a sentence by joining translated pieces, because word order differs between languages: write one message with placeholders.
+- **To add a language,** add it to `src/shared/i18n/locales.ts`, create its file, and register it in `messages/index.ts`.
+
+`npm test` checks that every language has every entry with the same placeholders. `e2e/languages.mjs` runs the app through every language and saves screenshots to look over.
+
+Text that reaches the screen from the app core is translated there, in the language that is active when the message is made. Engine output and the `details` of an error stay as the engine wrote them.
 
 ## Reporting bugs
 

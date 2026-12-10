@@ -25,6 +25,7 @@ export function generationParams(overrides: Partial<GenerationParams> = {}): Gen
     reasoning: { enabled: false, effort: null },
     contextLength: 8192,
     replyLength: 1024,
+    thinkingLimit: null,
     temperature: 0.7,
     topP: 0.95,
     systemPrompt: '',

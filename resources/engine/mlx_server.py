@@ -16,6 +16,11 @@ On top of stock mlx_lm.server it:
   * enforces a context limit: --context-length, or "context_length" in a
     request body. It drops the oldest turns that don't fit and caps the reply
     so that prompt plus reply stay within the limit.
+  * enforces a thinking limit: --thinking-budget, or "thinking_budget" in a
+    request body. Once the model has thought that many tokens, it is made to
+    close its thinking and answer.
+  * continues the final assistant message when a request sets
+    "continue_last_message", so a reply cut off at its length limit can go on.
   * warms the model up as part of loading, so the first reply is not slow.
   * prints one-line JSON events for the app on stdout, prefixed "@@mxs ":
     starting, loading, loaded, load_failed, request (token counts and speed).
@@ -50,6 +55,7 @@ def _own_args():
     p = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     p.add_argument("--model-id", default=None)
     p.add_argument("--context-length", type=int, default=0)
+    p.add_argument("--thinking-budget", type=int, default=0)
     p.add_argument("--watch-parent", action="store_true")
     own, rest = p.parse_known_args(sys.argv[1:])
     sys.argv = [sys.argv[0], *rest]
@@ -186,11 +192,48 @@ def _chat_request_with_limit(self):
     limit = self.body.get("context_length")
     if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0:
         request.context_length = limit
+    # "continue_last_message": keep writing the final assistant message instead
+    # of starting a new turn, so a reply cut off at the length limit can go on.
+    if self.body.get("continue_last_message") is True:
+        request.continue_last_message = True
+    # "thinking_budget": the most tokens the model may think before it answers;
+    # 0 means no limit. Without it, the --thinking-budget default applies.
+    budget = self.body.get("thinking_budget")
+    if isinstance(budget, int) and not isinstance(budget, bool) and budget >= 0:
+        request.thinking_budget = budget
     return request
 
 
+def _tokenize_continuation(self, tokenizer, request, args):
+    """Tokenize a request that continues its own final assistant message.
+
+    The chat template renders that message and leaves it open, rather than
+    closing it and adding a new turn, so the model carries straight on from
+    where it stopped. `add_generation_prompt` and `continue_final_message` are
+    mutually exclusive, which is why this does not go through the stock path.
+    """
+    chat_template_args = self.model_provider.cli_args.chat_template_args
+    if getattr(args, "chat_template_kwargs", None):
+        chat_template_args = {**chat_template_args, **args.chat_template_kwargs}
+    prompt = tokenizer.apply_chat_template(
+        request.messages,
+        add_generation_prompt=False,
+        continue_final_message=True,
+        tokenize=True,
+        **chat_template_args,
+    )
+    return prompt, [prompt], ["assistant"], "normal", None
+
+
 def _tokenize_within_limit(self, tokenizer, request, args):
-    out = _orig_tokenize(self, tokenizer, request, args)
+    continuing = bool(getattr(request, "continue_last_message", False))
+
+    def tokenize():
+        if continuing:
+            return _tokenize_continuation(self, tokenizer, request, args)
+        return _orig_tokenize(self, tokenizer, request, args)
+
+    out = tokenize()
     limit = getattr(request, "context_length", None) or OWN.context_length
     if limit <= 0:
         return out
@@ -210,7 +253,7 @@ def _tokenize_within_limit(self, tokenizer, request, args):
                 del msgs[i]
                 dropped += 1
             request.messages = msgs
-            out = _orig_tokenize(self, tokenizer, request, args)
+            out = tokenize()
     n = len(out[0])
     if n >= limit:
         raise ValueError(
@@ -221,6 +264,110 @@ def _tokenize_within_limit(self, tokenizer, request, args):
     if dropped:
         logging.info(f"Context limit {limit:,}: left out {dropped} earlier message(s) to fit")
     return out
+
+
+# --- thinking limit ---------------------------------------------------------
+
+# Written for the model when its thinking budget runs out, just before the
+# end-of-thinking marker. Qwen documents this kind of hand-over for its own
+# thinking budgets: a model cut off mid-thought without one often goes on
+# thinking inside its answer. The wording matters. A note about "limited time"
+# read like a programming contest to Qwen4, which then answered a maths
+# question with code; this plain one kept it on the question even when cut
+# after 128 tokens.
+_THINKING_LIMIT_NOTE = "\n\nI've reached my thinking limit, so I'll stop here and answer the question now.\n"
+
+# A model whose chat template does not open a thinking block starts its reply
+# with the marker if it thinks at all. Watching longer than this would cost
+# every reply a sync per token for nothing.
+_THINK_START_WINDOW = 16
+
+
+def _only(token, logits):
+    """Logits that leave `token` as the only possible choice."""
+    allowed = mx.arange(logits.shape[-1]) == token
+    return mx.where(allowed, logits, -mx.inf)
+
+
+class _ThinkingLimit:
+    """A logits processor that ends the model's thinking at a token budget.
+
+    Generation calls it once per new token with the tokens so far, the first
+    time before any token has been generated. While the model thinks it counts
+    tokens; when the budget is nearly spent it forces a short hand-over note
+    and the end-of-thinking marker, so that the whole thinking block, note
+    included, stays within the budget. The model then answers as usual.
+    """
+
+    def __init__(self, budget: int, tokenizer, starts_thinking: bool):
+        self._start = tuple(tokenizer.think_start_tokens or ())
+        self._end = tuple(tokenizer.think_end_tokens)
+        note = tokenizer.encode(_THINKING_LIMIT_NOTE, add_special_tokens=False)
+        self._forced = (*note, *self._end)
+        self._force_from = max(budget - len(self._forced), 0)
+        self._thinking = starts_thinking
+        self._spent = 0
+        self._recent: list[int] = []
+        self._calls = 0
+        self._next_forced: int | None = None
+        self._done = False
+
+    def __call__(self, tokens, logits):
+        call = self._calls
+        self._calls += 1
+        if self._done:
+            return logits
+        if call > 0:
+            # The last token in `tokens` is the one generated after the previous call.
+            self._observe(int(tokens[-1].item()))
+            if self._done:
+                return logits
+        if not self._thinking:
+            if call >= _THINK_START_WINDOW:
+                self._done = True
+            return logits
+        if self._next_forced is None and self._spent >= self._force_from:
+            self._next_forced = 0
+        if self._next_forced is not None and self._next_forced < len(self._forced):
+            token = self._forced[self._next_forced]
+            self._next_forced += 1
+            return _only(token, logits)
+        return logits
+
+    def _observe(self, token: int) -> None:
+        self._recent = [*self._recent, token][-max(len(self._start), len(self._end), 1) :]
+        if self._thinking:
+            if tuple(self._recent[-len(self._end) :]) == self._end:
+                # A reply thinks once; after that, stay out of the way.
+                self._thinking = False
+                self._done = True
+            else:
+                self._spent += 1
+        elif self._start and tuple(self._recent[-len(self._start) :]) == self._start:
+            self._thinking = True
+
+
+def _thinking_budget(request) -> int:
+    budget = getattr(request, "thinking_budget", None)
+    return OWN.thinking_budget if budget is None else budget
+
+
+def _tokenize_for_request(self, tokenizer, request, args):
+    out = _tokenize_within_limit(self, tokenizer, request, args)
+    budget = _thinking_budget(request)
+    if request.request_type == "chat" and budget > 0 and tokenizer.has_thinking:
+        # The prompt ends inside an open thinking block when the template opens it.
+        args.thinking_limit = _ThinkingLimit(budget, tokenizer, starts_thinking=out[3] == "reasoning")
+    return out
+
+
+_orig_make_logits_processors = S._make_logits_processors
+
+
+def _logits_processors_with_limit(args):
+    processors = _orig_make_logits_processors(args)
+    limit = getattr(args, "thinking_limit", None)
+    return [*processors, limit] if limit is not None else processors
 
 
 # --- speed ------------------------------------------------------------------
@@ -311,12 +458,40 @@ def _server_args():
     return known
 
 
+# --- prompt cache: always leave a token to decode from -----------------------
+
+import mlx_lm.models.cache as _cache_mod
+
+_orig_fetch_nearest = _cache_mod.LRUPromptCache.fetch_nearest_cache
+
+
+def _fetch_leaving_one_token(self, model, tokens):
+    """Never report the whole prompt as cached.
+
+    An exact cache hit returns no remaining tokens, which leaves the generator
+    with nothing to decode from and crashes it with "empty prompt". This
+    happens when a reply is continued: its tokens match what was just
+    generated. Keep the last token so there is always something to process.
+    """
+    cache, rest = _orig_fetch_nearest(self, model, tokens)
+    if tokens and not rest:
+        if _cache_mod.can_trim_prompt_cache(cache):
+            _cache_mod.trim_prompt_cache(cache, 1)
+            return cache, list(tokens[-1:])
+        # A cache that cannot be trimmed, such as Qwen4's linear attention, has
+        # to be rebuilt, so reprocess the whole prompt from an empty cache.
+        return None, list(tokens)
+    return cache, rest
+
+
 S.ModelProvider.load = _load_always_default
 S.ModelProvider._load = _load_with_events
 S.APIHandler.handle_models_request = _models
 S.APIHandler.handle_chat_completions = _chat_request_with_limit
-S.ResponseGenerator._tokenize = _tokenize_within_limit
+S.ResponseGenerator._tokenize = _tokenize_for_request
+S._make_logits_processors = _logits_processors_with_limit
 S.ResponseGenerator.generate = _generate_with_stats
+_cache_mod.LRUPromptCache.fetch_nearest_cache = _fetch_leaving_one_token
 
 if __name__ == "__main__":
     server = _server_args()

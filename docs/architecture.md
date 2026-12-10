@@ -69,6 +69,9 @@ The engine is `resources/engine/mlx_server.py`, a thin wrapper around `mlx_lm.se
 
 - serves exactly one model, with its adapter, whatever model name a request sends;
 - enforces a context limit by dropping the oldest turns that no longer fit;
+- enforces a thinking limit: once the model has thought for its budget, a logits processor writes a short hand-over note and the end-of-thinking marker, and the model answers;
+- continues the final assistant message instead of starting a new turn, which is how **Continue** carries on a reply that stopped at its length limit;
+- never reports a prompt as entirely cached, so there is always a token to decode from (continuing a reply produces exactly that case);
 - warms the model up during loading, so the first reply is not slow;
 - prints one-line JSON events (`@@mxs {...}`) on stdout, which `events.ts` parses;
 - exits when its standard input closes, so it cannot outlive the app.
@@ -87,6 +90,16 @@ When a load fails, `diagnose.ts` turns the engine's output into plain words wher
 Stopping a reply aborts the HTTP request. The engine stops generating when the connection closes.
 
 Other apps use the same engine through its OpenAI-compatible API. They get the defaults the model was loaded with.
+
+## Languages
+
+`src/shared/i18n` holds the text of the app in 26 languages. `t('key', values)` returns the text in the active language; the key and its `{placeholders}` are checked by the compiler against the English catalogue. The app shows one language at a time, so the active one is module state that both processes set at start-up and whenever the setting changes. The interface is keyed by language and re-mounts on a change, which is why no component subscribes to it.
+
+Arabic sets the page direction to right to left. Spacing uses logical properties, so the layout mirrors by itself. Values dropped into right-to-left text, such as model names and numbers with units, are wrapped in Unicode isolates so they keep their own order. Each paragraph of a message is laid out in the direction of its own text, whatever the app's language.
+
+## The first-launch step
+
+`FirstLaunch.tsx` is shown until the user accepts the disclaimer. Settings record the version accepted (`ABOUT.disclaimerVersion`); changing that version brings the step back for everyone.
 
 ## Updates
 

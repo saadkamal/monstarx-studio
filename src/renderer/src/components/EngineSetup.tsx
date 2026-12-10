@@ -1,5 +1,6 @@
 /** First launch: installing the engine that runs models. */
 
+import { t } from '@shared/i18n'
 import type { EnvironmentState, InstallStep } from '@shared/types'
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
@@ -7,12 +8,18 @@ import { useStudio } from '../state/store'
 import { DisclaimerNote } from './AboutDialog'
 import { Button, ErrorNote, Spinner } from './ui'
 
-const STEPS: { id: InstallStep; label: string }[] = [
-  { id: 'tools', label: 'Download the installer' },
-  { id: 'python', label: 'Install Python' },
-  { id: 'engine', label: 'Install the MLX engine' },
-  { id: 'verify', label: 'Check that it works' },
-]
+/**
+ * The steps in the order they run. Called during render, so the labels are in
+ * the app's current language.
+ */
+function installSteps(): { id: InstallStep; label: string }[] {
+  return [
+    { id: 'tools', label: t('engineSetup.stepTools') },
+    { id: 'python', label: t('engineSetup.stepPython') },
+    { id: 'engine', label: t('engineSetup.stepEngine') },
+    { id: 'verify', label: t('engineSetup.stepVerify') },
+  ]
+}
 
 export function EngineSetup() {
   const environment = useStudio((state) => state.environment)
@@ -33,26 +40,23 @@ function Welcome({ environment }: { environment: EnvironmentState }) {
   const failed = environment.phase === 'failed'
   return (
     <div className="text-center">
-      <h1 className="font-semibold text-[26px] tracking-[-0.02em]">Set up the engine</h1>
-      <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">
-        MonstarX Studio runs models with MLX. Setup downloads Python and the engine into the app's
-        own folder. Nothing else on this computer changes.
-      </p>
-      {failed && <ErrorNote error={environment.error} className="mt-6 text-left" />}
+      <h1 className="font-semibold text-[26px] tracking-[-0.02em]">{t('engineSetup.title')}</h1>
+      <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">{t('engineSetup.intro')}</p>
+      {failed && <ErrorNote error={environment.error} className="mt-6 text-start" />}
       <div className="mt-6 flex flex-col items-center gap-3">
         <Button
           variant="primary"
           size="lg"
           onClick={() => void window.studio.environment.install()}
         >
-          {failed ? 'Try again' : 'Set up engine'}
+          {failed ? t('engineSetup.tryAgain') : t('engineSetup.start')}
         </Button>
         <button
           type="button"
           className="text-soft underline decoration-edge underline-offset-4 transition-colors hover:text-ink"
           onClick={() => void window.studio.environment.choosePython()}
         >
-          Use my own Python environment
+          {t('engineSetup.useOwnPython')}
         </button>
       </div>
       <DisclaimerNote />
@@ -61,17 +65,16 @@ function Welcome({ environment }: { environment: EnvironmentState }) {
 }
 
 function Installing({ environment }: { environment: EnvironmentState & { phase: 'installing' } }) {
-  const current = STEPS.findIndex((step) => step.id === environment.step)
+  const steps = installSteps()
+  const current = steps.findIndex((step) => step.id === environment.step)
   return (
     <div>
       <h1 className="text-center font-semibold text-[26px] tracking-[-0.02em]">
-        Setting up the engine
+        {t('engineSetup.installingTitle')}
       </h1>
-      <p className="mt-2 text-center text-[14px] text-soft">
-        This takes a few minutes and happens once.
-      </p>
+      <p className="mt-2 text-center text-[14px] text-soft">{t('engineSetup.installingIntro')}</p>
       <ol className="mt-7 flex flex-col gap-1 rounded-2xl border border-edge bg-raised p-2">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <li key={step.id} className="flex min-h-9 items-center gap-3 px-2.5 text-[14px]">
             <span className="flex size-4 items-center justify-center">
               {index < current ? (
@@ -84,7 +87,7 @@ function Installing({ environment }: { environment: EnvironmentState & { phase: 
             </span>
             <span className={clsx('shrink-0', index > current && 'text-faint')}>{step.label}</span>
             {index === current && environment.detail && (
-              <span className="min-w-0 flex-1 truncate text-right font-mono text-[11.5px] text-faint">
+              <span className="min-w-0 flex-1 truncate text-end font-mono text-[11.5px] text-faint">
                 {environment.detail}
               </span>
             )}

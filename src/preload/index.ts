@@ -31,7 +31,7 @@ function listen<E extends IpcEvent>(channel: E) {
 }
 
 const api: StudioApi = {
-  app: { info: call('app:info') },
+  app: { info: call('app:info'), quit: call('app:quit') },
   environment: {
     get: call('environment:get'),
     install: call('environment:install'),

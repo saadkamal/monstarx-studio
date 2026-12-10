@@ -53,6 +53,7 @@ await writeFile(
     customPython: python,
     apiPort: 18_471,
     theme: colorScheme,
+    language: 'en',
     // Temperature 0 makes a small test model answer the same way on every run.
     modelParams: {
       [model]: {
@@ -105,6 +106,18 @@ try {
     app.evaluate(({ dialog }, chosen) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] })
     }, path)
+
+  console.log('0. A new user has to accept the disclaimer before anything else')
+  const welcome = page.getByRole('dialog', { name: 'Before you start' })
+  await welcome.getByText('experiment and research only').waitFor({ timeout: 120_000 })
+  await shot(page, 'first-launch')
+  await page.keyboard.press('Escape')
+  await welcome.waitFor() // it cannot be dismissed
+  await welcome.getByRole('button', { name: 'Read the full disclaimer' }).click()
+  await welcome.getByRole('heading', { name: 'No liability' }).waitFor()
+  await welcome.getByRole('button', { name: 'Back to the summary' }).click()
+  await welcome.getByRole('button', { name: 'I understand' }).click()
+  await welcome.waitFor({ state: 'hidden' })
 
   console.log('1. The engine is found and the app asks for a model')
   await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 120_000 })
@@ -185,15 +198,77 @@ try {
   await page.getByText('Stopped').waitFor({ timeout: 30_000 })
   await shot(page, 'stopped-reply')
 
-  console.log('8. The chat is saved and listed')
-  await page.getByRole('button', { name: /^In one short sentence/ }).waitFor()
+  console.log('8. A reply that hits the length limit can be continued')
+  await page.getByRole('button', { name: 'Show model settings' }).click()
+  await page.getByLabel('Reply length').selectOption('256')
+  await page.getByRole('button', { name: 'Hide model settings' }).click()
+  // Counting far past a 256-token budget forces the reply to stop at the limit.
+  await composer.fill('Count from 1 to 400, one number per line. Only the numbers.')
+  await composer.press('Enter')
+  const continueButton = page.getByRole('button', { name: 'Continue' })
+  await expectVisible(continueButton, 120_000)
+  const beforeContinue = (await page.locator('article .markdown').last().textContent()) ?? ''
+  await continueButton.click()
+  // The same message keeps growing; a brand-new turn would add another article.
+  await page.waitForFunction(
+    (before) => {
+      const replies = document.querySelectorAll('article .markdown')
+      const last = replies[replies.length - 1]?.textContent ?? ''
+      return last.length > before.length
+    },
+    beforeContinue,
+    { timeout: 120_000 },
+  )
+  // The reply shows its speed line again only once the continuation has finished.
+  await expectVisible(page.locator('article').last().getByText('tokens/s'), 120_000)
+  await shot(page, 'continued-reply')
+  const continued = (await page.locator('article .markdown').last().textContent()) ?? ''
+  assert.ok(
+    continued.startsWith(beforeContinue.slice(0, 40)),
+    'continuation keeps the earlier text',
+  )
+
+  console.log('9. Thinking can be limited, and the model still answers')
+  await page.getByRole('button', { name: 'Show model settings' }).click()
+  await page.getByRole('radio', { name: 'On' }).click()
+  await page.getByLabel('Reply length').selectOption('1024')
+  await page.getByLabel('Thinking limit').selectOption('256')
+  await page.getByText(/Thinking stops after 256 tokens/).waitFor()
+  await page.getByRole('button', { name: 'Hide model settings' }).click()
+  // Without a limit, the test model thinks about this in circles until the reply runs out.
+  const repliesBefore = await page.locator('article').count()
+  await composer.fill(
+    'A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?',
+  )
+  await composer.press('Enter')
+  // Earlier replies show speed lines too, so wait for this reply's own.
+  await page.waitForFunction(
+    (count) => document.querySelectorAll('article').length > count,
+    repliesBefore,
+  )
+  const limitedReply = page.locator('article').last()
+  await expectVisible(limitedReply.getByText('tokens/s'), 180_000)
+  await limitedReply.getByRole('button', { name: /^Thought for/ }).click()
+  const limitedThought = (await limitedReply.locator('.markdown.reasoning').textContent()) ?? ''
+  assert.match(limitedThought, /reached my thinking limit/, 'thinking should end at the limit')
+  const limitedAnswer =
+    (await limitedReply.locator('.markdown:not(.reasoning)').textContent()) ?? ''
+  assert.ok(limitedAnswer.trim().length > 0, 'the model should answer after its thinking is cut')
+  await limitedReply.locator('.markdown:not(.reasoning)').scrollIntoViewIfNeeded()
+  await shot(page, 'thinking-limit')
+
+  console.log('10. The chat is saved and listed')
+  await page
+    .getByRole('button', { name: /^In one short sentence/ })
+    .first()
+    .waitFor()
   await page.getByRole('button', { name: 'New chat' }).click()
   await page.getByRole('heading', { name: 'Ready when you are' }).waitFor()
   await shot(page, 'new-chat')
   await page.getByRole('button', { name: /^In one short sentence/ }).click()
   await page.getByText('Stopped').waitFor()
 
-  console.log('9. Settings open')
+  console.log('11. Settings open')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('dialog').waitFor()
   await shot(page, 'settings')
@@ -212,7 +287,7 @@ try {
   await page.keyboard.press('Escape')
   await about.waitFor({ state: 'hidden' })
 
-  console.log('10. Unloading ends the engine process')
+  console.log('12. Unloading ends the engine process')
   assert.equal(enginesFor(model).length, 1, 'one engine should be running')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByRole('button', { name: 'Unload' }).click()

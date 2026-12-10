@@ -1,5 +1,6 @@
 /** The list of chats, with New chat on top and Models and Settings at the bottom. */
 
+import { t } from '@shared/i18n'
 import type { ChatSummary } from '@shared/types'
 import clsx from 'clsx'
 import { Box, PanelLeft, Settings, SquarePen, Trash2 } from 'lucide-react'
@@ -29,7 +30,7 @@ export function Sidebar() {
 
   return (
     <aside
-      aria-label="Chats"
+      aria-label={t('sidebar.label')}
       aria-hidden={!open}
       inert={!open}
       style={{ width: open ? SIDEBAR_WIDTH : 0 }}
@@ -39,8 +40,8 @@ export function Sidebar() {
         {/* The window buttons sit in this strip on a Mac. */}
         <div className="drag flex h-12 shrink-0 items-center justify-end px-2.5">
           {isMac && (
-            <IconButton label="Hide sidebar" onClick={toggleSidebar}>
-              <PanelLeft size={16} />
+            <IconButton label={t('sidebar.hide')} onClick={toggleSidebar}>
+              <PanelLeft size={16} className="rtl:-scale-x-100" />
             </IconButton>
           )}
         </div>
@@ -51,14 +52,12 @@ export function Sidebar() {
             onClick={newChat}
             hint={isMac ? '⌘N' : 'Ctrl N'}
           >
-            New chat
+            {t('sidebar.newChat')}
           </NavButton>
         </div>
 
         <nav className="mt-3 min-h-0 flex-1 overflow-y-auto px-2.5 pb-2">
-          {groups.length === 0 && (
-            <p className="px-2.5 pt-1 text-faint">Your chats will appear here.</p>
-          )}
+          {groups.length === 0 && <p className="px-2.5 pt-1 text-faint">{t('sidebar.empty')}</p>}
           {groups.map((group) => (
             <section key={group.label} className="mb-4">
               <h2 className="mb-1 px-2.5 font-medium text-[11.5px] text-faint">{group.label}</h2>
@@ -78,10 +77,10 @@ export function Sidebar() {
 
         <div className="flex flex-col gap-0.5 px-2.5 pb-2.5">
           <NavButton icon={<Box size={15} />} onClick={() => setModelViewOpen(true)}>
-            Models
+            {t('sidebar.models')}
           </NavButton>
           <NavButton icon={<Settings size={15} />} onClick={() => setSettingsOpen(true)}>
-            Settings
+            {t('sidebar.settings')}
           </NavButton>
         </div>
       </div>
@@ -95,13 +94,17 @@ function UpdateNotice() {
   if (updates.phase !== 'ready' && updates.phase !== 'available') return null
   const ready = updates.phase === 'ready'
   return (
-    <div className="mx-2.5 mb-2 flex animate-fade-in items-center gap-2 rounded-xl border border-edge bg-raised py-2 pr-2 pl-3">
+    <div className="mx-2.5 mb-2 flex animate-fade-in items-center gap-2 rounded-xl border border-edge bg-raised py-2 pe-2 ps-3">
       <p className="min-w-0 flex-1 leading-snug">
-        <span className="block font-medium">{ready ? 'Update ready' : 'Update available'}</span>
-        <span className="block truncate text-soft">Version {updates.version}</span>
+        <span className="block font-medium">
+          {ready ? t('sidebar.updateReady') : t('sidebar.updateAvailable')}
+        </span>
+        <span className="block truncate text-soft">
+          {t('sidebar.updateVersion', { version: updates.version })}
+        </span>
       </p>
       <Button variant="primary" onClick={installUpdate}>
-        {ready ? 'Restart' : 'Download'}
+        {ready ? t('sidebar.updateRestart') : t('sidebar.updateDownload')}
       </Button>
     </div>
   )
@@ -119,7 +122,7 @@ function NavButton({ icon, hint, onClick, children }: NavButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="group flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-ink transition-colors duration-150 hover:bg-hover"
+      className="group flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-ink transition-colors duration-150 hover:bg-hover"
     >
       <span className="text-soft group-hover:text-ink">{icon}</span>
       <span className="flex-1">{children}</span>
@@ -160,23 +163,25 @@ function ChatRow({
         type="button"
         aria-current={active ? 'page' : undefined}
         onClick={() => void openChat(chat.id)}
-        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-lg pr-1 pl-2.5 text-left"
+        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-lg pe-1 ps-2.5 text-start"
       >
-        <span className="truncate">{chat.title || 'New chat'}</span>
+        <span dir="auto" className="truncate">
+          {chat.title || t('sidebar.untitledChat')}
+        </span>
         {streaming && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-ink" />}
       </button>
       {confirming ? (
         <button
           type="button"
           onClick={() => void deleteChat(chat.id)}
-          className="mr-1 h-6 shrink-0 rounded-md px-1.5 font-medium text-[12px] text-danger hover:bg-danger/10"
+          className="me-1 h-6 shrink-0 rounded-md px-1.5 font-medium text-[12px] text-danger hover:bg-danger/10"
         >
-          Delete
+          {t('sidebar.confirmDelete')}
         </button>
       ) : (
         <IconButton
-          label="Delete chat"
-          className="mr-0.5 size-6! opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+          label={t('sidebar.deleteChat')}
+          className="me-0.5 size-6! opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
           onClick={() => setConfirming(true)}
         >
           <Trash2 size={13} />

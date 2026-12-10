@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { formatBytes, formatCount, formatSeconds, formatTokensShort } from './format'
-import { contextLengthOptions, defaultParams, reconcileParams, replyLengthOptions } from './params'
+import {
+  contextLengthOptions,
+  defaultParams,
+  fitThinkingLimit,
+  reconcileParams,
+  replyLengthOptions,
+  thinkingLimitOptions,
+} from './params'
 import {
   defaultReasoning,
   effortLabel,
   normalizeEfforts,
   reconcileReasoning,
   templateArguments,
+  thinkingBudget,
 } from './reasoning'
 import { modelInfo } from './testing'
 import type { ReasoningSupport } from './types'
@@ -16,8 +24,8 @@ describe('formatBytes', () => {
     expect(formatBytes(32_135_506_387)).toBe('32.1 GB')
     expect(formatBytes(335_380_496)).toBe('335 MB')
     expect(formatBytes(1500)).toBe('1.5 KB')
-    expect(formatBytes(999)).toBe('999 bytes')
-    expect(formatBytes(0)).toBe('0 bytes')
+    expect(formatBytes(999)).toBe('999 B')
+    expect(formatBytes(0)).toBe('0 B')
   })
 })
 
@@ -105,6 +113,21 @@ describe('reasoning', () => {
     expect(effortLabel('xhigh')).toBe('Extra high')
     expect(effortLabel('custom')).toBe('Custom')
   })
+
+  it('enforces a thinking limit only while thinking is on', () => {
+    const on = { enabled: true, effort: 'high' }
+    expect(thinkingBudget(QWEN4, { reasoning: on, thinkingLimit: 2048 })).toBe(2048)
+    expect(thinkingBudget(QWEN4, { reasoning: on, thinkingLimit: null })).toBe(0)
+    expect(
+      thinkingBudget(QWEN4, { reasoning: { ...on, enabled: false }, thinkingLimit: 2048 }),
+    ).toBe(0)
+    // A model that cannot think has nothing to limit.
+    expect(thinkingBudget(null, { reasoning: on, thinkingLimit: 2048 })).toBe(0)
+    // One that always thinks is limited even if the saved choice says off.
+    expect(
+      thinkingBudget(EFFORT_ONLY, { reasoning: { ...on, enabled: false }, thinkingLimit: 512 }),
+    ).toBe(512)
+  })
 })
 
 describe('generation settings', () => {
@@ -117,10 +140,30 @@ describe('generation settings', () => {
       reasoning: { enabled: true, effort: 'high' },
       contextLength: 16_384,
       replyLength: 8192,
+      thinkingLimit: null,
       temperature: 0.6,
       topP: 0.9,
       systemPrompt: '',
     })
+  })
+
+  it('offer thinking limits that leave room for the answer', () => {
+    expect(thinkingLimitOptions(8192)).toEqual([256, 512, 1024, 2048, 4096])
+    expect(thinkingLimitOptions(256)).toEqual([])
+  })
+
+  it('keep a thinking limit below the reply length', () => {
+    expect(fitThinkingLimit(null, 8192)).toBeNull()
+    expect(fitThinkingLimit(2048, 8192)).toBe(2048)
+    // A limit the reply no longer has room for drops to the largest that fits.
+    expect(fitThinkingLimit(4096, 2048)).toBe(1024)
+    expect(fitThinkingLimit(8192, 8192)).toBe(4096)
+    expect(fitThinkingLimit(4096, 256)).toBeNull()
+    expect(fitThinkingLimit(100, 8192)).toBeNull()
+    const model = modelInfo()
+    expect(reconcileParams(model, { replyLength: 1024, thinkingLimit: 4096 }).thinkingLimit).toBe(
+      512,
+    )
   })
 
   it('never exceed what the model was built for', () => {

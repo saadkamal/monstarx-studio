@@ -7,6 +7,7 @@
  * ID. A build without one still finds new versions and points to the download.
  */
 
+import { t } from '@shared/i18n'
 import type { AppError, UpdateState } from '@shared/types'
 
 /** What an update source reports back. */
@@ -99,13 +100,13 @@ export class UpdateManager {
     }
     const failure: AppError = downloading
       ? {
-          message: 'The update could not be installed.',
-          hint: 'You can download the new version from GitHub instead.',
+          message: t('updates.error.installFailed.message'),
+          hint: t('updates.error.installFailed.hint'),
           details: error.stack ?? error.message,
         }
       : {
-          message: 'Could not check for updates.',
-          hint: 'Check your internet connection and try again.',
+          message: t('updates.error.checkFailed.message'),
+          hint: t('updates.error.checkFailed.hint'),
           details: error.stack ?? error.message,
         }
     this.setState({ phase: 'failed', error: failure })

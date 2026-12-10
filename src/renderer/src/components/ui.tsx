@@ -1,5 +1,6 @@
 /** Small building blocks shared across the interface. */
 
+import { t } from '@shared/i18n'
 import type { AppError } from '@shared/types'
 import clsx from 'clsx'
 import { Check, ChevronDown, Copy, TriangleAlert, X } from 'lucide-react'
@@ -68,10 +69,10 @@ export function IconButton({ label, className, children, ...props }: IconButtonP
 }
 
 /** Copies text and confirms with a check mark for a moment. */
-export function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = t('common.copy') }: { text: string; label?: string }) {
   const [copied, copy] = useCopy()
   return (
-    <IconButton label={copied ? 'Copied' : label} onClick={() => copy(text)}>
+    <IconButton label={copied ? t('common.copied') : label} onClick={() => copy(text)}>
       {copied ? <Check size={14} /> : <Copy size={14} />}
     </IconButton>
   )
@@ -156,7 +157,7 @@ export function ErrorNote({ error, className }: { error: AppError; className?: s
             className="mt-1.5 text-soft underline decoration-edge underline-offset-2 hover:text-ink"
             onClick={() => copy(error.details ?? '')}
           >
-            {copied ? 'Copied' : 'Copy details'}
+            {copied ? t('common.copied') : t('common.copyDetails')}
           </button>
         )}
       </div>
@@ -180,7 +181,7 @@ export function Segmented<T extends string>({
   onChange,
 }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-lg bg-hover p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-lg bg-hover p-0.5">
       {options.map((option) => (
         // biome-ignore lint/a11y/useSemanticElements: a segmented control is a radio group drawn as buttons
         <button
@@ -225,7 +226,7 @@ export function Switch({ label, checked, onChange }: SwitchProps) {
       <span
         className={clsx(
           'size-[18px] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-150',
-          checked && 'translate-x-4',
+          checked && 'translate-x-4 rtl:-translate-x-4',
         )}
       />
     </button>
@@ -262,14 +263,14 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <div className={clsx('relative', className)}>
       <select
-        className="h-8 w-full appearance-none rounded-lg border border-edge bg-raised pr-7 pl-2.5 text-[13px] text-ink transition-colors hover:bg-hover"
+        className="h-8 w-full appearance-none rounded-lg border border-edge bg-raised pe-7 ps-2.5 text-[13px] text-ink transition-colors hover:bg-hover"
         {...props}
       >
         {children}
       </select>
       <ChevronDown
         size={13}
-        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-soft"
+        className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 text-soft"
       />
     </div>
   )
@@ -316,8 +317,8 @@ export function Popover({ trigger, children, placement = 'above-start' }: Popove
           className={clsx(
             'absolute z-30 min-w-44 animate-pop-in rounded-xl bg-raised p-1 shadow-menu',
             placement === 'above-start'
-              ? 'bottom-full left-0 mb-2 origin-bottom-left'
-              : 'top-full right-0 mt-2 origin-top-right',
+              ? 'bottom-full start-0 mb-2 origin-bottom-left'
+              : 'top-full end-0 mt-2 origin-top-right',
           )}
         >
           {children(() => setOpen(false))}
@@ -340,7 +341,7 @@ export function MenuItem({ selected = false, onSelect, children }: MenuItemProps
       role="menuitemradio"
       aria-checked={selected}
       onClick={onSelect}
-      className="flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] text-ink hover:bg-hover"
+      className="flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-start text-[13px] text-ink hover:bg-hover"
     >
       <span className="flex-1 truncate">{children}</span>
       {selected && <Check size={14} className="text-soft" />}
@@ -354,19 +355,22 @@ interface DialogProps {
   title: string
   /** Shown in the title bar, between the title and the close button. */
   header?: ReactNode
-  onClose: () => void
+  /** Shown under the content, always in view. */
+  footer?: ReactNode
+  /** Leave out for a dialog that has to be answered: it then has no way to dismiss it. */
+  onClose?: () => void
   children: ReactNode
 }
 
 /** A modal panel over the window. Escape, the close button or a click outside closes it. */
-export function Dialog({ title, header, onClose, children }: DialogProps) {
+export function Dialog({ title, header, footer, onClose, children }: DialogProps) {
   const titleId = useId()
   const closeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     closeButton.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onClose?.()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -376,7 +380,7 @@ export function Dialog({ title, header, onClose, children }: DialogProps) {
     <div
       className="fixed inset-0 z-40 flex animate-fade-in items-center justify-center bg-black/25 p-6 backdrop-blur-[2px]"
       onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) onClose?.()
       }}
     >
       <div
@@ -385,16 +389,23 @@ export function Dialog({ title, header, onClose, children }: DialogProps) {
         aria-labelledby={titleId}
         className="flex max-h-full w-full max-w-[540px] animate-pop-in flex-col overflow-hidden rounded-2xl bg-raised shadow-menu"
       >
-        <header className="flex h-13 shrink-0 items-center gap-3 border-edge border-b pr-3 pl-5">
+        <header className="flex h-13 shrink-0 items-center gap-3 border-edge border-b pe-3 ps-5">
           <h1 id={titleId} className="min-w-0 flex-1 truncate font-semibold text-[15px]">
             {title}
           </h1>
           {header}
-          <IconButton ref={closeButton} label="Close" onClick={onClose}>
-            <X size={16} />
-          </IconButton>
+          {onClose && (
+            <IconButton ref={closeButton} label={t('common.close')} onClick={onClose}>
+              <X size={16} />
+            </IconButton>
+          )}
         </header>
         <div className="overflow-y-auto">{children}</div>
+        {footer && (
+          <footer className="flex shrink-0 items-center gap-2 border-edge border-t px-5 py-3.5">
+            {footer}
+          </footer>
+        )}
       </div>
     </div>
   )

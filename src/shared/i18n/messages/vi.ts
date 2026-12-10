@@ -1,0 +1,464 @@
+import type { Messages } from '..'
+
+/** Vietnamese. */
+export const vi: Messages = {
+  // The step every new user sees once, before anything else.
+  'welcome.title': 'Trước khi bắt đầu',
+  'welcome.intro':
+    'MonstarX Studio chạy các mô hình AI trên chính máy tính của bạn. Vui lòng đọc phần này trước.',
+  'welcome.pointResearch': 'Phần mềm này chỉ được tạo ra cho mục đích thử nghiệm và nghiên cứu.',
+  'welcome.pointResponsibility':
+    'Phần mềm không chứa mô hình nào. Bạn tự chọn mô hình để nạp, và bạn chịu trách nhiệm về các mô hình mình chạy cũng như về những gì mình làm với kết quả đầu ra của chúng.',
+  'welcome.pointAbliterated':
+    'Một số mô hình, thường được gọi là abliterated hoặc uncensored (không kiểm duyệt), đã bị loại bỏ các hành vi an toàn. Nếu chạy một mô hình như vậy, bạn hoàn toàn tự chịu rủi ro.',
+  'welcome.pointLiability':
+    'Phần mềm được cung cấp nguyên trạng, không kèm theo bất kỳ bảo đảm nào. Chúng tôi không chịu bất kỳ trách nhiệm pháp lý nào về cách phần mềm được sử dụng.',
+  'welcome.acceptance': 'Khi tiếp tục, bạn chấp nhận toàn văn tuyên bố miễn trừ trách nhiệm.',
+  'welcome.readDisclaimer': 'Đọc toàn văn tuyên bố miễn trừ trách nhiệm',
+  'welcome.backToSummary': 'Quay lại bản tóm tắt',
+  'welcome.englishOnly': 'Toàn văn tuyên bố miễn trừ trách nhiệm được viết bằng tiếng Anh.',
+  'welcome.accept': 'Tôi đã hiểu',
+  'welcome.quit': 'Thoát',
+
+  // The language list.
+  'language.label': 'Ngôn ngữ',
+  'language.choose': 'Chọn ngôn ngữ',
+  'language.search': 'Tìm ngôn ngữ',
+  'language.system': 'Theo thiết bị này',
+  'language.systemDetail': 'Hiện tại: {language}',
+  'language.noMatch': 'Không có ngôn ngữ nào khớp với “{query}”.',
+
+  // Small controls used everywhere.
+  'common.close': 'Đóng',
+  'common.cancel': 'Hủy',
+  'common.copy': 'Sao chép',
+  'common.copied': 'Đã sao chép',
+  'common.copyDetails': 'Sao chép chi tiết',
+
+  // Shown in place of everything else on a computer that cannot run models.
+  'unsupported.title': 'Chưa hỗ trợ máy tính này',
+  'unsupported.body':
+    'MonstarX Studio chạy mô hình bằng MLX, vốn cần máy Mac dùng chip Apple silicon. Hỗ trợ cho Windows, thông qua llama.cpp, đang được phát triển.',
+
+  // The sidebar: the list of chats, and the way to models and settings.
+  'sidebar.label': 'Đoạn chat',
+  'sidebar.show': 'Hiển thị thanh bên',
+  'sidebar.hide': 'Ẩn thanh bên',
+  'sidebar.newChat': 'Đoạn chat mới',
+  'sidebar.empty': 'Các đoạn chat của bạn sẽ xuất hiện ở đây.',
+  'sidebar.groupToday': 'Hôm nay',
+  'sidebar.groupYesterday': 'Hôm qua',
+  'sidebar.groupPrevious7Days': '7 ngày qua',
+  'sidebar.groupPrevious30Days': '30 ngày qua',
+  'sidebar.groupOlder': 'Cũ hơn',
+  'sidebar.untitledChat': 'Đoạn chat mới',
+  'sidebar.deleteChat': 'Xóa đoạn chat',
+  'sidebar.confirmDelete': 'Xóa',
+  'sidebar.models': 'Mô hình',
+  'sidebar.settings': 'Cài đặt',
+  'sidebar.updateAvailable': 'Có bản cập nhật',
+  'sidebar.updateReady': 'Bản cập nhật đã sẵn sàng',
+  'sidebar.updateVersion': 'Phiên bản {version}',
+  'sidebar.updateDownload': 'Tải về',
+  'sidebar.updateRestart': 'Khởi động lại',
+
+  // The title bar: the model's status at a glance.
+  'topBar.showModelSettings': 'Hiển thị cài đặt mô hình',
+  'topBar.hideModelSettings': 'Ẩn cài đặt mô hình',
+  'topBar.modelReady': '{model} · Sẵn sàng · {size}',
+  'topBar.modelLoading': 'Đang nạp {model}',
+  'topBar.modelFailed': 'Không nạp được {model}',
+  'topBar.noModel': 'Chưa nạp mô hình nào',
+
+  // The open chat, around its messages.
+  'conversation.emptyTitle': 'Sẵn sàng khi bạn cần',
+  'conversation.emptyBody': '{model} đã được nạp và chạy hoàn toàn trên máy tính này.',
+  'conversation.emptyBodyWithAdapter':
+    '{model} cùng với {adapter} đã được nạp và chạy hoàn toàn trên máy tính này.',
+  'conversation.scrollToLatest': 'Cuộn đến tin nhắn mới nhất',
+  'conversation.loadingModel': 'Đang nạp {model}…',
+  'conversation.showLoading': 'Xem',
+  'conversation.noModel': 'Hãy nạp một mô hình để tiếp tục đoạn chat này.',
+  'conversation.chooseModel': 'Chọn mô hình',
+
+  // One message: the user's own, or a reply with its thinking and its numbers.
+  'message.edit': 'Sửa và gửi lại',
+  'message.editField': 'Sửa tin nhắn',
+  'message.sendEdit': 'Gửi',
+  'message.retry': 'Thử lại',
+  'message.waiting': 'Đang chờ mô hình',
+  'message.reading': 'Đang đọc cuộc trò chuyện, {processed}/{total} token',
+  'message.thinking': 'Đang suy nghĩ',
+  'message.thinkingFor': 'Đang suy nghĩ ({duration})',
+  'message.thoughts': 'Suy nghĩ',
+  'message.thoughtFor': 'Đã suy nghĩ trong {duration}',
+  'message.stopped': 'Đã dừng',
+  'message.lengthLimit': 'Đã đạt giới hạn độ dài câu trả lời',
+  'message.continue': 'Tiếp tục',
+  // {setting} is the name of the reply-length control in the model panel.
+  'message.lengthLimitHint': 'Tăng “{setting}” trong bảng mô hình để có câu trả lời dài hơn.',
+  'message.speed': '{rate} token/giây',
+  'message.timeToFirstToken': 'token đầu tiên sau {duration}',
+  'message.replyTokens': '{count} token',
+  'message.promptTokens': 'Lời nhắc: {prompt} token, trong đó {cached} được dùng lại từ lượt trước',
+
+  // The composer: where messages are written.
+  'composer.label': 'Tin nhắn',
+  'composer.placeholder': 'Hỏi bất cứ điều gì',
+  'composer.send': 'Gửi',
+  'composer.stop': 'Dừng (Esc)',
+  'composer.busyElsewhere': 'Một đoạn chat khác vẫn đang nhận câu trả lời',
+  'composer.modelHint': '{model}. Bấm để xem cài đặt mô hình.',
+  'composer.modelHintWithAdapter': '{model} với adapter {adapter}. Bấm để xem cài đặt mô hình.',
+  'composer.thinking': 'Suy nghĩ',
+  'composer.thinkingOff': 'Suy nghĩ đang tắt',
+  'composer.thinkingEffort': 'Suy nghĩ · {effort}',
+  'composer.thinkingHint': 'Để mô hình suy nghĩ trước khi trả lời',
+  'composer.thinkingChoiceOff': 'Tắt',
+  'composer.contextHint':
+    'Đang dùng {used} trên {limit} token. Khi đoạn chat vượt quá ngữ cảnh, các tin nhắn cũ nhất sẽ bị lược bỏ.',
+
+  // Choosing a model: picking a folder.
+  'chooser.title': 'Chọn mô hình',
+  'chooser.intro':
+    'Chọn thư mục của một mô hình MLX trên máy tính này. Bạn có thể thêm adapter trước khi nạp.',
+  'chooser.chooseFolder': 'Chọn thư mục mô hình',
+  'chooser.loadedNow': 'Hiện đã nạp',
+  'chooser.inMemory': '{size} trong bộ nhớ',
+  'chooser.unload': 'Gỡ khỏi bộ nhớ',
+  'chooser.recent': 'Gần đây',
+
+  // Choosing a model: reviewing what the folder holds, before it loads.
+  'modelReview.back': 'Tất cả mô hình',
+  'modelReview.showInFolder': 'Hiển thị trong thư mục',
+  'modelReview.format': 'Định dạng',
+  'modelReview.architecture': 'Kiến trúc',
+  'modelReview.size': 'Dung lượng',
+  'modelReview.fits': 'Vừa với bộ nhớ',
+  'modelReview.tightFit': 'Sát giới hạn bộ nhớ',
+  'modelReview.tooLarge': 'Vượt quá bộ nhớ',
+  'modelReview.context': 'Ngữ cảnh',
+  'modelReview.contextValue': 'Tối đa {count} token',
+  'modelReview.supports': 'Hỗ trợ',
+  'modelReview.supportsThinking': 'Suy nghĩ',
+  'modelReview.supportsImages': 'Hình ảnh',
+  'modelReview.supportsTools': 'Công cụ',
+  'modelReview.adapter': 'Adapter',
+  'modelReview.noAdapter': 'Không có',
+  'modelReview.addAdapter': 'Thêm adapter',
+  'modelReview.removeAdapter': 'Gỡ bỏ',
+  // {kind} is the adapter's type as its files name it, such as LoRA.
+  'modelReview.adapterKindRank': '{kind} hạng {rank}',
+  'modelReview.adapterRank': 'Adapter hạng {rank}',
+  'modelReview.adapterLayers': '{count} lớp',
+  'modelReview.load': 'Nạp mô hình',
+  'modelReview.tryAgain': 'Thử lại',
+
+  // Choosing a model: while it loads.
+  'modelLoading.progress': 'Đang nạp {size} vào bộ nhớ',
+
+  // A model's format in a few words, shown after its name: "MLX · 4-bit".
+  'modelFormat.unknown': 'Không rõ',
+  'modelFormat.fullPrecision': 'độ chính xác đầy đủ',
+  'modelFormat.bits': '{bits}-bit',
+  // {others} is a list of bit widths, such as "6-bit and 8-bit".
+  'modelFormat.mixedBits': '{bits}-bit, một số lớp {others}',
+
+  // The panel beside the chat.
+  'modelPanel.label': 'Cài đặt mô hình',
+  'modelPanel.empty': 'Cài đặt sẽ xuất hiện ở đây sau khi nạp mô hình.',
+  'modelPanel.chooseModel': 'Chọn mô hình',
+  'modelPanel.adapterOn': 'Adapter đang bật',
+  // The last of the facts under the model's name: "MLX · 4-bit · 17.4 GB · loaded in 6.4 s".
+  'modelPanel.loadedIn': 'nạp trong {time}',
+  'modelPanel.changeModel': 'Đổi mô hình',
+  'modelPanel.unload': 'Gỡ khỏi bộ nhớ',
+  'modelPanel.thinking': 'Suy nghĩ',
+  'modelPanel.thinkingHint':
+    'Cho phép mô hình suy luận trước khi trả lời. Chậm hơn, nhưng thường tốt hơn.',
+  'modelPanel.thinkingOn': 'Bật',
+  'modelPanel.thinkingOff': 'Tắt',
+  'modelPanel.context': 'Ngữ cảnh',
+  'modelPanel.contextHint':
+    'Lượng nội dung đoạn chat mà mô hình thấy được cùng lúc. Càng lớn càng tốn bộ nhớ.',
+  'modelPanel.contextHintMemory':
+    'Lượng nội dung đoạn chat mà mô hình thấy được cùng lúc. Mỗi mức cho biết lượng bộ nhớ mà một đoạn chat dài chừng đó sử dụng.',
+  'modelPanel.contextHintOver':
+    'Một đoạn chat dài chừng này cần khoảng {needed}, trong khi máy tính này chỉ còn khoảng {spare} sau khi nạp mô hình. Các đoạn chat dài sẽ chậm lại hoặc dừng hẳn.',
+  'modelPanel.tokens': '{count} token',
+  'modelPanel.overMemory': '{size} (vượt bộ nhớ)',
+  'modelPanel.replyLength': 'Độ dài câu trả lời',
+  'modelPanel.replyLengthHint': 'Độ dài tối đa của một câu trả lời, tính cả phần suy nghĩ.',
+  'modelPanel.thinkingLimit': 'Giới hạn suy nghĩ',
+  'modelPanel.thinkingLimitNone': 'Không giới hạn',
+  'modelPanel.thinkingLimitHint':
+    'Phần suy nghĩ dừng sau {limit} token, chừa lại ít nhất {answer} token trong độ dài câu trả lời cho phần trả lời.',
+  'modelPanel.thinkingLimitHintNone':
+    'Phần suy nghĩ có thể dùng hết độ dài câu trả lời. Đặt giới hạn để chừa chỗ cho phần trả lời.',
+  'modelPanel.systemPrompt': 'Lời nhắc hệ thống',
+  'modelPanel.systemPromptHint': 'Chỉ dẫn mà mô hình tuân theo trong mọi đoạn chat.',
+  'modelPanel.systemPromptPlaceholder': 'Không có',
+  'modelPanel.more': 'Tùy chọn khác',
+  'modelPanel.temperature': 'Nhiệt độ',
+  'modelPanel.temperatureHint': 'Càng cao càng đa dạng. Càng thấp càng dễ đoán.',
+  'modelPanel.topP': 'Top-p',
+  'modelPanel.topPHint': 'Giới hạn việc chọn từ trong những từ có khả năng cao nhất. Đặt 1 để tắt.',
+  'modelPanel.reset': 'Đặt lại về mặc định của mô hình',
+  'modelPanel.localApi': 'API cục bộ',
+  'modelPanel.localApiIntro':
+    'Các ứng dụng dùng API OpenAI có thể sử dụng mô hình này chừng nào mô hình còn được nạp.',
+  'modelPanel.apiAddress': 'Địa chỉ',
+  'modelPanel.copyApiAddress': 'Sao chép địa chỉ',
+  'modelPanel.apiModel': 'Mô hình',
+  'modelPanel.copyApiModel': 'Sao chép tên mô hình',
+  'modelPanel.fallbackPort':
+    'Cổng {preferred} đang được sử dụng, nên lần này mô hình dùng cổng {port}.',
+  'modelPanel.engineLog': 'Nhật ký engine',
+  'modelPanel.engineLogLoading': 'Đang tải…',
+  'modelPanel.engineLogEmpty': 'Chưa có gì.',
+  'modelPanel.engineLogRefresh': 'Làm mới',
+  'modelPanel.engineLogCopy': 'Sao chép nhật ký',
+
+  // Installing the engine that runs models.
+  'engineSetup.title': 'Thiết lập engine',
+  'engineSetup.intro':
+    'MonstarX Studio chạy mô hình bằng MLX. Quá trình thiết lập sẽ tải Python và engine về thư mục riêng của ứng dụng. Không có gì khác trên máy tính này bị thay đổi.',
+  'engineSetup.start': 'Thiết lập engine',
+  'engineSetup.tryAgain': 'Thử lại',
+  'engineSetup.useOwnPython': 'Dùng môi trường Python của tôi',
+  'engineSetup.installingTitle': 'Đang thiết lập engine',
+  'engineSetup.installingIntro': 'Việc này mất vài phút và chỉ diễn ra một lần.',
+  'engineSetup.stepTools': 'Tải về trình cài đặt',
+  'engineSetup.stepPython': 'Cài đặt Python',
+  'engineSetup.stepEngine': 'Cài đặt engine MLX',
+  'engineSetup.stepVerify': 'Kiểm tra hoạt động',
+
+  // Settings.
+  'settings.title': 'Cài đặt',
+  'settings.appearance': 'Giao diện',
+  'settings.themeSystem': 'Hệ thống',
+  'settings.themeLight': 'Sáng',
+  'settings.themeDark': 'Tối',
+  'settings.apiPort': 'Cổng API cục bộ',
+  'settings.apiPortHint':
+    'Các ứng dụng khác truy cập mô hình đã nạp tại {url}. Thay đổi sẽ có hiệu lực vào lần nạp mô hình tiếp theo.',
+  'settings.engine': 'Engine',
+  'settings.engineManaged': 'Do ứng dụng cài đặt và quản lý.',
+  'settings.engineCustom': 'Môi trường của bạn: {path}',
+  'settings.engineInstalling': 'Đang cài đặt…',
+  'settings.engineMissing': 'Chưa được cài đặt.',
+  'settings.engineSetUp': 'Thiết lập engine',
+  'settings.engineReinstall': 'Cài đặt lại',
+  'settings.engineUseBuiltIn': 'Dùng engine tích hợp sẵn',
+  'settings.engineUseOwnPython': 'Dùng Python của tôi',
+  'settings.engineChooseAnotherPython': 'Chọn Python khác',
+  'settings.updates': 'Cập nhật',
+  'settings.updatesDisabled': 'Tắt khi ứng dụng chạy từ mã nguồn.',
+  'settings.updatesLatest': 'Bạn đang dùng phiên bản mới nhất.',
+  'settings.updatesNotChecked': 'Chưa kiểm tra.',
+  'settings.updatesChecking': 'Đang kiểm tra…',
+  'settings.updatesAvailable': 'Đã có phiên bản {version} để tải về.',
+  'settings.updatesDownloading': 'Đang tải về phiên bản {version}, {percent}%',
+  'settings.updatesReady':
+    'Phiên bản {version} đã sẵn sàng và sẽ được cài đặt khi ứng dụng khởi động lại.',
+  'settings.updatesCheckNow': 'Kiểm tra ngay',
+  'settings.updatesDownload': 'Tải về',
+  'settings.updatesRestart': 'Khởi động lại để cập nhật',
+  'settings.updatesTryAgain': 'Thử lại',
+  'settings.updatesDownloadFromGitHub': 'Tải về từ GitHub',
+  'settings.autoUpdate': 'Tự động kiểm tra bản cập nhật',
+  'settings.autoUpdateHint':
+    'Tìm phiên bản mới trên GitHub khi ứng dụng khởi động và sau mỗi vài giờ.',
+  'settings.about': 'Giới thiệu',
+  'settings.aboutHint': 'Phiên bản {version}. Miễn phí và mã nguồn mở.',
+  'settings.aboutOpen': 'Giới thiệu và miễn trừ trách nhiệm',
+
+  // About the app and its makers.
+  'about.title': 'Giới thiệu về MonstarX Studio',
+  'about.pages': 'Trang',
+  'about.pageAbout': 'Giới thiệu',
+  'about.pageDisclaimer': 'Miễn trừ trách nhiệm',
+  'about.version': 'Phiên bản {version}',
+  'about.summary':
+    'Chạy mô hình cục bộ từ một thư mục trên máy tính của bạn, kèm adapter nếu muốn, qua một cửa sổ chat gọn gàng và một API cục bộ.',
+  'about.openSource':
+    'MonstarX Studio là một dự án mã nguồn mở. Bất kỳ ai cũng có thể sử dụng, đọc mã nguồn, sửa đổi và chia sẻ theo giấy phép {license}.',
+  'about.author': 'Tác giả',
+  'about.company': 'Công ty',
+  'about.source': 'Mã nguồn',
+  'about.sourceValue': 'Mã nguồn mở',
+  'about.viewOnGitHub': 'Xem trên GitHub',
+  'about.responsibility':
+    'Chỉ được tạo ra cho mục đích thử nghiệm và nghiên cứu. Bạn chịu trách nhiệm về các mô hình mình chạy và về những gì mình làm với chúng.',
+  'about.readDisclaimer': 'Đọc tuyên bố miễn trừ trách nhiệm',
+
+  // The quiet line under the screens where a model is chosen.
+  'disclaimerNote.text':
+    'Chỉ dành cho thử nghiệm và nghiên cứu. Bạn chịu trách nhiệm về các mô hình mình chạy.',
+  'disclaimerNote.link': 'Miễn trừ trách nhiệm',
+
+  // Code blocks in rendered Markdown.
+  'markdown.copyCode': 'Sao chép mã',
+
+  // What inspection finds wrong with a model folder.
+  'model.issue.notAFolder.message': 'Đây không phải là thư mục.',
+  'model.issue.notAFolder.hint': 'Hãy chọn thư mục chứa các tệp của mô hình.',
+  'model.issue.isAdapter.message': 'Thư mục này là adapter, không phải mô hình.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.isAdapter.hint':
+    'Hãy chọn mô hình mà adapter này được tạo ra để dùng cùng, rồi thêm thư mục này bằng nút “{button}”.',
+  'model.issue.noConfig.message': 'Thư mục này không có tệp config.json đọc được.',
+  'model.issue.noConfig.hint': 'Thư mục mô hình cần có config.json nằm cạnh các tệp trọng số.',
+  'model.issue.unsupportedArchitecture.message':
+    'Engine đã cài đặt chưa chạy được kiến trúc “{architecture}”.',
+  'model.issue.unsupportedArchitecture.hint':
+    'Engine mới hơn có thể hỗ trợ kiến trúc này. Hãy kiểm tra bản cập nhật trong Cài đặt.',
+  'model.issue.gguf.message': 'Chưa hỗ trợ mô hình GGUF.',
+  'model.issue.gguf.hint':
+    'Dự kiến sẽ hỗ trợ GGUF thông qua llama.cpp. Hiện tại, hãy chọn một mô hình MLX.',
+  'model.issue.noWeights.message': 'Thư mục này không có trọng số mô hình.',
+  'model.issue.noWeights.hint':
+    'Hãy chọn thư mục chứa các tệp .safetensors và một tệp config.json.',
+  'model.issue.pytorch.message': 'Đây là mô hình PyTorch, không phải bản đã chuyển đổi sang MLX.',
+  'model.issue.pytorch.hint':
+    'Hãy chuyển đổi bằng mlx_lm.convert hoặc tải về phiên bản MLX của mô hình.',
+  'model.issue.unreadableWeights.message': 'Không đọc được {file}.',
+  // {reason} is the technical error, a full sentence in English.
+  'model.issue.unreadableWeights.hint': '{reason} Có thể quá trình tải về chưa hoàn tất.',
+  'model.issue.memoryTight.message':
+    'Mô hình này cần phần lớn bộ nhớ GPU của máy tính này ({size} / {limit}).',
+  'model.issue.memoryTight.hint': 'Hãy đóng các ứng dụng khác trước khi nạp và giữ ngữ cảnh ngắn.',
+  'model.issue.memoryTooLarge.message':
+    'Mô hình này lớn hơn bộ nhớ GPU của máy tính này ({size} / {limit}).',
+  'model.issue.memoryTooLarge.hint':
+    'Mô hình sẽ chạy rất chậm hoặc không nạp được. Một bản lượng tử hóa nhỏ hơn sẽ phù hợp hơn.',
+
+  // What inspection finds wrong with an adapter folder.
+  'adapter.issue.pytorch.message': 'Đây là adapter PyTorch (PEFT), không phải adapter MLX.',
+  'adapter.issue.pytorch.hint':
+    'Mô hình MLX cần adapter được huấn luyện hoặc chuyển đổi bằng mlx-lm.',
+  'adapter.issue.notAnAdapter.message': 'Thư mục này không phải là adapter MLX.',
+  // {weights} and {config} are file names.
+  'adapter.issue.notAnAdapter.hint': 'Thư mục adapter chứa {weights} và {config}.',
+  'adapter.issue.unreadable': 'Không đọc được adapter.',
+  'adapter.issue.wrongModel.message':
+    'Adapter này được tạo cho một mô hình khác, không phải {model}.',
+  'adapter.issue.wrongModel.hint':
+    '{missing} trong số {total} lớp mà adapter thay đổi không tồn tại trong mô hình này.',
+  'adapter.issue.wrongSize.message': 'Adapter này không khớp với {model}.',
+  'adapter.issue.wrongSize.hint':
+    '{different} trong số {total} lớp mà adapter thay đổi có kích thước khác trong mô hình này.',
+
+  // Why the engine could not be installed, or the chosen Python cannot be used.
+  'environment.error.installFailed.message': 'Không cài đặt được engine.',
+  'environment.error.installFailed.hint': 'Hãy kiểm tra kết nối internet rồi thử lại.',
+  'environment.error.customPython.message':
+    'Môi trường Python bạn chọn không chạy được mô hình MLX.',
+  'environment.error.customPython.hint':
+    'Hãy cài đặt mlx-lm vào môi trường đó, hoặc chuyển lại sang engine tích hợp sẵn trong Cài đặt.',
+
+  // Why a model could not be loaded.
+  'engine.error.notSetUp.message': 'Engine chưa được thiết lập.',
+  'engine.error.notSetUp.hint': 'Hãy hoàn tất thiết lập engine, rồi nạp lại mô hình.',
+  'engine.error.noFreePort': 'Không tìm thấy cổng mạng trống nào trên máy tính này.',
+  'engine.error.portTaken.message':
+    'Một ứng dụng khác đã bắt đầu dùng cổng {port} trong lúc mô hình đang nạp.',
+  'engine.error.portTaken.hint': 'Hãy nạp lại mô hình, hoặc chọn cổng khác trong Cài đặt.',
+  'engine.error.unsupportedArchitecture.message':
+    'Engine không chạy được kiến trúc “{architecture}”.',
+  'engine.error.unsupportedArchitecture.hint':
+    'Engine mới hơn có thể hỗ trợ kiến trúc này. Hãy kiểm tra bản cập nhật trong Cài đặt.',
+  'engine.error.outOfMemory.message': 'Máy tính này đã hết bộ nhớ trong lúc nạp mô hình.',
+  'engine.error.outOfMemory.hint':
+    'Hãy đóng các ứng dụng khác rồi thử lại, hoặc dùng mô hình nhỏ hơn.',
+  'engine.error.missingFiles.message': 'Thư mục mô hình bị thiếu tệp.',
+  'engine.error.missingFiles.hint':
+    'Hãy kiểm tra xem quá trình tải về đã hoàn tất chưa, rồi chọn lại thư mục.',
+  'engine.error.unreadableModel.message': 'Engine không đọc được mô hình này.',
+  'engine.error.unreadableModel.hint':
+    'Mô hình được chuyển đổi theo một bố cục, hoặc cho một phiên bản engine, mà engine này không hiểu.',
+  'engine.error.loadFailed.message': 'Không nạp được mô hình.',
+  'engine.error.loadFailed.hint': 'Phần chi tiết cho biết engine đã báo cáo gì.',
+  'engine.error.notAnswering.message': 'Engine đã nạp mô hình nhưng không bắt đầu phản hồi.',
+  'engine.error.notAnswering.hint':
+    'Hãy nạp lại mô hình. Nếu vẫn tiếp diễn, hãy thử cổng khác trong Cài đặt.',
+
+  // Why the engine stopped while a model was loaded.
+  'engine.error.crashedOutOfMemory.message': 'Engine đã hết bộ nhớ và dừng lại.',
+  'engine.error.crashedOutOfMemory.hint':
+    'Hãy nạp lại mô hình với ngữ cảnh ngắn hơn, hoặc đóng các ứng dụng khác.',
+  'engine.error.crashed.message': 'Engine đã dừng đột ngột.',
+  'engine.error.crashed.hint': 'Hãy nạp lại mô hình để tiếp tục.',
+
+  // Why a reply could not be written.
+  'chat.error.noModel.message': 'Chưa nạp mô hình nào.',
+  'chat.error.noModel.hint': 'Hãy nạp một mô hình trước.',
+  'chat.error.overContextLimit':
+    'Cuộc trò chuyện này cần {needed} token nhưng giới hạn ngữ cảnh là {limit}. Hãy bắt đầu đoạn chat mới, rút ngắn tin nhắn hoặc tăng giới hạn ngữ cảnh.',
+  'chat.error.noAnswer.message': 'Engine không trả lời được.',
+  'chat.error.noAnswer.hint': 'Phần chi tiết cho biết engine đã báo cáo gì.',
+  'chat.error.notResponding.message': 'Engine đã ngừng phản hồi.',
+  'chat.error.notResponding.hint': 'Hãy nạp lại mô hình để tiếp tục.',
+
+  // Why an update failed.
+  'updates.error.checkFailed.message': 'Không kiểm tra được bản cập nhật.',
+  'updates.error.checkFailed.hint': 'Hãy kiểm tra kết nối internet rồi thử lại.',
+  'updates.error.installFailed.message': 'Không cài đặt được bản cập nhật.',
+  'updates.error.installFailed.hint': 'Thay vào đó, bạn có thể tải về phiên bản mới từ GitHub.',
+
+  // A request for a folder that did not come from a system file dialog.
+  'access.error.notChosen': 'Thư mục đó không được chọn trong ứng dụng này.',
+
+  // The system file dialogs.
+  'dialog.choosePython.title': 'Chọn trình thông dịch Python',
+  'dialog.choosePython.message': 'Hãy chọn tệp python của một môi trường đã cài đặt mlx-lm.',
+  'dialog.choosePython.button': 'Dùng Python này',
+  'dialog.chooseModel.title': 'Chọn thư mục mô hình',
+  'dialog.chooseModel.button': 'Chọn mô hình',
+  'dialog.chooseAdapter.title': 'Chọn thư mục adapter',
+  'dialog.chooseAdapter.button': 'Chọn adapter',
+
+  // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
+  // Quit and Close Window sit in another menu. {app} is the app's name.
+  'menu.app.about': 'Giới thiệu về {app}',
+  'menu.app.settings': 'Cài đặt…',
+  'menu.app.services': 'Dịch vụ',
+  'menu.app.hide': 'Ẩn {app}',
+  'menu.app.hideOthers': 'Ẩn các ứng dụng khác',
+  'menu.app.showAll': 'Hiển thị tất cả',
+  'menu.app.quit': 'Thoát {app}',
+  'menu.file.title': 'Tệp',
+  'menu.file.newChat': 'Đoạn chat mới',
+  'menu.file.openModel': 'Mở mô hình…',
+  'menu.file.closeWindow': 'Đóng cửa sổ',
+  'menu.edit.title': 'Sửa',
+  'menu.edit.undo': 'Hoàn tác',
+  'menu.edit.redo': 'Làm lại',
+  'menu.edit.cut': 'Cắt',
+  'menu.edit.copy': 'Sao chép',
+  'menu.edit.paste': 'Dán',
+  'menu.edit.selectAll': 'Chọn tất cả',
+  'menu.view.title': 'Xem',
+  'menu.view.toggleSidebar': 'Hiện/ẩn thanh bên',
+  'menu.view.toggleModelPanel': 'Hiện/ẩn bảng mô hình',
+  'menu.view.actualSize': 'Kích cỡ thực',
+  'menu.view.zoomIn': 'Phóng to',
+  'menu.view.zoomOut': 'Thu nhỏ',
+  'menu.view.toggleFullScreen': 'Bật/tắt toàn màn hình',
+  'menu.window.title': 'Cửa sổ',
+  'menu.window.minimize': 'Thu nhỏ',
+  'menu.window.zoom': 'Thu phóng',
+  'menu.window.bringAllToFront': 'Đưa tất cả lên trước',
+  'menu.help.title': 'Trợ giúp',
+  'menu.help.disclaimer': 'Miễn trừ trách nhiệm',
+  'menu.help.github': '{app} trên GitHub',
+  'menu.help.reportProblem': 'Báo cáo sự cố',
+
+  // How hard a model thinks before it answers.
+  'reasoning.effort.minimal': 'Tối thiểu',
+  'reasoning.effort.low': 'Thấp',
+  'reasoning.effort.medium': 'Trung bình',
+  'reasoning.effort.high': 'Cao',
+  'reasoning.effort.xhigh': 'Rất cao',
+  'reasoning.effort.max': 'Tối đa',
+}

@@ -1,6 +1,7 @@
 /** Choosing a model: pick a folder, review what was found, add an adapter, load. */
 
-import { formatBytes, formatSeconds, formatTokensShort } from '@shared/format'
+import { formatBytes, formatCount, formatSeconds, formatTokensShort } from '@shared/format'
+import { t } from '@shared/i18n'
 import type {
   AdapterInfo,
   EngineState,
@@ -36,8 +37,8 @@ export function ModelView() {
     <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
       {(engine.phase === 'ready' || hasChat) && (
         <IconButton
-          label="Close"
-          className="absolute top-3 right-4"
+          label={t('common.close')}
+          className="absolute top-3 end-4"
           onClick={() => setModelViewOpen(false)}
         >
           <X size={16} />
@@ -66,31 +67,31 @@ function Chooser({ engine }: { engine: EngineState }) {
   return (
     <div className="animate-fade-in">
       <div className="text-center">
-        <h1 className="font-semibold text-[26px] tracking-[-0.02em]">Choose a model</h1>
-        <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">
-          Pick the folder of an MLX model on this computer. You can add an adapter before it loads.
-        </p>
+        <h1 className="font-semibold text-[26px] tracking-[-0.02em]">{t('chooser.title')}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">{t('chooser.intro')}</p>
         <Button variant="primary" size="lg" className="mt-6" onClick={() => void chooseModel()}>
           <FolderOpen size={16} />
-          Choose model folder
+          {t('chooser.chooseFolder')}
         </Button>
       </div>
 
       {loaded && (
-        <Section title="Loaded now">
+        <Section title={t('chooser.loadedNow')}>
           <div className="flex items-center gap-3 px-4 py-3">
             <StatusDot tone="ok" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium text-[14px]">{describeTarget(loaded)}</p>
-              <p className="text-soft">{formatBytes(loaded.model.sizeBytes)} in memory</p>
+              <p className="text-soft">
+                {t('chooser.inMemory', { size: formatBytes(loaded.model.sizeBytes) })}
+              </p>
             </div>
-            <Button onClick={() => void unloadModel()}>Unload</Button>
+            <Button onClick={() => void unloadModel()}>{t('chooser.unload')}</Button>
           </div>
         </Section>
       )}
 
       {recent.length > 0 && (
-        <Section title="Recent">
+        <Section title={t('chooser.recent')}>
           {recent.map((model) => (
             <RecentRow key={`${model.modelPath}|${model.adapterPath}`} model={model} home={home} />
           ))}
@@ -107,7 +108,7 @@ function RecentRow({ model, home }: { model: RecentModel; home: string }) {
     <button
       type="button"
       onClick={() => void chooseRecentModel(model)}
-      className="flex w-full items-center gap-3 border-edge border-t px-4 py-3 text-left transition-colors first:border-t-0 hover:bg-hover"
+      className="flex w-full items-center gap-3 border-edge border-t px-4 py-3 text-start transition-colors first:border-t-0 hover:bg-hover"
     >
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-[14px]">
@@ -116,7 +117,7 @@ function RecentRow({ model, home }: { model: RecentModel; home: string }) {
             <span className="font-normal text-soft"> + {model.adapterName}</span>
           )}
         </p>
-        <p className="truncate text-faint">{tildePath(model.modelPath, home)}</p>
+        <p className="technical truncate text-faint">{tildePath(model.modelPath, home)}</p>
       </div>
       <span className="shrink-0 text-soft tabular-nums">{formatBytes(model.sizeBytes)}</span>
     </button>
@@ -138,10 +139,10 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
       <button
         type="button"
         onClick={clearCandidate}
-        className="-ml-1.5 mb-3 flex h-7 items-center gap-1 rounded-md px-1.5 text-soft transition-colors hover:text-ink"
+        className="-ms-1.5 mb-3 flex h-7 items-center gap-1 rounded-md px-1.5 text-soft transition-colors hover:text-ink"
       >
-        <ArrowLeft size={14} />
-        All models
+        <ArrowLeft size={14} className="rtl:rotate-180" />
+        {t('modelReview.back')}
       </button>
 
       <div className="overflow-hidden rounded-2xl border border-edge bg-raised">
@@ -151,9 +152,9 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
           </h1>
           <button
             type="button"
-            title="Show in folder"
+            title={t('modelReview.showInFolder')}
             onClick={() => void window.studio.shell.showInFolder(model.path)}
-            className="mt-0.5 max-w-full truncate text-left text-faint hover:text-soft"
+            className="technical mt-0.5 max-w-full truncate text-start text-faint hover:text-soft"
           >
             {tildePath(model.path, home)}
           </button>
@@ -178,7 +179,7 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
             disabled={blocked}
             onClick={() => void loadCandidate()}
           >
-            {failure ? 'Try again' : 'Load model'}
+            {failure ? t('modelReview.tryAgain') : t('modelReview.load')}
           </Button>
         </div>
       </div>
@@ -188,22 +189,24 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
 
 function ModelFacts({ model }: { model: ModelInfo }) {
   const abilities = [
-    model.capabilities.reasoning && 'Thinking',
-    model.capabilities.vision && 'Images',
-    model.capabilities.tools && 'Tools',
+    model.capabilities.reasoning && t('modelReview.supportsThinking'),
+    model.capabilities.vision && t('modelReview.supportsImages'),
+    model.capabilities.tools && t('modelReview.supportsTools'),
   ].filter(Boolean)
   const fit: Record<string, { tone: Tone; label: string }> = {
-    fits: { tone: 'ok', label: 'Fits in memory' },
-    tight: { tone: 'warn', label: 'Tight fit in memory' },
-    'too-large': { tone: 'danger', label: 'Larger than memory' },
+    fits: { tone: 'ok', label: t('modelReview.fits') },
+    tight: { tone: 'warn', label: t('modelReview.tightFit') },
+    'too-large': { tone: 'danger', label: t('modelReview.tooLarge') },
   }
   const memory = model.memory ? fit[model.memory.fit] : undefined
 
   return (
     <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[13px]">
-      <Fact label="Format">{describeModelFormat(model)}</Fact>
-      {model.architecture && <Fact label="Architecture">{model.architecture}</Fact>}
-      <Fact label="Size">
+      <Fact label={t('modelReview.format')}>{describeModelFormat(model)}</Fact>
+      {model.architecture && (
+        <Fact label={t('modelReview.architecture')}>{model.architecture}</Fact>
+      )}
+      <Fact label={t('modelReview.size')}>
         <span className="flex items-center gap-2">
           {formatBytes(model.sizeBytes)}
           {memory && (
@@ -215,9 +218,13 @@ function ModelFacts({ model }: { model: ModelInfo }) {
         </span>
       </Fact>
       {model.contextWindow && (
-        <Fact label="Context">Up to {formatTokensShort(model.contextWindow)} tokens</Fact>
+        <Fact label={t('modelReview.context')}>
+          {t('modelReview.contextValue', { count: formatTokensShort(model.contextWindow) })}
+        </Fact>
       )}
-      {abilities.length > 0 && <Fact label="Supports">{abilities.join(', ')}</Fact>}
+      {abilities.length > 0 && (
+        <Fact label={t('modelReview.supports')}>{abilities.join(', ')}</Fact>
+      )}
     </dl>
   )
 }
@@ -235,24 +242,24 @@ function AdapterRow({ adapter }: { adapter: AdapterInfo | null }) {
   return (
     <div className="flex items-center gap-3 border-edge border-t px-5 py-3.5">
       <div className="min-w-0 flex-1">
-        <p className="text-soft">Adapter</p>
+        <p className="text-soft">{t('modelReview.adapter')}</p>
         {adapter ? (
           <p className="truncate text-[14px]">
             <span className="font-medium">{adapter.name}</span>
             <span className="text-soft"> · {describeAdapter(adapter)}</span>
           </p>
         ) : (
-          <p className="text-[14px] text-faint">None</p>
+          <p className="text-[14px] text-faint">{t('modelReview.noAdapter')}</p>
         )}
       </div>
       {adapter ? (
         <Button variant="ghost" onClick={removeAdapter}>
-          Remove
+          {t('modelReview.removeAdapter')}
         </Button>
       ) : (
         <Button onClick={() => void chooseAdapter()}>
           <Plus size={14} />
-          Add adapter
+          {t('modelReview.addAdapter')}
         </Button>
       )}
     </div>
@@ -262,12 +269,21 @@ function AdapterRow({ adapter }: { adapter: AdapterInfo | null }) {
 function describeAdapter(adapter: AdapterInfo): string {
   const kind = adapter.kind === 'lora' ? 'LoRA' : adapter.kind === 'dora' ? 'DoRA' : adapter.kind
   return [
-    adapter.rank ? `${kind ?? 'Adapter'} rank ${adapter.rank}` : kind,
-    adapter.targetCount > 0 ? `${adapter.targetCount} layers` : null,
+    adapter.rank ? describeRank(kind, adapter.rank) : kind,
+    adapter.targetCount > 0
+      ? t('modelReview.adapterLayers', { count: formatCount(adapter.targetCount) })
+      : null,
     formatBytes(adapter.sizeBytes),
   ]
     .filter(Boolean)
     .join(' · ')
+}
+
+/** "LoRA rank 8", or "Adapter rank 8" when the adapter does not say what kind it is. */
+function describeRank(kind: string | null, rank: number): string {
+  return kind === null
+    ? t('modelReview.adapterRank', { rank })
+    : t('modelReview.adapterKindRank', { kind, rank })
 }
 
 function IssueNote({ issue }: { issue: Issue }) {
@@ -302,14 +318,14 @@ function LoadingCard({ target, startedAt }: { target: LoadTarget; startedAt: num
         {describeTarget(target)}
       </h1>
       <p className="mt-1 text-soft tabular-nums">
-        Loading {formatBytes(target.model.sizeBytes)} into memory
+        {t('modelLoading.progress', { size: formatBytes(target.model.sizeBytes) })}
         {seconds >= 1 && ` · ${formatSeconds(Math.floor(seconds))}`}
       </p>
       <div className="mt-5">
         <ProgressBar />
       </div>
       <div className="mt-5 flex justify-end">
-        <Button onClick={() => void unloadModel()}>Cancel</Button>
+        <Button onClick={() => void unloadModel()}>{t('common.cancel')}</Button>
       </div>
     </div>
   )

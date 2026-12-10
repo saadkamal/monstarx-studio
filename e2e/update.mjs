@@ -62,6 +62,9 @@ try {
   page.on('pageerror', (error) => console.error('[renderer]', error))
   await page.setViewportSize({ width: 1200, height: 800 })
 
+  // A new data folder means the first-launch step comes first.
+  await page.getByRole('button', { name: 'I understand' }).click()
+
   console.log('1. The app checks for updates when it starts and shows the new version')
   const notice = page.getByText('Update available')
   await notice.waitFor({ timeout: 60_000 })

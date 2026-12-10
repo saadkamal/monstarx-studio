@@ -26,7 +26,11 @@ export function toChatRequest(raw: unknown, model: ModelInfo): ChatRequest {
     }
     return { role, content }
   })
-  return { messages, params: toParams(record.params, model) }
+  return {
+    messages,
+    params: toParams(record.params, model),
+    continueLast: record.continueLast === true,
+  }
 }
 
 export function toLoadRequest(raw: unknown): Omit<LoadRequest, 'params'> & { params: unknown } {
@@ -55,6 +59,15 @@ export function toParams(raw: unknown, model: ModelInfo): GenerationParams {
     if (typeof value === 'number' && Number.isFinite(value)) saved[key] = value
   }
   if (typeof record.systemPrompt === 'string') saved.systemPrompt = record.systemPrompt
+  const { thinkingLimit } = record
+  if (thinkingLimit === null) saved.thinkingLimit = null
+  else if (
+    typeof thinkingLimit === 'number' &&
+    Number.isFinite(thinkingLimit) &&
+    thinkingLimit > 0
+  ) {
+    saved.thinkingLimit = thinkingLimit
+  }
   return reconcileParams(model, saved)
 }
 
@@ -64,6 +77,8 @@ const EDITABLE_SETTINGS = [
   'modelParams',
   'sidebarOpen',
   'checkForUpdates',
+  'language',
+  'acceptedDisclaimer',
 ] as const
 
 /** Keeps only the settings the interface is allowed to change. */

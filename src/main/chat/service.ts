@@ -7,6 +7,8 @@
  */
 
 import { randomUUID } from 'node:crypto'
+import { formatCount } from '@shared/format'
+import { t } from '@shared/i18n'
 import type {
   AppError,
   ChatRequest,
@@ -28,6 +30,14 @@ export interface ChatServiceOptions {
 const READING_PROGRESS = /^keepalive (\d+)\/(\d+)$/
 /** Engine errors up to this length are plain enough to show as the message itself. */
 const SHORT_ERROR = 300
+/**
+ * How `mlx_server.py` refuses a conversation that does not fit, with both
+ * counts written as "9,000". The engine speaks English only, and this is the
+ * one error of its own that a user meets in normal use, so it is recognised
+ * and told again in the app's language.
+ */
+const OVER_CONTEXT_LIMIT =
+  /^This conversation needs ([\d,]+) tokens but the context limit is ([\d,]+)\./
 
 type StreamEventBody<T = ChatStreamEvent> = T extends unknown ? Omit<T, 'streamId'> : never
 
@@ -62,7 +72,7 @@ export class ChatService {
     if (engine.phase !== 'ready') {
       emit({
         type: 'error',
-        error: { message: 'No model is loaded.', hint: 'Load a model first.' },
+        error: { message: t('chat.error.noModel.message'), hint: t('chat.error.noModel.hint') },
       })
       return
     }
@@ -110,8 +120,8 @@ export class ChatService {
         emit({
           type: 'error',
           error: {
-            message: 'The engine stopped responding.',
-            hint: 'Load the model again to continue.',
+            message: t('chat.error.notResponding.message'),
+            hint: t('chat.error.notResponding.hint'),
             details: error instanceof Error ? (error.stack ?? error.message) : String(error),
           },
         })
@@ -208,10 +218,25 @@ async function describeEngineError(response: Response): Promise<AppError> {
     // Not JSON; show the text as it is.
   }
   reason = reason.trim()
+  const overLimit = OVER_CONTEXT_LIMIT.exec(reason)
+  if (overLimit) {
+    const [, needed = '', limit = ''] = overLimit
+    return {
+      message: t('chat.error.overContextLimit', {
+        needed: formatCount(parseCount(needed)),
+        limit: formatCount(parseCount(limit)),
+      }),
+    }
+  }
   if (reason && reason.length <= SHORT_ERROR && !reason.includes('\n')) return { message: reason }
   return {
-    message: 'The engine could not answer.',
-    hint: 'The details show what it reported.',
+    message: t('chat.error.noAnswer.message'),
+    hint: t('chat.error.noAnswer.hint'),
     details: reason || `HTTP ${response.status}`,
   }
+}
+
+/** "9,000" → 9000. */
+function parseCount(text: string): number {
+  return Number(text.replaceAll(',', ''))
 }

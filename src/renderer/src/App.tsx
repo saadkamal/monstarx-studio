@@ -1,19 +1,29 @@
 /** The window's layout: sidebar, title bar, the main view and the model panel. */
 
-import { useEffect } from 'react'
+import { t } from '@shared/i18n'
+import { Fragment, useEffect } from 'react'
 import { AboutDialog } from './components/AboutDialog'
 import { Conversation } from './components/Conversation'
 import { EngineSetup } from './components/EngineSetup'
+import { FirstLaunch } from './components/FirstLaunch'
 import { ModelPanel } from './components/ModelPanel'
 import { ModelView } from './components/ModelView'
 import { SettingsDialog } from './components/SettingsDialog'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
-import { selectActiveChat, startStudio, stopReply, useStudio } from './state/store'
+import {
+  selectActiveChat,
+  selectNeedsWelcome,
+  startStudio,
+  stopReply,
+  useStudio,
+} from './state/store'
 
 export function App() {
   const started = useStudio((state) => state.started)
   const platform = useStudio((state) => state.app?.platform)
+  const locale = useStudio((state) => state.locale)
+  const needsWelcome = useStudio(selectNeedsWelcome)
   const dialogOpen = useStudio((state) => state.settingsOpen || state.aboutPage !== null)
 
   useEffect(() => {
@@ -46,10 +56,11 @@ export function App() {
 
   if (!started) return null
   return (
-    <>
-      <div className="flex h-full" inert={dialogOpen}>
+    // Keyed by language: a change redraws everything, so no text is left in the old one.
+    <Fragment key={locale}>
+      <div className="flex h-full" inert={dialogOpen || needsWelcome}>
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col border-edge border-l bg-ground">
+        <div className="flex min-w-0 flex-1 flex-col border-edge border-s bg-ground">
           <TopBar />
           <div className="flex min-h-0 flex-1">
             <MainView />
@@ -59,8 +70,9 @@ export function App() {
       </div>
       <SettingsDialog />
       <AboutDialog />
+      {needsWelcome && <FirstLaunch />}
       <Notice />
-    </>
+    </Fragment>
   )
 }
 
@@ -83,11 +95,8 @@ function Unsupported() {
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center p-10 text-center">
       <div className="max-w-sm">
-        <h1 className="font-semibold text-[22px] tracking-[-0.02em]">Not on this computer yet</h1>
-        <p className="mt-2 text-[14px] text-soft">
-          MonstarX Studio runs models with MLX, which needs a Mac with Apple silicon. Windows
-          support, through llama.cpp, is on the way.
-        </p>
+        <h1 className="font-semibold text-[22px] tracking-[-0.02em]">{t('unsupported.title')}</h1>
+        <p className="mt-2 text-[14px] text-soft">{t('unsupported.body')}</p>
       </div>
     </div>
   )

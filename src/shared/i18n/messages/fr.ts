@@ -1,0 +1,475 @@
+import type { Messages } from '..'
+
+/** French. */
+export const fr: Messages = {
+  // The step every new user sees once, before anything else.
+  'welcome.title': 'Avant de commencer',
+  'welcome.intro':
+    "MonstarX Studio exécute des modèles d'IA sur votre propre ordinateur. Veuillez d'abord lire ce qui suit.",
+  'welcome.pointResearch': "Il est conçu uniquement à des fins d'expérimentation et de recherche.",
+  'welcome.pointResponsibility':
+    "Il ne contient aucun modèle. C'est vous qui choisissez ce que vous chargez, et vous êtes responsable des modèles que vous exécutez et de ce que vous faites de leurs résultats.",
+  'welcome.pointAbliterated':
+    "Le comportement de sécurité de certains modèles, souvent qualifiés d'« abliterated » ou de « non censurés », a été supprimé. Si vous en exécutez un, vous le faites entièrement à vos risques et périls.",
+  'welcome.pointLiability':
+    "Le logiciel est fourni tel quel, sans aucune garantie. Nous déclinons toute responsabilité quant à l'usage qui en est fait.",
+  'welcome.acceptance': "En continuant, vous acceptez l'avertissement dans son intégralité.",
+  'welcome.readDisclaimer': "Lire l'avertissement complet",
+  'welcome.backToSummary': 'Retour au résumé',
+  'welcome.englishOnly': "L'avertissement complet est en anglais.",
+  'welcome.accept': "J'ai compris",
+  'welcome.quit': 'Quitter',
+
+  // The language list.
+  'language.label': 'Langue',
+  'language.choose': 'Choisir une langue',
+  'language.search': 'Rechercher une langue',
+  'language.system': "Langue de l'appareil",
+  'language.systemDetail': 'Actuellement : {language}',
+  'language.noMatch': 'Aucune langue ne correspond à « {query} ».',
+
+  // Small controls used everywhere.
+  'common.close': 'Fermer',
+  'common.cancel': 'Annuler',
+  'common.copy': 'Copier',
+  'common.copied': 'Copié',
+  'common.copyDetails': 'Copier les détails',
+
+  // Shown in place of everything else on a computer that cannot run models.
+  'unsupported.title': 'Pas encore disponible sur cet ordinateur',
+  'unsupported.body':
+    'MonstarX Studio exécute les modèles avec MLX, qui nécessite un Mac avec puce Apple. La prise en charge de Windows, via llama.cpp, est en préparation.',
+
+  // The sidebar: the list of chats, and the way to models and settings.
+  'sidebar.label': 'Conversations',
+  'sidebar.show': 'Afficher la barre latérale',
+  'sidebar.hide': 'Masquer la barre latérale',
+  'sidebar.newChat': 'Nouvelle conversation',
+  'sidebar.empty': 'Vos conversations apparaîtront ici.',
+  'sidebar.groupToday': "Aujourd'hui",
+  'sidebar.groupYesterday': 'Hier',
+  'sidebar.groupPrevious7Days': '7 jours précédents',
+  'sidebar.groupPrevious30Days': '30 jours précédents',
+  'sidebar.groupOlder': 'Plus anciennes',
+  'sidebar.untitledChat': 'Nouvelle conversation',
+  'sidebar.deleteChat': 'Supprimer la conversation',
+  'sidebar.confirmDelete': 'Supprimer',
+  'sidebar.models': 'Modèles',
+  'sidebar.settings': 'Réglages',
+  'sidebar.updateAvailable': 'Mise à jour disponible',
+  'sidebar.updateReady': 'Mise à jour prête',
+  'sidebar.updateVersion': 'Version {version}',
+  'sidebar.updateDownload': 'Télécharger',
+  'sidebar.updateRestart': 'Redémarrer',
+
+  // The title bar: the model's status at a glance.
+  'topBar.showModelSettings': 'Afficher les réglages du modèle',
+  'topBar.hideModelSettings': 'Masquer les réglages du modèle',
+  'topBar.modelReady': '{model} · Prêt · {size}',
+  'topBar.modelLoading': 'Chargement de {model}',
+  'topBar.modelFailed': 'Échec du chargement de {model}',
+  'topBar.noModel': 'Aucun modèle chargé',
+
+  // The open chat, around its messages.
+  'conversation.emptyTitle': 'Prêt quand vous voulez',
+  'conversation.emptyBody': "{model} est chargé et s'exécute entièrement sur cet ordinateur.",
+  'conversation.emptyBodyWithAdapter':
+    "{model} avec {adapter} est chargé et s'exécute entièrement sur cet ordinateur.",
+  'conversation.scrollToLatest': 'Aller au dernier message',
+  'conversation.loadingModel': 'Chargement de {model}…',
+  'conversation.showLoading': 'Afficher',
+  'conversation.noModel': 'Chargez un modèle pour poursuivre cette conversation.',
+  'conversation.chooseModel': 'Choisir un modèle',
+
+  // One message: the user's own, or a reply with its thinking and its numbers.
+  'message.edit': 'Modifier et renvoyer',
+  'message.editField': 'Modifier le message',
+  'message.sendEdit': 'Envoyer',
+  'message.retry': 'Réessayer',
+  'message.waiting': 'En attente du modèle',
+  'message.reading': 'Lecture de la conversation, {processed} tokens sur {total}',
+  'message.thinking': 'Réflexion en cours',
+  'message.thinkingFor': 'Réflexion depuis {duration}',
+  'message.thoughts': 'Réflexion',
+  'message.thoughtFor': 'A réfléchi pendant {duration}',
+  'message.stopped': 'Réponse interrompue',
+  'message.lengthLimit': 'Limite de longueur de réponse atteinte',
+  'message.continue': 'Continuer',
+  // {setting} is the name of the reply-length control in the model panel.
+  'message.lengthLimitHint':
+    'Augmentez « {setting} » dans le panneau du modèle pour obtenir des réponses plus longues.',
+  'message.speed': '{rate} tokens/s',
+  'message.timeToFirstToken': '{duration} avant le premier token',
+  'message.replyTokens': '{count} tokens',
+  'message.promptTokens': 'Prompt : {prompt} tokens, dont {cached} réutilisés du tour précédent',
+
+  // The composer: where messages are written.
+  'composer.label': 'Message',
+  'composer.placeholder': 'Posez votre question',
+  'composer.send': 'Envoyer',
+  'composer.stop': 'Arrêter (Esc)',
+  'composer.busyElsewhere': 'Une autre conversation reçoit encore sa réponse',
+  'composer.modelHint': '{model}. Cliquez pour afficher les réglages du modèle.',
+  'composer.modelHintWithAdapter':
+    "{model} avec l'adaptateur {adapter}. Cliquez pour afficher les réglages du modèle.",
+  'composer.thinking': 'Réflexion',
+  'composer.thinkingOff': 'Réflexion désactivée',
+  'composer.thinkingEffort': 'Réflexion · {effort}',
+  'composer.thinkingHint': 'Laisser le modèle réfléchir avant de répondre',
+  'composer.thinkingChoiceOff': 'Désactivée',
+  'composer.contextHint':
+    "{used} tokens utilisés sur {limit}. Lorsqu'une conversation dépasse le contexte, ses messages les plus anciens sont laissés de côté.",
+
+  // Choosing a model: picking a folder.
+  'chooser.title': 'Choisissez un modèle',
+  'chooser.intro':
+    "Choisissez le dossier d'un modèle MLX sur cet ordinateur. Vous pouvez ajouter un adaptateur avant son chargement.",
+  'chooser.chooseFolder': 'Choisir le dossier du modèle',
+  'chooser.loadedNow': 'Chargé actuellement',
+  'chooser.inMemory': '{size} en mémoire',
+  'chooser.unload': 'Décharger',
+  'chooser.recent': 'Récents',
+
+  // Choosing a model: reviewing what the folder holds, before it loads.
+  'modelReview.back': 'Tous les modèles',
+  'modelReview.showInFolder': 'Afficher dans le dossier',
+  'modelReview.format': 'Format',
+  'modelReview.architecture': 'Architecture',
+  'modelReview.size': 'Taille',
+  'modelReview.fits': 'Tient en mémoire',
+  'modelReview.tightFit': 'Tient tout juste en mémoire',
+  'modelReview.tooLarge': 'Dépasse la mémoire',
+  'modelReview.context': 'Contexte',
+  'modelReview.contextValue': "Jusqu'à {count} tokens",
+  'modelReview.supports': 'Prend en charge',
+  'modelReview.supportsThinking': 'Réflexion',
+  'modelReview.supportsImages': 'Images',
+  'modelReview.supportsTools': 'Outils',
+  'modelReview.adapter': 'Adaptateur',
+  'modelReview.noAdapter': 'Aucun',
+  'modelReview.addAdapter': 'Ajouter un adaptateur',
+  'modelReview.removeAdapter': 'Retirer',
+  // {kind} is the adapter's type as its files name it, such as LoRA.
+  'modelReview.adapterKindRank': '{kind} de rang {rank}',
+  'modelReview.adapterRank': 'Adaptateur de rang {rank}',
+  'modelReview.adapterLayers': '{count} couches',
+  'modelReview.load': 'Charger le modèle',
+  'modelReview.tryAgain': 'Réessayer',
+
+  // Choosing a model: while it loads.
+  'modelLoading.progress': 'Chargement de {size} en mémoire',
+
+  // A model's format in a few words, shown after its name: "MLX · 4-bit".
+  'modelFormat.unknown': 'Inconnu',
+  'modelFormat.fullPrecision': 'pleine précision',
+  'modelFormat.bits': '{bits} bits',
+  // {others} is a list of bit widths, such as "6-bit and 8-bit".
+  'modelFormat.mixedBits': '{bits} bits, certaines couches en {others}',
+
+  // The panel beside the chat.
+  'modelPanel.label': 'Réglages du modèle',
+  'modelPanel.empty': "Les réglages apparaissent ici dès qu'un modèle est chargé.",
+  'modelPanel.chooseModel': 'Choisir un modèle',
+  'modelPanel.adapterOn': 'Adaptateur actif',
+  // The last of the facts under the model's name: "MLX · 4-bit · 17.4 GB · loaded in 6.4 s".
+  'modelPanel.loadedIn': 'chargé en {time}',
+  'modelPanel.changeModel': 'Changer de modèle',
+  'modelPanel.unload': 'Décharger',
+  'modelPanel.thinking': 'Réflexion',
+  'modelPanel.thinkingHint':
+    'Permet au modèle de réfléchir avant de répondre. Plus lent, souvent meilleur.',
+  'modelPanel.thinkingOn': 'Activée',
+  'modelPanel.thinkingOff': 'Désactivée',
+  'modelPanel.context': 'Contexte',
+  'modelPanel.contextHint':
+    'La part de la conversation que le modèle voit en une fois. Plus de contexte utilise plus de mémoire.',
+  'modelPanel.contextHintMemory':
+    "La part de la conversation que le modèle voit en une fois. Chaque taille indique la mémoire qu'utilise une conversation de cette longueur.",
+  'modelPanel.contextHintOver':
+    "Une conversation de cette longueur nécessite environ {needed}, et il reste environ {spare} sur cet ordinateur une fois le modèle chargé. Les longues conversations ralentiront ou s'arrêteront.",
+  'modelPanel.tokens': '{count} tokens',
+  'modelPanel.overMemory': '{size} (dépasse la mémoire)',
+  'modelPanel.replyLength': 'Longueur de réponse',
+  'modelPanel.replyLengthHint': "La longueur maximale d'une réponse, réflexion comprise.",
+  'modelPanel.thinkingLimit': 'Limite de réflexion',
+  'modelPanel.thinkingLimitNone': 'Aucune limite',
+  'modelPanel.thinkingLimitHint':
+    "La réflexion s'arrête après {limit} tokens, ce qui laisse au moins {answer} tokens pour la réponse proprement dite.",
+  'modelPanel.thinkingLimitHintNone':
+    'La réflexion peut occuper toute la longueur de la réponse. Définissez une limite pour laisser de la place à la réponse proprement dite.',
+  'modelPanel.systemPrompt': 'Prompt système',
+  'modelPanel.systemPromptHint': 'Instructions que le modèle suit dans chaque conversation.',
+  'modelPanel.systemPromptPlaceholder': 'Aucun',
+  'modelPanel.more': 'Plus',
+  'modelPanel.temperature': 'Température',
+  'modelPanel.temperatureHint': 'Plus élevée, réponses plus variées. Plus basse, plus prévisibles.',
+  'modelPanel.topP': 'Top-p',
+  'modelPanel.topPHint': 'Limite le choix des mots aux plus probables. La valeur 1 le désactive.',
+  'modelPanel.reset': 'Rétablir les valeurs du modèle',
+  'modelPanel.localApi': 'API locale',
+  'modelPanel.localApiIntro':
+    "Les apps compatibles avec l'API OpenAI peuvent utiliser ce modèle tant qu'il est chargé.",
+  'modelPanel.apiAddress': 'Adresse',
+  'modelPanel.copyApiAddress': "Copier l'adresse",
+  'modelPanel.apiModel': 'Modèle',
+  'modelPanel.copyApiModel': 'Copier le modèle',
+  'modelPanel.fallbackPort':
+    'Le port {preferred} était déjà utilisé, le modèle est donc sur le port {port} cette fois-ci.',
+  'modelPanel.engineLog': 'Journal du moteur',
+  'modelPanel.engineLogLoading': 'Chargement…',
+  'modelPanel.engineLogEmpty': "Rien pour l'instant.",
+  'modelPanel.engineLogRefresh': 'Actualiser',
+  'modelPanel.engineLogCopy': 'Copier le journal',
+
+  // Installing the engine that runs models.
+  'engineSetup.title': 'Configurez le moteur',
+  'engineSetup.intro':
+    "MonstarX Studio exécute les modèles avec MLX. La configuration télécharge Python et le moteur dans le dossier propre à l'app. Rien d'autre n'est modifié sur cet ordinateur.",
+  'engineSetup.start': 'Configurer le moteur',
+  'engineSetup.tryAgain': 'Réessayer',
+  'engineSetup.useOwnPython': 'Utiliser mon propre environnement Python',
+  'engineSetup.installingTitle': 'Configuration du moteur',
+  'engineSetup.installingIntro':
+    "Cette opération prend quelques minutes et n'a lieu qu'une seule fois.",
+  'engineSetup.stepTools': "Téléchargement du programme d'installation",
+  'engineSetup.stepPython': 'Installation de Python',
+  'engineSetup.stepEngine': 'Installation du moteur MLX',
+  'engineSetup.stepVerify': 'Vérification du fonctionnement',
+
+  // Settings.
+  'settings.title': 'Réglages',
+  'settings.appearance': 'Apparence',
+  'settings.themeSystem': 'Système',
+  'settings.themeLight': 'Clair',
+  'settings.themeDark': 'Sombre',
+  'settings.apiPort': "Port de l'API locale",
+  'settings.apiPortHint':
+    "Les autres apps accèdent à un modèle chargé à l'adresse {url}. Tout changement s'applique au prochain chargement d'un modèle.",
+  'settings.engine': 'Moteur',
+  'settings.engineManaged': "Installé et géré par l'app.",
+  'settings.engineCustom': 'Votre environnement : {path}',
+  'settings.engineInstalling': 'Installation…',
+  'settings.engineMissing': 'Pas encore installé.',
+  'settings.engineSetUp': 'Configurer le moteur',
+  'settings.engineReinstall': 'Réinstaller',
+  'settings.engineUseBuiltIn': 'Utiliser le moteur intégré',
+  'settings.engineUseOwnPython': 'Utiliser mon propre Python',
+  'settings.engineChooseAnotherPython': 'Choisir un autre Python',
+  'settings.updates': 'Mises à jour',
+  'settings.updatesDisabled': "Désactivées tant que l'app s'exécute depuis le code source.",
+  'settings.updatesLatest': 'Vous disposez de la dernière version.',
+  'settings.updatesNotChecked': 'Aucune recherche effectuée.',
+  'settings.updatesChecking': 'Recherche…',
+  'settings.updatesAvailable': 'La version {version} est disponible au téléchargement.',
+  'settings.updatesDownloading': 'Téléchargement de la version {version}, {percent} %',
+  'settings.updatesReady':
+    "La version {version} est prête. Elle s'installera au redémarrage de l'app.",
+  'settings.updatesCheckNow': 'Rechercher maintenant',
+  'settings.updatesDownload': 'Télécharger',
+  'settings.updatesRestart': 'Redémarrer pour mettre à jour',
+  'settings.updatesTryAgain': 'Réessayer',
+  'settings.updatesDownloadFromGitHub': 'Télécharger depuis GitHub',
+  'settings.autoUpdate': 'Rechercher automatiquement les mises à jour',
+  'settings.autoUpdateHint':
+    "Recherche une nouvelle version sur GitHub au lancement de l'app, puis à quelques heures d'intervalle.",
+  'settings.about': 'À propos',
+  'settings.aboutHint': 'Version {version}. Gratuit et open source.',
+  'settings.aboutOpen': 'À propos et avertissement',
+
+  // About the app and its makers.
+  'about.title': 'À propos de MonstarX Studio',
+  'about.pages': 'Page',
+  'about.pageAbout': 'À propos',
+  'about.pageDisclaimer': 'Avertissement',
+  'about.version': 'Version {version}',
+  'about.summary':
+    'Exécutez un modèle local depuis un dossier de votre ordinateur, avec un adaptateur facultatif, derrière une fenêtre de conversation épurée et une API locale.',
+  'about.openSource':
+    "MonstarX Studio est un projet open source. Chacun peut l'utiliser, lire son code, le modifier et le partager sous licence {license}.",
+  'about.author': 'Auteur',
+  'about.company': 'Société',
+  'about.source': 'Code source',
+  'about.sourceValue': 'Open source',
+  'about.viewOnGitHub': 'Voir sur GitHub',
+  'about.responsibility':
+    "Conçu uniquement à des fins d'expérimentation et de recherche. Vous êtes responsable des modèles que vous exécutez et de ce que vous en faites.",
+  'about.readDisclaimer': "Lire l'avertissement",
+
+  // The quiet line under the screens where a model is chosen.
+  'disclaimerNote.text':
+    "Réservé à l'expérimentation et à la recherche. Vous êtes responsable des modèles que vous exécutez.",
+  'disclaimerNote.link': 'Avertissement',
+
+  // Code blocks in rendered Markdown.
+  'markdown.copyCode': 'Copier le code',
+
+  // What inspection finds wrong with a model folder.
+  'model.issue.notAFolder.message': "Ceci n'est pas un dossier.",
+  'model.issue.notAFolder.hint': 'Choisissez le dossier qui contient les fichiers du modèle.',
+  'model.issue.isAdapter.message': 'Ce dossier est un adaptateur, pas un modèle.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.isAdapter.hint':
+    'Choisissez le modèle pour lequel il a été créé, puis ajoutez ce dossier avec « {button} ».',
+  'model.issue.noConfig.message': 'Ce dossier ne contient pas de fichier config.json lisible.',
+  'model.issue.noConfig.hint':
+    'Un dossier de modèle doit contenir config.json à côté de ses fichiers de poids.',
+  'model.issue.unsupportedArchitecture.message':
+    "Le moteur installé ne peut pas encore exécuter l'architecture « {architecture} ».",
+  'model.issue.unsupportedArchitecture.hint':
+    'Un moteur plus récent la prend peut-être en charge. Recherchez une mise à jour dans Réglages.',
+  'model.issue.gguf.message': 'Les modèles GGUF ne sont pas encore pris en charge.',
+  'model.issue.gguf.hint':
+    "La prise en charge de GGUF via llama.cpp est prévue. Pour l'instant, choisissez un modèle MLX.",
+  'model.issue.noWeights.message': 'Ce dossier ne contient aucun poids de modèle.',
+  'model.issue.noWeights.hint':
+    'Choisissez un dossier contenant des fichiers .safetensors et un fichier config.json.',
+  'model.issue.pytorch.message': "Il s'agit d'un modèle PyTorch, et non d'une conversion MLX.",
+  'model.issue.pytorch.hint':
+    'Convertissez-le avec mlx_lm.convert ou téléchargez une version MLX du modèle.',
+  'model.issue.unreadableWeights.message': 'Impossible de lire {file}.',
+  // {reason} is the technical error, a full sentence in English.
+  'model.issue.unreadableWeights.hint': '{reason} Le téléchargement est peut-être incomplet.',
+  'model.issue.memoryTight.message':
+    'Ce modèle nécessite la majeure partie de la mémoire GPU de cet ordinateur ({size} sur {limit}).',
+  'model.issue.memoryTight.hint':
+    'Fermez les autres apps avant de le charger et gardez un contexte court.',
+  'model.issue.memoryTooLarge.message':
+    'Ce modèle dépasse la mémoire GPU de cet ordinateur ({size} sur {limit}).',
+  'model.issue.memoryTooLarge.hint':
+    'Il fonctionnera très lentement ou ne se chargera pas. Une quantification plus petite conviendra mieux.',
+
+  // What inspection finds wrong with an adapter folder.
+  'adapter.issue.pytorch.message':
+    "Il s'agit d'un adaptateur PyTorch (PEFT), et non d'un adaptateur MLX.",
+  'adapter.issue.pytorch.hint':
+    'Les modèles MLX nécessitent un adaptateur entraîné ou converti avec mlx-lm.',
+  'adapter.issue.notAnAdapter.message': "Ce dossier n'est pas un adaptateur MLX.",
+  // {weights} and {config} are file names.
+  'adapter.issue.notAnAdapter.hint': "Un dossier d'adaptateur contient {weights} et {config}.",
+  'adapter.issue.unreadable': "Impossible de lire l'adaptateur.",
+  'adapter.issue.wrongModel.message': 'Cet adaptateur a été créé pour un autre modèle que {model}.',
+  'adapter.issue.wrongModel.hint':
+    "{missing} des {total} couches qu'il modifie n'existent pas dans ce modèle.",
+  'adapter.issue.wrongSize.message': 'Cet adaptateur ne correspond pas à {model}.',
+  'adapter.issue.wrongSize.hint':
+    "{different} des {total} couches qu'il modifie ont une taille différente dans ce modèle.",
+
+  // Why the engine could not be installed, or the chosen Python cannot be used.
+  'environment.error.installFailed.message': "Impossible d'installer le moteur.",
+  'environment.error.installFailed.hint': 'Vérifiez votre connexion Internet, puis réessayez.',
+  'environment.error.customPython.message':
+    "L'environnement Python que vous avez choisi ne peut pas exécuter de modèles MLX.",
+  'environment.error.customPython.hint':
+    'Installez-y mlx-lm ou revenez au moteur intégré dans Réglages.',
+
+  // Why a model could not be loaded.
+  'engine.error.notSetUp.message': "Le moteur n'est pas encore configuré.",
+  'engine.error.notSetUp.hint':
+    'Terminez la configuration du moteur, puis chargez à nouveau le modèle.',
+  'engine.error.noFreePort': "Aucun port réseau libre n'a été trouvé sur cet ordinateur.",
+  'engine.error.portTaken.message':
+    'Une autre app a commencé à utiliser le port {port} pendant le chargement du modèle.',
+  'engine.error.portTaken.hint':
+    'Chargez à nouveau le modèle ou choisissez un autre port dans Réglages.',
+  'engine.error.unsupportedArchitecture.message':
+    "Le moteur ne peut pas exécuter l'architecture « {architecture} ».",
+  'engine.error.unsupportedArchitecture.hint':
+    'Un moteur plus récent la prend peut-être en charge. Recherchez une mise à jour dans Réglages.',
+  'engine.error.outOfMemory.message':
+    'Cet ordinateur a manqué de mémoire pendant le chargement du modèle.',
+  'engine.error.outOfMemory.hint':
+    'Fermez les autres apps et réessayez, ou utilisez un modèle plus petit.',
+  'engine.error.missingFiles.message': 'Il manque des fichiers dans le dossier du modèle.',
+  'engine.error.missingFiles.hint':
+    'Vérifiez que le téléchargement est terminé, puis choisissez à nouveau le dossier.',
+  'engine.error.unreadableModel.message': "Le moteur n'a pas pu lire ce modèle.",
+  'engine.error.unreadableModel.hint':
+    'Il a été converti dans une structure ou pour une version du moteur que ce moteur ne comprend pas.',
+  'engine.error.loadFailed.message': 'Impossible de charger le modèle.',
+  'engine.error.loadFailed.hint': 'Les détails indiquent ce que le moteur a signalé.',
+  'engine.error.notAnswering.message':
+    "Le moteur a chargé le modèle, mais n'a pas commencé à répondre.",
+  'engine.error.notAnswering.hint':
+    'Chargez à nouveau le modèle. Si le problème persiste, essayez un autre port dans Réglages.',
+
+  // Why the engine stopped while a model was loaded.
+  'engine.error.crashedOutOfMemory.message': "Le moteur a manqué de mémoire et s'est arrêté.",
+  'engine.error.crashedOutOfMemory.hint':
+    'Chargez à nouveau le modèle avec un contexte plus court ou fermez les autres apps.',
+  'engine.error.crashed.message': "Le moteur s'est arrêté de façon inattendue.",
+  'engine.error.crashed.hint': 'Chargez à nouveau le modèle pour continuer.',
+
+  // Why a reply could not be written.
+  'chat.error.noModel.message': "Aucun modèle n'est chargé.",
+  'chat.error.noModel.hint': "Chargez d'abord un modèle.",
+  'chat.error.overContextLimit':
+    'Cette conversation nécessite {needed} tokens, mais la limite de contexte est de {limit}. Démarrez une nouvelle conversation, raccourcissez le message ou augmentez la limite de contexte.',
+  'chat.error.noAnswer.message': "Le moteur n'a pas pu répondre.",
+  'chat.error.noAnswer.hint': "Les détails indiquent ce qu'il a signalé.",
+  'chat.error.notResponding.message': 'Le moteur ne répond plus.',
+  'chat.error.notResponding.hint': 'Chargez à nouveau le modèle pour continuer.',
+
+  // Why an update failed.
+  'updates.error.checkFailed.message': 'Impossible de rechercher les mises à jour.',
+  'updates.error.checkFailed.hint': 'Vérifiez votre connexion Internet et réessayez.',
+  'updates.error.installFailed.message': "Impossible d'installer la mise à jour.",
+  'updates.error.installFailed.hint':
+    'Vous pouvez télécharger la nouvelle version depuis GitHub à la place.',
+
+  // A request for a folder that did not come from a system file dialog.
+  'access.error.notChosen': "Ce dossier n'a pas été choisi dans cette app.",
+
+  // The system file dialogs.
+  'dialog.choosePython.title': 'Choisissez un interpréteur Python',
+  'dialog.choosePython.message':
+    "Choisissez le fichier python d'un environnement où mlx-lm est installé.",
+  'dialog.choosePython.button': 'Utiliser ce Python',
+  'dialog.chooseModel.title': 'Choisissez un dossier de modèle',
+  'dialog.chooseModel.button': 'Choisir le modèle',
+  'dialog.chooseAdapter.title': "Choisissez un dossier d'adaptateur",
+  'dialog.chooseAdapter.button': "Choisir l'adaptateur",
+
+  // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
+  // Quit and Close Window sit in another menu. {app} is the app's name.
+  'menu.app.about': 'À propos de {app}',
+  'menu.app.settings': 'Réglages…',
+  'menu.app.services': 'Services',
+  'menu.app.hide': 'Masquer {app}',
+  'menu.app.hideOthers': 'Masquer les autres',
+  'menu.app.showAll': 'Tout afficher',
+  'menu.app.quit': 'Quitter {app}',
+  'menu.file.title': 'Fichier',
+  'menu.file.newChat': 'Nouvelle conversation',
+  'menu.file.openModel': 'Ouvrir un modèle…',
+  'menu.file.closeWindow': 'Fermer la fenêtre',
+  'menu.edit.title': 'Édition',
+  'menu.edit.undo': 'Annuler',
+  'menu.edit.redo': 'Rétablir',
+  'menu.edit.cut': 'Couper',
+  'menu.edit.copy': 'Copier',
+  'menu.edit.paste': 'Coller',
+  'menu.edit.selectAll': 'Tout sélectionner',
+  'menu.view.title': 'Présentation',
+  'menu.view.toggleSidebar': 'Afficher/masquer la barre latérale',
+  'menu.view.toggleModelPanel': 'Afficher/masquer le panneau du modèle',
+  'menu.view.actualSize': 'Taille réelle',
+  'menu.view.zoomIn': 'Zoom avant',
+  'menu.view.zoomOut': 'Zoom arrière',
+  'menu.view.toggleFullScreen': 'Activer/quitter le mode plein écran',
+  'menu.window.title': 'Fenêtre',
+  'menu.window.minimize': 'Placer dans le Dock',
+  'menu.window.zoom': 'Réduire/agrandir',
+  'menu.window.bringAllToFront': 'Tout ramener au premier plan',
+  'menu.help.title': 'Aide',
+  'menu.help.disclaimer': 'Avertissement',
+  'menu.help.github': '{app} sur GitHub',
+  'menu.help.reportProblem': 'Signaler un problème',
+
+  // How hard a model thinks before it answers.
+  'reasoning.effort.minimal': 'Minimale',
+  'reasoning.effort.low': 'Faible',
+  'reasoning.effort.medium': 'Moyenne',
+  'reasoning.effort.high': 'Élevée',
+  'reasoning.effort.xhigh': 'Très élevée',
+  'reasoning.effort.max': 'Maximale',
+}

@@ -1,12 +1,14 @@
 /** The window's title bar: the chat's name and the model's status at a glance. */
 
 import { formatBytes } from '@shared/format'
+import { t } from '@shared/i18n'
 import type { EngineState } from '@shared/types'
 import clsx from 'clsx'
 import { PanelLeft, PanelRight } from 'lucide-react'
 import { describeTarget } from '../lib/describe'
 import {
   selectActiveChat,
+  selectWindowButtonsAtStart,
   setModelViewOpen,
   togglePanel,
   toggleSidebar,
@@ -14,7 +16,7 @@ import {
 } from '../state/store'
 import { IconButton, StatusDot, type Tone } from './ui'
 
-/** Room for the Mac window buttons when the sidebar is hidden. */
+/** Room for the Mac window buttons when they sit over this bar. */
 const WINDOW_BUTTONS_WIDTH = 72
 
 export function TopBar() {
@@ -23,28 +25,41 @@ export function TopBar() {
   const sidebarOpen = useStudio((state) => state.settings.sidebarOpen)
   const panelOpen = useStudio((state) => state.panelOpen)
   const isMac = useStudio((state) => state.app?.platform === 'darwin')
+  const buttonsAtStart = useStudio(selectWindowButtonsAtStart)
+  // The buttons sit over the sidebar when it is open on their side. Otherwise
+  // they sit over this bar, at its start or at its end.
+  const roomAtStart = isMac && buttonsAtStart && !sidebarOpen
+  const roomAtEnd = isMac && !buttonsAtStart
 
   return (
-    <header className="drag flex h-12 shrink-0 items-center gap-2 px-3">
+    <header
+      className="drag flex h-12 shrink-0 items-center gap-2 px-3"
+      style={{ paddingInlineEnd: roomAtEnd ? WINDOW_BUTTONS_WIDTH + 8 : undefined }}
+    >
       {(!sidebarOpen || !isMac) && (
         <div
           className="flex shrink-0 items-center justify-end"
-          style={{ width: !sidebarOpen && isMac ? WINDOW_BUTTONS_WIDTH + 28 : undefined }}
+          style={{ width: roomAtStart ? WINDOW_BUTTONS_WIDTH + 28 : undefined }}
         >
-          <IconButton label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'} onClick={toggleSidebar}>
-            <PanelLeft size={16} />
+          <IconButton
+            label={sidebarOpen ? t('sidebar.hide') : t('sidebar.show')}
+            onClick={toggleSidebar}
+          >
+            <PanelLeft size={16} className="rtl:-scale-x-100" />
           </IconButton>
         </div>
       )}
-      <p className="min-w-0 flex-1 truncate px-1 text-soft">{chat?.title}</p>
+      <p dir="auto" className="min-w-0 flex-1 truncate px-1 text-soft">
+        {chat?.title}
+      </p>
       <ModelStatus engine={engine} />
       <IconButton
-        label={panelOpen ? 'Hide model settings' : 'Show model settings'}
+        label={panelOpen ? t('topBar.hideModelSettings') : t('topBar.showModelSettings')}
         aria-pressed={panelOpen}
         className={clsx(panelOpen && 'bg-hover text-ink')}
         onClick={togglePanel}
       >
-        <PanelRight size={16} />
+        <PanelRight size={16} className="rtl:-scale-x-100" />
       </IconButton>
     </header>
   )
@@ -71,13 +86,22 @@ function describeStatus(engine: EngineState): { tone: Tone; text: string } {
     case 'ready':
       return {
         tone: 'ok',
-        text: `${describeTarget(engine.target)} · Ready · ${formatBytes(engine.target.model.sizeBytes)}`,
+        text: t('topBar.modelReady', {
+          model: describeTarget(engine.target),
+          size: formatBytes(engine.target.model.sizeBytes),
+        }),
       }
     case 'loading':
-      return { tone: 'warn', text: `Loading ${describeTarget(engine.target)}` }
+      return {
+        tone: 'warn',
+        text: t('topBar.modelLoading', { model: describeTarget(engine.target) }),
+      }
     case 'failed':
-      return { tone: 'danger', text: `${engine.target.model.name} did not load` }
+      return {
+        tone: 'danger',
+        text: t('topBar.modelFailed', { model: engine.target.model.name }),
+      }
     case 'idle':
-      return { tone: 'idle', text: 'No model loaded' }
+      return { tone: 'idle', text: t('topBar.noModel') }
   }
 }

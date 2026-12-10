@@ -1,5 +1,6 @@
 /** Renders message text as Markdown, with highlighted code blocks that can be copied. */
 
+import { t } from '@shared/i18n'
 import clsx from 'clsx'
 import { isValidElement, memo, type ReactNode } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
@@ -44,10 +45,14 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   const code = isValidElement<CodeElementProps>(children) ? children.props : null
   const language = /language-([\w+#-]+)/.exec(code?.className ?? '')?.[1]
   return (
-    <div className="mb-[0.9em] overflow-hidden rounded-xl border border-edge bg-surface">
-      <div className="flex h-9 items-center justify-between pr-1.5 pl-3.5 text-soft">
+    // Code reads left to right in every language.
+    <div dir="ltr" className="mb-[0.9em] overflow-hidden rounded-xl border border-edge bg-surface">
+      <div className="flex h-9 items-center justify-between pe-1.5 ps-3.5 text-soft">
         <span className="font-mono text-[12px]">{language ?? 'text'}</span>
-        <CopyButton text={textOf(code?.children).replace(/\n$/, '')} label="Copy code" />
+        <CopyButton
+          text={textOf(code?.children).replace(/\n$/, '')}
+          label={t('markdown.copyCode')}
+        />
       </div>
       <pre className="m-0! border-edge border-t">{children}</pre>
     </div>

@@ -158,6 +158,17 @@ describe('engine command line', () => {
       reasoning_effort: 'high',
     })
     expect(args).toContain('--watch-parent')
+    expect(value('--thinking-budget')).toBe('0')
+  })
+
+  it('passes a thinking limit as the default for other apps', () => {
+    const params = generationParams({
+      reasoning: { enabled: true, effort: 'high' },
+      replyLength: 8192,
+      thinkingLimit: 1024,
+    })
+    const args = serverArguments('/app/mlx_server.py', { model, adapter: null }, params, api)
+    expect(args[args.indexOf('--thinking-budget') + 1]).toBe('1024')
   })
 
   it('leaves the adapter out when there is none', () => {

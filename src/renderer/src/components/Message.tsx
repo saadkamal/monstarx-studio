@@ -1,11 +1,12 @@
 /** One message in a conversation. */
 
-import { formatCount, formatSeconds } from '@shared/format'
+import { formatCount, formatRate, formatSeconds } from '@shared/format'
+import { t } from '@shared/i18n'
 import type { AssistantMessage, ChatMessage, ReplyStats, UserMessage } from '@shared/types'
 import clsx from 'clsx'
 import { ChevronRight, Pencil, RefreshCw } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { editMessage, regenerateReply, useStudio } from '../state/store'
+import { continueReply, editMessage, regenerateReply, useStudio } from '../state/store'
 import { Markdown } from './Markdown'
 import { Button, CopyButton, ErrorNote, IconButton } from './ui'
 
@@ -32,12 +33,16 @@ function UserBubble({ message, canAsk }: { message: UserMessage; canAsk: boolean
   if (editing) return <MessageEditor message={message} onClose={() => setEditing(false)} />
   return (
     <div className="group/message relative flex animate-fade-in flex-col items-end">
-      <div className="selectable max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] bg-surface px-4 py-2.5 text-[15px] leading-[1.55]">
+      <div
+        // A message is read in the direction of its own language, whatever the app's.
+        dir="auto"
+        className="selectable max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] bg-surface px-4 py-2.5 text-[15px] leading-[1.55]"
+      >
         {message.content}
       </div>
-      <div className="absolute top-full right-0 flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/message:opacity-100">
+      <div className="absolute top-full end-0 flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/message:opacity-100">
         <CopyButton text={message.content} />
-        <IconButton label="Edit and resend" disabled={!canAsk} onClick={() => setEditing(true)}>
+        <IconButton label={t('message.edit')} disabled={!canAsk} onClick={() => setEditing(true)}>
           <Pencil size={14} />
         </IconButton>
       </div>
@@ -75,7 +80,8 @@ function MessageEditor({ message, onClose }: { message: UserMessage; onClose: ()
     <div className="rounded-2xl border border-edge bg-surface p-3 transition-colors focus-within:border-faint">
       <textarea
         ref={field}
-        aria-label="Edit message"
+        dir="auto"
+        aria-label={t('message.editField')}
         className="selectable block max-h-60 min-h-16 w-full resize-none bg-transparent text-[15px] leading-[1.55] outline-none"
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -83,10 +89,10 @@ function MessageEditor({ message, onClose }: { message: UserMessage; onClose: ()
       />
       <div className="mt-2 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button variant="primary" disabled={!text.trim()} onClick={submit}>
-          Send
+          {t('message.sendEdit')}
         </Button>
       </div>
     </div>
@@ -121,14 +127,19 @@ function AssistantReply({
         <ErrorNote error={message.error} className={clsx(message.content !== '' && 'mt-3')} />
       )}
       {!live && (
-        <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 text-[12px] text-faint">
+        <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-faint">
+          {isLast && message.finishReason === 'length' && message.content !== '' && (
+            <Button className="me-1" disabled={!canAsk} onClick={() => void continueReply()}>
+              {t('message.continue')}
+            </Button>
+          )}
           <ReplyNote message={message} />
           {message.stats && <SpeedLine stats={message.stats} />}
           <div className="flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/message:opacity-100">
             {message.content !== '' && <CopyButton text={message.content} />}
             {isLast && (
               <IconButton
-                label="Try again"
+                label={t('message.retry')}
                 disabled={!canAsk}
                 onClick={() => void regenerateReply()}
               >
@@ -155,11 +166,11 @@ function Thinking({ message, thinkingNow, startedAt }: ThinkingProps) {
   const elapsed = useElapsedSeconds(thinkingNow ? startedAt : null)
   const label = thinkingNow
     ? elapsed >= 1
-      ? `Thinking for ${formatSeconds(elapsed)}`
-      : 'Thinking'
+      ? t('message.thinkingFor', { duration: formatSeconds(elapsed) })
+      : t('message.thinking')
     : message.reasoningSeconds !== null
-      ? `Thought for ${formatSeconds(message.reasoningSeconds)}`
-      : 'Thoughts'
+      ? t('message.thoughtFor', { duration: formatSeconds(message.reasoningSeconds) })
+      : t('message.thoughts')
 
   return (
     <div className="mb-2.5">
@@ -167,16 +178,19 @@ function Thinking({ message, thinkingNow, startedAt }: ThinkingProps) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="-ml-1 flex h-7 items-center gap-0.5 rounded-md px-1 text-[13px] text-soft transition-colors hover:text-ink"
+        className="-ms-1 flex h-7 items-center gap-0.5 rounded-md px-1 text-[13px] text-soft transition-colors hover:text-ink"
       >
         <span className={clsx(thinkingNow && 'shimmer')}>{label}</span>
         <ChevronRight
           size={14}
-          className={clsx('transition-transform duration-150', open && 'rotate-90')}
+          className={clsx(
+            'transition-transform duration-150',
+            open ? 'rotate-90' : 'rtl:rotate-180',
+          )}
         />
       </button>
       {open && (
-        <div className="mt-1.5 animate-fade-in border-edge border-l-2 pl-3.5">
+        <div className="mt-1.5 animate-fade-in border-edge border-s-2 ps-3.5">
           <Markdown text={message.reasoning} quiet />
         </div>
       )}
@@ -189,26 +203,28 @@ function Waiting({ reading }: { reading: { processed: number; total: number } | 
   if (reading && reading.total > 0) {
     return (
       <p className="shimmer text-[13px]">
-        Reading the conversation, {formatCount(reading.processed)} of {formatCount(reading.total)}{' '}
-        tokens
+        {t('message.reading', {
+          processed: formatCount(reading.processed),
+          total: formatCount(reading.total),
+        })}
       </p>
     )
   }
   return (
     <span
       role="status"
-      aria-label="Waiting for the model"
+      aria-label={t('message.waiting')}
       className="caret-blink inline-block size-2.5 rounded-full bg-ink"
     />
   )
 }
 
 function ReplyNote({ message }: { message: AssistantMessage }) {
-  if (message.status === 'stopped') return <span>Stopped</span>
+  if (message.status === 'stopped') return <span>{t('message.stopped')}</span>
   if (message.finishReason === 'length') {
     return (
-      <span title="Raise “Reply length” in the model panel for longer replies.">
-        Reached the reply length limit
+      <span title={t('message.lengthLimitHint', { setting: t('modelPanel.replyLength') })}>
+        {t('message.lengthLimit')}
       </span>
     )
   }
@@ -217,13 +233,18 @@ function ReplyNote({ message }: { message: AssistantMessage }) {
 
 function SpeedLine({ stats }: { stats: ReplyStats }) {
   const parts = [
-    stats.tokensPerSecond !== null ? `${stats.tokensPerSecond.toFixed(1)} tokens/s` : null,
-    `${formatSeconds(stats.secondsToFirstToken)} to first token`,
-    `${formatCount(stats.replyTokens)} tokens`,
+    stats.tokensPerSecond !== null
+      ? t('message.speed', { rate: formatRate(stats.tokensPerSecond) })
+      : null,
+    t('message.timeToFirstToken', { duration: formatSeconds(stats.secondsToFirstToken) }),
+    t('message.replyTokens', { count: formatCount(stats.replyTokens) }),
   ].filter(Boolean)
   const prompt =
     stats.promptTokens !== null
-      ? `Prompt: ${formatCount(stats.promptTokens)} tokens, ${formatCount(stats.cachedTokens)} reused from the previous turn`
+      ? t('message.promptTokens', {
+          prompt: formatCount(stats.promptTokens),
+          cached: formatCount(stats.cachedTokens),
+        })
       : undefined
   return (
     <span className="tabular-nums" title={prompt}>

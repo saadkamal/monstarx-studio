@@ -9,7 +9,8 @@
 
 import { type ChildProcess, spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { templateArguments } from '@shared/reasoning'
+import { t } from '@shared/i18n'
+import { templateArguments, thinkingBudget } from '@shared/reasoning'
 import type { AppError, EngineState, GenerationParams, LoadTarget, LocalApi } from '@shared/types'
 import { explainCrash, explainLoadFailure } from './diagnose'
 import type { EngineRuntime } from './environment'
@@ -60,8 +61,8 @@ export class EngineManager {
     const runtime = this.options.runtime()
     if (!runtime) {
       this.fail(target, {
-        message: 'The engine is not set up yet.',
-        hint: 'Finish setting up the engine, then load the model again.',
+        message: t('engine.error.notSetUp.message'),
+        hint: t('engine.error.notSetUp.hint'),
       })
       return
     }
@@ -76,8 +77,9 @@ export class EngineManager {
         port,
         usingFallbackPort: isFallback,
       }
-    } catch (error) {
-      this.fail(target, { message: error instanceof Error ? error.message : String(error) })
+    } catch {
+      // Choosing a port fails for one reason only: none at all could be opened.
+      this.fail(target, { message: t('engine.error.noFreePort') })
       return
     }
 
@@ -107,6 +109,7 @@ export class EngineManager {
       } else if (event.event === 'load_failed') {
         engineError = event.error
       } else if (event.event === 'port_in_use') {
+        // Not translated: diagnose.ts recognises this line, and it is shown only as a detail.
         engineError = `Port ${api.port} was taken by another app while the engine started.`
       }
     }
@@ -158,8 +161,8 @@ export class EngineManager {
       this.child = null
       child.kill('SIGKILL')
       this.fail(target, {
-        message: 'The engine loaded the model but did not start answering.',
-        hint: 'Load the model again. If this keeps happening, try another port in Settings.',
+        message: t('engine.error.notAnswering.message'),
+        hint: t('engine.error.notAnswering.hint'),
         details: this.log.tail(40).join('\n'),
       })
       return
@@ -213,6 +216,8 @@ export function serverArguments(
     String(params.contextLength),
     '--max-tokens',
     String(params.replyLength),
+    '--thinking-budget',
+    String(thinkingBudget(target.model.capabilities.reasoning, params)),
     '--temp',
     String(params.temperature),
     '--top-p',

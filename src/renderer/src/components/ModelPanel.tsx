@@ -1,14 +1,15 @@
 /** The panel beside the chat: the loaded model, its settings and the local API. */
 
-import { formatBytes, formatSeconds, formatTokensShort } from '@shared/format'
-import { contextLengthOptions, replyLengthOptions } from '@shared/params'
+import { formatBytes, formatFixed, formatSeconds, formatTokensShort } from '@shared/format'
+import { t } from '@shared/i18n'
+import { contextLengthOptions, replyLengthOptions, thinkingLimitOptions } from '@shared/params'
 import { effortLabel } from '@shared/reasoning'
 import type { EngineState, GenerationParams, ModelInfo, ReasoningChoice } from '@shared/types'
 import clsx from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import { describeModelFormat } from '../lib/describe'
-import { contextMemory } from '../lib/memory'
+import { type ContextMemory, contextMemory } from '../lib/memory'
 import { resetParams, setModelViewOpen, unloadModel, updateParams, useStudio } from '../state/store'
 import { useParams } from './Composer'
 import { Button, CopyButton, Segmented, Select, Slider, StatusDot } from './ui'
@@ -24,13 +25,13 @@ export function ModelPanel() {
   const engine = useStudio((state) => state.engine)
   return (
     <aside
-      aria-label="Model settings"
+      aria-label={t('modelPanel.label')}
       aria-hidden={!open}
       inert={!open}
       style={{ width: open ? PANEL_WIDTH : 0 }}
       className={clsx(
         'shrink-0 overflow-hidden transition-[width] duration-200 ease-out',
-        open && 'border-edge border-l',
+        open && 'border-edge border-s',
       )}
     >
       <div className="h-full overflow-y-auto" style={{ width: PANEL_WIDTH }}>
@@ -43,8 +44,8 @@ export function ModelPanel() {
 function EmptyPanel() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-      <p className="text-soft">Settings appear here once a model is loaded.</p>
-      <Button onClick={() => setModelViewOpen(true)}>Choose model</Button>
+      <p className="text-soft">{t('modelPanel.empty')}</p>
+      <Button onClick={() => setModelViewOpen(true)}>{t('modelPanel.chooseModel')}</Button>
     </div>
   )
 }
@@ -61,19 +62,24 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
         {adapter && (
           <p className="mt-1 flex items-center gap-1.5">
             <StatusDot tone="ok" />
-            <span className="truncate">Adapter on · {adapter.name}</span>
+            <span className="truncate">
+              {t('modelPanel.adapterOn')} · {adapter.name}
+            </span>
           </p>
         )}
         <p className="mt-1 text-soft tabular-nums">
-          {describeModelFormat(model)} · {formatBytes(model.sizeBytes)} · loaded in{' '}
-          {formatSeconds(engine.loadSeconds)}
+          {[
+            describeModelFormat(model),
+            formatBytes(model.sizeBytes),
+            t('modelPanel.loadedIn', { time: formatSeconds(engine.loadSeconds) }),
+          ].join(' · ')}
         </p>
         <div className="mt-3 flex gap-2">
           <Button className="flex-1" onClick={() => setModelViewOpen(true)}>
-            Change model
+            {t('modelPanel.changeModel')}
           </Button>
           <Button className="flex-1" onClick={() => void unloadModel()}>
-            Unload
+            {t('modelPanel.unload')}
           </Button>
         </div>
       </section>
@@ -90,7 +96,7 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
         onChange={(contextLength) => change({ contextLength })}
       />
 
-      <Field label="Reply length" hint="The longest one reply can be, thinking included.">
+      <Field label={t('modelPanel.replyLength')} hint={t('modelPanel.replyLengthHint')}>
         {(id) => (
           <Select
             id={id}
@@ -100,7 +106,7 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
             {withCurrent(replyLengthOptions(params.contextLength), params.replyLength).map(
               (length) => (
                 <option key={length} value={length}>
-                  {formatTokensShort(length)} tokens
+                  {t('modelPanel.tokens', { count: formatTokensShort(length) })}
                 </option>
               ),
             )}
@@ -108,12 +114,18 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
         )}
       </Field>
 
-      <Field label="System prompt" hint="Instructions the model follows in every chat.">
+      <ThinkingLimitField
+        model={model}
+        params={params}
+        onChange={(thinkingLimit) => change({ thinkingLimit })}
+      />
+
+      <Field label={t('modelPanel.systemPrompt')} hint={t('modelPanel.systemPromptHint')}>
         {(id) => (
           <textarea
             id={id}
             rows={3}
-            placeholder="None"
+            placeholder={t('modelPanel.systemPromptPlaceholder')}
             className="selectable block max-h-48 min-h-[4.5rem] w-full resize-y rounded-lg border border-edge bg-raised px-2.5 py-2 text-[13px] leading-normal outline-none transition-colors focus:border-faint"
             value={params.systemPrompt}
             onChange={(event) => change({ systemPrompt: event.target.value })}
@@ -121,16 +133,16 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
         )}
       </Field>
 
-      <Disclosure title="More">
+      <Disclosure title={t('modelPanel.more')}>
         <div className="flex flex-col gap-5 pt-3">
           <Field
-            label="Temperature"
-            value={params.temperature.toFixed(2)}
-            hint="Higher is more varied. Lower is more predictable."
+            label={t('modelPanel.temperature')}
+            value={formatFixed(params.temperature, 2)}
+            hint={t('modelPanel.temperatureHint')}
           >
             {() => (
               <Slider
-                label="Temperature"
+                label={t('modelPanel.temperature')}
                 min={0}
                 max={2}
                 step={0.05}
@@ -140,13 +152,13 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
             )}
           </Field>
           <Field
-            label="Top-p"
-            value={params.topP.toFixed(2)}
-            hint="Limits word choices to the most likely ones. 1 turns it off."
+            label={t('modelPanel.topP')}
+            value={formatFixed(params.topP, 2)}
+            hint={t('modelPanel.topPHint')}
           >
             {() => (
               <Slider
-                label="Top-p"
+                label={t('modelPanel.topP')}
                 min={0}
                 max={1}
                 step={0.01}
@@ -156,7 +168,7 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
             )}
           </Field>
           <Button variant="ghost" className="self-start" onClick={() => resetParams(model)}>
-            Reset to the model's defaults
+            {t('modelPanel.reset')}
           </Button>
         </div>
       </Disclosure>
@@ -181,29 +193,85 @@ function ContextField({ engine, contextLength, onChange }: ContextFieldProps) {
   const { model } = engine.target
   const selected = contextMemory(engine, contextLength)
   const hint = !selected
-    ? 'How much of the chat the model sees at once. More uses more memory.'
+    ? t('modelPanel.contextHint')
     : selected.fits || selected.spareBytes === null
-      ? 'How much of the chat the model sees at once. Each size shows the memory a chat that long uses.'
-      : `A chat this long needs about ${formatBytes(selected.neededBytes)}, and this computer has about ${formatBytes(selected.spareBytes)} left with the model loaded. Long chats will slow down or stop.`
+      ? t('modelPanel.contextHintMemory')
+      : t('modelPanel.contextHintOver', {
+          needed: formatBytes(selected.neededBytes),
+          spare: formatBytes(selected.spareBytes),
+        })
 
   return (
-    <Field label="Context" hint={hint} warn={selected !== null && !selected.fits}>
+    <Field label={t('modelPanel.context')} hint={hint} warn={selected !== null && !selected.fits}>
       {(id) => (
         <Select
           id={id}
           value={contextLength}
           onChange={(event) => onChange(Number(event.target.value))}
         >
-          {withCurrent(contextLengthOptions(model.contextWindow), contextLength).map((length) => {
-            const memory = contextMemory(engine, length)
-            return (
-              <option key={length} value={length}>
-                {formatTokensShort(length)} tokens
-                {memory && ` · ${formatBytes(memory.neededBytes)}`}
-                {memory && !memory.fits && ' (over memory)'}
-              </option>
-            )
-          })}
+          {withCurrent(contextLengthOptions(model.contextWindow), contextLength).map((length) => (
+            <option key={length} value={length}>
+              {describeContext(length, contextMemory(engine, length))}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  )
+}
+
+/** "8k tokens · 168 MB", marked when a chat that long would not fit in memory. */
+function describeContext(length: number, memory: ContextMemory | null): string {
+  const tokens = t('modelPanel.tokens', { count: formatTokensShort(length) })
+  if (!memory) return tokens
+  const size = formatBytes(memory.neededBytes)
+  return `${tokens} · ${memory.fits ? size : t('modelPanel.overMemory', { size })}`
+}
+
+/** The select's value for "No limit"; every other value is a token count. */
+const NO_LIMIT = 'none'
+
+interface ThinkingLimitFieldProps {
+  model: ModelInfo
+  params: GenerationParams
+  onChange: (thinkingLimit: number | null) => void
+}
+
+/**
+ * A cap on how long the model thinks, so a long think cannot use up the reply.
+ * Shown while thinking is on and the reply is long enough to share.
+ */
+function ThinkingLimitField({ model, params, onChange }: ThinkingLimitFieldProps) {
+  const options = thinkingLimitOptions(params.replyLength)
+  if (!model.capabilities.reasoning || !params.reasoning.enabled || options.length === 0) {
+    return null
+  }
+  const limit = params.thinkingLimit
+  const hint =
+    limit === null
+      ? t('modelPanel.thinkingLimitHintNone')
+      : t('modelPanel.thinkingLimitHint', {
+          limit: formatTokensShort(limit),
+          answer: formatTokensShort(params.replyLength - limit),
+        })
+
+  return (
+    <Field label={t('modelPanel.thinkingLimit')} hint={hint}>
+      {(id) => (
+        <Select
+          id={id}
+          value={limit ?? NO_LIMIT}
+          onChange={(event) => {
+            const { value } = event.target
+            onChange(value === NO_LIMIT ? null : Number(value))
+          }}
+        >
+          <option value={NO_LIMIT}>{t('modelPanel.thinkingLimitNone')}</option>
+          {(limit === null ? options : withCurrent(options, limit)).map((option) => (
+            <option key={option} value={option}>
+              {t('modelPanel.tokens', { count: formatTokensShort(option) })}
+            </option>
+          ))}
         </Select>
       )}
     </Field>
@@ -223,15 +291,17 @@ function ThinkingField({ model, choice, onChange }: ThinkingFieldProps) {
   const levels =
     support.efforts.length > 0
       ? support.efforts.map((effort) => ({ value: effort, label: effortLabel(effort) }))
-      : [{ value: 'on', label: 'On' }]
-  const options = support.canDisable ? [{ value: OFF, label: 'Off' }, ...levels] : levels
+      : [{ value: 'on', label: t('modelPanel.thinkingOn') }]
+  const options = support.canDisable
+    ? [{ value: OFF, label: t('modelPanel.thinkingOff') }, ...levels]
+    : levels
   const current = choice.enabled ? (choice.effort ?? 'on') : OFF
 
   return (
-    <Field label="Thinking" hint="Lets the model reason before it answers. Slower, often better.">
+    <Field label={t('modelPanel.thinking')} hint={t('modelPanel.thinkingHint')}>
       {() => (
         <Segmented
-          label="Thinking"
+          label={t('modelPanel.thinking')}
           value={current}
           options={options}
           onChange={(value) =>
@@ -252,31 +322,44 @@ function LocalApi({ engine }: { engine: ReadyEngine }) {
   const preferredPort = useStudio((state) => state.settings.apiPort)
   return (
     <section>
-      <h3 className="font-medium">Local API</h3>
-      <p className="mt-0.5 text-soft">
-        Apps that speak the OpenAI API can use this model while it is loaded.
-      </p>
+      <h3 className="font-medium">{t('modelPanel.localApi')}</h3>
+      <p className="mt-0.5 text-soft">{t('modelPanel.localApiIntro')}</p>
       <dl className="mt-2.5 overflow-hidden rounded-lg border border-edge bg-raised">
-        <CopyRow label="Address" value={api.baseUrl} />
-        <CopyRow label="Model" value={api.modelId} />
+        <CopyRow
+          label={t('modelPanel.apiAddress')}
+          copyLabel={t('modelPanel.copyApiAddress')}
+          value={api.baseUrl}
+        />
+        <CopyRow
+          label={t('modelPanel.apiModel')}
+          copyLabel={t('modelPanel.copyApiModel')}
+          value={api.modelId}
+        />
       </dl>
       {api.usingFallbackPort && (
         <p className="mt-2 text-warn">
-          Port {preferredPort} was in use, so the model is on port {api.port} this time.
+          {t('modelPanel.fallbackPort', { preferred: preferredPort, port: api.port })}
         </p>
       )}
     </section>
   )
 }
 
-function CopyRow({ label, value }: { label: string; value: string }) {
+interface CopyRowProps {
+  label: string
+  /** Names the copy button, as a whole phrase: "Copy address". */
+  copyLabel: string
+  value: string
+}
+
+function CopyRow({ label, copyLabel, value }: CopyRowProps) {
   return (
-    <div className="flex h-9 items-center gap-2 border-edge border-t pr-1 pl-2.5 first:border-t-0">
+    <div className="flex h-9 items-center gap-2 border-edge border-t pe-1 ps-2.5 first:border-t-0">
       <dt className="w-14 shrink-0 text-soft">{label}</dt>
       <dd className="selectable min-w-0 flex-1 truncate font-mono text-[12px]" title={value}>
         {value}
       </dd>
-      <CopyButton text={value} label={`Copy ${label.toLowerCase()}`} />
+      <CopyButton text={value} label={copyLabel} />
     </div>
   )
 }
@@ -285,16 +368,18 @@ function EngineLog() {
   const [lines, setLines] = useState<string[] | null>(null)
   const load = () => void window.studio.engine.log().then(setLines)
   return (
-    <Disclosure title="Engine log" onOpen={load}>
+    <Disclosure title={t('modelPanel.engineLog')} onOpen={load}>
       <div className="mt-2 rounded-lg border border-edge bg-raised">
         <pre className="selectable max-h-64 overflow-auto p-2.5 font-mono text-[11px] text-soft leading-relaxed">
-          {lines === null ? 'Loading…' : lines.join('\n') || 'Nothing yet.'}
+          {lines === null
+            ? t('modelPanel.engineLogLoading')
+            : lines.join('\n') || t('modelPanel.engineLogEmpty')}
         </pre>
         <div className="flex justify-end gap-1 border-edge border-t p-1">
           <Button variant="ghost" onClick={load}>
-            Refresh
+            {t('modelPanel.engineLogRefresh')}
           </Button>
-          <CopyButton text={(lines ?? []).join('\n')} label="Copy log" />
+          <CopyButton text={(lines ?? []).join('\n')} label={t('modelPanel.engineLogCopy')} />
         </div>
       </div>
     </Disclosure>
@@ -349,11 +434,14 @@ function Disclosure({ title, onOpen, children }: DisclosureProps) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="-ml-1 flex h-7 items-center gap-1 rounded-md px-1 font-medium transition-colors hover:text-ink"
+        className="-ms-1 flex h-7 items-center gap-1 rounded-md px-1 font-medium transition-colors hover:text-ink"
       >
         <ChevronRight
           size={14}
-          className={clsx('text-soft transition-transform duration-150', open && 'rotate-90')}
+          className={clsx(
+            'text-soft transition-transform duration-150',
+            open ? 'rotate-90' : 'rtl:rotate-180',
+          )}
         />
         {title}
       </button>

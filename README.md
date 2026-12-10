@@ -20,9 +20,10 @@ Here you pick a folder, add an adapter if you have one, and chat.
 - **Adds an adapter and checks that it fits.** An adapter made for another model is caught before loading. mlx-lm on its own would load it without complaint and change nothing.
 - **Installs its own engine.** The first launch downloads Python and a pinned build of [mlx-lm](https://github.com/ml-explore/mlx-lm) into the app's data folder. Nothing else on the computer changes, and no terminal is involved. You can also point the app at a Python environment of your own.
 - **Chats, with thinking folded away.** Replies stream in with Markdown and highlighted code. A model's reasoning sits behind a "Thought for 6 s" line. Each reply shows its speed and time to first token.
-- **Puts the everyday controls in reach.** Thinking and its effort level, context, reply length and system prompt, remembered per model.
+- **Puts the everyday controls in reach.** Thinking and its effort level, a limit on how long it thinks, context, reply length and system prompt, remembered per model. A reply that runs out of length can be continued with one click.
 - **Serves a local API.** While a model is loaded, any app that speaks the OpenAI API can use it at `http://127.0.0.1:8080/v1`. Whatever model name the app sends, it gets the loaded model, adapter included.
 - **Frees memory when you unload.** A model lives in its own process. Unloading ends that process, so the memory comes back at once.
+- **Speaks 26 languages.** The app follows your device's language and lets you switch in Settings. Arabic is laid out right to left.
 - **Keeps itself up to date.** The app looks at this repository's releases and tells you when there is a new version. A signed build downloads and installs it for you.
 
 ## Status
@@ -42,12 +43,21 @@ npm run dev
 
 On first launch:
 
+1. Read the short notice about what the app is for and click **I understand**.
 1. Click **Set up engine**. This downloads Python and the MLX engine, about 520 MB once installed, and takes a few minutes.
-2. Click **Choose model folder** and pick a folder that holds an MLX model: `config.json` next to `.safetensors` files.
-3. Optionally click **Add adapter** and pick a folder with `adapters.safetensors` and `adapter_config.json`.
-4. Click **Load model**, then start typing.
+1. Click **Choose model folder** and pick a folder that holds an MLX model: `config.json` next to `.safetensors` files.
+1. Optionally click **Add adapter** and pick a folder with `adapters.safetensors` and `adapter_config.json`.
+1. Click **Load model**, then start typing.
 
 ![The model card, with an adapter checked against the base model](docs/images/model-card-light.png)
+
+## Languages
+
+The app is available in English, Japanese, Chinese (Simplified), Korean, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Swedish, Danish, Estonian, Luxembourgish, Maltese, Russian, Arabic, Hindi, Bengali, Tamil, Thai, Vietnamese, Indonesian, Malay, Swahili and Hausa.
+
+English is the source. The other 25 were translated by machine and have not yet been reviewed by native speakers, so expect rough edges, most of all in the languages with less software written in them. Corrections are very welcome: each language is one file in [`src/shared/i18n/messages`](src/shared/i18n/messages), and [CONTRIBUTING.md](CONTRIBUTING.md#translations) explains how to change one.
+
+The disclaimer's full legal text is shown in English in every language; its summary on the first-launch screen is translated.
 
 ## Use the local API
 

@@ -7,6 +7,7 @@
  */
 
 import { resolve } from 'node:path'
+import { t } from '@shared/i18n'
 
 export class PickedPaths {
   private readonly paths = new Set<string>()
@@ -18,7 +19,7 @@ export class PickedPaths {
   /** Returns the path when the user picked it, and throws otherwise. */
   require(path: unknown): string {
     if (typeof path !== 'string' || !this.paths.has(resolve(path))) {
-      throw new Error('That folder was not chosen in this app.')
+      throw new Error(t('access.error.notChosen'))
     }
     return resolve(path)
   }

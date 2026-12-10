@@ -5,6 +5,7 @@
  * only add an explanation and a next step for failures we recognise.
  */
 
+import { t } from '@shared/i18n'
 import type { AppError } from '@shared/types'
 
 interface KnownFailure {
@@ -16,38 +17,40 @@ const KNOWN_FAILURES: KnownFailure[] = [
   {
     pattern: /Port (\d+) was taken by another app/,
     explain: (match) => ({
-      message: `Another app started using port ${match[1]} while the model was loading.`,
-      hint: 'Load the model again, or pick another port in Settings.',
+      message: t('engine.error.portTaken.message', { port: match[1] ?? '' }),
+      hint: t('engine.error.portTaken.hint'),
     }),
   },
   {
     pattern: /Model type (\S+) not supported/i,
     explain: (match) => ({
-      message: `The engine cannot run the "${match[1]}" architecture.`,
-      hint: 'A newer engine may support it. Check for an update in Settings.',
+      message: t('engine.error.unsupportedArchitecture.message', {
+        architecture: match[1] ?? '',
+      }),
+      hint: t('engine.error.unsupportedArchitecture.hint'),
     }),
   },
   {
     pattern:
       /out of memory|insufficient memory|MemoryError|kIOGPUCommandBufferCallbackErrorOutOfMemory/i,
     explain: () => ({
-      message: 'This computer ran out of memory while loading the model.',
-      hint: 'Close other apps and try again, or use a smaller model.',
+      message: t('engine.error.outOfMemory.message'),
+      hint: t('engine.error.outOfMemory.hint'),
     }),
   },
   {
     pattern: /No safetensors found|config\.json.*(not found|No such file)|FileNotFoundError/i,
     explain: () => ({
-      message: 'The model folder is missing files.',
-      hint: 'Check that the download finished, then choose the folder again.',
+      message: t('engine.error.missingFiles.message'),
+      hint: t('engine.error.missingFiles.hint'),
     }),
   },
   {
     pattern:
       /Received \d+ axes for array with \d+ dimensions|Unsupported .* format|Missing \d+ parameters|Received \d+ parameters not in model/i,
     explain: () => ({
-      message: 'The engine could not read this model.',
-      hint: 'It was converted in a layout or for an engine version this one does not understand.',
+      message: t('engine.error.unreadableModel.message'),
+      hint: t('engine.error.unreadableModel.hint'),
     }),
   },
 ]
@@ -61,8 +64,8 @@ export function explainLoadFailure(engineError: string | null, log: string[]): A
     if (match) return { ...failure.explain(match), details }
   }
   return {
-    message: 'The model could not be loaded.',
-    hint: 'The details show what the engine reported.',
+    message: t('engine.error.loadFailed.message'),
+    hint: t('engine.error.loadFailed.hint'),
     details,
   }
 }
@@ -72,14 +75,14 @@ export function explainCrash(log: string[]): AppError {
   const outOfMemory = KNOWN_FAILURES.find((failure) => failure.pattern.test('out of memory'))
   if (outOfMemory?.pattern.test(details)) {
     return {
-      message: 'The engine ran out of memory and stopped.',
-      hint: 'Load the model again with a shorter context, or close other apps.',
+      message: t('engine.error.crashedOutOfMemory.message'),
+      hint: t('engine.error.crashedOutOfMemory.hint'),
       details,
     }
   }
   return {
-    message: 'The engine stopped unexpectedly.',
-    hint: 'Load the model again to continue.',
+    message: t('engine.error.crashed.message'),
+    hint: t('engine.error.crashed.hint'),
     details,
   }
 }
