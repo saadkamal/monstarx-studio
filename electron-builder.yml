@@ -27,6 +27,9 @@ extraResources:
 mac:
   category: public.app-category.developer-tools
   icon: build/icon.icns
+  # No spaces: GitHub turns them into dots, and the updater would then miss
+  # the .zip's block map and download every update in full.
+  artifactName: MonstarX-Studio-${version}-${arch}-mac.${ext}
   # Signing and notarization happen when a Developer ID certificate and Apple
   # credentials are available; see docs/releasing.md. Without them the build
   # is unsigned.
