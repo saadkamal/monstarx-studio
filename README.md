@@ -34,7 +34,7 @@ This is an early version. It runs on Macs with Apple silicon, through MLX. Windo
 
 You need a Mac with Apple silicon.
 
-1. Download the `.dmg` from the [latest release](https://github.com/saadkamal/monstarx-studio/releases/latest), open it and drag MonstarX Studio to Applications. The app is signed and notarized by Apple, so it opens without a warning and installs its own updates.
+1. [Download MonstarX Studio for Mac](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg), open the `.dmg` and drag MonstarX Studio to Applications. The app is signed and notarized by Apple, so it opens without a warning and installs its own updates.
 1. Read the short notice about what the app is for and click **I understand**.
 1. Click **Set up engine**. This downloads Python and the MLX engine, about 520 MB once installed, and takes a few minutes.
 1. Click **Choose model folder** and pick a folder that holds an MLX model: `config.json` next to `.safetensors` files.

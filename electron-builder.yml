@@ -38,6 +38,11 @@ mac:
     - target: zip
       arch: arm64
 
+dmg:
+  # The same name in every release, so one link always downloads the newest
+  # version: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg
+  artifactName: MonstarX-Studio-mac-${arch}.${ext}
+
 win:
   target: nsis
   # Converted to an .ico when the installer is built.

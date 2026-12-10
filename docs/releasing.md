@@ -44,7 +44,7 @@ git push --follow-tags
 Then:
 
 1. Wait for the **Release** workflow to finish. It refuses to build when the tag and the version in `package.json` disagree.
-2. Open the draft release on GitHub. It holds the `.dmg` people download, and the `.zip` and `latest-mac.yml` the updater reads.
+2. Open the draft release on GitHub. It holds the `.dmg` people download, and the `.zip` and `latest-mac.yml` the updater reads. The `.dmg` has the same name in every release, so [one link](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg) always downloads the newest version.
 3. Write the release notes and click **Publish release**.
 
 Installed apps find the new version at their next check.
