@@ -21,17 +21,16 @@ You need a paid Apple Developer Program membership. An individual or a company a
 
 1. **Create the certificate.** In Xcode, open Settings → Accounts → Manage Certificates, click +, and choose **Developer ID Application**. You can also create it at developer.apple.com → Certificates.
 2. **Export it.** In Keychain Access, find "Developer ID Application: …", right-click it, choose Export, and save a `.p12` file with a password.
-3. **Create an app-specific password** for notarization at account.apple.com → Sign-In and Security → App-Specific Passwords.
-4. **Find your Team ID** at developer.apple.com → Membership.
-5. **Add five secrets** to the GitHub repository, under Settings → Secrets and variables → Actions:
+3. **Create a notarization key.** In App Store Connect, open Users and Access → Integrations → App Store Connect API → Team Keys, and generate a key with Developer access. Download the `.p8` file, which Apple offers only once, and note the key ID and the issuer ID shown on that page.
+4. **Add five secrets** to the GitHub repository, under Settings → Secrets and variables → Actions:
 
-| Secret                        | Value                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------- |
-| `MAC_CERTIFICATE`             | The `.p12` file, base64-encoded: `base64 -i certificate.p12 \| pbcopy` |
-| `MAC_CERTIFICATE_PASSWORD`    | The password you set when exporting it                                 |
-| `APPLE_ID`                    | The Apple ID email of the developer account                            |
-| `APPLE_APP_SPECIFIC_PASSWORD` | The app-specific password from step 3                                  |
-| `APPLE_TEAM_ID`               | The Team ID from step 4                                                |
+| Secret                     | Value                                                                  |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `MAC_CERTIFICATE`          | The `.p12` file, base64-encoded: `base64 -i certificate.p12 \| pbcopy` |
+| `MAC_CERTIFICATE_PASSWORD` | The password you set when exporting it                                 |
+| `APPLE_API_KEY`            | The contents of the `.p8` file                                         |
+| `APPLE_API_KEY_ID`         | The key ID                                                             |
+| `APPLE_API_ISSUER`         | The issuer ID                                                          |
 
 Until the secrets exist, the release workflow still runs and uploads an unsigned build, with a warning in its log.
 
@@ -52,16 +51,16 @@ Installed apps find the new version at their next check.
 
 ## Build a signed app on your own Mac
 
-With the Developer ID certificate in your keychain, electron-builder finds it by itself:
+With the Developer ID certificate in your keychain, electron-builder finds it by itself. Point it at the notarization key as well:
 
 ```bash
-APPLE_ID=you@example.com \
-APPLE_APP_SPECIFIC_PASSWORD=xxxx-xxxx-xxxx-xxxx \
-APPLE_TEAM_ID=XXXXXXXXXX \
+APPLE_API_KEY="$HOME/keys/AuthKey_XXXXXXXXXX.p8" \
+APPLE_API_KEY_ID=XXXXXXXXXX \
+APPLE_API_ISSUER=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
 npm run dist:mac
 ```
 
-Leave the three variables out to sign without notarizing. Check the result with:
+Leave the three variables out to sign without notarizing. A certificate that is not in the keychain can be given as a file instead, with `CSC_LINK=certificate.p12` and `CSC_KEY_PASSWORD`. Check the result with:
 
 ```bash
 codesign --verify --deep --strict --verbose=2 "dist/mac-arm64/MonstarX Studio.app"

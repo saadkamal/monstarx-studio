@@ -28,21 +28,13 @@ Here you pick a folder, add an adapter if you have one, and chat.
 
 ## Status
 
-This is an early version. It runs on Macs with Apple silicon, through MLX. Windows support through llama.cpp is planned; see the [roadmap](#roadmap). Builds are published on the [releases page](https://github.com/saadkamal/monstarx-studio/releases). Until they are signed with an Apple Developer ID, macOS asks you to approve the app in System Settings → Privacy & Security the first time you open it, and updates are announced rather than installed for you. You can also run it from source.
+This is an early version. It runs on Macs with Apple silicon, through MLX. Windows support through llama.cpp is planned; see the [roadmap](#roadmap).
 
 ## Get started
 
-You need a Mac with Apple silicon and [Node.js](https://nodejs.org) 22 or later.
+You need a Mac with Apple silicon.
 
-```bash
-git clone https://github.com/saadkamal/monstarx-studio.git
-cd monstarx-studio
-npm install
-npm run dev
-```
-
-On first launch:
-
+1. Download the `.dmg` from the [latest release](https://github.com/saadkamal/monstarx-studio/releases/latest), open it and drag MonstarX Studio to Applications. The app is signed and notarized by Apple, so it opens without a warning and installs its own updates.
 1. Read the short notice about what the app is for and click **I understand**.
 1. Click **Set up engine**. This downloads Python and the MLX engine, about 520 MB once installed, and takes a few minutes.
 1. Click **Choose model folder** and pick a folder that holds an MLX model: `config.json` next to `.safetensors` files.
@@ -83,11 +75,21 @@ The app has three parts, each in its own process:
 
 ## Development
 
+To run the app from source you need [Node.js](https://nodejs.org) 22 or later:
+
 ```bash
+git clone https://github.com/saadkamal/monstarx-studio.git
+cd monstarx-studio
+npm install
 npm run dev        # run the app with hot reload
+```
+
+Other scripts:
+
+```bash
 npm run check      # types, lint and unit tests
 npm run build      # build the app into out/
-npm run dist:mac   # package a .dmg (unsigned)
+npm run dist:mac   # package a .dmg; docs/releasing.md covers signing
 ```
 
 The end-to-end test drives the built app through its main flow with a real engine and a real model:
@@ -116,7 +118,6 @@ To report a vulnerability, please open a private security advisory on GitHub ins
 - **Faster generation:** speculative decoding with draft models.
 - **Windows:** GGUF models and LoRA adapters through llama.cpp, on NVIDIA, AMD and Intel GPUs.
 - **Local API:** an on/off switch, an origin allow-list and a list of recent requests.
-- **Release:** builds signed with an Apple Developer ID and notarized, so they open without a warning and update themselves.
 
 ## Disclaimer
 
