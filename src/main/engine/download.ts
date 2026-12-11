@@ -1,10 +1,12 @@
-/** Downloads a file and verifies it against a pinned SHA-256 checksum. */
+/** Downloads a file and verifies it against a pinned SHA-256 checksum, and unpacks archives. */
 
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { run } from './run'
 
 export interface DownloadOptions {
   /** Expected SHA-256 of the file, in hex. */
@@ -45,4 +47,18 @@ export async function downloadFile(
     await rm(destination, { force: true })
     throw error
   }
+}
+
+/**
+ * Unpacks a .zip or .tar.gz archive into a folder with bsdtar, which ships
+ * with macOS and with Windows 10 and later and reads both. On Windows it is
+ * named by its full path: a `tar` from Git for Windows earlier on the path
+ * cannot read a .zip.
+ */
+export async function extract(archive: string, folder: string): Promise<void> {
+  const tar =
+    process.platform === 'win32'
+      ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')
+      : 'tar'
+  await run(tar, ['-xf', archive, '-C', folder])
 }

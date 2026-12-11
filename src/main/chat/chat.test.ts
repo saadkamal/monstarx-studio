@@ -202,6 +202,7 @@ describe('ChatService', () => {
       memoryBytes: null,
       contextBytesPerToken: null,
       acceptsImages: false,
+      contextSize: null,
     }
     const service = new ChatService({
       engineState: () => engine,

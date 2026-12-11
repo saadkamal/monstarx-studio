@@ -16,6 +16,8 @@ export type EngineEvent =
       memoryBytes: number | null
       contextBytesPerToken: number | null
       acceptsImages: boolean
+      /** The context the engine set aside, for an engine that cannot grow it later (llama.cpp). */
+      contextSize?: number
     }
   | { event: 'load_failed'; error: string }
   | { event: 'port_in_use' }

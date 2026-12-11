@@ -315,6 +315,7 @@ describe('sharing', () => {
       memoryBytes: null,
       contextBytesPerToken: null,
       acceptsImages: true,
+      contextSize: null,
     }
     const listed = (await (await ask(`${url}/v1/models`, { key: KEY })).json()) as {
       data: unknown[]
@@ -360,6 +361,7 @@ describe('sharing', () => {
       memoryBytes: null,
       contextBytesPerToken: null,
       acceptsImages: false,
+      contextSize: null,
     }
     const { sharing, url } = await share(() => engine)
     const body = JSON.stringify({ messages: [{ role: 'user', content: 'Hello' }], stream: true })
@@ -510,6 +512,7 @@ describe('sharing, with who is connected', () => {
       memoryBytes: null,
       contextBytesPerToken: null,
       acceptsImages: false,
+      contextSize: null,
     }
     const sharing = new NetworkShare({
       port: 0,

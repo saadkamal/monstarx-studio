@@ -7,11 +7,14 @@
  * that before the user starts chatting with the wrong model.
  */
 
-import { join } from 'node:path'
+import { stat } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { formatCount } from '@shared/format'
 import { t } from '@shared/i18n'
-import type { AdapterInfo, Issue } from '@shared/types'
+import type { AdapterInfo, Issue, ModelInfo } from '@shared/types'
 import { asNumber, asRecord, isDirectory, listFiles, readJsonFile } from '../files'
+import { ggufKind, ggufString, readGgufHeader } from './gguf'
+import { ggufDisplayName } from './inspect-gguf'
 import { displayName } from './name'
 import { readSafetensorsHeader, type TensorEntry } from './safetensors'
 
@@ -29,8 +32,9 @@ interface LayerSize {
 
 export async function inspectAdapter(
   adapterPath: string,
-  model: { path: string; name: string },
+  model: Pick<ModelInfo, 'path' | 'name' | 'format' | 'architecture'>,
 ): Promise<AdapterInfo> {
+  if (model.format === 'gguf') return inspectGgufAdapter(adapterPath, model)
   const info: AdapterInfo = {
     path: adapterPath,
     name: displayName(adapterPath),
@@ -195,4 +199,57 @@ export function layerSize(
 /** mlx-vlm conversions prefix language-model tensors; adapters use mlx-lm's names. */
 function canonicalName(name: string): string {
   return name.startsWith('language_model.') ? name.slice('language_model.'.length) : name
+}
+
+/**
+ * A LoRA adapter for a GGUF model is itself a GGUF file, which names the
+ * architecture it was made for. llama.cpp refuses one made for another
+ * architecture when it loads; checking first says so before loading starts.
+ */
+async function inspectGgufAdapter(
+  adapterPath: string,
+  model: Pick<ModelInfo, 'name' | 'architecture'>,
+): Promise<AdapterInfo> {
+  const info: AdapterInfo = {
+    path: adapterPath,
+    name: ggufDisplayName(basename(adapterPath)),
+    kind: null,
+    rank: null,
+    targetCount: 0,
+    sizeBytes: 0,
+    issues: [],
+  }
+  try {
+    const header = await readGgufHeader(adapterPath)
+    info.sizeBytes = (await stat(adapterPath)).size
+    if (ggufKind(header) !== 'adapter') {
+      info.issues.push({
+        level: 'error',
+        message: t('adapter.issue.notGgufAdapter.message'),
+        hint: t('adapter.issue.notGgufAdapter.hint'),
+      })
+      return info
+    }
+    info.kind = ggufString(header, 'adapter.type') ?? 'lora'
+    // Each weight matrix an adapter changes has two tensors, A and B.
+    info.targetCount = Math.floor(header.tensorCount / 2)
+    const architecture = ggufString(header, 'general.architecture')
+    if (architecture && model.architecture && architecture !== model.architecture) {
+      info.issues.push({
+        level: 'error',
+        message: t('adapter.issue.wrongModel.message', { model: model.name }),
+        hint: t('adapter.issue.wrongArchitecture.hint', {
+          adapter: architecture,
+          model: model.architecture,
+        }),
+      })
+    }
+  } catch (error) {
+    info.issues.push({
+      level: 'error',
+      message: t('adapter.issue.notGgufAdapter.message'),
+      hint: error instanceof Error ? error.message : String(error),
+    })
+  }
+  return info
 }

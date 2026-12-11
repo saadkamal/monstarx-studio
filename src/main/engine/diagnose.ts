@@ -13,33 +13,53 @@ interface KnownFailure {
   explain: (match: RegExpExecArray) => Pick<AppError, 'message' | 'hint'>
 }
 
+/**
+ * MLX's and llama.cpp's words for the same failures. llama.cpp's come from
+ * its log at load, such as `unknown model architecture: 'x'`.
+ */
 const KNOWN_FAILURES: KnownFailure[] = [
   {
-    pattern: /Port (\d+) was taken by another app/,
+    pattern:
+      /Port (\d+) was taken by another app|couldn't bind HTTP server socket, hostname: \S+, port: (\d+)/,
     explain: (match) => ({
-      message: t('engine.error.portTaken.message', { port: match[1] ?? '' }),
+      message: t('engine.error.portTaken.message', { port: match[1] ?? match[2] ?? '' }),
       hint: t('engine.error.portTaken.hint'),
     }),
   },
   {
-    pattern: /Model type (\S+) not supported/i,
+    pattern: /Model type (\S+) not supported|unknown model architecture: '([^']+)'/i,
     explain: (match) => ({
       message: t('engine.error.unsupportedArchitecture.message', {
-        architecture: match[1] ?? '',
+        architecture: match[1] ?? match[2] ?? '',
       }),
       hint: t('engine.error.unsupportedArchitecture.hint'),
     }),
   },
   {
     pattern:
-      /out of memory|insufficient memory|MemoryError|kIOGPUCommandBufferCallbackErrorOutOfMemory/i,
+      /out of memory|insufficient memory|MemoryError|kIOGPUCommandBufferCallbackErrorOutOfMemory|ErrorOutOfDeviceMemory|Device memory allocation of size \d+ failed|failed to allocate|unable to allocate/i,
     explain: () => ({
       message: t('engine.error.outOfMemory.message'),
       hint: t('engine.error.outOfMemory.hint'),
     }),
   },
   {
-    pattern: /No safetensors found|config\.json.*(not found|No such file)|FileNotFoundError/i,
+    pattern: /mismatch between text model|failed to load multimodal model/i,
+    explain: () => ({
+      message: t('engine.error.projector.message'),
+      hint: t('engine.error.projector.hint'),
+    }),
+  },
+  {
+    pattern: /LoRA arch mismatch|failed to (?:load|apply) lora adapter/i,
+    explain: () => ({
+      message: t('engine.error.adapter.message'),
+      hint: t('engine.error.adapter.hint'),
+    }),
+  },
+  {
+    pattern:
+      /No safetensors found|config\.json.*(not found|No such file)|FileNotFoundError|failed to open GGUF file/i,
     explain: () => ({
       message: t('engine.error.missingFiles.message'),
       hint: t('engine.error.missingFiles.hint'),
@@ -47,7 +67,7 @@ const KNOWN_FAILURES: KnownFailure[] = [
   },
   {
     pattern:
-      /Received \d+ axes for array with \d+ dimensions|Unsupported .* format|Missing \d+ parameters|Received \d+ parameters not in model/i,
+      /Received \d+ axes for array with \d+ dimensions|Unsupported .* format|Missing \d+ parameters|Received \d+ parameters not in model|invalid magic characters|data is not within the file bounds|failed to read tensor/i,
     explain: () => ({
       message: t('engine.error.unreadableModel.message'),
       hint: t('engine.error.unreadableModel.hint'),

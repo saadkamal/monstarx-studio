@@ -43,6 +43,7 @@ const ready: EngineState = {
   memoryBytes: 18e9,
   contextBytesPerToken: null,
   acceptsImages: false,
+  contextSize: null,
 }
 
 function client(overrides: Partial<ShareClient>): ShareClient {

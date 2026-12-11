@@ -23,6 +23,7 @@ import type {
   AppInfo,
   AssistantMessage,
   Attachment,
+  BackendChoice,
   Chat,
   ChatRequest,
   ChatStreamEvent,
@@ -142,6 +143,7 @@ const EMPTY_SETTINGS: Settings = {
   menuBar: false,
   startInMenuBar: false,
   startupModel: null,
+  llamaBackend: 'auto',
 }
 
 export const useStudio = create<StudioState>(() => ({
@@ -377,6 +379,11 @@ export function setStartupModel(startupModel: StartupModel | null): void {
   void saveSettings({ startupModel })
 }
 
+/** Another llama.cpp build: the app core downloads it at once. */
+export function setLlamaBackend(llamaBackend: BackendChoice): void {
+  void saveSettings({ llamaBackend })
+}
+
 /** Asks the system whether the app opens at login; the user may have changed it there. */
 export async function loadLoginItem(): Promise<void> {
   const loginItem = await attempt(() => studio().app.loginItem())
@@ -448,6 +455,23 @@ export async function loadCandidate(): Promise<void> {
       modelPath: candidate.model.path,
       adapterPath: candidate.adapter?.path ?? null,
       params: paramsFor(candidate.model, settings),
+    }),
+  )
+}
+
+/**
+ * Loads the loaded model again with its current settings. llama.cpp sets the
+ * context aside as it loads, so a longer one needs this.
+ */
+export async function reloadModel(): Promise<void> {
+  const { engine, settings } = get()
+  if (engine.phase !== 'ready' || engine.target.model.remote) return
+  const { model, adapter } = engine.target
+  await attempt(() =>
+    studio().engine.load({
+      modelPath: model.path,
+      adapterPath: adapter?.path ?? null,
+      params: paramsFor(model, settings),
     }),
   )
 }

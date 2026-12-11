@@ -4,30 +4,36 @@
  * installed the first time a model that needs it loads.
  */
 
-import type { EnvironmentState } from '@shared/types'
+import type { EnvironmentState, ModelInfo } from '@shared/types'
 import type { Host } from '../models/inspect'
 import { type EngineSpec, EXTRA_ENGINES, MAIN_ENGINE } from './catalog'
 import { EngineEnvironment } from './environment'
+import type { EngineSource } from './manager'
+import type { ModelEngines } from './platform'
 
 export interface EnginesOptions {
   /** Folder that holds tools, Python and the engine environments. */
   rootDir: string
   probeScript: string
+  /** Path of `mlx_server.py`. */
+  serverScript: string
   /** The interpreter chosen in Settings for the main engine, or null to manage it. */
   customPython: () => string | null
   onMainState: (state: EnvironmentState) => void
   extraEngines?: readonly EngineSpec[]
 }
 
-export class Engines {
+export class Engines implements ModelEngines {
+  readonly kind = 'mlx' as const
   readonly main: EngineEnvironment
   readonly extras: readonly EngineEnvironment[]
 
   constructor(options: EnginesOptions) {
-    const { rootDir, probeScript } = options
+    const { rootDir, probeScript, serverScript } = options
     this.main = new EngineEnvironment({
       rootDir,
       probeScript,
+      serverScript,
       spec: MAIN_ENGINE,
       customPython: options.customPython,
       onState: options.onMainState,
@@ -37,6 +43,7 @@ export class Engines {
         new EngineEnvironment({
           rootDir,
           probeScript,
+          serverScript,
           spec,
           customPython: () => null,
           onState: () => {},
@@ -74,6 +81,10 @@ export class Engines {
       installableArchitectures: installable,
       imageArchitectures: images,
     }
+  }
+
+  forModel(model: ModelInfo): EngineSource {
+    return this.forArchitecture(model.architecture)
   }
 
   /** The engine that runs an architecture: the main one when it can, otherwise the one made for it. */

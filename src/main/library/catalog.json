@@ -4,12 +4,8 @@
       "id": "qwen4-35b-a3b",
       "name": "Qwen4 35B-A3B",
       "maker": "Qwen",
-      "repo": "mlx-community/Qwen4-35B-A3B-4bit",
-      "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
       "sourceRepo": "Qwen/Qwen4-35B-A3B",
       "license": "Apache 2.0",
-      "sizeBytes": 32179112232,
-      "architecture": "qwen4_moe",
       "strength": "everyday",
       "description": "A mixture-of-experts model from Qwen built for long-running agent work and coding such as front-end development. It thinks before answering by default.",
       "parameters": {
@@ -22,18 +18,48 @@
         "vision": true,
         "tools": true
       },
-      "released": "2026-12-03"
+      "released": "2026-12-03",
+      "mlx": {
+        "repo": "mlx-community/Qwen4-35B-A3B-4bit",
+        "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+        "sizeBytes": 32179112232,
+        "architecture": "qwen4_moe"
+      },
+      "gguf": {
+        "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+        "quantization": "Q4_K_M",
+        "architecture": "qwen4exp",
+        "files": [
+          {
+            "path": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "sizeBytes": 10948032,
+            "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+            "sizeBytes": 27989660224,
+            "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+            "sizeBytes": 4897230240,
+            "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+          }
+        ],
+        "projector": {
+          "path": "mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+          "sizeBytes": 614194208,
+          "sha256": "a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491"
+        }
+      }
     },
     {
       "id": "inkling-2-mini",
       "name": "Inkling 2 Mini",
       "maker": "Thinking Machines",
-      "repo": "mlx-community/Inkling-2-Mini-4bit",
-      "revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
       "sourceRepo": "thinkingmachines/Inkling-2-Mini",
       "license": "Apache 2.0",
-      "sizeBytes": 17334678817,
-      "architecture": "inkling2_loop",
       "strength": "everyday",
       "description": "A looped mixture-of-experts model from Thinking Machines built to run on local hardware. It is meant for agents and tool use, coding assistants, chat and RAG.",
       "parameters": {
@@ -47,18 +73,38 @@
         "tools": true
       },
       "released": "2026-11-17",
-      "engine": "inkling"
+      "mlx": {
+        "repo": "mlx-community/Inkling-2-Mini-4bit",
+        "revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
+        "sizeBytes": 17334678817,
+        "architecture": "inkling2_loop",
+        "engine": "inkling"
+      },
+      "gguf": {
+        "repo": "unsloth/Inkling-2-Mini-GGUF",
+        "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+        "quantization": "UD-Q4_K_M",
+        "architecture": "inkling2_loop",
+        "files": [
+          {
+            "path": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+            "sizeBytes": 16610544608,
+            "sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae"
+          }
+        ],
+        "projector": {
+          "path": "mmproj-F16.gguf",
+          "sizeBytes": 639348160,
+          "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f"
+        }
+      }
     },
     {
       "id": "muse-glimmer-30b",
       "name": "Muse Glimmer 30B",
       "maker": "Meta",
-      "repo": "mlx-community/Muse-Glimmer-30B-4bit",
-      "revision": "3e7677d7a40d348a3daba263a2b1c0aa41910710",
       "sourceRepo": "meta-models/Muse-Glimmer-30B",
       "license": "Apache 2.0",
-      "sizeBytes": 19443246692,
-      "architecture": "muse_glimmer",
       "strength": "everyday",
       "description": "A dense model from Meta, distilled from Muse Spark to run agents on consumer hardware. It is built for tool use, coding and multi-step reasoning.",
       "parameters": {
@@ -71,18 +117,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-08-09"
+      "released": "2026-08-09",
+      "mlx": {
+        "repo": "mlx-community/Muse-Glimmer-30B-4bit",
+        "revision": "3e7677d7a40d348a3daba263a2b1c0aa41910710",
+        "sizeBytes": 19443246692,
+        "architecture": "muse_glimmer"
+      },
+      "gguf": {
+        "repo": "meta-models/Muse-Glimmer-30B-GGUF",
+        "revision": "b44f1072cf75e918a1b82a3a17b45c4389b076e7",
+        "quantization": "Q4_K_M",
+        "architecture": "muse-glimmer",
+        "files": [
+          {
+            "path": "Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf",
+            "sizeBytes": 16756683904,
+            "sha256": "4cc57c0f51040a226e5a72cc47b7613f7772950e460a665f7083de89f183f60e"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gemma-4-31b",
       "name": "Gemma 4 31B",
       "maker": "Google",
-      "repo": "mlx-community/gemma-4-31b-it-4bit",
-      "revision": "696d436c404745a59f30e4939a658162b0a9e57f",
       "sourceRepo": "google/gemma-4-31B-it",
       "license": "Apache 2.0",
-      "sizeBytes": 18444419448,
-      "architecture": "gemma4",
       "strength": "everyday",
       "description": "A dense model from Google's Gemma 4 family, aimed at consumer GPUs and workstations. It has a thinking mode you can turn on and suits reasoning, coding and agent workflows.",
       "parameters": {
@@ -95,18 +157,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-03-11"
+      "released": "2026-03-11",
+      "mlx": {
+        "repo": "mlx-community/gemma-4-31b-it-4bit",
+        "revision": "696d436c404745a59f30e4939a658162b0a9e57f",
+        "sizeBytes": 18444419448,
+        "architecture": "gemma4"
+      },
+      "gguf": {
+        "repo": "unsloth/gemma-4-31B-it-GGUF",
+        "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+        "quantization": "Q4_K_M",
+        "architecture": "gemma4",
+        "files": [
+          {
+            "path": "gemma-4-31B-it-Q4_K_M.gguf",
+            "sizeBytes": 18323733440,
+            "sha256": "38bd64c852c4b460434cc7162fa9bdcf242faf86502581a754cb72956bb17f84"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gemma-4-26b-a4b",
       "name": "Gemma 4 26B-A4B",
       "maker": "Google",
-      "repo": "mlx-community/gemma-4-26b-a4b-it-4bit",
-      "revision": "0d77464eeb233a2da68ebf9d7dc4edaac7db956d",
       "sourceRepo": "google/gemma-4-26B-A4B-it",
       "license": "Apache 2.0",
-      "sizeBytes": 15373586252,
-      "architecture": "gemma4",
       "strength": "everyday",
       "description": "A mixture-of-experts model from Google's Gemma 4 family that uses about 4B of its parameters per token, so it runs almost as fast as a 4B model. It has a thinking mode you can turn on.",
       "parameters": {
@@ -119,18 +197,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-03-11"
+      "released": "2026-03-11",
+      "mlx": {
+        "repo": "mlx-community/gemma-4-26b-a4b-it-4bit",
+        "revision": "0d77464eeb233a2da68ebf9d7dc4edaac7db956d",
+        "sizeBytes": 15373586252,
+        "architecture": "gemma4"
+      },
+      "gguf": {
+        "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+        "quantization": "UD-Q4_K_M",
+        "architecture": "gemma4",
+        "files": [
+          {
+            "path": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+            "sizeBytes": 16947541728,
+            "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gemma-4-12b",
       "name": "Gemma 4 12B",
       "maker": "Google",
-      "repo": "mlx-community/gemma-4-12B-it-4bit",
-      "revision": "73bcf09092aa277861d5a191b989b666f7f32e8f",
       "sourceRepo": "google/gemma-4-12B-it",
       "license": "Apache 2.0",
-      "sizeBytes": 6773371194,
-      "architecture": "gemma4_unified",
       "strength": "everyday",
       "description": "A Gemma 4 model from Google sized for consumer devices. It has a thinking mode and suits reasoning, coding and agent work.",
       "parameters": {
@@ -143,18 +237,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-05-23"
+      "released": "2026-05-23",
+      "mlx": {
+        "repo": "mlx-community/gemma-4-12B-it-4bit",
+        "revision": "73bcf09092aa277861d5a191b989b666f7f32e8f",
+        "sizeBytes": 6773371194,
+        "architecture": "gemma4_unified"
+      },
+      "gguf": {
+        "repo": "unsloth/gemma-4-12b-it-GGUF",
+        "revision": "fc034cfff751157913579611efad8462ac1be606",
+        "quantization": "Q4_K_M",
+        "architecture": "gemma4",
+        "files": [
+          {
+            "path": "gemma-4-12b-it-Q4_K_M.gguf",
+            "sizeBytes": 7121861440,
+            "sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "qwen3.8-27b",
       "name": "Qwen3.8 27B",
       "maker": "Qwen",
-      "repo": "mlx-community/Qwen3.8-27B-4bit",
-      "revision": "b935172e4bb5dcd0543774a34748fb92422e3027",
       "sourceRepo": "Qwen/Qwen3.8-27B",
       "license": "Apache 2.0",
-      "sizeBytes": 16074308726,
-      "architecture": "qwen3_5",
       "strength": "everyday",
       "description": "A dense model from Qwen that thinks before answering by default, built to carry coding, research and multi-step agent tasks through to completion.",
       "parameters": {
@@ -167,18 +277,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-08-05"
+      "released": "2026-08-05",
+      "mlx": {
+        "repo": "mlx-community/Qwen3.8-27B-4bit",
+        "revision": "b935172e4bb5dcd0543774a34748fb92422e3027",
+        "sizeBytes": 16074308726,
+        "architecture": "qwen3_5"
+      },
+      "gguf": {
+        "repo": "ggml-org/Qwen3.8-27B-GGUF",
+        "revision": "04022f64f79dd60cc01a1916a0021683f6bf5a06",
+        "quantization": "Q4_K_M",
+        "architecture": "qwen35",
+        "files": [
+          {
+            "path": "Qwen3.8-27B-Q4_K_M.gguf",
+            "sizeBytes": 19403678976,
+            "sha256": "53c76c79094c8f908c185c12a7b341454be014f18bf43f140c4589890657c8cb"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gpt-oss-20b",
       "name": "gpt-oss 20B",
       "maker": "OpenAI",
-      "repo": "mlx-community/gpt-oss-20b-MXFP4-Q8",
-      "revision": "773a7da77e569019bb0fd17a554b263738d669a3",
       "sourceRepo": "openai/gpt-oss-20b",
       "license": "Apache 2.0",
-      "sizeBytes": 12104215835,
-      "architecture": "gpt_oss",
       "strength": "reasoning",
       "description": "The smaller of OpenAI's two open-weight reasoning models, a mixture-of-experts model for lower latency and local use. Its reasoning effort can be set to low, medium or high, and it supports function calling.",
       "parameters": {
@@ -191,18 +317,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2025-08-04"
+      "released": "2025-08-04",
+      "mlx": {
+        "repo": "mlx-community/gpt-oss-20b-MXFP4-Q8",
+        "revision": "773a7da77e569019bb0fd17a554b263738d669a3",
+        "sizeBytes": 12104215835,
+        "architecture": "gpt_oss"
+      },
+      "gguf": {
+        "repo": "ggml-org/gpt-oss-20b-GGUF",
+        "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+        "quantization": "MXFP4",
+        "architecture": "gpt-oss",
+        "files": [
+          {
+            "path": "gpt-oss-20b-MXFP4.gguf",
+            "sizeBytes": 12109566624,
+            "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "flint",
       "name": "Flint",
       "maker": "RecursiveSI",
-      "repo": "lmstudio-community/flint-v1.1-MLX-4bit",
-      "revision": "3caa1549fe22810fdacc23335c88ad222ffb23e8",
       "sourceRepo": "RecursiveSI/flint-v1.1",
       "license": "Apache 2.0",
-      "sizeBytes": 22426218181,
-      "architecture": "flint",
       "strength": "coding",
       "description": "A mixture-of-experts model from Recursive built for coding agents that investigate codebases, fix bugs, implement features and write tests. It reasons before answering and makes multi-turn tool calls.",
       "parameters": {
@@ -215,18 +357,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-12-02"
+      "released": "2026-12-02",
+      "mlx": {
+        "repo": "lmstudio-community/flint-v1.1-MLX-4bit",
+        "revision": "3caa1549fe22810fdacc23335c88ad222ffb23e8",
+        "sizeBytes": 22426218181,
+        "architecture": "flint"
+      },
+      "gguf": {
+        "repo": "ggml-org/Flint-v1.1-GGUF",
+        "revision": "1b02bc87634fcb7d93250afdd9f4303f7aa118c8",
+        "quantization": "Q4_K_M",
+        "architecture": "flint",
+        "files": [
+          {
+            "path": "Flint-v1.1-Q4_K_M.gguf",
+            "sizeBytes": 23387911136,
+            "sha256": "fc382a81e3be5b848eb2d38e90037ee334ec3f7ffcaaffef2988f858ca09c637"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "nemotron-3.5-lightning",
       "name": "Nemotron 3.5 Lightning 30B-A3B",
       "maker": "NVIDIA",
-      "repo": "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit",
-      "revision": "55ac8c89261109b36c04371cd3f479a4594208c8",
       "sourceRepo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
       "license": "OpenMDW 1.1",
-      "sizeBytes": 17792581692,
-      "architecture": "nemotron_h",
       "strength": "reasoning",
       "description": "A hybrid Mamba-2, attention and mixture-of-experts model from NVIDIA for reasoning and chat, with thinking you can switch off. It is meant for agents, chatbots and RAG.",
       "parameters": {
@@ -239,18 +397,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-08-01"
+      "released": "2026-08-01",
+      "mlx": {
+        "repo": "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit",
+        "revision": "55ac8c89261109b36c04371cd3f479a4594208c8",
+        "sizeBytes": 17792581692,
+        "architecture": "nemotron_h"
+      },
+      "gguf": {
+        "repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+        "revision": "75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0",
+        "quantization": "Q4_0",
+        "architecture": "nemotron_h_moe",
+        "files": [
+          {
+            "path": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+            "sizeBytes": 18898091616,
+            "sha256": "b09a3de2c7459c63590e23f4ddc52670d12dc7c28fd834e71cb6c917423b133b"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "qwen3.6-35b-a3b",
       "name": "Qwen3.6 35B-A3B",
       "maker": "Qwen",
-      "repo": "mlx-community/Qwen3.6-35B-A3B-4bit",
-      "revision": "38740b847e4cb78f352aba30aa41c76e08e6eb46",
       "sourceRepo": "Qwen/Qwen3.6-35B-A3B",
       "license": "Apache 2.0",
-      "sizeBytes": 20429166969,
-      "architecture": "qwen3_5_moe",
       "strength": "everyday",
       "description": "A mixture-of-experts model from Qwen focused on agentic coding, such as front-end work and reasoning across whole repositories. It thinks before answering by default and can call tools.",
       "parameters": {
@@ -263,18 +437,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-04-15"
+      "released": "2026-04-15",
+      "mlx": {
+        "repo": "mlx-community/Qwen3.6-35B-A3B-4bit",
+        "revision": "38740b847e4cb78f352aba30aa41c76e08e6eb46",
+        "sizeBytes": 20429166969,
+        "architecture": "qwen3_5_moe"
+      },
+      "gguf": {
+        "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+        "revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+        "quantization": "Q4_K_M",
+        "architecture": "qwen35moe",
+        "files": [
+          {
+            "path": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+            "sizeBytes": 20542732576,
+            "sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "glm-4.7-flash",
       "name": "GLM-4.7 Flash",
       "maker": "Z.ai",
-      "repo": "mlx-community/GLM-4.7-Flash-4bit",
-      "revision": "1454cffb1a21737e162f508e5bc70be9def89276",
       "sourceRepo": "zai-org/GLM-4.7-Flash",
       "license": "MIT",
-      "sizeBytes": 16872847972,
-      "architecture": "glm4_moe_lite",
       "strength": "coding",
       "description": "A mixture-of-experts model from Z.ai's GLM-4.7 line, offered as a lightweight option that balances performance and efficiency. It has a thinking mode that can be kept across turns for agent tasks.",
       "parameters": {
@@ -287,18 +477,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-01-19"
+      "released": "2026-01-19",
+      "mlx": {
+        "repo": "mlx-community/GLM-4.7-Flash-4bit",
+        "revision": "1454cffb1a21737e162f508e5bc70be9def89276",
+        "sizeBytes": 16872847972,
+        "architecture": "glm4_moe_lite"
+      },
+      "gguf": {
+        "repo": "ggml-org/GLM-4.7-Flash-GGUF",
+        "revision": "7559e96b7e324ab405897dc2b91492b0f376ad4a",
+        "quantization": "Q4_K_M",
+        "architecture": "deepseek2",
+        "files": [
+          {
+            "path": "GLM-4.7-Flash-Q4_K.gguf",
+            "sizeBytes": 18244193920,
+            "sha256": "b6019edc5fbe37d3660d2e994d16c839a7855a6f03362c5dcf8142ba479cd0d2"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "qwen3-coder-next",
       "name": "Qwen3 Coder Next",
       "maker": "Qwen",
-      "repo": "mlx-community/Qwen3-Coder-Next-4bit",
-      "revision": "7b9321eabb85ce79625cac3f61ea691e4ea984b5",
       "sourceRepo": "Qwen/Qwen3-Coder-Next",
       "license": "Apache 2.0",
-      "sizeBytes": 44855911780,
-      "architecture": "qwen3_next",
       "strength": "coding",
       "description": "A mixture-of-experts model from Qwen made for coding agents and local development, with tool use and recovery from failed runs. It answers directly, without a thinking phase.",
       "parameters": {
@@ -311,18 +517,49 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-01-30"
+      "released": "2026-01-30",
+      "mlx": {
+        "repo": "mlx-community/Qwen3-Coder-Next-4bit",
+        "revision": "7b9321eabb85ce79625cac3f61ea691e4ea984b5",
+        "sizeBytes": 44855911780,
+        "architecture": "qwen3_next"
+      },
+      "gguf": {
+        "repo": "Qwen/Qwen3-Coder-Next-GGUF",
+        "revision": "b82fb7382639d97b38fa7672e526c760c2fb358e",
+        "quantization": "Q4_K_M",
+        "architecture": "qwen3next",
+        "files": [
+          {
+            "path": "Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00001-of-00004.gguf",
+            "sizeBytes": 15524827040,
+            "sha256": "6bcfc9f9c37901eeb92172e2ab871224dab36a453d263bcb2547f737409534da"
+          },
+          {
+            "path": "Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00002-of-00004.gguf",
+            "sizeBytes": 14872168352,
+            "sha256": "817def0691ee9d08bf3dc4444be7aed29c9e52091e8fa9d97901ce7e7f6f01d3"
+          },
+          {
+            "path": "Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00003-of-00004.gguf",
+            "sizeBytes": 14503294496,
+            "sha256": "23aa634d47dca9b4ca3ea249384e6f01951b24c83cdc076f37f6f43d6c99883f"
+          },
+          {
+            "path": "Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00004-of-00004.gguf",
+            "sizeBytes": 3510702144,
+            "sha256": "249c768cc5f130dc731567d6edcbdacc48e14dec9e02c5dbe2b2185d2c5bdb2b"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "devstral-small-2-24b",
       "name": "Devstral Small 2 24B",
       "maker": "Mistral AI",
-      "repo": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
-      "revision": "97228558fcbdd1adefd39d515155db3a894b37f7",
       "sourceRepo": "mistralai/Devstral-Small-2-24B-Instruct-2512",
       "license": "Apache 2.0",
-      "sizeBytes": 15136817368,
-      "architecture": "mistral3",
       "strength": "coding",
       "description": "An agentic coding model from Mistral AI for software engineering agents that use tools to explore codebases and edit multiple files.",
       "parameters": {
@@ -335,18 +572,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2025-11-28"
+      "released": "2025-11-28",
+      "mlx": {
+        "repo": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
+        "revision": "97228558fcbdd1adefd39d515155db3a894b37f7",
+        "sizeBytes": 15136817368,
+        "architecture": "mistral3"
+      },
+      "gguf": {
+        "repo": "bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF",
+        "revision": "027695770ae1de77c2f6fb19f8e1ba9d65fcd15d",
+        "quantization": "Q4_K_M",
+        "architecture": "mistral3",
+        "files": [
+          {
+            "path": "mistralai_Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+            "sizeBytes": 14334438272,
+            "sha256": "bfd11c8679c6b81eb43763505465d7dcfa72e460ab1c220ecc235a3efadd7f7f"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "mistral-small-3.2-24b",
       "name": "Mistral Small 3.2 24B",
       "maker": "Mistral AI",
-      "repo": "mlx-community/Mistral-Small-3.2-24B-Instruct-2506-4bit",
-      "revision": "2a1d5eabfc504747bdc24178394821a1efc0edde",
       "sourceRepo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
       "license": "Apache 2.0",
-      "sizeBytes": 13277585038,
-      "architecture": "mistral3",
       "strength": "everyday",
       "description": "An instruct model from Mistral AI for general assistant use, updated from Mistral Small 3.1 to follow precise instructions better and repeat itself less.",
       "parameters": {
@@ -359,18 +612,34 @@
         "vision": false,
         "tools": false
       },
-      "released": "2025-06-19"
+      "released": "2025-06-19",
+      "mlx": {
+        "repo": "mlx-community/Mistral-Small-3.2-24B-Instruct-2506-4bit",
+        "revision": "2a1d5eabfc504747bdc24178394821a1efc0edde",
+        "sizeBytes": 13277585038,
+        "architecture": "mistral3"
+      },
+      "gguf": {
+        "repo": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+        "revision": "b750ec2299225e492f1bd27cab88a0a595fa848f",
+        "quantization": "Q4_K_M",
+        "architecture": "llama",
+        "files": [
+          {
+            "path": "Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+            "sizeBytes": 14333922848,
+            "sha256": "a3cc56310807ed0d145eaf9f018ccda9ae7ad8edb41ec870aa2454b0d4700b3c"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "lfm2-24b-a2b",
       "name": "LFM2 24B-A2B",
       "maker": "Liquid AI",
-      "repo": "mlx-community/LFM2-24B-A2B-4bit",
-      "revision": "eede03bcde763b314fe70e0f5269b90aa0e4fd02",
       "sourceRepo": "LiquidAI/LFM2-24B-A2B",
       "license": "LFM Open License 1.0",
-      "sizeBytes": 13420011176,
-      "architecture": "lfm2_moe",
       "strength": "everyday",
       "description": "A hybrid mixture-of-experts instruct model from Liquid AI, built for on-device use on laptops and desktops. It answers without a thinking phase and suits agent tool use, offline document Q&A and local RAG, not coding.",
       "parameters": {
@@ -383,18 +652,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-02-24"
+      "released": "2026-02-24",
+      "mlx": {
+        "repo": "mlx-community/LFM2-24B-A2B-4bit",
+        "revision": "eede03bcde763b314fe70e0f5269b90aa0e4fd02",
+        "sizeBytes": 13420011176,
+        "architecture": "lfm2_moe"
+      },
+      "gguf": {
+        "repo": "LiquidAI/LFM2-24B-A2B-GGUF",
+        "revision": "6247d03b87c27c05a258feb5acdfb4d5efbf0bd8",
+        "quantization": "Q4_K_M",
+        "architecture": "lfm2moe",
+        "files": [
+          {
+            "path": "LFM2-24B-A2B-Q4_K_M.gguf",
+            "sizeBytes": 14415473952,
+            "sha256": "eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "qwen3.5-9b",
       "name": "Qwen3.5 9B",
       "maker": "Qwen",
-      "repo": "mlx-community/Qwen3.5-9B-4bit",
-      "revision": "8b2b98c00a6b4d291155e4890773ca8f769aee53",
       "sourceRepo": "Qwen/Qwen3.5-9B",
       "license": "Apache 2.0",
-      "sizeBytes": 5977071067,
-      "architecture": "qwen3_5",
       "strength": "everyday",
       "description": "A 9B model from Qwen's Qwen3.5 family with support for 201 languages and dialects. It thinks before answering by default and can call tools.",
       "parameters": {
@@ -407,18 +692,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-02-27"
+      "released": "2026-02-27",
+      "mlx": {
+        "repo": "mlx-community/Qwen3.5-9B-4bit",
+        "revision": "8b2b98c00a6b4d291155e4890773ca8f769aee53",
+        "sizeBytes": 5977071067,
+        "architecture": "qwen3_5"
+      },
+      "gguf": {
+        "repo": "unsloth/Qwen3.5-9B-GGUF",
+        "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+        "quantization": "Q4_K_M",
+        "architecture": "qwen35",
+        "files": [
+          {
+            "path": "Qwen3.5-9B-Q4_K_M.gguf",
+            "sizeBytes": 5680522464,
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "ministral-3-8b",
       "name": "Ministral 3 8B",
       "maker": "Mistral AI",
-      "repo": "mlx-community/Ministral-3-8B-Instruct-2512-4bit",
-      "revision": "182f003f01daa75f9de0f2c4d379722fd0bc1c61",
       "sourceRepo": "mistralai/Ministral-3-8B-Instruct-2512",
       "license": "Apache 2.0",
-      "sizeBytes": 5630652158,
-      "architecture": "mistral3",
       "strength": "everyday",
       "description": "An instruct model from Mistral AI's Ministral 3 family, built for edge devices and local use. It suits chat and local assistants, covers dozens of languages and supports function calling.",
       "parameters": {
@@ -431,18 +732,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2025-10-31"
+      "released": "2025-10-31",
+      "mlx": {
+        "repo": "mlx-community/Ministral-3-8B-Instruct-2512-4bit",
+        "revision": "182f003f01daa75f9de0f2c4d379722fd0bc1c61",
+        "sizeBytes": 5630652158,
+        "architecture": "mistral3"
+      },
+      "gguf": {
+        "repo": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+        "revision": "0102285ad796bd99af90f58de616092e5630e970",
+        "quantization": "Q4_K_M",
+        "architecture": "mistral3",
+        "files": [
+          {
+            "path": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+            "sizeBytes": 5198911904,
+            "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "granite-4.1-8b",
       "name": "Granite 4.1 8B",
       "maker": "IBM",
-      "repo": "mlx-community/granite-4.1-8b-4bit",
-      "revision": "08fb1e272f7bd49fa83ce279bbdc496c980380ac",
       "sourceRepo": "ibm-granite/granite-4.1-8b",
       "license": "Apache 2.0",
-      "sizeBytes": 5245633266,
-      "architecture": "granite",
       "strength": "everyday",
       "description": "A dense instruct model from IBM for AI assistants, including business uses, and for tool-using agents. It handles summarization, extraction, RAG, code tasks and function calling in 12 languages.",
       "parameters": {
@@ -455,18 +772,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-04-06"
+      "released": "2026-04-06",
+      "mlx": {
+        "repo": "mlx-community/granite-4.1-8b-4bit",
+        "revision": "08fb1e272f7bd49fa83ce279bbdc496c980380ac",
+        "sizeBytes": 5245633266,
+        "architecture": "granite"
+      },
+      "gguf": {
+        "repo": "ibm-granite/granite-4.1-8b-GGUF",
+        "revision": "865b82c2e7970d82e3731278c88c57ae7138359c",
+        "quantization": "Q4_K_M",
+        "architecture": "granite",
+        "files": [
+          {
+            "path": "granite-4.1-8b-Q4_K_M.gguf",
+            "sizeBytes": 5347914400,
+            "sha256": "ed902ac9eb6adce5a90c6a08c8ea201b50e23fdc5976d1cd0362006afac5309e"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "llama-3.1-8b",
       "name": "Llama 3.1 8B",
       "maker": "Meta",
-      "repo": "mlx-community/Llama-3.1-8B-Instruct-4bit",
-      "revision": "90215b22ec18e72f623dde2ea7af4097025160e2",
       "sourceRepo": "meta-llama/Llama-3.1-8B-Instruct",
       "license": "Llama 3.1 Community License",
-      "sizeBytes": 4534808112,
-      "architecture": "llama",
       "strength": "everyday",
       "description": "The 8B text-only instruct model in Meta's Llama 3.1 collection, tuned for assistant-style chat and multilingual dialogue in eight languages.",
       "parameters": {
@@ -479,18 +812,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2024-07-18"
+      "released": "2024-07-18",
+      "mlx": {
+        "repo": "mlx-community/Llama-3.1-8B-Instruct-4bit",
+        "revision": "90215b22ec18e72f623dde2ea7af4097025160e2",
+        "sizeBytes": 4534808112,
+        "architecture": "llama"
+      },
+      "gguf": {
+        "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+        "revision": "600b0020115fd6b17f0752848fe7b5a1be686bcd",
+        "quantization": "Q4_K_M",
+        "architecture": "llama",
+        "files": [
+          {
+            "path": "Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+            "sizeBytes": 4920739200,
+            "sha256": "b3bdbf23b47d7e6bb791c99b206deb169cd5a96362a9e3399028df2faacdc506"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "deepseek-r1-0528-qwen3-8b",
       "name": "DeepSeek R1 0528 (Qwen3 8B)",
       "maker": "DeepSeek",
-      "repo": "mlx-community/DeepSeek-R1-0528-Qwen3-8B-4bit",
-      "revision": "b9b5af4fa18feb8cdbccdadf3aad2c83d0abbe51",
       "sourceRepo": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
       "license": "MIT",
-      "sizeBytes": 4619336031,
-      "architecture": "qwen3",
       "strength": "reasoning",
       "description": "A reasoning model from DeepSeek, made by post-training Qwen3 8B Base on chain-of-thought distilled from DeepSeek-R1-0528. It works through a problem step by step before it answers.",
       "parameters": {
@@ -503,18 +852,34 @@
         "vision": false,
         "tools": false
       },
-      "released": "2025-05-29"
+      "released": "2025-05-29",
+      "mlx": {
+        "repo": "mlx-community/DeepSeek-R1-0528-Qwen3-8B-4bit",
+        "revision": "b9b5af4fa18feb8cdbccdadf3aad2c83d0abbe51",
+        "sizeBytes": 4619336031,
+        "architecture": "qwen3"
+      },
+      "gguf": {
+        "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+        "revision": "eb48357c179d34dbf515983f798dfb8752a0f261",
+        "quantization": "Q4_K_M",
+        "architecture": "qwen3",
+        "files": [
+          {
+            "path": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf",
+            "sizeBytes": 5027785216,
+            "sha256": "a86349a4180c4e6bb43f874c29c404fa2be3f90b15509bd6d86f697dba724ec1"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gemma-4-e4b",
       "name": "Gemma 4 E4B",
       "maker": "Google",
-      "repo": "mlx-community/gemma-4-e4b-it-4bit",
-      "revision": "475b9088d29754a3379866cf5aeb6b41acd313c2",
       "sourceRepo": "google/gemma-4-E4B-it",
       "license": "Apache 2.0",
-      "sizeBytes": 5179239349,
-      "architecture": "gemma4",
       "strength": "lightweight",
       "description": "The larger of Google's two Gemma 4 models for phones, laptops and edge devices, with 4.5B effective parameters. It has a thinking mode you can turn on.",
       "parameters": {
@@ -527,18 +892,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-03-02"
+      "released": "2026-03-02",
+      "mlx": {
+        "repo": "mlx-community/gemma-4-e4b-it-4bit",
+        "revision": "475b9088d29754a3379866cf5aeb6b41acd313c2",
+        "sizeBytes": 5179239349,
+        "architecture": "gemma4"
+      },
+      "gguf": {
+        "repo": "unsloth/gemma-4-E4B-it-GGUF",
+        "revision": "bfc15c382204943c3a8fff0c750b94ae2364d7a3",
+        "quantization": "Q4_K_M",
+        "architecture": "gemma4",
+        "files": [
+          {
+            "path": "gemma-4-E4B-it-Q4_K_M.gguf",
+            "sizeBytes": 4977171584,
+            "sha256": "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gemma-4-e2b",
       "name": "Gemma 4 E2B",
       "maker": "Google",
-      "repo": "mlx-community/gemma-4-e2b-it-4bit",
-      "revision": "238767527555cb75a05732a84dff5d6ba0dd6809",
       "sourceRepo": "google/gemma-4-E2B-it",
       "license": "Apache 2.0",
-      "sizeBytes": 3583086498,
-      "architecture": "gemma4",
       "strength": "lightweight",
       "description": "The smaller of Google's two Gemma 4 models for phones, laptops and edge devices, with 2.3B effective parameters. It has a thinking mode you can turn on.",
       "parameters": {
@@ -551,18 +932,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-03-02"
+      "released": "2026-03-02",
+      "mlx": {
+        "repo": "mlx-community/gemma-4-e2b-it-4bit",
+        "revision": "238767527555cb75a05732a84dff5d6ba0dd6809",
+        "sizeBytes": 3583086498,
+        "architecture": "gemma4"
+      },
+      "gguf": {
+        "repo": "unsloth/gemma-4-E2B-it-GGUF",
+        "revision": "0314792d7f1f7e229411f620751375812bb9faf2",
+        "quantization": "Q4_K_M",
+        "architecture": "gemma4",
+        "files": [
+          {
+            "path": "gemma-4-E2B-it-Q4_K_M.gguf",
+            "sizeBytes": 3106738272,
+            "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "nemotron-3-nano-4b",
       "name": "Nemotron 3 Nano 4B",
       "maker": "NVIDIA",
-      "repo": "mlx-community/NVIDIA-Nemotron-3-Nano-4B-4bit",
-      "revision": "c4d79ba1901d99806ef757642a552acebb851a35",
       "sourceRepo": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
       "license": "NVIDIA Open Model License",
-      "sizeBytes": 2254200328,
-      "architecture": "nemotron_h",
       "strength": "lightweight",
       "description": "A small English-language model from NVIDIA that mixes Mamba-2 and Transformer layers, built for agents on edge hardware such as in-game companions, voice assistants and IoT automation. Reasoning can be switched off.",
       "parameters": {
@@ -575,18 +972,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-03-07"
+      "released": "2026-03-07",
+      "mlx": {
+        "repo": "mlx-community/NVIDIA-Nemotron-3-Nano-4B-4bit",
+        "revision": "c4d79ba1901d99806ef757642a552acebb851a35",
+        "sizeBytes": 2254200328,
+        "architecture": "nemotron_h"
+      },
+      "gguf": {
+        "repo": "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+        "revision": "ba223d14e45525f7fae81db77ea8cabeb2fc6c25",
+        "quantization": "Q4_K_M",
+        "architecture": "nemotron_h",
+        "files": [
+          {
+            "path": "NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf",
+            "sizeBytes": 2837072864,
+            "sha256": "be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "phi-4-mini",
       "name": "Phi-4 mini",
       "maker": "Microsoft",
-      "repo": "mlx-community/Phi-4-mini-instruct-4bit",
-      "revision": "ac1c269cb4222a4e136a3d09edad301056c1f36a",
       "sourceRepo": "microsoft/Phi-4-mini-instruct",
       "license": "MIT",
-      "sizeBytes": 2179993199,
-      "architecture": "phi3",
       "strength": "lightweight",
       "description": "A lightweight dense model from Microsoft's Phi-4 family, meant for low-memory or latency-sensitive uses and for maths and logic reasoning. It supports 23 languages.",
       "parameters": {
@@ -599,18 +1012,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2025-02-19"
+      "released": "2025-02-19",
+      "mlx": {
+        "repo": "mlx-community/Phi-4-mini-instruct-4bit",
+        "revision": "ac1c269cb4222a4e136a3d09edad301056c1f36a",
+        "sizeBytes": 2179993199,
+        "architecture": "phi3"
+      },
+      "gguf": {
+        "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+        "revision": "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
+        "quantization": "Q4_K_M",
+        "architecture": "phi3",
+        "files": [
+          {
+            "path": "Phi-4-mini-instruct-Q4_K_M.gguf",
+            "sizeBytes": 2491874272,
+            "sha256": "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "lfm2.5-1.2b",
       "name": "LFM2.5 1.2B",
       "maker": "Liquid AI",
-      "repo": "mlx-community/LFM2.5-1.2B-Instruct-4bit",
-      "revision": "dee2f8a2786e6648bb644a7ca40652842490034b",
       "sourceRepo": "LiquidAI/LFM2.5-1.2B-Instruct",
       "license": "LFM Open License 1.0",
-      "sizeBytes": 663393252,
-      "architecture": "lfm2",
       "strength": "lightweight",
       "description": "A small hybrid instruct model from Liquid AI built for on-device use, running in under 1 GB of memory. It is recommended for agent tasks, data extraction and RAG, not for knowledge-heavy tasks or programming.",
       "parameters": {
@@ -623,18 +1052,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2026-01-06"
+      "released": "2026-01-06",
+      "mlx": {
+        "repo": "mlx-community/LFM2.5-1.2B-Instruct-4bit",
+        "revision": "dee2f8a2786e6648bb644a7ca40652842490034b",
+        "sizeBytes": 663393252,
+        "architecture": "lfm2"
+      },
+      "gguf": {
+        "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+        "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+        "quantization": "Q4_K_M",
+        "architecture": "lfm2",
+        "files": [
+          {
+            "path": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+            "sizeBytes": 730895168,
+            "sha256": "b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "llama-3.3-70b",
       "name": "Llama 3.3 70B",
       "maker": "Meta",
-      "repo": "mlx-community/Llama-3.3-70B-Instruct-4bit",
-      "revision": "de2dfaf56839b7d0e834157d2401dee02726874d",
       "sourceRepo": "meta-llama/Llama-3.3-70B-Instruct",
       "license": "Llama 3.3 Community License",
-      "sizeBytes": 39705992854,
-      "architecture": "llama",
       "strength": "everyday",
       "description": "A 70B text-only instruct model from Meta, tuned for assistant-style chat and multilingual dialogue in eight supported languages.",
       "parameters": {
@@ -647,18 +1092,34 @@
         "vision": false,
         "tools": true
       },
-      "released": "2024-11-26"
+      "released": "2024-11-26",
+      "mlx": {
+        "repo": "mlx-community/Llama-3.3-70B-Instruct-4bit",
+        "revision": "de2dfaf56839b7d0e834157d2401dee02726874d",
+        "sizeBytes": 39705992854,
+        "architecture": "llama"
+      },
+      "gguf": {
+        "repo": "unsloth/Llama-3.3-70B-Instruct-GGUF",
+        "revision": "8f14c5c5d06fca109ff16f94496147a8479711de",
+        "quantization": "Q4_K_M",
+        "architecture": "llama",
+        "files": [
+          {
+            "path": "Llama-3.3-70B-Instruct-Q4_K_M.gguf",
+            "sizeBytes": 42520398432,
+            "sha256": "d7f4f209208f984fe95af82d014171f9d05427029746b1ae08297f102a6ddee4"
+          }
+        ],
+        "projector": null
+      }
     },
     {
       "id": "gpt-oss-120b",
       "name": "gpt-oss 120B",
       "maker": "OpenAI",
-      "repo": "mlx-community/gpt-oss-120b-4bit",
-      "revision": "08e7899579b5dd5e0364e4bcd32578134072e22d",
       "sourceRepo": "openai/gpt-oss-120b",
       "license": "Apache 2.0",
-      "sizeBytes": 65802506157,
-      "architecture": "gpt_oss",
       "strength": "reasoning",
       "description": "The larger of OpenAI's two open-weight reasoning models, a mixture-of-experts model for general-purpose, high-reasoning work. Its reasoning effort can be set to low, medium or high, and it supports function calling.",
       "parameters": {
@@ -671,7 +1132,27 @@
         "vision": false,
         "tools": true
       },
-      "released": "2025-08-04"
+      "released": "2025-08-04",
+      "mlx": {
+        "repo": "mlx-community/gpt-oss-120b-4bit",
+        "revision": "08e7899579b5dd5e0364e4bcd32578134072e22d",
+        "sizeBytes": 65802506157,
+        "architecture": "gpt_oss"
+      },
+      "gguf": {
+        "repo": "ggml-org/gpt-oss-120b-GGUF",
+        "revision": "f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+        "quantization": "MXFP4",
+        "architecture": "gpt-oss",
+        "files": [
+          {
+            "path": "gpt-oss-120b-MXFP4.gguf",
+            "sizeBytes": 63387346208,
+            "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d"
+          }
+        ],
+        "projector": null
+      }
     }
   ]
 }

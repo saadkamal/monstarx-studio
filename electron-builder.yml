@@ -62,6 +62,35 @@ dmg:
   artifactName: MonstarX-Studio-mac-${arch}.${ext}
 
 win:
-  target: nsis
   # Converted to an .ico when the installer is built.
   icon: build/icon.png
+  # llama.cpp, which runs the models on Windows, is downloaded by the app for
+  # the computer's graphics card, so one installer serves every PC with an
+  # Intel or AMD processor. A build for Windows on ARM can follow.
+  target:
+    - target: nsis
+      arch: x64
+  # Microsoft's C++ runtime, which llama.cpp's Windows builds need beside
+  # them and do not include. scripts/vc-runtime.mjs puts it in build/vcruntime.
+  extraResources:
+    - from: build/vcruntime
+      to: vcruntime
+      filter:
+        - "*.dll"
+  # Signing happens when a code-signing certificate is available; see
+  # docs/releasing.md. Without one the installer is unsigned, and Windows
+  # SmartScreen warns before it runs.
+
+nsis:
+  # The same name in every release, so one link always downloads the newest
+  # version: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe
+  # It is also what installed copies download to update themselves.
+  artifactName: MonstarX-Studio-win-${arch}.${ext}
+  # Installs for the current user without asking for an administrator, and
+  # opens the app when it is done.
+  oneClick: true
+  perMachine: false
+  # Models, chats and settings stay when the app is removed.
+  deleteAppDataOnUninstall: false
+  shortcutName: MonstarX Studio
+  uninstallDisplayName: MonstarX Studio

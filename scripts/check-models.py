@@ -60,12 +60,13 @@ def tensor_specs(url: str) -> dict[str, tuple[str, list[int]]]:
 
 
 def check(entry: dict) -> str:
-    repo, revision = entry["repo"], entry["revision"]
+    build = entry["mlx"]
+    repo, revision = build["repo"], build["revision"]
     tree = json.loads(fetch(f"{HUB}/api/models/{repo}/tree/{revision}?recursive=1"))
     files = [item for item in tree if item["type"] == "file" and wanted(item["path"])]
     size = sum(item["size"] for item in files)
-    if size != entry["sizeBytes"]:
-        raise ValueError(f"the list says {entry['sizeBytes']} bytes, the files add up to {size}")
+    if size != build["sizeBytes"]:
+        raise ValueError(f"the list says {build['sizeBytes']} bytes, the files add up to {size}")
 
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -89,8 +90,8 @@ def check(entry: dict) -> str:
             mx.load = real_load
 
         architecture = config.get("model_type")
-        if architecture != entry["architecture"]:
-            raise ValueError(f"the list says {entry['architecture']}, config.json says {architecture}")
+        if architecture != build["architecture"]:
+            raise ValueError(f"the list says {build['architecture']}, config.json says {architecture}")
         tokenizer = utils.load_tokenizer(root)
         prompt = tokenizer.apply_chat_template(
             [{"role": "user", "content": "Hello"}], add_generation_prompt=True, tokenize=False
@@ -119,7 +120,8 @@ def main() -> int:
     parser.add_argument("--only", nargs="*", help="check only these model ids")
     args = parser.parse_args()
 
-    entries = [e for e in json.loads(args.catalog.read_text())["models"] if e.get("engine", "main") == args.engine]
+    models = json.loads(args.catalog.read_text())["models"]
+    entries = [e for e in models if "mlx" in e and e["mlx"].get("engine", "main") == args.engine]
     if args.only:
         entries = [e for e in entries if e["id"] in args.only]
     failed = 0

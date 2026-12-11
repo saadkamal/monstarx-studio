@@ -38,7 +38,7 @@ export const da: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Ikke på denne computer endnu',
   'unsupported.body':
-    'MonstarX Studio kører modeller med MLX, som kræver en Mac med Apple Silicon. Understøttelse af Windows via llama.cpp er på vej.',
+    'MonstarX Studio kører modeller på en Mac med Apple Silicon via MLX og på Windows via llama.cpp. Det kan ikke lade sig gøre på denne computer.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Chats',
@@ -162,6 +162,10 @@ export const da: Messages = {
   'chooser.intro':
     'Hent en model nedenfor, eller åbn mappen med en MLX-model på denne computer. Du kan tilføje en adapter, før modellen indlæses.',
   'chooser.chooseFolder': 'Vælg modelmappe',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Hent en model nedenfor, eller åbn en GGUF-modelfil på denne computer. Du kan tilføje en adapter, før modellen indlæses.',
+  'chooser.chooseFile': 'Vælg GGUF-fil',
   'chooser.loadedNow': 'Indlæst nu',
   'chooser.inMemory': '{size} i hukommelsen',
   'chooser.unload': 'Luk model',
@@ -260,6 +264,8 @@ export const da: Messages = {
   'modelReview.size': 'Størrelse',
   'modelReview.fits': 'Kan være i hukommelsen',
   'modelReview.tightFit': 'Kan knap være i hukommelsen',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Delvist på processoren',
   'modelReview.tooLarge': 'Større end hukommelsen',
   'modelReview.context': 'Kontekst',
   'modelReview.contextValue': 'Op til {count} tokens',
@@ -308,6 +314,10 @@ export const da: Messages = {
   'modelPanel.context': 'Kontekst',
   'modelPanel.contextHint':
     'Hvor meget af chatten modellen ser ad gangen. Mere kontekst bruger mere hukommelse.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Modellen blev indlæst med {loaded} tokens. Genindlæs den for at bruge den længere kontekst.',
+  'modelPanel.reload': 'Genindlæs',
   'modelPanel.contextHintMemory':
     'Hvor meget af chatten modellen ser ad gangen. Hver størrelse viser, hvor meget hukommelse en så lang chat bruger.',
   'modelPanel.contextHintOver':
@@ -362,6 +372,12 @@ export const da: Messages = {
   'engineSetup.stepPython': 'Installer Python',
   'engineSetup.stepEngine': 'Installer MLX-motoren',
   'engineSetup.stepVerify': 'Kontroller, at det virker',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio kører modeller med llama.cpp. Opsætningen henter den udgave, der passer til computerens grafikkort, til appens egen mappe. Intet andet på denne computer ændres.',
+  'engineSetup.installingIntroLlama': 'Det tager et minut eller to og sker kun én gang.',
+  'engineSetup.stepDownload': 'Hent llama.cpp',
+  'engineSetup.stepGraphics': 'Kontroller grafikkortet',
 
   // Settings.
   'settings.title': 'Indstillinger',
@@ -391,6 +407,14 @@ export const da: Messages = {
   'settings.engineUseBuiltIn': 'Brug den indbyggede motor',
   'settings.engineUseOwnPython': 'Brug min egen Python',
   'settings.engineChooseAnotherPython': 'Vælg en anden Python',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'Intet grafikkort fundet: modeller kører på processoren.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Grafik',
+  'settings.graphicsHint':
+    'llama.cpp findes i en udgave til hver type grafikkort. Automatisk vælger den hurtigste, som denne computer kan bruge. En ændring henter den valgte udgave.',
+  'settings.graphicsAuto': 'Automatisk',
+  'settings.graphicsCpu': 'Kun processor',
   'settings.modelsFolder': 'Mappe til modeller',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Hentede modeller gemmes i {folder}.',
@@ -480,9 +504,32 @@ export const da: Messages = {
     'Den installerede motor kan endnu ikke køre arkitekturen "{architecture}".',
   'model.issue.unsupportedArchitecture.hint':
     'En nyere motor understøtter den måske. Søg efter en opdatering i Indstillinger.',
-  'model.issue.gguf.message': 'GGUF-modeller understøttes ikke endnu.',
+  'model.issue.gguf.message': 'GGUF-modeller kører ikke på Mac endnu.',
   'model.issue.gguf.hint':
-    'Understøttelse af GGUF via llama.cpp er planlagt. Vælg en MLX-model indtil videre.',
+    'De kører i MonstarX Studio til Windows. På en Mac skal du vælge en MLX-model.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Dette er ikke en GGUF-model.',
+  'model.issue.notGguf.hint': '{reason} Vælg en .gguf-fil.',
+  'model.issue.chooseGguf.hint': 'Vælg modellens .gguf-fil.',
+  'model.issue.ggufFolder.message': 'Denne mappe indeholder GGUF-filer. Åbn en af dem i stedet.',
+  'model.issue.ggufIsAdapter.message': 'Denne fil er en adapter, ikke en model.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Vælg den model, den er lavet til, og tilføj derefter denne fil med “{button}”.',
+  'model.issue.ggufIsProjector.message':
+    'Denne fil er billeddelen af en model, ikke selve modellen.',
+  'model.issue.ggufIsProjector.hint':
+    'Vælg modellens primære .gguf-fil. Appen finder denne fil ved siden af og bruger den til billeder.',
+  'model.issue.ggufNotFirstPart.message':
+    'Dette er en del af en model, der er delt op i flere filer.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Vælg den første del, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'En del af denne model mangler: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'Denne model er delt op i {parts} filer. Sørg for, at de alle ligger i samme mappe.',
+  'model.issue.mlxNeedsMac.message': 'Dette er en MLX-model, som kun kører på Mac.',
+  'model.issue.mlxNeedsMac.hint': 'Hent en GGUF-version af modellen, og vælg dens .gguf-fil.',
   'model.issue.noWeights.message': 'Denne mappe indeholder ingen modelvægte.',
   'model.issue.noWeights.hint':
     'Vælg en mappe, der indeholder .safetensors-filer og en config.json.',
@@ -499,6 +546,16 @@ export const da: Messages = {
     'Denne model er større end computerens GPU-hukommelse ({size} af {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Den vil køre meget langsomt eller ikke kunne indlæses. En mindre kvantisering vil fungere bedre.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Denne model bruger det meste af computerens hukommelse ({size} af {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Denne model er større end computerens hukommelse ({size} af {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Denne model er større end grafikkortets hukommelse ({size} af {limit}).',
+  'model.issue.memoryPartial.hint':
+    'En del af den kører på processoren, hvilket er langsommere. En mindre kvantisering kører hurtigere.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Dette er en PyTorch-adapter (PEFT), ikke en MLX-adapter.',
@@ -511,6 +568,12 @@ export const da: Messages = {
   'adapter.issue.wrongModel.message': 'Denne adapter er lavet til en anden model end {model}.',
   'adapter.issue.wrongModel.hint':
     '{missing} af de {total} lag, den ændrer, findes ikke i denne model.',
+  'adapter.issue.notGgufAdapter.message': 'Denne fil er ikke en GGUF-adapter.',
+  'adapter.issue.notGgufAdapter.hint':
+    'En GGUF-model kræver en LoRA-adapter, der er konverteret til GGUF, for eksempel med convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Den er lavet til arkitekturen {adapter}, men denne model bruger {model}.',
   'adapter.issue.wrongSize.message': 'Denne adapter passer ikke til {model}.',
   'adapter.issue.wrongSize.hint':
     '{different} af de {total} lag, den ændrer, har en anden størrelse i denne model.',
@@ -544,6 +607,12 @@ export const da: Messages = {
   'engine.error.unreadableModel.message': 'Motoren kunne ikke læse denne model.',
   'engine.error.unreadableModel.hint':
     'Den er konverteret i et layout eller til en motorversion, som denne motor ikke forstår.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Billedfilen ved siden af denne model passer ikke til den.',
+  'engine.error.projector.hint':
+    'Erstat mmproj-filen i mappen med den, der er lavet til denne model, eller fjern den for at indlæse modellen uden billeder.',
+  'engine.error.adapter.message': 'Adapteren passer ikke til denne model.',
+  'engine.error.adapter.hint': 'Vælg en adapter, der er lavet til denne model.',
   'engine.error.loadFailed.message': 'Modellen kunne ikke indlæses.',
   'engine.error.loadFailed.hint': 'Detaljerne viser, hvad motoren rapporterede.',
   'engine.error.notAnswering.message': 'Motoren indlæste modellen, men begyndte ikke at svare.',
@@ -625,7 +694,11 @@ export const da: Messages = {
   'dialog.choosePython.button': 'Brug denne Python',
   'dialog.chooseModel.title': 'Vælg en modelmappe',
   'dialog.chooseModel.button': 'Vælg model',
+  'dialog.chooseGguf.title': 'Vælg en GGUF-modelfil',
   'dialog.chooseAdapter.title': 'Vælg en adaptermappe',
+  'dialog.chooseGgufAdapter.title': 'Vælg en GGUF-adapterfil',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF-modeller',
   'dialog.chooseAdapter.button': 'Vælg adapter',
   'dialog.chooseModelsFolder.title': 'Vælg, hvor hentede modeller skal gemmes',
   'dialog.chooseModelsFolder.button': 'Brug denne mappe',

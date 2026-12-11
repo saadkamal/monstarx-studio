@@ -82,3 +82,16 @@ export async function writeJsonFile(file: string, value: unknown): Promise<void>
   await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
   await rename(temporary, file)
 }
+
+/** The first file called `name` in a folder or any folder inside it, or null. */
+export async function findFile(folder: string, name: string): Promise<string | null> {
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name)
+    if (entry.isFile() && entry.name === name) return path
+    if (entry.isDirectory()) {
+      const nested = await findFile(path, name)
+      if (nested) return nested
+    }
+  }
+  return null
+}

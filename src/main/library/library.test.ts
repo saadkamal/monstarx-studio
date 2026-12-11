@@ -13,9 +13,10 @@ import { join } from 'node:path'
 import type { LibraryState } from '@shared/types'
 import { afterEach, describe, expect, it } from 'vitest'
 import { EXTRA_ENGINES, MAIN_ENGINE } from '../engine/catalog'
+import supported from '../engine/llama/architectures.json'
 import { pathExists } from '../files'
 import { temporaryFolder, writeFiles } from '../testing'
-import { CATALOG, type CatalogEntry, folderName, readCatalog } from './catalog'
+import { buildFor, CATALOG, type CatalogEntry, folderName, readCatalog } from './catalog'
 import { MANIFEST_FILE } from './download'
 import { Hub, isWantedFile } from './hub'
 import { ModelLibrary } from './library'
@@ -153,19 +154,16 @@ const ENTRY: CatalogEntry = {
   id: 'tiny',
   name: 'Tiny 4-bit',
   maker: 'Test',
-  repo: REPO,
-  revision: REVISION,
   sourceRepo: 'Test/tiny',
   license: 'MIT',
-  sizeBytes: SIZE,
-  architecture: 'qwen3',
   strength: 'lightweight',
   description: 'A small test model.',
   parameters: { total: 0.6, active: null },
   contextWindow: 40_960,
   capabilities: { thinking: true, vision: false, tools: true },
   released: '2025-04-29',
-  engine: 'main',
+  mlx: { repo: REPO, revision: REVISION, sizeBytes: SIZE, architecture: 'qwen3', engine: 'main' },
+  gguf: null,
 }
 
 async function setup(options: { freeBytes?: number } = {}) {
@@ -176,7 +174,8 @@ async function setup(options: { freeBytes?: number } = {}) {
     hub: new Hub(hub.url),
     catalog: [ENTRY],
     folder: () => folder,
-    memoryLimitBytes: () => 64e9,
+    format: 'mlx',
+    memory: () => ({ limitBytes: 64e9, spillBytes: 0 }),
     onState: (state) => states.push(state),
     freeSpace: async () => options.freeBytes ?? 1e12,
     retryDelayMs: 1,
@@ -289,7 +288,8 @@ describe('downloading a model', () => {
       hub: new Hub(hub.url),
       catalog: [ENTRY],
       folder: () => folder,
-      memoryLimitBytes: () => null,
+      format: 'mlx',
+      memory: () => ({ limitBytes: null, spillBytes: 0 }),
       onState: () => {},
       freeSpace: async () => 1e12,
       retryDelayMs: 1,
@@ -339,23 +339,37 @@ describe('the download list', () => {
   it('is complete, with unique models and folders', () => {
     expect(CATALOG.length).toBeGreaterThan(0)
     expect(new Set(CATALOG.map((entry) => entry.id)).size).toBe(CATALOG.length)
-    expect(new Set(CATALOG.map((entry) => folderName(entry.repo))).size).toBe(CATALOG.length)
+    for (const format of ['mlx', 'gguf'] as const) {
+      const repos = CATALOG.flatMap((entry) => buildFor(entry, format)?.repo ?? [])
+      expect(new Set(repos.map(folderName)).size, format).toBe(repos.length)
+    }
   })
 
-  it('names, for each model, the engine that runs its architecture', () => {
-    for (const entry of CATALOG) {
-      const extra = EXTRA_ENGINES.find((spec) => spec.architectures.includes(entry.architecture))
-      expect(engines.has(entry.engine), entry.id).toBe(true)
-      expect(entry.engine, entry.id).toBe(extra?.name ?? 'main')
+  it('names, for each MLX build, the engine that runs its architecture', () => {
+    for (const { id, mlx } of CATALOG) {
+      if (!mlx) continue
+      const extra = EXTRA_ENGINES.find((spec) => spec.architectures.includes(mlx.architecture))
+      expect(engines.has(mlx.engine), id).toBe(true)
+      expect(mlx.engine, id).toBe(extra?.name ?? 'main')
+    }
+  })
+
+  it('names, for each GGUF build, an architecture the pinned llama.cpp runs', () => {
+    const runs = new Set(supported.architectures)
+    for (const { id, gguf } of CATALOG) {
+      if (gguf) expect(runs.has(gguf.architecture), id).toBe(true)
     }
   })
 
   it('refuses an entry that is incomplete or could leave its folder', () => {
-    const valid = { ...ENTRY }
+    const { gguf: _none, ...valid } = ENTRY
+    const mlx = ENTRY.mlx as NonNullable<CatalogEntry['mlx']>
+    const withMlx = (patch: object) => ({ ...valid, mlx: { ...mlx, ...patch } })
     expect(readCatalog({ models: [valid] })).toHaveLength(1)
-    expect(() => readCatalog({ models: [{ ...valid, repo: '../escape' }] })).toThrow('repo')
-    expect(() => readCatalog({ models: [{ ...valid, revision: 'main' }] })).toThrow('revision')
-    expect(() => readCatalog({ models: [{ ...valid, sizeBytes: 0 }] })).toThrow('size')
+    expect(() => readCatalog({ models: [withMlx({ repo: '../escape' })] })).toThrow('repo')
+    expect(() => readCatalog({ models: [withMlx({ revision: 'main' })] })).toThrow('revision')
+    expect(() => readCatalog({ models: [withMlx({ sizeBytes: 0 })] })).toThrow('size')
+    expect(() => readCatalog({ models: [{ ...valid, mlx: undefined }] })).toThrow('build')
     expect(() => readCatalog({ models: [{ ...valid, strength: 'magic' }] })).toThrow('strength')
     expect(() => readCatalog({ models: [{ ...valid, released: 'December' }] })).toThrow('released')
     expect(() =>

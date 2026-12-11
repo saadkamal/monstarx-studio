@@ -27,7 +27,8 @@ export function catalogRows(library: LibraryState): { rows: CatalogRow[]; tooLar
       model,
       download: library.downloads[model.id] ?? null,
       path: downloaded.get(model.id) ?? null,
-      fit: memoryFit(model.sizeBytes, library.memoryLimitBytes)?.fit ?? null,
+      fit:
+        memoryFit(model.sizeBytes, library.memoryLimitBytes, library.memorySpillBytes)?.fit ?? null,
     }
     const set = row.fit === 'too-large' && !row.download && !row.path ? tooLarge : rows
     set.push(row)

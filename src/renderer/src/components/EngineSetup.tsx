@@ -1,7 +1,7 @@
 /** First launch: installing the engine that runs models. */
 
 import { t } from '@shared/i18n'
-import type { EnvironmentState, InstallStep } from '@shared/types'
+import type { EngineKind, EnvironmentState, InstallStep } from '@shared/types'
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
 import { useStudio } from '../state/store'
@@ -9,10 +9,17 @@ import { DisclaimerNote } from './AboutDialog'
 import { Button, ErrorNote, Spinner } from './ui'
 
 /**
- * The steps in the order they run. Called during render, so the labels are in
- * the app's current language.
+ * The steps in the order they run: MLX installs Python and then the engine;
+ * llama.cpp is one download. Called during render, so the labels are in the
+ * app's current language.
  */
-function installSteps(): { id: InstallStep; label: string }[] {
+function installSteps(engine: EngineKind | null): { id: InstallStep; label: string }[] {
+  if (engine === 'llama') {
+    return [
+      { id: 'engine', label: t('engineSetup.stepDownload') },
+      { id: 'verify', label: t('engineSetup.stepGraphics') },
+    ]
+  }
   return [
     { id: 'tools', label: t('engineSetup.stepTools') },
     { id: 'python', label: t('engineSetup.stepPython') },
@@ -38,10 +45,13 @@ export function EngineSetup() {
 
 function Welcome({ environment }: { environment: EnvironmentState }) {
   const failed = environment.phase === 'failed'
+  const runsLlama = useStudio((state) => state.app?.engine === 'llama')
   return (
     <div className="text-center">
       <h1 className="font-semibold text-[26px] tracking-[-0.02em]">{t('engineSetup.title')}</h1>
-      <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">{t('engineSetup.intro')}</p>
+      <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">
+        {runsLlama ? t('engineSetup.introLlama') : t('engineSetup.intro')}
+      </p>
       {failed && <ErrorNote error={environment.error} className="mt-6 text-start" />}
       <div className="mt-6 flex flex-col items-center gap-3">
         <Button
@@ -51,13 +61,15 @@ function Welcome({ environment }: { environment: EnvironmentState }) {
         >
           {failed ? t('engineSetup.tryAgain') : t('engineSetup.start')}
         </Button>
-        <button
-          type="button"
-          className="text-soft underline decoration-edge underline-offset-4 transition-colors hover:text-ink"
-          onClick={() => void window.studio.environment.choosePython()}
-        >
-          {t('engineSetup.useOwnPython')}
-        </button>
+        {!runsLlama && (
+          <button
+            type="button"
+            className="text-soft underline decoration-edge underline-offset-4 transition-colors hover:text-ink"
+            onClick={() => void window.studio.environment.choosePython()}
+          >
+            {t('engineSetup.useOwnPython')}
+          </button>
+        )}
       </div>
       <DisclaimerNote />
     </div>
@@ -65,14 +77,19 @@ function Welcome({ environment }: { environment: EnvironmentState }) {
 }
 
 function Installing({ environment }: { environment: EnvironmentState & { phase: 'installing' } }) {
-  const steps = installSteps()
+  const engine = useStudio((state) => state.app?.engine ?? null)
+  const steps = installSteps(engine)
   const current = steps.findIndex((step) => step.id === environment.step)
   return (
     <div>
       <h1 className="text-center font-semibold text-[26px] tracking-[-0.02em]">
         {t('engineSetup.installingTitle')}
       </h1>
-      <p className="mt-2 text-center text-[14px] text-soft">{t('engineSetup.installingIntro')}</p>
+      <p className="mt-2 text-center text-[14px] text-soft">
+        {engine === 'llama'
+          ? t('engineSetup.installingIntroLlama')
+          : t('engineSetup.installingIntro')}
+      </p>
       <ol className="mt-7 flex flex-col gap-1 rounded-2xl border border-edge bg-raised p-2">
         {steps.map((step, index) => (
           <li key={step.id} className="flex min-h-9 items-center gap-3 px-2.5 text-[14px]">

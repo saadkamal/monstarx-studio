@@ -4,9 +4,18 @@
  */
 
 import { describeConnections } from '@shared/connections'
+import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
 import { yourModels } from '@shared/models'
-import type { EnvironmentState, Settings, StartupModel, Theme, UpdateState } from '@shared/types'
+import type {
+  BackendChoice,
+  EnvironmentState,
+  LlamaBackend,
+  Settings,
+  StartupModel,
+  Theme,
+  UpdateState,
+} from '@shared/types'
 import { type ReactNode, useEffect, useState } from 'react'
 import { tildePath } from '../lib/describe'
 import {
@@ -21,6 +30,7 @@ import {
   setApiPort,
   setCheckForUpdates,
   setGreetOnLoad,
+  setLlamaBackend,
   setMenuBar,
   setOpenAtLogin,
   setSettingsOpen,
@@ -164,6 +174,25 @@ export function SettingsDialog() {
       >
         <EngineActions environment={environment} />
       </Row>
+
+      {app?.engine === 'llama' && app.backends.length > 1 && (
+        <Row label={t('settings.graphics')} hint={t('settings.graphicsHint')}>
+          <Select
+            aria-label={t('settings.graphics')}
+            className="w-44"
+            value={settings.llamaBackend}
+            disabled={environment.phase === 'installing'}
+            onChange={(event) => setLlamaBackend(event.target.value as BackendChoice)}
+          >
+            <option value="auto">{t('settings.graphicsAuto')}</option>
+            {app.backends.map((backend) => (
+              <option key={backend} value={backend}>
+                {backendLabel(backend)}
+              </option>
+            ))}
+          </Select>
+        </Row>
+      )}
     </Dialog>
   )
 }
@@ -409,9 +438,43 @@ function PortField({ port }: { port: number }) {
   )
 }
 
+/** What each llama.cpp build is called: the graphics APIs by their names. */
+function backendLabel(backend: LlamaBackend): string {
+  switch (backend) {
+    case 'cuda':
+      return 'CUDA (NVIDIA)'
+    case 'vulkan':
+      return 'Vulkan'
+    case 'metal':
+      return 'Metal'
+    case 'cpu':
+      return t('settings.graphicsCpu')
+  }
+}
+
 function EngineSummary({ environment, home }: { environment: EnvironmentState; home: string }) {
   switch (environment.phase) {
     case 'ready':
+      if (environment.engine === 'llama') {
+        return (
+          <>
+            <p className="selectable">
+              {environment.engineVersion} · {backendLabel(environment.backend)}
+            </p>
+            <p className="selectable">
+              {environment.devices.length > 0
+                ? environment.devices
+                    .map((device) =>
+                      device.memoryBytes
+                        ? `${device.name} (${formatBytes(device.memoryBytes)})`
+                        : device.name,
+                    )
+                    .join(', ')
+                : t('settings.engineOnProcessor')}
+            </p>
+          </>
+        )
+      }
       return (
         <>
           <p className="selectable">
@@ -435,8 +498,17 @@ function EngineSummary({ environment, home }: { environment: EnvironmentState; h
 
 function EngineActions({ environment }: { environment: EnvironmentState }) {
   const { environment: api } = window.studio
+  const runsLlama = useStudio((state) => state.app?.engine === 'llama')
   if (environment.phase === 'installing') return <Spinner />
-  const usingOwn = environment.phase === 'ready' && environment.source === 'custom'
+  if (runsLlama) {
+    return (
+      <Button onClick={() => void api.install()}>
+        {environment.phase === 'ready' ? t('settings.engineReinstall') : t('settings.engineSetUp')}
+      </Button>
+    )
+  }
+  const usingOwn =
+    environment.phase === 'ready' && environment.engine === 'mlx' && environment.source === 'custom'
   return (
     <div className="flex flex-col items-stretch gap-2">
       {usingOwn ? (

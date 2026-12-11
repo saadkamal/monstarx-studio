@@ -39,7 +39,7 @@ export const ms: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Belum tersedia untuk komputer ini',
   'unsupported.body':
-    'MonstarX Studio menjalankan model dengan MLX, yang memerlukan Mac dengan Apple silicon. Sokongan Windows, melalui llama.cpp, akan datang.',
+    'MonstarX Studio menjalankan model dengan MLX pada Mac dengan Apple silicon, dan dengan llama.cpp pada Windows. Ia tidak dapat menjalankannya pada komputer ini.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Sembang',
@@ -167,6 +167,10 @@ export const ms: Messages = {
   'chooser.intro':
     'Muat turun salah satu model di bawah, atau buka folder model MLX pada komputer ini. Anda boleh menambah penyesuai sebelum model dimuatkan.',
   'chooser.chooseFolder': 'Pilih folder model',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Muat turun salah satu model di bawah, atau buka fail model GGUF pada komputer ini. Anda boleh menambah penyesuai sebelum model dimuatkan.',
+  'chooser.chooseFile': 'Pilih fail GGUF',
   'chooser.loadedNow': 'Dimuatkan sekarang',
   'chooser.inMemory': '{size} dalam memori',
   'chooser.unload': 'Nyahmuat',
@@ -266,6 +270,8 @@ export const ms: Messages = {
   'modelReview.size': 'Saiz',
   'modelReview.fits': 'Memori mencukupi',
   'modelReview.tightFit': 'Memori hampir penuh',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Sebahagian pada pemproses',
   'modelReview.tooLarge': 'Melebihi memori',
   'modelReview.context': 'Konteks',
   'modelReview.contextValue': 'Sehingga {count} token',
@@ -315,6 +321,10 @@ export const ms: Messages = {
   'modelPanel.context': 'Konteks',
   'modelPanel.contextHint':
     'Sebanyak mana sembang yang dilihat model pada satu masa. Lebih besar, lebih banyak memori digunakan.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Model dimuatkan dengan {loaded} token. Muat semula model untuk menggunakan konteks yang lebih panjang.',
+  'modelPanel.reload': 'Muat semula',
   'modelPanel.contextHintMemory':
     'Sebanyak mana sembang yang dilihat model pada satu masa. Setiap saiz menunjukkan memori yang digunakan oleh sembang sepanjang itu.',
   'modelPanel.contextHintOver':
@@ -370,6 +380,13 @@ export const ms: Messages = {
   'engineSetup.stepPython': 'Pasang Python',
   'engineSetup.stepEngine': 'Pasang enjin MLX',
   'engineSetup.stepVerify': 'Semak sama ada ia berfungsi',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio menjalankan model dengan llama.cpp. Persediaan memuat turun versi yang sesuai dengan kad grafik komputer ini ke dalam folder aplikasi ini sendiri. Tiada perkara lain pada komputer ini yang berubah.',
+  'engineSetup.installingIntroLlama':
+    'Ini mengambil masa satu atau dua minit dan berlaku sekali sahaja.',
+  'engineSetup.stepDownload': 'Muat turun llama.cpp',
+  'engineSetup.stepGraphics': 'Semak kad grafik',
 
   // Settings.
   'settings.title': 'Tetapan',
@@ -399,6 +416,14 @@ export const ms: Messages = {
   'settings.engineUseBuiltIn': 'Gunakan enjin terbina dalam',
   'settings.engineUseOwnPython': 'Gunakan Python sendiri',
   'settings.engineChooseAnotherPython': 'Pilih Python lain',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'Tiada kad grafik ditemui: model berjalan pada pemproses.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Grafik',
+  'settings.graphicsHint':
+    'llama.cpp mempunyai versi untuk setiap jenis kad grafik. “Automatik” memilih versi terpantas yang boleh digunakan oleh komputer ini. Menukar pilihan ini akan memuat turun versi tersebut.',
+  'settings.graphicsAuto': 'Automatik',
+  'settings.graphicsCpu': 'Pemproses sahaja',
   'settings.modelsFolder': 'Folder simpanan model',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Model yang dimuat turun disimpan dalam {folder}.',
@@ -490,9 +515,33 @@ export const ms: Messages = {
     'Enjin yang dipasang belum boleh menjalankan seni bina "{architecture}".',
   'model.issue.unsupportedArchitecture.hint':
     'Enjin yang lebih baharu mungkin menyokongnya. Semak kemas kini di Tetapan.',
-  'model.issue.gguf.message': 'Model GGUF belum disokong.',
+  'model.issue.gguf.message': 'Model GGUF belum dapat dijalankan pada Mac.',
   'model.issue.gguf.hint':
-    'Sokongan GGUF melalui llama.cpp sedang dirancang. Buat masa ini, pilih model MLX.',
+    'Model GGUF boleh dijalankan dalam MonstarX Studio untuk Windows. Pada Mac, pilih model MLX.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Ini bukan model GGUF.',
+  'model.issue.notGguf.hint': '{reason} Pilih fail .gguf.',
+  'model.issue.chooseGguf.hint': 'Pilih fail .gguf model itu.',
+  'model.issue.ggufFolder.message':
+    'Folder ini mengandungi fail GGUF. Buka salah satu fail itu sebagai gantinya.',
+  'model.issue.ggufIsAdapter.message': 'Fail ini ialah penyesuai, bukan model.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Pilih model yang menjadi asas penyesuai ini, kemudian tambah fail ini dengan “{button}”.',
+  'model.issue.ggufIsProjector.message':
+    'Fail ini ialah bahagian pemprosesan imej bagi sesebuah model, bukan model itu sendiri.',
+  'model.issue.ggufIsProjector.hint':
+    'Pilih fail .gguf utama model itu. Aplikasi akan menemui fail ini di sebelahnya dan menggunakannya untuk imej.',
+  'model.issue.ggufNotFirstPart.message':
+    'Ini salah satu bahagian model yang dipecahkan kepada beberapa fail.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Pilih bahagian pertama, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Satu bahagian model ini tiada: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'Model ini dipecahkan kepada {parts} fail. Simpan kesemuanya dalam folder yang sama.',
+  'model.issue.mlxNeedsMac.message': 'Ini model MLX, yang hanya berjalan pada Mac.',
+  'model.issue.mlxNeedsMac.hint': 'Muat turun versi GGUF model itu, kemudian pilih fail .gguf-nya.',
   'model.issue.noWeights.message': 'Folder ini tiada pemberat model.',
   'model.issue.noWeights.hint': 'Pilih folder yang mengandungi fail .safetensors dan config.json.',
   'model.issue.pytorch.message': 'Ini model PyTorch, bukan hasil penukaran MLX.',
@@ -509,6 +558,16 @@ export const ms: Messages = {
     'Model ini lebih besar daripada memori GPU komputer ini ({size} daripada {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Ia akan berjalan dengan sangat perlahan atau gagal dimuatkan. Pengkuantuman yang lebih kecil akan berfungsi lebih baik.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Model ini memerlukan sebahagian besar memori komputer ini ({size} daripada {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Model ini lebih besar daripada memori komputer ini ({size} daripada {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Model ini lebih besar daripada memori kad grafik ({size} daripada {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Sebahagian daripadanya akan berjalan pada pemproses, yang lebih perlahan. Pengkuantuman yang lebih kecil berjalan lebih pantas.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Ini penyesuai PyTorch (PEFT), bukan penyesuai MLX.',
@@ -521,6 +580,12 @@ export const ms: Messages = {
   'adapter.issue.wrongModel.message': 'Penyesuai ini dibuat untuk model lain, bukan {model}.',
   'adapter.issue.wrongModel.hint':
     '{missing} daripada {total} lapisan yang diubahnya tidak wujud dalam model ini.',
+  'adapter.issue.notGgufAdapter.message': 'Fail ini bukan penyesuai GGUF.',
+  'adapter.issue.notGgufAdapter.hint':
+    'Model GGUF memerlukan penyesuai LoRA yang ditukar kepada GGUF, contohnya dengan convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Penyesuai ini dibuat untuk seni bina {adapter}, sedangkan model ini menggunakan {model}.',
   'adapter.issue.wrongSize.message': 'Penyesuai ini tidak padan dengan {model}.',
   'adapter.issue.wrongSize.hint':
     '{different} daripada {total} lapisan yang diubahnya berlainan saiz dalam model ini.',
@@ -553,6 +618,12 @@ export const ms: Messages = {
   'engine.error.unreadableModel.message': 'Enjin tidak dapat membaca model ini.',
   'engine.error.unreadableModel.hint':
     'Ia ditukar dalam susun atur atau untuk versi enjin yang tidak difahami oleh enjin ini.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Fail imej di sebelah model ini tidak padan dengan model itu.',
+  'engine.error.projector.hint':
+    'Gantikan fail mmproj dalam foldernya dengan fail yang dibuat untuk model ini, atau alih keluar fail itu untuk memuatkan model tanpa imej.',
+  'engine.error.adapter.message': 'Penyesuai tidak padan dengan model ini.',
+  'engine.error.adapter.hint': 'Pilih penyesuai yang dibuat untuk model ini.',
   'engine.error.loadFailed.message': 'Model tidak dapat dimuatkan.',
   'engine.error.loadFailed.hint': 'Butiran menunjukkan apa yang dilaporkan oleh enjin.',
   'engine.error.notAnswering.message': 'Enjin telah memuatkan model tetapi tidak mula menjawab.',
@@ -633,7 +704,11 @@ export const ms: Messages = {
   'dialog.choosePython.button': 'Gunakan Python Ini',
   'dialog.chooseModel.title': 'Pilih folder model',
   'dialog.chooseModel.button': 'Pilih Model',
+  'dialog.chooseGguf.title': 'Pilih fail model GGUF',
   'dialog.chooseAdapter.title': 'Pilih folder penyesuai',
+  'dialog.chooseGgufAdapter.title': 'Pilih fail penyesuai GGUF',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'Model GGUF',
   'dialog.chooseAdapter.button': 'Pilih Penyesuai',
   'dialog.chooseModelsFolder.title': 'Pilih tempat untuk menyimpan model yang dimuat turun',
   'dialog.chooseModelsFolder.button': 'Gunakan Folder Ini',

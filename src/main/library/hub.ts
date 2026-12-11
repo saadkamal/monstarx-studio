@@ -65,7 +65,8 @@ export class Hub {
   }
 
   fileUrl(repo: string, revision: string, path: string): string {
-    return `${this.baseUrl}/${repo}/resolve/${revision}/${encodeURIComponent(path)}`
+    const encoded = path.split('/').map(encodeURIComponent).join('/')
+    return `${this.baseUrl}/${repo}/resolve/${revision}/${encoded}`
   }
 }
 

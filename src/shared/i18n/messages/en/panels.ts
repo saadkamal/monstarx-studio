@@ -9,6 +9,10 @@ export const panels = {
   'chooser.intro':
     'Download one below, or open the folder of an MLX model on this computer. You can add an adapter before it loads.',
   'chooser.chooseFolder': 'Choose model folder',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Download one below, or open a GGUF model file on this computer. You can add an adapter before it loads.',
+  'chooser.chooseFile': 'Choose GGUF file',
   'chooser.loadedNow': 'Loaded now',
   'chooser.inMemory': '{size} in memory',
   'chooser.unload': 'Unload',
@@ -114,6 +118,8 @@ export const panels = {
   'modelReview.size': 'Size',
   'modelReview.fits': 'Fits in memory',
   'modelReview.tightFit': 'Tight fit in memory',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Partly on the processor',
   'modelReview.tooLarge': 'Larger than memory',
   'modelReview.context': 'Context',
   'modelReview.contextValue': 'Up to {count} tokens',
@@ -161,6 +167,10 @@ export const panels = {
   'modelPanel.thinkingOff': 'Off',
   'modelPanel.context': 'Context',
   'modelPanel.contextHint': 'How much of the chat the model sees at once. More uses more memory.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'The model was loaded with {loaded} tokens. Reload it to use the longer context.',
+  'modelPanel.reload': 'Reload',
   'modelPanel.contextHintMemory':
     'How much of the chat the model sees at once. Each size shows the memory a chat that long uses.',
   'modelPanel.contextHintOver':
@@ -217,6 +227,12 @@ export const panels = {
   'engineSetup.stepPython': 'Install Python',
   'engineSetup.stepEngine': 'Install the MLX engine',
   'engineSetup.stepVerify': 'Check that it works',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    "MonstarX Studio runs models with llama.cpp. Setup downloads the build for this computer's graphics card into the app's own folder. Nothing else on this computer changes.",
+  'engineSetup.installingIntroLlama': 'This takes a minute or two and happens once.',
+  'engineSetup.stepDownload': 'Download llama.cpp',
+  'engineSetup.stepGraphics': 'Check the graphics card',
 
   // Settings.
   'settings.title': 'Settings',
@@ -246,6 +262,14 @@ export const panels = {
   'settings.engineUseBuiltIn': 'Use the built-in engine',
   'settings.engineUseOwnPython': 'Use my own Python',
   'settings.engineChooseAnotherPython': 'Choose another Python',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'No graphics card found: models run on the processor.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Graphics',
+  'settings.graphicsHint':
+    'llama.cpp has a build for each kind of graphics card. Automatic picks the fastest one this computer can use. A change downloads that build.',
+  'settings.graphicsAuto': 'Automatic',
+  'settings.graphicsCpu': 'Processor only',
   'settings.modelsFolder': 'Models folder',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Downloaded models are saved in {folder}.',

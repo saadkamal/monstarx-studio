@@ -39,7 +39,7 @@ export const ja: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'このコンピュータにはまだ対応していません',
   'unsupported.body':
-    'MonstarX StudioはMLXでモデルを実行するため、Appleシリコン搭載のMacが必要です。llama.cppによるWindows対応も準備中です。',
+    'MonstarX Studioは、Appleシリコン搭載のMacではMLXで、Windowsではllama.cppでモデルを実行します。このコンピュータではモデルを実行できません。',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'チャット',
@@ -166,6 +166,10 @@ export const ja: Messages = {
   'chooser.intro':
     '下の一覧からモデルをダウンロードするか、このコンピュータにあるMLXモデルのフォルダを開いてください。読み込む前にアダプタを追加できます。',
   'chooser.chooseFolder': 'モデルフォルダを選択',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    '下の一覧からモデルをダウンロードするか、このコンピュータにあるGGUFモデルファイルを開いてください。読み込む前にアダプタを追加できます。',
+  'chooser.chooseFile': 'GGUFファイルを選択',
   'chooser.loadedNow': '読み込み済み',
   'chooser.inMemory': 'メモリ使用量 {size}',
   'chooser.unload': 'アンロード',
@@ -264,6 +268,8 @@ export const ja: Messages = {
   'modelReview.size': 'サイズ',
   'modelReview.fits': 'メモリに収まります',
   'modelReview.tightFit': 'メモリにぎりぎり収まります',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': '一部はプロセッサで実行されます',
   'modelReview.tooLarge': 'メモリを超えています',
   'modelReview.context': 'コンテキスト',
   'modelReview.contextValue': '最大{count}トークン',
@@ -313,6 +319,10 @@ export const ja: Messages = {
   'modelPanel.context': 'コンテキスト',
   'modelPanel.contextHint':
     'モデルが一度に参照できるチャットの量です。大きくするほどメモリを多く使います。',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'モデルは{loaded}トークンで読み込まれています。より長いコンテキストを使うには、再読み込みしてください。',
+  'modelPanel.reload': '再読み込み',
   'modelPanel.contextHintMemory':
     'モデルが一度に参照できるチャットの量です。各サイズには、その長さのチャットが使うメモリを表示しています。',
   'modelPanel.contextHintOver':
@@ -367,6 +377,12 @@ export const ja: Messages = {
   'engineSetup.stepPython': 'Pythonをインストール',
   'engineSetup.stepEngine': 'MLXエンジンをインストール',
   'engineSetup.stepVerify': '動作を確認',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studioはllama.cppでモデルを実行します。セットアップでは、このコンピュータのグラフィックスカードに合ったビルドをアプリ専用のフォルダにダウンロードします。このコンピュータのほかの部分は一切変更されません。',
+  'engineSetup.installingIntroLlama': '1、2分かかります。この作業は一度だけです。',
+  'engineSetup.stepDownload': 'llama.cppをダウンロード',
+  'engineSetup.stepGraphics': 'グラフィックスカードを確認',
 
   // Settings.
   'settings.title': '設定',
@@ -396,6 +412,15 @@ export const ja: Messages = {
   'settings.engineUseBuiltIn': '内蔵エンジンを使用',
   'settings.engineUseOwnPython': '自分のPythonを使用',
   'settings.engineChooseAnotherPython': '別のPythonを選択',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor':
+    'グラフィックスカードが見つかりません。モデルはプロセッサで実行されます。',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'グラフィックス',
+  'settings.graphicsHint':
+    'llama.cppには、グラフィックスカードの種類ごとにビルドがあります。「自動」では、このコンピュータで使える最も高速なビルドが選ばれます。変更すると、そのビルドがダウンロードされます。',
+  'settings.graphicsAuto': '自動',
+  'settings.graphicsCpu': 'プロセッサのみ',
   'settings.modelsFolder': 'モデルの保存先',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'ダウンロードしたモデルは{folder}に保存されます。',
@@ -486,9 +511,33 @@ export const ja: Messages = {
     'インストールされているエンジンは、まだ「{architecture}」アーキテクチャを実行できません。',
   'model.issue.unsupportedArchitecture.hint':
     '新しいエンジンでは対応している可能性があります。「設定」でアップデートを確認してください。',
-  'model.issue.gguf.message': 'GGUFモデルにはまだ対応していません。',
+  'model.issue.gguf.message': 'GGUFモデルは、まだMacでは実行できません。',
   'model.issue.gguf.hint':
-    'llama.cppによるGGUF対応を予定しています。今のところは、MLXモデルを選択してください。',
+    'Windows版のMonstarX Studioで実行できます。Macでは、MLXモデルを選択してください。',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'これはGGUFモデルではありません。',
+  'model.issue.notGguf.hint': '{reason} .ggufファイルを選択してください。',
+  'model.issue.chooseGguf.hint': 'モデルの.ggufファイルを選択してください。',
+  'model.issue.ggufFolder.message':
+    'このフォルダにはGGUFファイルが入っています。代わりに、そのうちの1つを開いてください。',
+  'model.issue.ggufIsAdapter.message': 'このファイルはモデルではなく、アダプタです。',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'このアダプタの対象モデルを選択してから、「{button}」でこのファイルを追加してください。',
+  'model.issue.ggufIsProjector.message':
+    'このファイルはモデル本体ではなく、モデルの画像を扱う部分です。',
+  'model.issue.ggufIsProjector.hint':
+    'モデル本体の.ggufファイルを選択してください。このファイルは、アプリが同じフォルダ内で見つけて画像の処理に使います。',
+  'model.issue.ggufNotFirstPart.message': 'これは、複数のファイルに分割されたモデルの一部です。',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': '最初のファイル（{file}）を選択してください。',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'このモデルの一部（{file}）が見つかりません。',
+  'model.issue.ggufPartMissing.hint':
+    'このモデルは{parts}個のファイルに分割されています。すべて同じフォルダに置いてください。',
+  'model.issue.mlxNeedsMac.message': 'これはMLXモデルで、Macでのみ実行できます。',
+  'model.issue.mlxNeedsMac.hint':
+    'このモデルのGGUF版をダウンロードし、その.ggufファイルを選択してください。',
   'model.issue.noWeights.message': 'このフォルダにはモデルの重みがありません。',
   'model.issue.noWeights.hint':
     '.safetensorsファイルとconfig.jsonが入っているフォルダを選択してください。',
@@ -506,6 +555,16 @@ export const ja: Messages = {
     'このモデルは、このコンピュータのGPUメモリを超えています（{size} / {limit}）。',
   'model.issue.memoryTooLarge.hint':
     '動作が非常に遅くなるか、読み込みに失敗します。より小さい量子化のモデルのほうが適しています。',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'このモデルは、このコンピュータのメモリの大部分を必要とします（{size} / {limit}）。',
+  'model.issue.memoryTooLargeSystem.message':
+    'このモデルは、このコンピュータのメモリを超えています（{size} / {limit}）。',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'このモデルは、グラフィックスカードのメモリを超えています（{size} / {limit}）。',
+  'model.issue.memoryPartial.hint':
+    '一部がプロセッサで実行されるため、動作が遅くなります。より小さい量子化のモデルのほうが高速です。',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'これはPyTorch（PEFT）アダプタで、MLXアダプタではありません。',
@@ -517,6 +576,12 @@ export const ja: Messages = {
   'adapter.issue.wrongModel.message': 'このアダプタは、{model}とは別のモデル用に作られています。',
   'adapter.issue.wrongModel.hint':
     'このアダプタが変更する{total}レイヤーのうち、{missing}がこのモデルに存在しません。',
+  'adapter.issue.notGgufAdapter.message': 'このファイルはGGUFアダプタではありません。',
+  'adapter.issue.notGgufAdapter.hint':
+    'GGUFモデルには、convert_lora_to_gguf.pyなどでGGUFに変換したLoRAアダプタが必要です。',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'このアダプタは{adapter}アーキテクチャ用ですが、このモデルは{model}です。',
   'adapter.issue.wrongSize.message': 'このアダプタは{model}に適合しません。',
   'adapter.issue.wrongSize.hint':
     'このアダプタが変更する{total}レイヤーのうち、{different}はこのモデルでサイズが異なります。',
@@ -553,6 +618,13 @@ export const ja: Messages = {
   'engine.error.unreadableModel.message': 'エンジンはこのモデルを読み取れませんでした。',
   'engine.error.unreadableModel.hint':
     'このエンジンでは扱えない構成で変換されたか、別のエンジンバージョン向けに変換されたモデルです。',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message':
+    'モデルと同じフォルダにある画像用のファイルが、このモデルに適合しません。',
+  'engine.error.projector.hint':
+    'フォルダ内のmmprojファイルをこのモデル用のものに置き換えるか、削除して画像なしでモデルを読み込んでください。',
+  'engine.error.adapter.message': 'アダプタがこのモデルに適合しません。',
+  'engine.error.adapter.hint': 'このモデル用に作られたアダプタを選択してください。',
   'engine.error.loadFailed.message': 'モデルを読み込めませんでした。',
   'engine.error.loadFailed.hint': 'エンジンが報告した内容は、詳細で確認できます。',
   'engine.error.notAnswering.message':
@@ -636,7 +708,11 @@ export const ja: Messages = {
   'dialog.choosePython.button': 'このPythonを使用',
   'dialog.chooseModel.title': 'モデルフォルダを選択',
   'dialog.chooseModel.button': 'モデルを選択',
+  'dialog.chooseGguf.title': 'GGUFモデルファイルを選択',
   'dialog.chooseAdapter.title': 'アダプタフォルダを選択',
+  'dialog.chooseGgufAdapter.title': 'GGUFアダプタファイルを選択',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUFモデル',
   'dialog.chooseAdapter.button': 'アダプタを選択',
   'dialog.chooseModelsFolder.title': 'ダウンロードしたモデルの保存先を選択',
   'dialog.chooseModelsFolder.button': 'このフォルダを使用',

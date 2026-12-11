@@ -20,9 +20,31 @@ export const core = {
     'The installed engine cannot run the "{architecture}" architecture yet.',
   'model.issue.unsupportedArchitecture.hint':
     'A newer engine may support it. Check for an update in Settings.',
-  'model.issue.gguf.message': 'GGUF models are not supported yet.',
+  'model.issue.gguf.message': 'GGUF models do not run on a Mac yet.',
   'model.issue.gguf.hint':
-    'Support for GGUF through llama.cpp is planned. For now, choose an MLX model.',
+    'They run in MonstarX Studio for Windows. On a Mac, choose an MLX model.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'This is not a GGUF model.',
+  'model.issue.notGguf.hint': '{reason} Choose a .gguf file.',
+  'model.issue.chooseGguf.hint': 'Choose the model’s .gguf file.',
+  'model.issue.ggufFolder.message': 'This folder holds GGUF files. Open one of them instead.',
+  'model.issue.ggufIsAdapter.message': 'This file is an adapter, not a model.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Choose the model it was made for, then add this file with “{button}”.',
+  'model.issue.ggufIsProjector.message': 'This file is the image part of a model, not the model.',
+  'model.issue.ggufIsProjector.hint':
+    'Choose the model’s main .gguf file. The app finds this one beside it and uses it for images.',
+  'model.issue.ggufNotFirstPart.message': 'This is one part of a model split into several files.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Choose the first part, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'A part of this model is missing: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'This model is split into {parts} files. Keep them all in the same folder.',
+  'model.issue.mlxNeedsMac.message': 'This is an MLX model, which runs only on a Mac.',
+  'model.issue.mlxNeedsMac.hint':
+    'Download a GGUF version of the model, and choose its .gguf file.',
   'model.issue.noWeights.message': 'This folder has no model weights.',
   'model.issue.noWeights.hint':
     'Choose a folder that contains .safetensors files and a config.json.',
@@ -39,6 +61,16 @@ export const core = {
     "This model is larger than this computer's GPU memory ({size} of {limit}).",
   'model.issue.memoryTooLarge.hint':
     'It will run very slowly or fail to load. A smaller quantization will work better.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    "This model needs most of this computer's memory ({size} of {limit}).",
+  'model.issue.memoryTooLargeSystem.message':
+    "This model is larger than this computer's memory ({size} of {limit}).",
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    "This model is larger than the graphics card's memory ({size} of {limit}).",
+  'model.issue.memoryPartial.hint':
+    'Part of it will run on the processor, which is slower. A smaller quantization runs faster.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'This is a PyTorch (PEFT) adapter, not an MLX adapter.',
@@ -50,6 +82,12 @@ export const core = {
   'adapter.issue.wrongModel.message': 'This adapter was made for a different model than {model}.',
   'adapter.issue.wrongModel.hint':
     '{missing} of the {total} layers it changes do not exist in this model.',
+  'adapter.issue.notGgufAdapter.message': 'This file is not a GGUF adapter.',
+  'adapter.issue.notGgufAdapter.hint':
+    'A GGUF model needs a LoRA adapter converted to GGUF, such as with convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'It was made for the {adapter} architecture, and this model is {model}.',
   'adapter.issue.wrongSize.message': 'This adapter does not fit {model}.',
   'adapter.issue.wrongSize.hint':
     '{different} of the {total} layers it changes are a different size in this model.',
@@ -81,6 +119,12 @@ export const core = {
   'engine.error.unreadableModel.message': 'The engine could not read this model.',
   'engine.error.unreadableModel.hint':
     'It was converted in a layout or for an engine version this one does not understand.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'The image file beside this model does not fit it.',
+  'engine.error.projector.hint':
+    'Replace the mmproj file in its folder with the one made for this model, or remove it to load the model without images.',
+  'engine.error.adapter.message': 'The adapter does not fit this model.',
+  'engine.error.adapter.hint': 'Choose an adapter made for this model.',
   'engine.error.loadFailed.message': 'The model could not be loaded.',
   'engine.error.loadFailed.hint': 'The details show what the engine reported.',
   'engine.error.notAnswering.message': 'The engine loaded the model but did not start answering.',
@@ -161,7 +205,11 @@ export const core = {
   'dialog.choosePython.button': 'Use This Python',
   'dialog.chooseModel.title': 'Choose a model folder',
   'dialog.chooseModel.button': 'Choose Model',
+  'dialog.chooseGguf.title': 'Choose a GGUF model file',
   'dialog.chooseAdapter.title': 'Choose an adapter folder',
+  'dialog.chooseGgufAdapter.title': 'Choose a GGUF adapter file',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF models',
   'dialog.chooseAdapter.button': 'Choose Adapter',
   'dialog.chooseModelsFolder.title': 'Choose where to save downloaded models',
   'dialog.chooseModelsFolder.button': 'Use This Folder',

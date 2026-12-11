@@ -4,7 +4,7 @@ export const chat = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Not on this computer yet',
   'unsupported.body':
-    'MonstarX Studio runs models with MLX, which needs a Mac with Apple silicon. Windows support, through llama.cpp, is on the way.',
+    'MonstarX Studio runs models on a Mac with Apple silicon, with MLX, and on Windows, with llama.cpp. It cannot run them on this computer.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Chats',

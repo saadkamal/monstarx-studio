@@ -5,3 +5,4 @@ dist/
 *.log
 e2e/shots/
 __pycache__/
+build/vcruntime/

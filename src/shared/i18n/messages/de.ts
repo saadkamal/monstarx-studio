@@ -39,7 +39,7 @@ export const de: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Noch nicht auf diesem Computer',
   'unsupported.body':
-    'MonstarX Studio führt Modelle mit MLX aus, und dafür ist ein Mac mit Apple Chip nötig. Windows-Unterstützung über llama.cpp ist in Arbeit.',
+    'MonstarX Studio führt Modelle auf einem Mac mit Apple Chip über MLX aus und unter Windows über llama.cpp. Auf diesem Computer ist das nicht möglich.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Chats',
@@ -168,6 +168,10 @@ export const de: Messages = {
   'chooser.intro':
     'Lade unten ein Modell herunter oder öffne den Ordner eines MLX-Modells auf diesem Computer. Vor dem Laden kannst du einen Adapter hinzufügen.',
   'chooser.chooseFolder': 'Modellordner auswählen',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Lade unten ein Modell herunter oder öffne eine GGUF-Modelldatei auf diesem Computer. Vor dem Laden kannst du einen Adapter hinzufügen.',
+  'chooser.chooseFile': 'GGUF-Datei auswählen',
   'chooser.loadedNow': 'Aktuell geladen',
   'chooser.inMemory': '{size} im Arbeitsspeicher',
   'chooser.unload': 'Entladen',
@@ -268,6 +272,8 @@ export const de: Messages = {
   'modelReview.size': 'Größe',
   'modelReview.fits': 'Passt in den Arbeitsspeicher',
   'modelReview.tightFit': 'Passt knapp in den Arbeitsspeicher',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Teilweise auf dem Prozessor',
   'modelReview.tooLarge': 'Größer als der Arbeitsspeicher',
   'modelReview.context': 'Kontext',
   'modelReview.contextValue': 'Bis zu {count} Token',
@@ -316,6 +322,10 @@ export const de: Messages = {
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':
     'Wie viel vom Chat das Modell auf einmal sieht. Mehr Kontext braucht mehr Arbeitsspeicher.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Das Modell wurde mit {loaded} Token geladen. Lade es neu, um den längeren Kontext zu nutzen.',
+  'modelPanel.reload': 'Neu laden',
   'modelPanel.contextHintMemory':
     'Wie viel vom Chat das Modell auf einmal sieht. Jede Größe zeigt, wie viel Arbeitsspeicher ein so langer Chat belegt.',
   'modelPanel.contextHintOver':
@@ -371,6 +381,12 @@ export const de: Messages = {
   'engineSetup.stepPython': 'Python installieren',
   'engineSetup.stepEngine': 'MLX-Engine installieren',
   'engineSetup.stepVerify': 'Prüfen, ob alles funktioniert',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio führt Modelle mit llama.cpp aus. Bei der Einrichtung wird die Variante für die Grafikkarte dieses Computers in den eigenen Ordner der App heruntergeladen. Sonst ändert sich auf diesem Computer nichts.',
+  'engineSetup.installingIntroLlama': 'Das dauert ein, zwei Minuten und ist nur einmal nötig.',
+  'engineSetup.stepDownload': 'llama.cpp herunterladen',
+  'engineSetup.stepGraphics': 'Grafikkarte prüfen',
 
   // Settings.
   'settings.title': 'Einstellungen',
@@ -400,6 +416,14 @@ export const de: Messages = {
   'settings.engineUseBuiltIn': 'Integrierte Engine verwenden',
   'settings.engineUseOwnPython': 'Eigenes Python verwenden',
   'settings.engineChooseAnotherPython': 'Anderes Python auswählen',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'Keine Grafikkarte gefunden: Modelle laufen auf dem Prozessor.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Grafik',
+  'settings.graphicsHint':
+    'llama.cpp gibt es für jede Art von Grafikkarte in einer eigenen Variante. „Automatisch“ wählt die schnellste, die dieser Computer nutzen kann. Bei einer Änderung wird diese Variante heruntergeladen.',
+  'settings.graphicsAuto': 'Automatisch',
+  'settings.graphicsCpu': 'Nur Prozessor',
   'settings.modelsFolder': 'Speicherort für Modelle',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Heruntergeladene Modelle werden in {folder} gespeichert.',
@@ -491,9 +515,34 @@ export const de: Messages = {
     'Die installierte Engine kann die Architektur "{architecture}" noch nicht ausführen.',
   'model.issue.unsupportedArchitecture.hint':
     'Eine neuere Engine unterstützt sie möglicherweise. Suche in den Einstellungen nach einem Update.',
-  'model.issue.gguf.message': 'GGUF-Modelle werden noch nicht unterstützt.',
+  'model.issue.gguf.message': 'GGUF-Modelle laufen auf dem Mac noch nicht.',
   'model.issue.gguf.hint':
-    'GGUF-Unterstützung über llama.cpp ist geplant. Wähle vorerst ein MLX-Modell aus.',
+    'Sie laufen in MonstarX Studio für Windows. Wähle auf dem Mac ein MLX-Modell aus.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Das ist kein GGUF-Modell.',
+  'model.issue.notGguf.hint': '{reason} Wähle eine .gguf-Datei aus.',
+  'model.issue.chooseGguf.hint': 'Wähle die .gguf-Datei des Modells aus.',
+  'model.issue.ggufFolder.message':
+    'Dieser Ordner enthält GGUF-Dateien. Öffne stattdessen eine davon.',
+  'model.issue.ggufIsAdapter.message': 'Diese Datei ist ein Adapter, kein Modell.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Wähle das Modell aus, für das sie erstellt wurde, und füge diese Datei dann mit „{button}“ hinzu.',
+  'model.issue.ggufIsProjector.message':
+    'Diese Datei ist der Bildteil eines Modells, nicht das Modell selbst.',
+  'model.issue.ggufIsProjector.hint':
+    'Wähle die .gguf-Hauptdatei des Modells aus. Die App findet diese Datei daneben und nutzt sie für Bilder.',
+  'model.issue.ggufNotFirstPart.message':
+    'Das ist ein Teil eines Modells, das auf mehrere Dateien aufgeteilt ist.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Wähle den ersten Teil aus: {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Ein Teil dieses Modells fehlt: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'Dieses Modell ist auf {parts} Dateien aufgeteilt. Lege sie alle in denselben Ordner.',
+  'model.issue.mlxNeedsMac.message': 'Das ist ein MLX-Modell, das nur auf dem Mac läuft.',
+  'model.issue.mlxNeedsMac.hint':
+    'Lade eine GGUF-Version des Modells herunter und wähle ihre .gguf-Datei aus.',
   'model.issue.noWeights.message': 'Dieser Ordner enthält keine Modellgewichte.',
   'model.issue.noWeights.hint':
     'Wähle einen Ordner aus, der .safetensors-Dateien und eine config.json enthält.',
@@ -510,6 +559,16 @@ export const de: Messages = {
     'Dieses Modell ist größer als der GPU-Speicher dieses Computers ({size} von {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Es läuft sehr langsam oder lässt sich nicht laden. Eine kleinere Quantisierung funktioniert besser.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Dieses Modell braucht den Großteil des Arbeitsspeichers dieses Computers ({size} von {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Dieses Modell ist größer als der Arbeitsspeicher dieses Computers ({size} von {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Dieses Modell ist größer als der Speicher der Grafikkarte ({size} von {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Ein Teil davon läuft auf dem Prozessor, was langsamer ist. Eine kleinere Quantisierung läuft schneller.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Das ist ein PyTorch-Adapter (PEFT), kein MLX-Adapter.',
@@ -523,6 +582,12 @@ export const de: Messages = {
     'Dieser Adapter wurde für ein anderes Modell als {model} erstellt.',
   'adapter.issue.wrongModel.hint':
     '{missing} der {total} Schichten, die er ändert, gibt es in diesem Modell nicht.',
+  'adapter.issue.notGgufAdapter.message': 'Diese Datei ist kein GGUF-Adapter.',
+  'adapter.issue.notGgufAdapter.hint':
+    'Ein GGUF-Modell braucht einen LoRA-Adapter, der in GGUF konvertiert wurde, etwa mit convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Er wurde für die Architektur {adapter} erstellt, dieses Modell basiert aber auf {model}.',
   'adapter.issue.wrongSize.message': 'Dieser Adapter passt nicht zu {model}.',
   'adapter.issue.wrongSize.hint':
     '{different} der {total} Schichten, die er ändert, haben in diesem Modell eine andere Größe.',
@@ -559,6 +624,12 @@ export const de: Messages = {
   'engine.error.unreadableModel.message': 'Die Engine konnte dieses Modell nicht lesen.',
   'engine.error.unreadableModel.hint':
     'Es wurde in einem Layout oder für eine Engine-Version konvertiert, die diese Engine nicht versteht.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Die Bilddatei neben diesem Modell passt nicht dazu.',
+  'engine.error.projector.hint':
+    'Ersetze die mmproj-Datei im Modellordner durch die für dieses Modell erstellte, oder entferne sie, um das Modell ohne Bilder zu laden.',
+  'engine.error.adapter.message': 'Der Adapter passt nicht zu diesem Modell.',
+  'engine.error.adapter.hint': 'Wähle einen Adapter aus, der für dieses Modell erstellt wurde.',
   'engine.error.loadFailed.message': 'Das Modell konnte nicht geladen werden.',
   'engine.error.loadFailed.hint': 'Die Details zeigen, was die Engine gemeldet hat.',
   'engine.error.notAnswering.message':
@@ -649,7 +720,11 @@ export const de: Messages = {
   'dialog.choosePython.button': 'Dieses Python verwenden',
   'dialog.chooseModel.title': 'Modellordner auswählen',
   'dialog.chooseModel.button': 'Modell auswählen',
+  'dialog.chooseGguf.title': 'GGUF-Modelldatei auswählen',
   'dialog.chooseAdapter.title': 'Adapterordner auswählen',
+  'dialog.chooseGgufAdapter.title': 'GGUF-Adapterdatei auswählen',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF-Modelle',
   'dialog.chooseAdapter.button': 'Adapter auswählen',
   'dialog.chooseModelsFolder.title': 'Speicherort für heruntergeladene Modelle auswählen',
   'dialog.chooseModelsFolder.button': 'Diesen Ordner verwenden',

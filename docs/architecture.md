@@ -1,6 +1,8 @@
 # Architecture
 
-MonstarX Studio is an Electron app that runs existing open-source inference engines as separate processes. It writes no inference code of its own. Its job is everything around the engine: finding out what a model folder contains, installing an engine that can run it, and putting a chat window and an API in front of it.
+MonstarX Studio is an Electron app that runs existing open-source inference engines as separate processes. It writes no inference code of its own. Its job is everything around the engine: finding out what a model contains, installing an engine that can run it, and putting a chat window and an API in front of it.
+
+A Mac with Apple silicon runs models with [mlx-lm](https://github.com/ml-explore/mlx-lm), from model folders. Windows runs them with [llama.cpp](https://github.com/ggml-org/llama.cpp), from GGUF files. `engine/platform.ts` picks the engine for the computer, and the rest of the app sees one interface whichever it is. `MONSTARX_STUDIO_ENGINE=llama` runs llama.cpp on a Mac, for development.
 
 ## The three processes
 
@@ -8,18 +10,19 @@ MonstarX Studio is an Electron app that runs existing open-source inference engi
 ┌──────────────────────┐   typed IPC    ┌──────────────────────┐   HTTP on 127.0.0.1   ┌──────────────────────┐
 │      Interface       │ ─────────────▶ │       App core       │ ────────────────────▶ │        Engine        │
 │  sandboxed renderer  │ ◀───────────── │  Electron main, Node │ ◀──── stdout events ── │  Python, mlx-lm      │
-│  React, no network   │     events     │                      │                        │  one model in memory │
+│  React, no network   │     events     │                      │                        │  or llama.cpp        │
+│                      │                │                      │                        │  one model in memory │
 └──────────────────────┘                └──────────────────────┘                        └──────────────────────┘
                                                                                                    ▲
                                                                               other apps ──────────┘
                                                                               (OpenAI-compatible API)
 ```
 
-| Process   | Code               | Responsibility                                               |
-| --------- | ------------------ | ------------------------------------------------------------ |
-| Interface | `src/renderer`     | Everything on screen. Holds no durable state.                |
-| App core  | `src/main`         | Model inspection, engine lifecycle, chat streaming, storage. |
-| Engine    | `resources/engine` | Holds the model and generates text.                          |
+| Process   | Code                             | Responsibility                                               |
+| --------- | -------------------------------- | ------------------------------------------------------------ |
+| Interface | `src/renderer`                   | Everything on screen. Holds no durable state.                |
+| App core  | `src/main`                       | Model inspection, engine lifecycle, chat streaming, storage. |
+| Engine    | `resources/engine`, or llama.cpp | Holds the model and generates text.                          |
 
 `src/shared` holds the types and pure functions that both the interface and the app core use. `src/preload` is the bridge between them.
 
@@ -51,7 +54,17 @@ Failures the user should see travel as data, not as rejected promises: an `AppEr
 - `template.ts` works out what the model can do from the Jinja source of its chat template. The variables a template reads (`enable_thinking`, `reasoning_effort`, `tools`) are the switches it supports, so no per-model table is needed.
 - `adapter.ts` checks an adapter against its base model: every layer the adapter changes must exist in the model and have the same width. mlx-lm loads adapter weights non-strictly, so without this check an adapter for the wrong model loads silently and does nothing.
 
-## The engine environment
+A GGUF model is a file, or the first of the files a large model is split into. `gguf.ts` reads the file's header: the key/value metadata llama.cpp's converter writes ahead of the weights. It steps over the tokenizer's vocabulary rather than keeping it, so describing a 20 GB model reads a few megabytes. `inspect-gguf.ts` turns the header into the same `ModelInfo`: the architecture, the quantization by the name people know (`Q4_K_M`, taken from the file name when it has one, since that is where dynamic quantizations such as `UD-Q4_K_XL` are named), the context length, and the capabilities from the chat template, read by `template.ts` as for MLX. It also checks:
+
+- that every part of a split model is beside the first;
+- that the file is a model, and not an adapter or an image encoder (`general.type`);
+- that the pinned llama.cpp build knows the architecture, from `engine/llama/architectures.json`, which `scripts/llama-architectures.mjs` writes from that build's source.
+
+A model reads images when an image encoder, an `mmproj` file, sits in its folder; `findProjector` picks one by its header, preferring full precision. A GGUF adapter is a LoRA adapter in GGUF form, and its header names the architecture it was made for, which is checked against the model's.
+
+How a model fits in memory differs too. MLX uses a Mac's unified memory. llama.cpp puts as much of a model as fits on the graphics card and the rest in system memory, where the processor runs it, more slowly. So a GGUF model can be `partial`: larger than the card, smaller than the card and the system memory it can spill into. Without a graphics card the limit is the system's own memory.
+
+## The engine environment on a Mac
 
 `src/main/engine/environment.ts` owns the Python environment that engines run in. By default the app manages it:
 
@@ -70,11 +83,50 @@ New architectures often arrive in mlx-lm pull requests before a release, and two
 - `forArchitecture()` picks the engine for a model: the main engine whenever it supports the architecture, otherwise the extra engine listed for it.
 - For model inspection, an architecture whose engine is not installed yet counts as installable rather than unsupported. The model card says the engine is set up on the first load.
 
+## llama.cpp on Windows
+
+`src/main/engine/llama` runs llama.cpp's `llama-server`.
+
+**The build.** `build.ts` pins one llama.cpp release and, for each kind of graphics card, the archives that make it up, with their sizes and SHA-256 checksums. llama.cpp publishes a build per graphics API. `backend.ts` chooses one before anything is downloaded, from the graphics cards Chromium reports:
+
+- **CUDA** for an NVIDIA card from the Turing generation on, whose driver is new enough. It needs NVIDIA's CUDA libraries, a second archive, so it is the largest download.
+- **Vulkan** for other NVIDIA cards, and for AMD and Intel cards.
+- **The processor build** otherwise, and on Windows on ARM.
+
+Settings can name a build instead.
+
+**Setting it up.** `environment.ts` downloads the chosen build, checks each archive against its checksum and unpacks it with the `tar` that comes with Windows.
+
+- **Checking the card.** `llama-server --list-devices` then says which graphics cards the build can use. A graphics build that finds none, such as CUDA with a driver too old for it, gives way to the next build, down to the processor build, which always runs.
+- **The C++ runtime.** llama.cpp's Windows builds need Microsoft's C++ runtime DLLs, which they do not include and a new Windows may not have. The Windows build of the app carries them (`scripts/vc-runtime.mjs`), and setup puts them beside `llama-server.exe`, where Windows looks first.
+- **Upgrades.** A build from an earlier version of the app is replaced by this version's at start-up, without asking again.
+
+**Starting it.** `launch.ts` starts `llama-server` for one model:
+
+- **A private port.** It listens on a port no one else is told, with a random key it reads from its environment, so the key never shows in a list of processes. No other program or web page on the computer can use it directly.
+- **A clean environment.** The `LLAMA_*` and `GGML_*` variables a developer may have set are left out, and llama.cpp's own settings folder points at an empty one, so neither changes how it runs.
+- **Memory.** At log verbosity 4 llama.cpp prints every buffer it allocates while loading: the weights, the cache that holds the context, and working buffers, per device. `log.ts` adds them up. That is the memory the model takes, and since nothing grows afterwards, it is measured once.
+- **Isolation.** Node starts child processes on Windows in a job that ends them when the app ends, so a crashed app leaves no model holding memory.
+
+**The app's API in front of it.** Once the model has loaded, `front.ts` opens the app's API on the port the app chose. It serves the same API as the MLX engine: one model, whatever name a request asks for, with the app's extensions turned into llama.cpp's own fields.
+
+- **`context_length`.** The front counts the conversation with llama-server's own count, which includes images. It leaves out the oldest turns that no longer fit, as `mlx_server.py` does, and caps the reply.
+- **`thinking_budget`.** It becomes llama.cpp's own thinking budget, with the same hand-over note. The default the model loaded with is kept by the front rather than by llama-server, where a request could not turn it off.
+- **`continue_last_message`.** llama.cpp always continues a final assistant message, so it is dropped.
+- **Progress.** While llama.cpp reads a long prompt, the front turns its progress reports into the `: keepalive done/total` comments mlx-lm sends.
+- **Errors.** llama.cpp's refusal of a conversation too long for the context comes back in the MLX engine's words, which the chat service recognises.
+
+The chat window, other apps and other computers through sharing all go through the front and get the same behaviour.
+
+llama.cpp sets the context aside as a model loads, where MLX grows it as a chat does. So a ready llama.cpp model reports its `contextSize`, and the model panel offers a reload when a longer context is chosen. A shorter one takes effect at once.
+
 ## Running a model
 
 `src/main/engine/manager.ts` runs one engine process for one model. Its state is one of `idle`, `loading`, `ready` or `failed`, and every change is pushed to the interface. A load is given the engine to use. When that engine installs on demand and is missing, the manager installs it first and reports each step in the `loading` state. Unloading during the install cancels the load, and the install still finishes for next time.
 
-The engine is `resources/engine/mlx_server.py`, a thin wrapper around `mlx_lm.server`. It:
+The engine is started by a launcher (`launch.ts`), the one part that differs between engines: `MlxLauncher` runs `mlx_server.py`, and `LlamaLauncher` runs `llama-server` with the front. Each turns what its engine prints into the same events, so the manager's lifecycle is the same for both.
+
+On a Mac the engine is `resources/engine/mlx_server.py`, a thin wrapper around `mlx_lm.server`. It:
 
 - serves exactly one model, with its adapter, whatever model name a request sends;
 - enforces a context limit by dropping the oldest turns that no longer fit;
@@ -94,9 +146,12 @@ When a load fails, `diagnose.ts` turns the engine's output into plain words wher
 
 `src/main/library` handles the models the app downloads and the folder they live in.
 
-- **The list** is data, in `catalog.json`: 28 MLX models from Hugging Face, each pinned to a commit. Every entry was checked to load in its engine with `scripts/check-models.py`, which reads the model's config, tokenizer and weight headers rather than its weights. `catalog.ts` reads the file strictly, and a malformed entry stops the app at start-up instead of failing later.
-- **Downloads** (`download.ts`) fetch the files mlx-lm reads, and only those: no Python code, nothing below the top folder. A download starts with a manifest of the pinned file list, with the SHA-256 or Git hash Hugging Face publishes for each file. Three files download at a time. A large file that stops part-way continues with a range request. Network trouble is retried with growing waits, and a file whose checksum does not match is fetched again.
-- **The library** (`library.ts`) runs downloads one at a time and checks free disk space first. A download stays in the hidden `.downloads` folder until every file has passed its check; only then is it renamed into the models folder, so that folder never holds half a model. Quitting leaves a download where it is, and the next start shows it as paused. The library also lists every model folder it finds in the models folder, one level deep, however it got there.
+- **The list** is data, in `catalog.json`: 28 models from Hugging Face. Each has an MLX build for a Mac and a GGUF build for Windows, each pinned to a commit. A computer is offered the builds its engine runs.
+  - Every MLX build was checked to load in its engine with `scripts/check-models.py`, which reads the model's config, tokenizer and weight headers rather than its weights.
+  - A GGUF build names its files, a quantization chosen to match the MLX build, with their SHA-256 checksums, and the image encoder for a model that reads images. Its architecture must be one the pinned llama.cpp build knows, which a unit test checks.
+  - `catalog.ts` reads the file strictly, and a malformed entry stops the app at start-up instead of failing later.
+- **Downloads** (`download.ts`) fetch the files the engine reads, and only those. For MLX, that is the files mlx-lm reads: no Python code, nothing below the top folder. For GGUF, it is the files the list names. A download starts with a manifest of the pinned file list, with the SHA-256 or Git hash Hugging Face publishes for each file. Three files download at a time. A large file that stops part-way continues with a range request. Network trouble is retried with growing waits, and a file whose checksum does not match is fetched again.
+- **The library** (`library.ts`) runs downloads one at a time and checks free disk space first. A download stays in the hidden `.downloads` folder until every file has passed its check; only then is it renamed into the models folder, so that folder never holds half a model. Quitting leaves a download where it is, and the next start shows it as paused. The library also lists every model it finds in the models folder, one level deep, however it got there: MLX folders on a Mac, and GGUF files on Windows, LM Studio's `publisher/model/file.gguf` layout included.
 
 Models in the models folder can be opened and deleted from the interface, like folders picked in a dialog. The interface never sends a path to download to: it names an entry in the list, and the app core decides where the files go.
 
@@ -118,8 +173,8 @@ Other apps use the same engine through its OpenAI-compatible API. They get the d
 - **Servers** (`servers.ts`) are reached by address. The app asks for `/v1/models`, then tells which app answers: another MonstarX Studio describes its model in a `monstarx` field, LM Studio answers `/api/v0/models` (with context sizes, and `vlm` for models that read images), and Ollama answers `/api/version` (and `/api/show` about a model once it is chosen). Anything else is used as a plain OpenAI API. A remote model becomes a `ModelInfo` like any other, with `remote` set, and `EngineManager.connect` makes it the ready model without starting a process.
 - **Chats** with a remote model go through the same `ChatService`, with the server's access key as a Bearer token. Another MonstarX Studio gets the app's extensions (context and thinking limits, continuing a reply); other servers get the standard OpenAI fields only, and Continue is hidden.
 - **Sharing** (`share.ts`) is off unless turned on in Settings. It is an HTTP server on port 8090 on every interface that checks the access key in constant time, answers `/v1/models` with the loaded model's description, and passes `/v1/chat/completions` and `/v1/completions` to the engine, which keeps listening on `127.0.0.1`. It sends no CORS headers, so web pages cannot read its answers, and it announces itself with Bonjour as `_monstarx._tcp` (`dns-sd -R`).
-- **Finding servers** (`discover.ts`) browses Bonjour for sharing copies of the app, and looks for LM Studio (port 1234) and Ollama (port 11434) on this computer. A search on request also looks at the same ports on the other addresses of each private network this computer is on.
-- **Access keys** (`keys.ts`) never reach the interface, except the sharing key, which Settings shows so it can be given to another computer. They are stored encrypted with Electron's `safeStorage`, which uses the macOS keychain. A sharing key is four groups of five letters and digits, about 100 bits, without characters that are easy to confuse.
+- **Finding servers** (`discover.ts`) browses Bonjour for sharing copies of the app, and looks for LM Studio (port 1234) and Ollama (port 11434) on this computer. A search on request also looks at the same ports on the other addresses of each private network this computer is on. Windows has no `dns-sd`, so there the app announces and browses with its own small mDNS code (`mdns.ts`): a responder for its one service, and a browser that asks from a port of its own, so responders answer it directly. A Mac and a Windows PC find each other either way.
+- **Access keys** (`keys.ts`) never reach the interface, except the sharing key, which Settings shows so it can be given to another computer. They are stored encrypted with Electron's `safeStorage`, which uses the macOS keychain, or Windows' data protection. A sharing key is four groups of five letters and digits, about 100 bits, without characters that are easy to confuse.
 
 ### Who is connected
 
@@ -168,7 +223,7 @@ Arabic sets the page direction to right to left. Spacing uses logical properties
 
 ## Updates
 
-`src/main/updates/manager.ts` is a small state machine over an update source. The real source (`electron.ts`) is electron-updater reading the project's GitHub releases. A build signed with a Developer ID downloads a new version and installs it on restart. macOS refuses to let any other build replace itself, so an unsigned build announces the update and links to the download instead. [releasing.md](releasing.md) covers signing and publishing.
+`src/main/updates/manager.ts` is a small state machine over an update source. The real source (`electron.ts`) is electron-updater reading the project's GitHub releases. A Mac build signed with a Developer ID downloads a new version and installs it on restart. macOS refuses to let any other build replace itself, so an unsigned Mac build announces the update and links to the download instead. On Windows the app downloads the new installer, which runs as the app restarts. [releasing.md](releasing.md) covers signing and publishing.
 
 ## Storage
 
@@ -176,7 +231,9 @@ Settings are one JSON file and each chat is its own JSON file, all in the app's 
 
 ## Testing
 
-- **Unit tests** (`npm test`) sit next to the code they cover. They use temporary folders and hand-written safetensors headers. They use stand-in HTTP servers for the chat service and for Hugging Face; the Hugging Face one can cut a download short, ignore a range request or send damaged bytes. A stand-in engine script covers the engine manager. None of them needs Python or a model.
-- **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model. That includes downloading a model from the list, served by a stand-in for Hugging Face.
+- **Unit tests** (`npm test`) sit next to the code they cover. They use temporary folders and hand-written safetensors and GGUF headers. They use stand-in HTTP servers for the chat service, for Hugging Face and for llama-server; the Hugging Face one can cut a download short, ignore a range request or send damaged bytes. A stand-in engine script covers the engine manager, and stand-in llama.cpp archives cover setting it up. None of them needs Python, llama.cpp or a model.
+- **The llama.cpp check** (`engine/llama/llama.integration.test.ts`) loads a real GGUF model in a real `llama-server` through the engine manager and chats with it through the chat service. It runs when `MXS_LLAMA_SERVER` and `MXS_LLAMA_MODEL` name a build and a small model.
+- **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model: MLX on a Mac, and llama.cpp on Windows, set up through the app. That includes downloading a model from the list, served by a stand-in for Hugging Face. CI runs it on Windows in light and dark, and keeps the screenshots.
+- **The mDNS check** (`network/mdns.interop.test.ts`) announces and browses against Apple's Bonjour on a Mac, in both directions. It runs when `MXS_MDNS_INTEROP` is set.
 - **The download-list check** (`scripts/check-models.py`) confirms that every model in the list loads in its engine, from the model's headers alone, and that the list says correctly whether the engine shows it images.
 - **The install test** (`e2e/install.mjs`) installs the engine through the app's setup screen. It downloads a few hundred megabytes, so it is run when the install flow or the pinned engine changes.

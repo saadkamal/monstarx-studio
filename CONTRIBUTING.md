@@ -45,7 +45,7 @@ A change people will notice also goes into [docs/product.md](docs/product.md), t
 | `src/main`         | The app core: models, engine, chat, storage.                                    |
 | `src/preload`      | The bridge that exposes `window.studio` to the interface.                       |
 | `src/renderer`     | The interface: React components and one state store.                            |
-| `resources/engine` | Python scripts that run inside the engine's environment.                        |
+| `resources/engine` | Python scripts that run inside the MLX engine's environment.                    |
 | `resources/tray`   | The menu bar icon's images, drawn by `node scripts/tray-icons.mjs`.             |
 | `scripts`          | Tools for maintainers, such as the check for the download list.                 |
 | `e2e`              | End-to-end tests that drive the built app.                                      |
@@ -83,16 +83,15 @@ Text that reaches the screen from the app core is translated there, in the langu
 
 ## Adding a model to the download list
 
-The models the app offers to download are listed in [`src/main/library/catalog.json`](src/main/library/catalog.json). Every entry must load in the app's engine, so adding one takes a check:
+The models the app offers to download are listed in [`src/main/library/catalog.json`](src/main/library/catalog.json). Each entry describes a model once, then gives its builds: `mlx` for a Mac and `gguf` for Windows. Every build must load in its engine, so adding one takes a check.
 
-1. **Pick an MLX build** on Hugging Face, usually a 4-bit one from `mlx-community`. It must be public and not gated.
-2. **Pin it.** Set `revision` to the repository's current commit, from `https://huggingface.co/api/models/<repo>` (the `sha` field). The app downloads exactly that commit, so a later change to the repository cannot reach users unchecked.
-3. **Fill in the rest:**
+1. **Describe the model:**
    - **Identity:** a short `id`, the `name` people know it by, its `maker`, the original model as `sourceRepo`, and the original's licence.
-   - **From its files:** `architecture` (`model_type` in its `config.json`), `contextWindow` (`max_position_embeddings`, or `model_max_length`), `released` (the original's publication date) and `capabilities`. For `capabilities`, `thinking` and `tools` come from what its chat template reads; `vision` says whether the engine shows the model images, which `scripts/check-models.py` checks: its config needs a `vision_config` and the engine an image processor for its architecture.
+   - **From its files:** `contextWindow` (`max_position_embeddings`, or `model_max_length`), `released` (the original's publication date) and `capabilities`. For `capabilities`, `thinking` and `tools` come from what its chat template reads; `vision` says whether the engine shows the model images, which `scripts/check-models.py` checks: its config needs a `vision_config` and the engine an image processor for its architecture.
    - **What it is:** a `strength` (`everyday`, `reasoning`, `coding` or `lightweight`), `parameters` in billions (`active` only for a mixture-of-experts model), and a `description`. The description is one or two plain sentences in English, taken from the original model's card, with no claims the card does not make.
-   - **Engine:** set `engine` only for a model the main engine cannot run, using the `name` of an engine in [`src/main/engine/catalog.ts`](src/main/engine/catalog.ts).
-4. **Check it** with the Python of that engine. Any engine the app has installed is in `~/Library/Application Support/MonstarX Studio/engine/environments`:
+2. **Pick an MLX build** on Hugging Face, usually a 4-bit one from `mlx-community`. It must be public and not gated. In `mlx`, give its `repo`, `revision`, `sizeBytes` and `architecture` (`model_type` in its `config.json`). Pin it: `revision` is the repository's current commit, from `https://huggingface.co/api/models/<repo>` (the `sha` field). The app downloads exactly that commit, so a later change to the repository cannot reach users unchecked. Set `engine` only for a model the main engine cannot run, using the `name` of an engine in [`src/main/engine/catalog.ts`](src/main/engine/catalog.ts).
+3. **Pick a GGUF build** of the same model, not a fine-tune or a merge: the maker's own, then `ggml-org`, `unsloth`, `bartowski` or `lmstudio-community`, in that order. Take the quantization that matches the MLX build, `Q4_K_M` for a 4-bit one. Read its chat template too: some repositories change it, such as by adding a default system prompt, and one that keeps the maker's template is the better pick. In `gguf`, give its `repo` and `revision`, the `quantization`, the `architecture` (`general.architecture` in the file's header) and its `files`, every part in order, each with its `path`, `sizeBytes` and `sha256` from `https://huggingface.co/api/models/<repo>/tree/<revision>?recursive=1&expand=true`. For a model that reads images, add its `mmproj` file as `projector`.
+4. **Check the MLX build** with the Python of its engine. Any engine the app has installed is in `~/Library/Application Support/MonstarX Studio/engine/environments`:
 
    ```bash
    python -I scripts/check-models.py src/main/library/catalog.json --engine main --only <id>
@@ -100,7 +99,15 @@ The models the app offers to download are listed in [`src/main/library/catalog.j
 
    The script downloads the model's config, tokenizer and the header of each weight file, a few megabytes in all. It then builds the model in the engine with placeholder weights and has the tokenizer format a chat. It also says what `sizeBytes` should be, if the entry has it wrong.
 
-`npm test` checks that every entry is complete and names the right engine for its architecture.
+`npm test` checks that every entry is complete, that each MLX build names the right engine for its architecture, and that each GGUF build's architecture is one the pinned llama.cpp build runs.
+
+## Moving to a newer llama.cpp
+
+The llama.cpp build the app downloads on Windows is pinned in [`src/main/engine/llama/build.ts`](src/main/engine/llama/build.ts): a release tag, and each archive with its size and SHA-256, from `gh api repos/ggml-org/llama.cpp/releases/tags/<tag> --jq '.assets[] | {name, size, digest}'`. After changing it:
+
+1. Run `node scripts/llama-architectures.mjs`, which writes the architectures the new build knows to `architectures.json`.
+2. Run the llama.cpp check with the new build and a small model (see `src/main/engine/llama/llama.integration.test.ts`), and the end-to-end test on Windows, which CI runs.
+3. Read the release notes for changes to `llama-server`'s flags, its log lines (`log.ts` reads the memory ones) and its API (`front.ts` uses `/v1/chat/completions/input_tokens`, `return_progress` and the thinking budget fields).
 
 ## Reporting bugs
 

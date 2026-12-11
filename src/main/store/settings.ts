@@ -1,7 +1,9 @@
 /** Settings, kept in one JSON file in the app's data folder. */
 
+import { isAbsolute } from 'node:path'
 import { isLocaleCode } from '@shared/i18n/locales'
 import type {
+  BackendChoice,
   GenerationParams,
   ReasoningChoice,
   RecentModel,
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   menuBar: false,
   startInMenuBar: false,
   startupModel: null,
+  llamaBackend: 'auto',
 }
 
 const THEMES: readonly Theme[] = ['system', 'light', 'dark']
@@ -99,7 +102,7 @@ export function normalizeSettings(raw: unknown): Settings {
         ? record.customPython
         : null,
     modelsFolder:
-      typeof record.modelsFolder === 'string' && record.modelsFolder.startsWith('/')
+      typeof record.modelsFolder === 'string' && isAbsolute(record.modelsFolder)
         ? record.modelsFolder
         : null,
     recentModels: (Array.isArray(record.recentModels) ? record.recentModels : [])
@@ -127,13 +130,18 @@ export function normalizeSettings(raw: unknown): Settings {
     // Without the menu bar, an app started without a window could not be reached.
     startInMenuBar: record.menuBar === true && record.startInMenuBar === true,
     startupModel: normalizeStartupModel(record.startupModel),
+    llamaBackend:
+      BACKEND_CHOICES.find((choice) => choice === record.llamaBackend) ??
+      DEFAULT_SETTINGS.llamaBackend,
   }
 }
+
+const BACKEND_CHOICES: readonly BackendChoice[] = ['auto', 'cuda', 'vulkan', 'cpu', 'metal']
 
 function normalizeStartupModel(raw: unknown): StartupModel | null {
   const record = asRecord(raw)
   const isFolder = (value: unknown): value is string =>
-    typeof value === 'string' && value.startsWith('/')
+    typeof value === 'string' && isAbsolute(value)
   if (!isFolder(record.modelPath)) return null
   return {
     modelPath: record.modelPath,

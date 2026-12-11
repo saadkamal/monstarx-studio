@@ -34,6 +34,7 @@ describe('catalogRows', () => {
     downloads: {},
     freeBytes: 1e12,
     memoryLimitBytes: 40e9,
+    memorySpillBytes: 0,
   }
 
   it('sets apart what this computer cannot run, unless it is already here', () => {

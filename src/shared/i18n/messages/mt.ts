@@ -39,7 +39,7 @@ export const mt: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Għadu mhux għal dan il-kompjuter',
   'unsupported.body':
-    "MonstarX Studio iħaddem il-mudelli b'MLX, li jeħtieġ Mac b'Apple silicon. L-appoġġ għal Windows, permezz ta' llama.cpp, ġej.",
+    "MonstarX Studio iħaddem il-mudelli b'MLX fuq Mac b'Apple silicon, u b'llama.cpp fuq Windows. Ma jistax iħaddimhom fuq dan il-kompjuter.",
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Chats',
@@ -165,6 +165,10 @@ export const mt: Messages = {
   'chooser.intro':
     "Niżżel mudell minn hawn taħt, jew iftaħ il-folder ta' mudell MLX fuq dan il-kompjuter. Tista' żżid adapter qabel ma jitgħabba.",
   'chooser.chooseFolder': 'Agħżel il-folder tal-mudell',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    "Niżżel mudell minn hawn taħt, jew iftaħ fajl ta' mudell GGUF fuq dan il-kompjuter. Tista' żżid adapter qabel ma jitgħabba.",
+  'chooser.chooseFile': 'Agħżel fajl GGUF',
   'chooser.loadedNow': 'Mgħobbi bħalissa',
   'chooser.inMemory': '{size} fil-memorja',
   'chooser.unload': 'Ħott',
@@ -263,6 +267,8 @@ export const mt: Messages = {
   'modelReview.size': 'Daqs',
   'modelReview.fits': 'Joqgħod fil-memorja',
   'modelReview.tightFit': 'Bilkemm joqgħod fil-memorja',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Parzjalment fuq il-proċessur',
   'modelReview.tooLarge': 'Akbar mill-memorja',
   'modelReview.context': 'Kuntest',
   'modelReview.contextValue': 'Sa {count} token',
@@ -312,6 +318,10 @@ export const mt: Messages = {
   'modelPanel.context': 'Kuntest',
   'modelPanel.contextHint':
     "Kemm miċ-chat jara l-mudell f'daqqa. Aktar kuntest juża aktar memorja.",
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    "Il-mudell tgħabba b'kuntest ta' {loaded} token. Erġa' għabbih biex tuża kuntest itwal.",
+  'modelPanel.reload': "Erġa' għabbi",
   'modelPanel.contextHintMemory':
     "Kemm miċ-chat jara l-mudell f'daqqa. Kull daqs juri l-memorja li tuża chat daqshekk twila.",
   'modelPanel.contextHintOver':
@@ -366,6 +376,12 @@ export const mt: Messages = {
   'engineSetup.stepPython': 'Installa Python',
   'engineSetup.stepEngine': 'Installa l-magna MLX',
   'engineSetup.stepVerify': 'Iċċekkja li taħdem',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    "MonstarX Studio iħaddem il-mudelli b'llama.cpp. Is-setup iniżżel il-verżjoni adattata għall-karta grafika ta' dan il-kompjuter fil-folder tal-app stess. Xejn ieħor fuq dan il-kompjuter ma jinbidel.",
+  'engineSetup.installingIntroLlama': 'Dan jieħu minuta jew tnejn u jsir darba biss.',
+  'engineSetup.stepDownload': 'Niżżel llama.cpp',
+  'engineSetup.stepGraphics': 'Iċċekkja l-karta grafika',
 
   // Settings.
   'settings.title': 'Settings',
@@ -395,6 +411,15 @@ export const mt: Messages = {
   'settings.engineUseBuiltIn': 'Uża l-magna integrata',
   'settings.engineUseOwnPython': 'Uża l-Python tiegħi',
   'settings.engineChooseAnotherPython': 'Agħżel Python ieħor',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor':
+    'Ma nstabet l-ebda karta grafika: il-mudelli jaħdmu fuq il-proċessur.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Grafika',
+  'settings.graphicsHint':
+    "llama.cpp għandu verżjoni għal kull tip ta' karta grafika. “Awtomatiku” jagħżel l-aktar waħda mgħaġġla li jista' juża dan il-kompjuter. Jekk tibdel l-għażla, dik il-verżjoni titniżżel.",
+  'settings.graphicsAuto': 'Awtomatiku',
+  'settings.graphicsCpu': 'Il-proċessur biss',
   'settings.modelsFolder': 'Folder tal-mudelli',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': "Il-mudelli mniżżla jinħażnu f'{folder}.",
@@ -486,9 +511,31 @@ export const mt: Messages = {
     'Il-magna installata għadha ma tistax tħaddem l-arkitettura "{architecture}".',
   'model.issue.unsupportedArchitecture.hint':
     "Magna aktar ġdida tista' tappoġġjaha. Iċċekkja għal aġġornament fis-Settings.",
-  'model.issue.gguf.message': 'Il-mudelli GGUF għadhom mhumiex appoġġjati.',
-  'model.issue.gguf.hint':
-    "L-appoġġ għal GGUF permezz ta' llama.cpp huwa ppjanat. Għalissa, agħżel mudell MLX.",
+  'model.issue.gguf.message': 'Il-mudelli GGUF għadhom ma jaħdmux fuq Mac.',
+  'model.issue.gguf.hint': "Jaħdmu f'MonstarX Studio għal Windows. Fuq Mac, agħżel mudell MLX.",
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Dan mhuwiex mudell GGUF.',
+  'model.issue.notGguf.hint': '{reason} Agħżel fajl .gguf.',
+  'model.issue.chooseGguf.hint': 'Agħżel il-fajl .gguf tal-mudell.',
+  'model.issue.ggufFolder.message': 'Dan il-folder fih fajls GGUF. Minflok, iftaħ wieħed minnhom.',
+  'model.issue.ggufIsAdapter.message': 'Dan il-fajl huwa adapter, mhux mudell.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Agħżel il-mudell li sar għalih, imbagħad żid dan il-fajl bil-buttuna “{button}”.',
+  'model.issue.ggufIsProjector.message':
+    "Dan il-fajl huwa l-parti tal-istampi ta' mudell, mhux il-mudell innifsu.",
+  'model.issue.ggufIsProjector.hint':
+    'Agħżel il-fajl .gguf prinċipali tal-mudell. L-app issib dan il-fajl ħdejh u tużah għall-istampi.',
+  'model.issue.ggufNotFirstPart.message':
+    "Din hija parti waħda minn mudell maqsum f'diversi fajls.",
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Agħżel l-ewwel parti, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Parti minn dan il-mudell nieqsa: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    "Dan il-mudell huwa maqsum f'diversi fajls, {parts} b'kollox. Żommhom kollha fl-istess folder.",
+  'model.issue.mlxNeedsMac.message': 'Dan huwa mudell MLX, li jaħdem fuq Mac biss.',
+  'model.issue.mlxNeedsMac.hint': 'Niżżel verżjoni GGUF tal-mudell, u agħżel il-fajl .gguf tagħha.',
   'model.issue.noWeights.message': "Dan il-folder ma fihx piżijiet ta' mudell.",
   'model.issue.noWeights.hint': 'Agħżel folder li fih fajls .safetensors u config.json.',
   'model.issue.pytorch.message': 'Dan huwa mudell PyTorch, mhux konverżjoni għal MLX.',
@@ -503,6 +550,16 @@ export const mt: Messages = {
     "Dan il-mudell huwa akbar mill-memorja tal-GPU ta' dan il-kompjuter ({size} minn {limit}).",
   'model.issue.memoryTooLarge.hint':
     'Se jaħdem bil-mod ħafna jew ma jitgħabbiex. Kwantizzazzjoni iżgħar taħdem aħjar.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    "Dan il-mudell jeħtieġ il-biċċa l-kbira tal-memorja ta' dan il-kompjuter ({size} minn {limit}).",
+  'model.issue.memoryTooLargeSystem.message':
+    "Dan il-mudell huwa akbar mill-memorja ta' dan il-kompjuter ({size} minn {limit}).",
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Dan il-mudell huwa akbar mill-memorja tal-karta grafika ({size} minn {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Parti minnu se taħdem fuq il-proċessur, li huwa aktar bil-mod. Kwantizzazzjoni iżgħar taħdem aktar malajr.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Dan huwa adapter PyTorch (PEFT), mhux adapter MLX.',
@@ -515,6 +572,12 @@ export const mt: Messages = {
   'adapter.issue.wrongModel.message': 'Dan l-adapter sar għal mudell differenti minn {model}.',
   'adapter.issue.wrongModel.hint':
     "Mis-saffi li jbiddel, {missing} minn {total} ma jeżistux f'dan il-mudell.",
+  'adapter.issue.notGgufAdapter.message': 'Dan il-fajl mhuwiex adapter GGUF.',
+  'adapter.issue.notGgufAdapter.hint':
+    "Mudell GGUF jeħtieġ adapter LoRA kkonvertit għal GGUF, pereżempju b'convert_lora_to_gguf.py.",
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Sar għall-arkitettura {adapter}, iżda dan il-mudell huwa {model}.',
   'adapter.issue.wrongSize.message': "Dan l-adapter ma jaqbilx ma' {model}.",
   'adapter.issue.wrongSize.hint':
     "Mis-saffi li jbiddel, {different} minn {total} għandhom daqs differenti f'dan il-mudell.",
@@ -548,6 +611,12 @@ export const mt: Messages = {
   'engine.error.unreadableModel.message': 'Il-magna ma setgħetx taqra dan il-mudell.',
   'engine.error.unreadableModel.hint':
     'Ġie kkonvertit fi struttura jew għal verżjoni tal-magna li din ma tifhimx.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Il-fajl tal-istampi ħdejn dan il-mudell ma jaqbilx miegħu.',
+  'engine.error.projector.hint':
+    "Ibdel il-fajl mmproj fil-folder tiegħu b'dak li sar għal dan il-mudell, jew neħħih biex tgħabbi l-mudell mingħajr stampi.",
+  'engine.error.adapter.message': "L-adapter ma jaqbilx ma' dan il-mudell.",
+  'engine.error.adapter.hint': 'Agħżel adapter magħmul għal dan il-mudell.',
   'engine.error.loadFailed.message': 'Il-mudell ma setax jitgħabba.',
   'engine.error.loadFailed.hint': "Id-dettalji juru x'irrapportat il-magna.",
   'engine.error.notAnswering.message': 'Il-magna għabbiet il-mudell iżda ma bdietx twieġeb.',
@@ -630,7 +699,11 @@ export const mt: Messages = {
   'dialog.choosePython.button': 'Uża dan il-Python',
   'dialog.chooseModel.title': "Agħżel folder ta' mudell",
   'dialog.chooseModel.button': 'Agħżel il-mudell',
+  'dialog.chooseGguf.title': "Agħżel fajl ta' mudell GGUF",
   'dialog.chooseAdapter.title': "Agħżel folder ta' adapter",
+  'dialog.chooseGgufAdapter.title': "Agħżel fajl ta' adapter GGUF",
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'Mudelli GGUF',
   'dialog.chooseAdapter.button': 'Agħżel l-adapter',
   'dialog.chooseModelsFolder.title': 'Agħżel fejn jinħażnu l-mudelli mniżżla',
   'dialog.chooseModelsFolder.button': 'Uża dan il-folder',

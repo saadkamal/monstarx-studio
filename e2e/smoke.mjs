@@ -2,12 +2,23 @@
  * End-to-end smoke test: drives the built app through its main flow with a
  * real model and a real engine, and saves a screenshot of each step.
  *
+ * On a Mac, with MLX:
+ *
  *   MXS_E2E_PYTHON=/path/to/python MXS_E2E_MODEL=/path/to/model npm run test:e2e
  *
  * MXS_E2E_PYTHON is an interpreter with mlx-lm installed; MXS_E2E_MODEL is a
  * small MLX model folder (a 0.6B model keeps the run under a minute).
- * MXS_E2E_ADAPTER is optional. MXS_E2E_APP tests a packaged build instead of
- * out/: set it to the executable inside the .app. The app runs against a
+ *
+ * On Windows, with llama.cpp, MXS_E2E_MODEL is a small GGUF file instead, and
+ * the test sets up the engine through the app, downloading llama.cpp:
+ *
+ *   MXS_E2E_MODEL=C:\path\to\model.gguf npm run test:e2e
+ *
+ * MXS_E2E_ENGINE=llama runs the llama.cpp version on a Mac too.
+ *
+ * MXS_E2E_ADAPTER is optional: an MLX adapter folder, or a GGUF LoRA file.
+ * MXS_E2E_APP tests a packaged build instead of out/: set it to the
+ * executable inside the .app, or MonstarX Studio.exe. The app runs against a
  * temporary data folder, so real settings and chats are never touched.
  *
  * The download list is tested against a stand-in for Hugging Face, started
@@ -20,12 +31,14 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { _electron as electron } from 'playwright'
 
 const root = resolve(import.meta.dirname, '..')
 const shots = join(root, 'e2e', 'shots')
-const python = requireEnv('MXS_E2E_PYTHON')
+/** llama.cpp on Windows, and on a Mac when asked for; MLX otherwise. */
+const llama = process.platform === 'win32' || process.env.MXS_E2E_ENGINE === 'llama'
+const python = llama ? null : requireEnv('MXS_E2E_PYTHON')
 const model = requireEnv('MXS_E2E_MODEL')
 const adapter = process.env.MXS_E2E_ADAPTER ?? null
 const colorScheme = process.env.MXS_E2E_THEME === 'dark' ? 'dark' : 'light'
@@ -39,12 +52,22 @@ function requireEnv(name) {
   return value
 }
 
-/** Engine processes started from this data folder, by pid. */
-function enginesFor(dataFolder) {
-  try {
-    return execFileSync('pgrep', ['-f', `mlx_server.py.*${dataFolder}`], { encoding: 'utf8' })
+/** Engine processes running a model, by pid. */
+function enginesFor(modelPath) {
+  if (process.platform === 'win32') {
+    const script =
+      'Get-CimInstance Win32_Process -Filter "Name=\'llama-server.exe\'" | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }'
+    const listing = execFileSync('powershell.exe', ['-NoProfile', '-Command', script], {
+      encoding: 'utf8',
+    })
+    return listing
       .split('\n')
-      .filter(Boolean)
+      .filter((line) => line.includes(modelPath))
+      .map((line) => line.split(' ')[0])
+  }
+  try {
+    const pattern = `${llama ? 'llama-server' : 'mlx_server.py'}.*${modelPath}`
+    return execFileSync('pgrep', ['-f', pattern], { encoding: 'utf8' }).split('\n').filter(Boolean)
   } catch {
     return [] // pgrep exits with 1 when nothing matches
   }
@@ -125,14 +148,19 @@ const TEST_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 /**
- * A stand-in for Hugging Face that serves one model folder as a repository:
- * its file list with checksums, and its files, continuing from a byte range.
+ * A stand-in for Hugging Face that serves one model as a repository: an MLX
+ * folder, with its file list and checksums, or a GGUF file. Files continue
+ * from a byte range.
  */
-async function standInHub(folder, repo, revision) {
+async function standInHub(source, repo, revision) {
   const files = new Map()
-  for (const name of await readdir(folder)) {
-    if ((await stat(join(folder, name))).isFile())
-      files.set(name, await readFile(join(folder, name)))
+  if (llama) {
+    files.set(basename(source), await readFile(source))
+  } else {
+    for (const name of await readdir(source)) {
+      if ((await stat(join(source, name))).isFile())
+        files.set(name, await readFile(join(source, name)))
+    }
   }
   const tree = [...files].map(([path, content]) => ({
     type: 'file',
@@ -172,6 +200,12 @@ async function standInHub(folder, repo, revision) {
   return {
     url: `http://127.0.0.1:${server.address().port}`,
     sizeBytes: wanted.reduce((total, [, content]) => total + content.length, 0),
+    /** The GGUF build of the model, as the download list names it. */
+    gguf: [...files].map(([path, content]) => ({
+      path,
+      sizeBytes: content.length,
+      sha256: createHash('sha256').update(content).digest('hex'),
+    })),
     close: () => server.close(),
   }
 }
@@ -179,7 +213,7 @@ async function standInHub(folder, repo, revision) {
 const dataFolder = await mkdtemp(join(tmpdir(), 'monstarx-studio-e2e-'))
 await mkdir(shots, { recursive: true })
 
-const hubRepo = 'test-org/test-model-4bit'
+const hubRepo = llama ? 'test-org/test-model-GGUF' : 'test-org/test-model-4bit'
 const hubRevision = '0123456789abcdef0123456789abcdef01234567'
 const hub = await standInHub(model, hubRepo, hubRevision)
 const catalogFile = join(dataFolder, 'catalog.json')
@@ -191,12 +225,27 @@ await writeFile(
         id: 'test-model',
         name: 'Test model 4-bit',
         maker: 'Test',
-        repo: hubRepo,
-        revision: hubRevision,
         sourceRepo: 'test-org/test-model',
         license: 'MIT',
-        sizeBytes: hub.sizeBytes,
-        architecture: 'qwen3',
+        ...(llama
+          ? {
+              gguf: {
+                repo: hubRepo,
+                revision: hubRevision,
+                quantization: 'Q4_K_M',
+                architecture: 'qwen3',
+                files: hub.gguf,
+                projector: null,
+              },
+            }
+          : {
+              mlx: {
+                repo: hubRepo,
+                revision: hubRevision,
+                sizeBytes: hub.sizeBytes,
+                architecture: 'qwen3',
+              },
+            }),
         strength: 'lightweight',
         description: 'A small model for testing the app.',
         parameters: { total: 0.6, active: null },
@@ -211,7 +260,7 @@ await writeFile(
 await writeFile(
   join(dataFolder, 'settings.json'),
   JSON.stringify({
-    customPython: python,
+    ...(python ? { customPython: python } : {}),
     modelsFolder: join(dataFolder, 'models'),
     apiPort: 18_471,
     theme: colorScheme,
@@ -242,6 +291,7 @@ const launch = (env = {}) =>
       MONSTARX_STUDIO_CATALOG: catalogFile,
       // Lets the test read and use the menu bar icon's menu.
       MONSTARX_STUDIO_E2E: '1',
+      ...(llama && process.platform === 'darwin' ? { MONSTARX_STUDIO_ENGINE: 'llama' } : {}),
       ...env,
     },
     // Playwright emulates a colour scheme of its own, which would override the app's setting.
@@ -302,8 +352,18 @@ try {
   await welcome.getByRole('button', { name: 'I understand' }).click()
   await welcome.waitFor({ state: 'hidden' })
 
-  console.log('1. The engine is found and the app asks for a model')
-  await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 120_000 })
+  if (llama) {
+    console.log('1. llama.cpp is set up for this computer, and the app asks for a model')
+    const setUp = page.getByRole('button', { name: 'Set up engine' })
+    await setUp.waitFor({ timeout: 120_000 })
+    await shot(page, 'engine-setup')
+    await setUp.click()
+    await page.getByText('Download llama.cpp').waitFor()
+    await shot(page, 'engine-installing')
+  } else {
+    console.log('1. The engine is found and the app asks for a model')
+  }
+  await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 600_000 })
   await shot(page, 'choose-model')
 
   console.log('2. A model downloads from the list, and opens')
@@ -329,14 +389,17 @@ try {
   }
   assert.deepEqual(opened, [join(dataFolder, 'models')], 'the link should open the models folder')
   await open.click()
-  await page.getByRole('heading', { name: 'test-model-4bit' }).waitFor()
+  const downloadedName = llama ? basename(model).replace(/\.gguf$/i, '') : 'test-model-4bit'
+  await page.getByRole('heading', { name: downloadedName }).waitFor()
   await page.getByRole('button', { name: 'Load model' }).waitFor()
   await page.getByRole('button', { name: 'All models' }).click()
   await page.locator('section', { hasText: 'Your models' }).getByText('Test model 4-bit').waitFor()
 
-  console.log('3. A model folder is inspected')
+  console.log(llama ? '3. A GGUF file is inspected' : '3. A model folder is inspected')
   await pick(model)
-  await page.getByRole('button', { name: 'Choose model folder' }).click()
+  await page
+    .getByRole('button', { name: llama ? 'Choose GGUF file' : 'Choose model folder' })
+    .click()
   await page.getByRole('button', { name: 'Load model' }).waitFor()
   await shot(page, 'model-card')
 
@@ -409,10 +472,11 @@ try {
   const thinkingOff = page.getByRole('radio', { name: 'Off' })
   if ((await thinkingOff.count()) > 0) await thinkingOff.click()
   await page.getByRole('button', { name: 'Hide model settings' }).click()
-  await composer.fill('Count from 1 to 400, one number per line.')
+  // A reply long enough to still be writing however fast the engine is.
+  await composer.fill('Write out every number from one to one thousand in words, one per line.')
   await composer.press('Enter')
   await expectVisible(page.getByRole('button', { name: 'Stop (Esc)' }))
-  await page.waitForTimeout(700)
+  await page.locator('article .markdown').last().getByText(/\w/).first().waitFor()
   await page.keyboard.press('Escape')
   await page.getByText('Stopped').waitFor({ timeout: 30_000 })
   await shot(page, 'stopped-reply')
@@ -421,8 +485,8 @@ try {
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByLabel('Reply length').selectOption('256')
   await page.getByRole('button', { name: 'Hide model settings' }).click()
-  // Counting far past a 256-token budget forces the reply to stop at the limit.
-  await composer.fill('Count from 1 to 400, one number per line. Only the numbers.')
+  // Writing far past a 256-token budget forces the reply to stop at the limit.
+  await composer.fill('Write out every number from one to one thousand in words, one per line.')
   await composer.press('Enter')
   const continueButton = page.getByRole('button', { name: 'Continue' })
   await expectVisible(continueButton, 120_000)
@@ -639,7 +703,9 @@ try {
 
   console.log('17. The menu bar icon loads a model, and keeps it running with the window closed')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  const menuBarSwitch = settingsDialog.getByRole('switch', { name: 'Show in the menu bar' })
+  const menuBarSwitch = settingsDialog.getByRole('switch', {
+    name: process.platform === 'darwin' ? 'Show in the menu bar' : 'Show in the system tray',
+  })
   await menuBarSwitch.click()
   assert.equal(await menuBarSwitch.getAttribute('aria-checked'), 'true')
   if (!packagedApp) {
@@ -655,7 +721,7 @@ try {
     await startupChoice
       .locator('option')
       .evaluateAll((options) => options.map((option) => option.value))
-  ).find((value) => value.includes(model.replace(/\/$/, '')))
+  ).find((value) => value.startsWith('[') && JSON.parse(value)[0] === model.replace(/[\\/]$/, ''))
   assert.ok(startupValue, 'the model is offered for start-up')
   await startupChoice.selectOption(startupValue)
   // The whole Advanced section, down to its last row.
@@ -729,6 +795,11 @@ try {
   await shot(page, 'opened-from-menu-bar')
 
   console.log('\nAll steps passed. Screenshots are in e2e/shots.')
+} catch (error) {
+  // What the window showed when the step failed, for working out why.
+  const window = app.windows()[0]
+  if (window) await window.screenshot({ path: join(shots, 'failure.png') }).catch(() => {})
+  throw error
 } finally {
   await app.close()
   hub.close()

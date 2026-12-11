@@ -10,10 +10,11 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { t } from '@shared/i18n'
-import type { AppError, EnvironmentState, InstallStep } from '@shared/types'
+import type { AppError, EnvironmentState, InstallStep, ModelFormat } from '@shared/types'
 import { asNumber, asRecord, pathExists, readJsonFile, writeJsonFile } from '../files'
 import type { Host } from '../models/inspect'
 import type { EngineSpec } from './catalog'
+import { type EngineLauncher, MlxLauncher } from './launch'
 import { type EngineProbe, probeEngine } from './probe'
 import { CommandError, run } from './run'
 import { ensureUv } from './uv'
@@ -28,6 +29,8 @@ export interface EnvironmentOptions {
   /** Folder that holds tools, Python and the engine environments. */
   rootDir: string
   probeScript: string
+  /** Path of `mlx_server.py`. */
+  serverScript: string
   spec: EngineSpec
   /** The interpreter chosen in Settings, or null to use the managed environment. */
   customPython: () => string | null
@@ -38,6 +41,8 @@ export interface EnvironmentOptions {
    */
   installOnDemand?: boolean
 }
+
+const MLX_FORMATS: ReadonlySet<ModelFormat> = new Set(['mlx'])
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matches terminal colour codes
 const ANSI_CODES = /\u001b\[[0-9;]*[A-Za-z]/g
@@ -66,10 +71,16 @@ export class EngineEnvironment {
     return this.runtime
   }
 
+  /** What starts `mlx_server.py` in this environment, or null while it is not installed. */
+  launcher(): EngineLauncher | null {
+    return this.runtime ? new MlxLauncher(this.runtime.pythonPath, this.options.serverScript) : null
+  }
+
   /** What model inspection needs to know about this computer. */
   host(): Host {
     const probe = this.runtime?.probe
     return {
+      formats: MLX_FORMATS,
       memoryLimitBytes: probe?.memoryLimitBytes ?? null,
       supportedArchitectures: probe ? new Set(probe.modelTypes) : null,
       imageArchitectures: probe ? new Set(probe.imageModelTypes) : null,
@@ -217,6 +228,7 @@ export class EngineEnvironment {
     this.runtime = runtime
     this.setState({
       phase: 'ready',
+      engine: 'mlx',
       source: runtime.source,
       pythonPath: runtime.pythonPath,
       pythonVersion: runtime.probe.pythonVersion,

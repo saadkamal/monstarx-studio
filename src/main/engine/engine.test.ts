@@ -2,8 +2,9 @@ import { generationParams, modelInfo } from '@shared/testing'
 import { describe, expect, it } from 'vitest'
 import { explainCrash, explainLoadFailure } from './diagnose'
 import { isEngineEventLine, parseEngineEvent } from './events'
+import { serverArguments } from './launch'
 import { createLineSplitter, LogBuffer } from './lines'
-import { serverArguments } from './manager'
+import { engineKindFor } from './platform'
 import { parseProbe } from './probe'
 import { CommandError, run } from './run'
 
@@ -101,6 +102,73 @@ describe('failure explanations', () => {
     expect(error.details).toContain('SomethingError: odd')
     expect(explainCrash(['Segmentation fault']).message).toBe('The engine stopped unexpectedly.')
     expect(explainCrash(['MemoryError']).message).toContain('ran out of memory')
+  })
+})
+
+describe('llama.cpp failure explanations', () => {
+  const at = (line: string) => [`0.00.049.095 E ${line}`]
+
+  it('recognises what llama-server prints when a load fails', () => {
+    expect(
+      explainLoadFailure(
+        null,
+        at("llama_model_load: error loading model: unknown model architecture: 'qwen9'"),
+      ).message,
+    ).toContain('qwen9')
+    expect(
+      explainLoadFailure(
+        null,
+        at(
+          'ggml_backend_cuda_buffer_type_alloc_buffer: allocating 9000 MiB on device 0: cudaMalloc failed: out of memory',
+        ),
+      ).message,
+    ).toBe('This computer ran out of memory while loading the model.')
+    expect(
+      explainLoadFailure(
+        null,
+        at('ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory'),
+      ).message,
+    ).toBe('This computer ran out of memory while loading the model.')
+    expect(
+      explainLoadFailure(
+        null,
+        at(
+          'mtmd_init_from_file: error: mismatch between text model (n_embd = 1024) and mmproj (n_embd = 576)',
+        ),
+      ).message,
+    ).toContain('image file')
+    expect(
+      explainLoadFailure(
+        null,
+        at(
+          'llama_adapter_lora_init_from_file_ptr: failed to apply lora adapter: model arch and LoRA arch mismatch',
+        ),
+      ).message,
+    ).toBe('The adapter does not fit this model.')
+    expect(
+      explainLoadFailure(
+        null,
+        at("gguf_init_from_reader: invalid magic characters: 'hell', expected 'GGUF'"),
+      ).message,
+    ).toBe('The engine could not read this model.')
+    expect(
+      explainLoadFailure(
+        null,
+        at("gguf_init_from_file: failed to open GGUF file '/x.gguf' (No such file or directory)"),
+      ).message,
+    ).toBe('The model folder is missing files.')
+  })
+})
+
+describe('which engine runs here', () => {
+  it('is MLX on a Mac with Apple silicon and llama.cpp on Windows', () => {
+    expect(engineKindFor('darwin', 'arm64')).toBe('mlx')
+    expect(engineKindFor('win32', 'x64')).toBe('llama')
+    expect(engineKindFor('win32', 'arm64')).toBe('llama')
+    expect(engineKindFor('darwin', 'x64')).toBeNull()
+    expect(engineKindFor('linux', 'x64')).toBeNull()
+    expect(engineKindFor('darwin', 'arm64', 'llama')).toBe('llama')
+    expect(engineKindFor('darwin', 'arm64', 'nonsense')).toBe('mlx')
   })
 })
 

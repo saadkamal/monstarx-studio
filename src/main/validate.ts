@@ -142,6 +142,7 @@ const EDITABLE_SETTINGS = [
   'menuBar',
   'startInMenuBar',
   'startupModel',
+  'llamaBackend',
 ] as const
 
 /** Keeps only the settings the interface is allowed to change. */

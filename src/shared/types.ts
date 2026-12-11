@@ -36,6 +36,8 @@ export interface Quantization {
   bits: number
   /** Other bit widths used by individual layers in a mixed-precision build. */
   otherBits: number[]
+  /** For a GGUF model, the quantization's name, such as `Q4_K_M`. */
+  name?: string
 }
 
 export interface ReasoningSupport {
@@ -52,7 +54,11 @@ export interface ModelCapabilities {
   vision: boolean
 }
 
-export type MemoryFit = 'fits' | 'tight' | 'too-large'
+/**
+ * `partial`: larger than the graphics card's memory, so part of it runs on
+ * the processor, more slowly. Only llama.cpp does that; MLX never needs to.
+ */
+export type MemoryFit = 'fits' | 'tight' | 'partial' | 'too-large'
 
 export interface ModelInfo {
   path: string
@@ -76,12 +82,17 @@ export interface ModelInfo {
   issues: Issue[]
   /** Set for a model another computer serves; `path` is then its address and id. */
   remote?: RemoteSource
+  /**
+   * For a GGUF model that reads images, the file with its image encoder (an
+   * `mmproj` file) found beside it.
+   */
+  projectorPath?: string
 }
 
 export interface AdapterInfo {
   path: string
   name: string
-  /** `fine_tune_type` from adapter_config.json: `lora`, `dora` or `full`. */
+  /** `fine_tune_type` from adapter_config.json (`lora`, `dora` or `full`), or `lora` for a GGUF adapter. */
   kind: string | null
   rank: number | null
   /** Number of weight matrices the adapter changes. */
@@ -116,20 +127,55 @@ export interface GenerationParams {
 
 // --- Engine -----------------------------------------------------------------
 
+/**
+ * The engine that runs models on this computer: MLX on a Mac with Apple
+ * silicon, llama.cpp on Windows. MLX runs model folders, llama.cpp GGUF files.
+ */
+export type EngineKind = 'mlx' | 'llama'
+
+/**
+ * What llama.cpp computes with: NVIDIA's CUDA, Vulkan for any graphics card,
+ * the processor alone, or Metal on a Mac.
+ */
+export type LlamaBackend = 'cuda' | 'vulkan' | 'cpu' | 'metal'
+
+/** Which llama.cpp build to use: the best one for this computer's graphics card, or a chosen one. */
+export type BackendChoice = 'auto' | LlamaBackend
+
+/** A graphics card llama.cpp can use, as it reports it. */
+export interface GpuDevice {
+  /** For example `NVIDIA GeForce RTX 4070`. */
+  name: string
+  /** Its memory, or null when it does not say. */
+  memoryBytes: number | null
+}
+
+/** MLX installs in steps; llama.cpp only downloads and checks itself (`engine`, `verify`). */
 export type InstallStep = 'tools' | 'python' | 'engine' | 'verify'
 
-/** The Python environment that engines run in. */
+/** The engine as installed on this computer. */
 export type EnvironmentState =
   | { phase: 'missing' }
   | { phase: 'installing'; step: InstallStep; detail: string | null }
-  | {
+  | ({
       phase: 'ready'
-      source: 'managed' | 'custom'
-      pythonPath: string
-      pythonVersion: string
-      /** For example `mlx-lm 0.32.3`. */
+      /** For example `mlx-lm 0.32.3` or `llama.cpp 1.1.1`. */
       engineVersion: string
-    }
+    } & (
+      | {
+          engine: 'mlx'
+          /** The app installed the Python environment, or the user chose their own. */
+          source: 'managed' | 'custom'
+          pythonPath: string
+          pythonVersion: string
+        }
+      | {
+          engine: 'llama'
+          backend: LlamaBackend
+          /** The graphics cards it found; empty when it runs on the processor. */
+          devices: GpuDevice[]
+        }
+    ))
   | { phase: 'failed'; error: AppError }
 
 export interface LoadTarget {
@@ -166,6 +212,12 @@ export type EngineState =
       contextBytesPerToken: number | null
       /** The model reads images, as the engine found when it loaded it. */
       acceptsImages: boolean
+      /**
+       * The context the engine set aside as it loaded, for one that cannot
+       * grow it afterwards (llama.cpp): a longer context needs a reload. Null
+       * when the engine grows it as a chat does (MLX), or for a remote model.
+       */
+      contextSize: number | null
     }
   | { phase: 'failed'; target: LoadTarget; error: AppError }
 
@@ -249,6 +301,11 @@ export interface LibraryState {
   freeBytes: number | null
   /** GPU memory a model can use, for showing what fits. Null until the engine is set up. */
   memoryLimitBytes: number | null
+  /**
+   * System memory a model can also spill into, more slowly, beside a
+   * graphics card. 0 when it cannot, as on a Mac.
+   */
+  memorySpillBytes: number
 }
 
 // --- Chats ------------------------------------------------------------------
@@ -483,6 +540,8 @@ export interface Settings {
   startInMenuBar: boolean
   /** The model to load whenever the app starts, or null for none. */
   startupModel: StartupModel | null
+  /** The llama.cpp build to run, on a computer that runs llama.cpp. */
+  llamaBackend: BackendChoice
 }
 
 /** A model the app loads as it starts, with its adapter if it has one. */
@@ -505,6 +564,7 @@ export type EditableSettings = Pick<
   | 'menuBar'
   | 'startInMenuBar'
   | 'startupModel'
+  | 'llamaBackend'
 >
 
 /** Whether the app opens when the user logs in. The system keeps this, not the settings file. */
@@ -523,6 +583,10 @@ export interface AppInfo {
   homeDir: string
   /** The app can run models on this computer. */
   supported: boolean
+  /** The engine that runs models here, or null where none can. */
+  engine: EngineKind | null
+  /** The llama.cpp builds there are for this computer, best first; empty where MLX runs. */
+  backends: LlamaBackend[]
   /** The device's languages in order of preference, as BCP 47 tags. */
   deviceLanguages: string[]
 }

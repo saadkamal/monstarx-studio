@@ -8,26 +8,53 @@
  * order they were asked for. Quitting stops them; they continue later from
  * where they stopped.
  *
- * Every model folder in the models folder counts, however it got there: one
- * saved with `hf download` shows up too.
+ * Every model in the models folder counts, however it got there: an MLX
+ * folder saved with `hf download`, or a GGUF file from LM Studio, shows up too.
+ * The models listed are those this computer's engine runs: MLX folders on a
+ * Mac, GGUF files on Windows. A GGUF model is its file, or the first file of
+ * a model split into parts.
  */
 
 import { mkdir, readdir, rename, rm, rmdir, stat, statfs } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
-import type { AppError, DownloadState, LibraryModel, LibraryState } from '@shared/types'
+import type {
+  AppError,
+  DownloadState,
+  LibraryModel,
+  LibraryState,
+  ModelFormat,
+} from '@shared/types'
 import { listFiles, pathExists } from '../files'
-import { type CatalogEntry, folderName, toCatalogModel } from './catalog'
-import { bytesOnDisk, DamagedFileError, downloadModel, readManifest } from './download'
-import { type Hub, HubError } from './hub'
+import { splitName, splitPartNames } from '../models/gguf'
+import { ggufDisplayName } from '../models/inspect-gguf'
+import {
+  buildFor,
+  type CatalogEntry,
+  folderName,
+  ggufHubFiles,
+  ggufSize,
+  toCatalogModel,
+} from './catalog'
+import {
+  bytesOnDisk,
+  DamagedFileError,
+  downloadModel,
+  MANIFEST_FILE,
+  readManifest,
+} from './download'
+import { type Hub, HubError, type HubFile } from './hub'
 
 export interface LibraryOptions {
   hub: Hub
   catalog: readonly CatalogEntry[]
   /** The models folder, as Settings name it now. */
   folder: () => string
-  memoryLimitBytes: () => number | null
+  /** The format this computer's engine runs: the list offers builds in it, and the folder lists models in it. */
+  format: ModelFormat
+  /** GPU memory a model can use, and system memory it can also spill into, for showing what fits. */
+  memory: () => { limitBytes: number | null; spillBytes: number }
   onState: (state: LibraryState) => void
   /** Free space on the disk that holds a folder. Replaced in tests. */
   freeSpace?: (folder: string) => Promise<number | null>
@@ -67,16 +94,23 @@ export class ModelLibrary {
   private freeBytes: number | null = null
   private emitTimer: ReturnType<typeof setTimeout> | null = null
 
-  constructor(private readonly options: LibraryOptions) {}
+  /** The entries with a build for this computer. */
+  private readonly catalog: readonly CatalogEntry[]
+
+  constructor(private readonly options: LibraryOptions) {
+    this.catalog = options.catalog.filter((entry) => buildFor(entry, options.format) !== null)
+  }
 
   getState(): LibraryState {
+    const memory = this.options.memory()
     return {
       folder: this.options.folder(),
-      catalog: this.options.catalog.map(toCatalogModel),
+      catalog: this.catalog.flatMap((entry) => toCatalogModel(entry, this.options.format) ?? []),
       models: this.models,
       downloads: Object.fromEntries(this.downloads),
       freeBytes: this.freeBytes,
-      memoryLimitBytes: this.options.memoryLimitBytes(),
+      memoryLimitBytes: memory.limitBytes,
+      memorySpillBytes: memory.spillBytes,
     }
   }
 
@@ -88,15 +122,15 @@ export class ModelLibrary {
   /** Looks at the models folder again: its models, and downloads that stopped part-way. */
   async refresh(): Promise<void> {
     const folder = this.options.folder()
-    this.models = await findModels(folder, this.options.catalog)
+    this.models = await this.findModels(folder)
     for (const [id, state] of this.downloads) {
       if (state.phase === 'paused') this.downloads.delete(id)
     }
-    for (const entry of this.options.catalog) {
+    for (const entry of this.catalog) {
       if (this.isBusy(entry.id) || this.downloads.has(entry.id)) continue
       const partial = this.partialFolder(entry)
       const manifest = await readManifest(partial)
-      if (manifest?.repo !== entry.repo) continue
+      if (manifest?.repo !== this.build(entry).repo) continue
       this.downloads.set(entry.id, {
         phase: 'paused',
         receivedBytes: await bytesOnDisk(partial, manifest),
@@ -115,7 +149,7 @@ export class ModelLibrary {
     this.downloads.set(id, {
       phase: 'waiting',
       receivedBytes: previous?.receivedBytes ?? 0,
-      totalBytes: previous?.totalBytes ?? entry.sizeBytes,
+      totalBytes: previous?.totalBytes ?? this.build(entry).sizeBytes,
     })
     this.queue.push(id)
     this.emitNow()
@@ -140,14 +174,29 @@ export class ModelLibrary {
     this.emitNow()
   }
 
-  /** Deletes a model folder. Only folders the library found in the models folder qualify. */
+  /**
+   * Deletes a model. Only models the library found in the models folder
+   * qualify. A GGUF model downloaded from the list goes with its folder;
+   * one put there another way goes file by file, its parts included.
+   */
   async remove(path: string): Promise<void> {
     const folder = resolve(this.options.folder())
     const model = this.models.find((candidate) => candidate.path === resolve(path))
     if (!model?.path.startsWith(folder + sep)) {
       throw new Error(t('library.error.notInFolder'))
     }
-    await rm(model.path, { recursive: true, force: true })
+    if (this.options.format !== 'gguf') {
+      await rm(model.path, { recursive: true, force: true })
+    } else if (
+      dirname(model.path) !== folder &&
+      (await pathExists(join(dirname(model.path), MANIFEST_FILE)))
+    ) {
+      await rm(dirname(model.path), { recursive: true, force: true })
+    } else {
+      const split = splitName(basename(model.path))
+      const parts = split ? splitPartNames(split) : [basename(model.path)]
+      for (const part of parts) await rm(join(dirname(model.path), part), { force: true })
+    }
     await this.refresh()
   }
 
@@ -177,10 +226,11 @@ export class ModelLibrary {
 
   private async run(entry: CatalogEntry, active: ActiveDownload): Promise<void> {
     const folder = this.options.folder()
-    const target = join(folder, folderName(entry.repo))
+    const build = this.build(entry)
+    const target = join(folder, folderName(build.repo))
     const previous = this.downloads.get(entry.id)
     let receivedBytes = previous?.receivedBytes ?? 0
-    let totalBytes = previous?.totalBytes ?? entry.sizeBytes
+    let totalBytes = previous?.totalBytes ?? build.sizeBytes
     try {
       if (await pathExists(target)) {
         throw new LibraryError({
@@ -209,8 +259,9 @@ export class ModelLibrary {
         hub: this.options.hub,
         folder: this.partialFolder(entry),
         catalogId: entry.id,
-        repo: entry.repo,
-        revision: entry.revision,
+        repo: build.repo,
+        revision: build.revision,
+        files: build.files,
         signal: active.controller.signal,
         retryDelayMs: this.options.retryDelayMs,
         onProgress: (received, total) => {
@@ -224,7 +275,7 @@ export class ModelLibrary {
       await removeIfEmpty(join(folder, PARTIAL_FOLDER))
       // The model joins the list before its download leaves it, so it never
       // shows as neither downloading nor downloaded.
-      this.models = await findModels(folder, this.options.catalog)
+      this.models = await this.findModels(folder)
       this.downloads.delete(entry.id)
       await this.refresh()
     } catch (error) {
@@ -270,13 +321,41 @@ export class ModelLibrary {
   }
 
   private entry(id: string): CatalogEntry {
-    const entry = this.options.catalog.find((candidate) => candidate.id === id)
+    const entry = this.catalog.find((candidate) => candidate.id === id)
     if (!entry) throw new Error(`No model in the download list is called ${id}.`)
     return entry
   }
 
+  /**
+   * An entry's build for this computer. A GGUF build names its files; an MLX
+   * build takes the files mlx-lm reads, which the downloader lists.
+   */
+  private build(entry: CatalogEntry): {
+    repo: string
+    revision: string
+    sizeBytes: number
+    files?: HubFile[]
+  } {
+    if (this.options.format === 'gguf' && entry.gguf) {
+      return {
+        repo: entry.gguf.repo,
+        revision: entry.gguf.revision,
+        sizeBytes: ggufSize(entry.gguf),
+        files: ggufHubFiles(entry.gguf),
+      }
+    }
+    if (!entry.mlx) throw new Error(`${entry.id} has no build for this computer.`)
+    return entry.mlx
+  }
+
   private partialFolder(entry: CatalogEntry): string {
-    return join(this.options.folder(), PARTIAL_FOLDER, folderName(entry.repo))
+    return join(this.options.folder(), PARTIAL_FOLDER, folderName(this.build(entry).repo))
+  }
+
+  private findModels(folder: string): Promise<LibraryModel[]> {
+    return this.options.format === 'gguf'
+      ? findGgufModels(folder, this.catalog)
+      : findModels(folder, this.catalog)
   }
 
   private freeSpace(folder: string): Promise<number | null> {
@@ -348,13 +427,66 @@ async function describeModelFolder(
   const manifest = await readManifest(path)
   const entry = manifest
     ? catalog.find((candidate) => candidate.id === manifest.catalogId)
-    : catalog.find((candidate) => folderName(candidate.repo) === basename(path))
+    : catalog.find(
+        (candidate) => candidate.mlx && folderName(candidate.mlx.repo) === basename(path),
+      )
   return {
     path,
     name: entry?.name ?? basename(path),
     sizeBytes: weights.reduce((total, file) => total + file.sizeBytes, 0),
     catalogId: entry?.id ?? null,
   }
+}
+
+/**
+ * GGUF models in the models folder: files at the top, in a folder, and one
+ * level further down, where LM Studio keeps `publisher/model/file.gguf`.
+ * Image encoders (`mmproj` files) belong to the model beside them, and only
+ * the first part of a split model is listed.
+ */
+async function findGgufModels(
+  folder: string,
+  catalog: readonly CatalogEntry[],
+): Promise<LibraryModel[]> {
+  const folders = [folder]
+  for (const path of await subfolders(folder)) {
+    folders.push(path, ...(await subfolders(path)))
+  }
+  const found: LibraryModel[] = []
+  for (const path of folders) found.push(...(await describeGgufFolder(path, catalog)))
+  return found.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+async function describeGgufFolder(
+  path: string,
+  catalog: readonly CatalogEntry[],
+): Promise<LibraryModel[]> {
+  const files = await listFiles(path).catch(() => [])
+  const sizes = new Map(files.map((file) => [file.name, file.sizeBytes]))
+  const manifest = await readManifest(path)
+  const listed = manifest ? catalog.find((entry) => entry.id === manifest.catalogId) : undefined
+  return files.flatMap((file): LibraryModel[] => {
+    if (!/\.gguf$/i.test(file.name) || /mmproj/i.test(file.name)) return []
+    const split = splitName(file.name)
+    if (split && split.part !== 1) return []
+    const parts = split ? splitPartNames(split) : [file.name]
+    const entry =
+      listed ??
+      catalog.find(
+        (candidate) =>
+          candidate.gguf &&
+          folderName(candidate.gguf.repo) === basename(path) &&
+          basename(candidate.gguf.files[0]?.path ?? '') === file.name,
+      )
+    return [
+      {
+        path: file.path,
+        name: entry?.name ?? ggufDisplayName(file.name),
+        sizeBytes: parts.reduce((total, part) => total + (sizes.get(part) ?? 0), 0),
+        catalogId: entry?.id ?? null,
+      },
+    ]
+  })
 }
 
 /** Free space on the disk that holds a folder, looking up to a folder that exists. */

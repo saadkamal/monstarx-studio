@@ -39,7 +39,7 @@ export const ko: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': '아직 이 컴퓨터를 지원하지 않습니다',
   'unsupported.body':
-    'MonstarX Studio는 MLX로 모델을 실행하므로 Apple Silicon이 탑재된 Mac이 필요합니다. llama.cpp를 통한 Windows 지원도 준비 중입니다.',
+    'MonstarX Studio는 Apple Silicon이 탑재된 Mac에서는 MLX로, Windows에서는 llama.cpp로 모델을 실행합니다. 이 컴퓨터에서는 모델을 실행할 수 없습니다.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': '채팅',
@@ -165,6 +165,10 @@ export const ko: Messages = {
   'chooser.intro':
     '아래에서 모델을 다운로드하거나 이 컴퓨터에 있는 MLX 모델의 폴더를 여세요. 로드하기 전에 어댑터를 추가할 수 있습니다.',
   'chooser.chooseFolder': '모델 폴더 선택',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    '아래에서 모델을 다운로드하거나 이 컴퓨터에 있는 GGUF 모델 파일을 여세요. 로드하기 전에 어댑터를 추가할 수 있습니다.',
+  'chooser.chooseFile': 'GGUF 파일 선택',
   'chooser.loadedNow': '현재 로드됨',
   'chooser.inMemory': '메모리 {size} 사용 중',
   'chooser.unload': '언로드',
@@ -262,6 +266,8 @@ export const ko: Messages = {
   'modelReview.size': '크기',
   'modelReview.fits': '메모리 충분',
   'modelReview.tightFit': '메모리 빠듯함',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': '일부 프로세서에서 실행',
   'modelReview.tooLarge': '메모리 초과',
   'modelReview.context': '컨텍스트',
   'modelReview.contextValue': '최대 {count} 토큰',
@@ -311,6 +317,10 @@ export const ko: Messages = {
   'modelPanel.context': '컨텍스트',
   'modelPanel.contextHint':
     '모델이 한 번에 볼 수 있는 채팅의 양입니다. 클수록 메모리를 더 많이 사용합니다.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    '모델이 {loaded} 토큰으로 로드되었습니다. 더 긴 컨텍스트를 사용하려면 다시 로드하세요.',
+  'modelPanel.reload': '다시 로드',
   'modelPanel.contextHintMemory':
     '모델이 한 번에 볼 수 있는 채팅의 양입니다. 각 크기에는 그 길이의 채팅이 사용하는 메모리가 표시됩니다.',
   'modelPanel.contextHintOver':
@@ -365,6 +375,12 @@ export const ko: Messages = {
   'engineSetup.stepPython': 'Python 설치',
   'engineSetup.stepEngine': 'MLX 엔진 설치',
   'engineSetup.stepVerify': '작동 확인',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio는 llama.cpp로 모델을 실행합니다. 설치 과정에서 이 컴퓨터의 그래픽 카드에 맞는 빌드를 앱 전용 폴더에 다운로드합니다. 이 컴퓨터의 다른 부분은 아무것도 변경되지 않습니다.',
+  'engineSetup.installingIntroLlama': '1~2분 정도 걸리며, 한 번만 진행됩니다.',
+  'engineSetup.stepDownload': 'llama.cpp 다운로드',
+  'engineSetup.stepGraphics': '그래픽 카드 확인',
 
   // Settings.
   'settings.title': '설정',
@@ -394,6 +410,14 @@ export const ko: Messages = {
   'settings.engineUseBuiltIn': '내장 엔진 사용',
   'settings.engineUseOwnPython': '내 Python 사용',
   'settings.engineChooseAnotherPython': '다른 Python 선택',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': '그래픽 카드를 찾지 못했습니다. 모델은 프로세서에서 실행됩니다.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': '그래픽',
+  'settings.graphicsHint':
+    'llama.cpp에는 그래픽 카드 종류별로 빌드가 있습니다. ‘자동’은 이 컴퓨터에서 사용할 수 있는 가장 빠른 빌드를 선택합니다. 변경하면 해당 빌드를 다운로드합니다.',
+  'settings.graphicsAuto': '자동',
+  'settings.graphicsCpu': '프로세서만 사용',
   'settings.modelsFolder': '모델 저장 위치',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': '다운로드한 모델은 {folder}에 저장됩니다.',
@@ -482,9 +506,33 @@ export const ko: Messages = {
     '설치된 엔진은 아직 ‘{architecture}’ 아키텍처를 실행할 수 없습니다.',
   'model.issue.unsupportedArchitecture.hint':
     '최신 엔진에서는 지원될 수 있습니다. 설정에서 업데이트를 확인하세요.',
-  'model.issue.gguf.message': 'GGUF 모델은 아직 지원되지 않습니다.',
+  'model.issue.gguf.message': 'GGUF 모델은 아직 Mac에서 실행할 수 없습니다.',
   'model.issue.gguf.hint':
-    'llama.cpp를 통한 GGUF 지원이 예정되어 있습니다. 지금은 MLX 모델을 선택하세요.',
+    'Windows용 MonstarX Studio에서 실행할 수 있습니다. Mac에서는 MLX 모델을 선택하세요.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'GGUF 모델이 아닙니다.',
+  'model.issue.notGguf.hint': '{reason} .gguf 파일을 선택하세요.',
+  'model.issue.chooseGguf.hint': '모델의 .gguf 파일을 선택하세요.',
+  'model.issue.ggufFolder.message':
+    '이 폴더에는 GGUF 파일이 들어 있습니다. 폴더 대신 그중 하나를 여세요.',
+  'model.issue.ggufIsAdapter.message': '이 파일은 모델이 아니라 어댑터입니다.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    '이 어댑터의 대상 모델을 선택한 다음 ‘{button}’ 버튼으로 이 파일을 추가하세요.',
+  'model.issue.ggufIsProjector.message':
+    '이 파일은 모델 본체가 아니라 모델의 이미지 처리 부분입니다.',
+  'model.issue.ggufIsProjector.hint':
+    '모델 본체의 .gguf 파일을 선택하세요. 이 파일은 앱이 같은 폴더에서 찾아 이미지 처리에 사용합니다.',
+  'model.issue.ggufNotFirstPart.message': '여러 파일로 나뉜 모델의 일부입니다.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': '첫 번째 부분인 {file} 파일을 선택하세요.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': '이 모델의 일부인 {file} 파일이 없습니다.',
+  'model.issue.ggufPartMissing.hint':
+    '이 모델은 {parts}개 파일로 나뉘어 있습니다. 모든 파일을 같은 폴더에 두세요.',
+  'model.issue.mlxNeedsMac.message': 'Mac에서만 실행되는 MLX 모델입니다.',
+  'model.issue.mlxNeedsMac.hint':
+    '이 모델의 GGUF 버전을 다운로드하고 해당 .gguf 파일을 선택하세요.',
   'model.issue.noWeights.message': '이 폴더에 모델 가중치가 없습니다.',
   'model.issue.noWeights.hint': '.safetensors 파일과 config.json이 들어 있는 폴더를 선택하세요.',
   'model.issue.pytorch.message': 'MLX로 변환된 모델이 아니라 PyTorch 모델입니다.',
@@ -499,6 +547,16 @@ export const ko: Messages = {
     '이 모델은 이 컴퓨터의 GPU 메모리보다 큽니다({size} / {limit}).',
   'model.issue.memoryTooLarge.hint':
     '매우 느리게 실행되거나 로드에 실패합니다. 더 작은 양자화 버전이 더 잘 작동합니다.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    '이 모델은 이 컴퓨터 메모리의 대부분을 필요로 합니다({size} / {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    '이 모델은 이 컴퓨터의 메모리보다 큽니다({size} / {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    '이 모델은 그래픽 카드의 메모리보다 큽니다({size} / {limit}).',
+  'model.issue.memoryPartial.hint':
+    '일부가 프로세서에서 실행되어 속도가 느려집니다. 더 작은 양자화 버전이 더 빠릅니다.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'MLX 어댑터가 아니라 PyTorch(PEFT) 어댑터입니다.',
@@ -511,6 +569,12 @@ export const ko: Messages = {
     '이 어댑터는 {model} 모델이 아닌 다른 모델용으로 만들어졌습니다.',
   'adapter.issue.wrongModel.hint':
     '어댑터가 변경하는 레이어 {total}개 중 {missing}개가 이 모델에 없습니다.',
+  'adapter.issue.notGgufAdapter.message': '이 파일은 GGUF 어댑터가 아닙니다.',
+  'adapter.issue.notGgufAdapter.hint':
+    'GGUF 모델에는 convert_lora_to_gguf.py 등으로 GGUF로 변환한 LoRA 어댑터가 필요합니다.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    '이 어댑터는 {adapter} 아키텍처용이지만, 이 모델은 {model}입니다.',
   'adapter.issue.wrongSize.message': '이 어댑터는 {model} 모델에 맞지 않습니다.',
   'adapter.issue.wrongSize.hint':
     '어댑터가 변경하는 레이어 {total}개 중 {different}개의 크기가 이 모델과 다릅니다.',
@@ -541,6 +605,13 @@ export const ko: Messages = {
   'engine.error.unreadableModel.message': '엔진이 이 모델을 읽을 수 없습니다.',
   'engine.error.unreadableModel.hint':
     '이 엔진이 이해하지 못하는 레이아웃이나 엔진 버전용으로 변환된 모델입니다.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message':
+    '모델과 같은 폴더에 있는 이미지 파일이 이 모델에 맞지 않습니다.',
+  'engine.error.projector.hint':
+    '폴더에 있는 mmproj 파일을 이 모델용 파일로 바꾸거나, 파일을 제거해 이미지 없이 모델을 로드하세요.',
+  'engine.error.adapter.message': '어댑터가 이 모델에 맞지 않습니다.',
+  'engine.error.adapter.hint': '이 모델용으로 만들어진 어댑터를 선택하세요.',
   'engine.error.loadFailed.message': '모델을 로드할 수 없습니다.',
   'engine.error.loadFailed.hint': '세부사항에서 엔진이 보고한 내용을 확인할 수 있습니다.',
   'engine.error.notAnswering.message': '엔진이 모델을 로드했지만 응답을 시작하지 않았습니다.',
@@ -621,7 +692,11 @@ export const ko: Messages = {
   'dialog.choosePython.button': '이 Python 사용',
   'dialog.chooseModel.title': '모델 폴더 선택',
   'dialog.chooseModel.button': '모델 선택',
+  'dialog.chooseGguf.title': 'GGUF 모델 파일 선택',
   'dialog.chooseAdapter.title': '어댑터 폴더 선택',
+  'dialog.chooseGgufAdapter.title': 'GGUF 어댑터 파일 선택',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF 모델',
   'dialog.chooseAdapter.button': '어댑터 선택',
   'dialog.chooseModelsFolder.title': '다운로드한 모델을 저장할 위치 선택',
   'dialog.chooseModelsFolder.button': '이 폴더 사용',

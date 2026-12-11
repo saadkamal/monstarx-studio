@@ -39,7 +39,7 @@ export const sw: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Bado haipatikani kwenye kompyuta hii',
   'unsupported.body':
-    'MonstarX Studio huendesha modeli kwa kutumia MLX, inayohitaji Mac yenye Apple silicon. Uwezo wa kutumia Windows, kupitia llama.cpp, unakuja.',
+    'MonstarX Studio huendesha modeli kwa kutumia MLX kwenye Mac yenye Apple silicon, na kwa kutumia llama.cpp kwenye Windows. Haiwezi kuziendesha kwenye kompyuta hii.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Magumzo',
@@ -166,6 +166,10 @@ export const sw: Messages = {
   'chooser.intro':
     'Pakua mojawapo ya modeli zilizo hapa chini, au fungua folda ya modeli ya MLX kwenye kompyuta hii. Unaweza kuongeza adapta kabla haijapakiwa.',
   'chooser.chooseFolder': 'Chagua folda ya modeli',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Pakua mojawapo ya modeli zilizo hapa chini, au fungua faili ya modeli ya GGUF kwenye kompyuta hii. Unaweza kuongeza adapta kabla haijapakiwa.',
+  'chooser.chooseFile': 'Chagua faili ya GGUF',
   'chooser.loadedNow': 'Imepakiwa sasa',
   'chooser.inMemory': '{size} kwenye kumbukumbu',
   'chooser.unload': 'Ondoa',
@@ -265,6 +269,8 @@ export const sw: Messages = {
   'modelReview.size': 'Ukubwa',
   'modelReview.fits': 'Kumbukumbu inatosha',
   'modelReview.tightFit': 'Kumbukumbu inabana',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Sehemu iko kwenye prosesa',
   'modelReview.tooLarge': 'Inazidi kumbukumbu',
   'modelReview.context': 'Muktadha',
   'modelReview.contextValue': 'Hadi tokeni {count}',
@@ -314,6 +320,10 @@ export const sw: Messages = {
   'modelPanel.context': 'Muktadha',
   'modelPanel.contextHint':
     'Kiasi cha gumzo ambacho modeli huona kwa wakati mmoja. Kikubwa hutumia kumbukumbu zaidi.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Modeli ilipakiwa na tokeni {loaded}. Ipakie upya ili utumie muktadha mrefu zaidi.',
+  'modelPanel.reload': 'Pakia upya',
   'modelPanel.contextHintMemory':
     'Kiasi cha gumzo ambacho modeli huona kwa wakati mmoja. Kila ukubwa unaonyesha kumbukumbu inayotumiwa na gumzo la urefu huo.',
   'modelPanel.contextHintOver':
@@ -368,6 +378,13 @@ export const sw: Messages = {
   'engineSetup.stepPython': 'Sakinisha Python',
   'engineSetup.stepEngine': 'Sakinisha injini ya MLX',
   'engineSetup.stepVerify': 'Hakikisha inafanya kazi',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio huendesha modeli kwa kutumia llama.cpp. Maandalizi hupakua toleo linalofaa kadi ya michoro ya kompyuta hii kwenye folda ya programu yenyewe. Hakuna kitu kingine kinachobadilika kwenye kompyuta hii.',
+  'engineSetup.installingIntroLlama':
+    'Hii huchukua dakika moja au mbili na hufanyika mara moja tu.',
+  'engineSetup.stepDownload': 'Pakua llama.cpp',
+  'engineSetup.stepGraphics': 'Kagua kadi ya michoro',
 
   // Settings.
   'settings.title': 'Mipangilio',
@@ -397,6 +414,15 @@ export const sw: Messages = {
   'settings.engineUseBuiltIn': 'Tumia injini iliyojengewa ndani',
   'settings.engineUseOwnPython': 'Tumia Python yangu',
   'settings.engineChooseAnotherPython': 'Chagua Python nyingine',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor':
+    'Hakuna kadi ya michoro iliyopatikana: modeli huendeshwa kwenye prosesa.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Kadi ya michoro',
+  'settings.graphicsHint':
+    'llama.cpp ina toleo kwa kila aina ya kadi ya michoro. “Kiotomatiki” huchagua toleo lenye kasi zaidi ambalo kompyuta hii inaweza kutumia. Ukibadilisha, toleo hilo hupakuliwa.',
+  'settings.graphicsAuto': 'Kiotomatiki',
+  'settings.graphicsCpu': 'Prosesa pekee',
   'settings.modelsFolder': 'Folda ya kuhifadhi modeli',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Modeli zilizopakuliwa huhifadhiwa kwenye {folder}.',
@@ -488,9 +514,34 @@ export const sw: Messages = {
     'Injini iliyosakinishwa bado haiwezi kuendesha usanifu wa "{architecture}".',
   'model.issue.unsupportedArchitecture.hint':
     'Injini mpya zaidi huenda ikaweza kuuendesha. Kagua masasisho kwenye Mipangilio.',
-  'model.issue.gguf.message': 'Modeli za GGUF bado haziwezi kutumika.',
+  'model.issue.gguf.message': 'Modeli za GGUF bado haziwezi kuendeshwa kwenye Mac.',
   'model.issue.gguf.hint':
-    'Uwezo wa kutumia GGUF kupitia llama.cpp umepangwa. Kwa sasa, chagua modeli ya MLX.',
+    'Zinafanya kazi kwenye MonstarX Studio ya Windows. Kwenye Mac, chagua modeli ya MLX.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Hii si modeli ya GGUF.',
+  'model.issue.notGguf.hint': '{reason} Chagua faili ya .gguf.',
+  'model.issue.chooseGguf.hint': 'Chagua faili ya .gguf ya modeli.',
+  'model.issue.ggufFolder.message':
+    'Folda hii ina faili za GGUF. Badala yake, fungua mojawapo ya faili hizo.',
+  'model.issue.ggufIsAdapter.message': 'Faili hii ni adapta, si modeli.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Chagua modeli ambayo adapta hii ilitengenezewa, kisha uongeze faili hii kwa “{button}”.',
+  'model.issue.ggufIsProjector.message':
+    'Faili hii ni sehemu ya modeli inayoshughulikia picha, si modeli yenyewe.',
+  'model.issue.ggufIsProjector.hint':
+    'Chagua faili kuu ya .gguf ya modeli. Programu hupata faili hii iliyo kando yake na kuitumia kwa picha.',
+  'model.issue.ggufNotFirstPart.message':
+    'Hii ni sehemu moja ya modeli iliyogawanywa katika faili kadhaa.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Chagua sehemu ya kwanza, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Sehemu moja ya modeli hii haipo: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'Modeli hii imegawanywa katika faili {parts}. Ziweke zote kwenye folda moja.',
+  'model.issue.mlxNeedsMac.message': 'Hii ni modeli ya MLX, ambayo huendeshwa kwenye Mac pekee.',
+  'model.issue.mlxNeedsMac.hint':
+    'Pakua toleo la GGUF la modeli hii, kisha uchague faili yake ya .gguf.',
   'model.issue.noWeights.message': 'Folda hii haina uzani wa modeli.',
   'model.issue.noWeights.hint': 'Chagua folda yenye faili za .safetensors na config.json.',
   'model.issue.pytorch.message': 'Hii ni modeli ya PyTorch, si iliyobadilishwa kuwa MLX.',
@@ -506,6 +557,16 @@ export const sw: Messages = {
     'Modeli hii ni kubwa kuliko kumbukumbu ya GPU ya kompyuta hii ({size} kati ya {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Itaendeshwa polepole sana au itashindwa kupakiwa. Toleo lenye quantization ndogo zaidi litafanya kazi vizuri zaidi.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Modeli hii inahitaji sehemu kubwa ya kumbukumbu ya kompyuta hii ({size} kati ya {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Modeli hii ni kubwa kuliko kumbukumbu ya kompyuta hii ({size} kati ya {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Modeli hii ni kubwa kuliko kumbukumbu ya kadi ya michoro ({size} kati ya {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Sehemu yake itaendeshwa kwenye prosesa, ambayo ni ya polepole zaidi. Toleo lenye quantization ndogo zaidi huendeshwa kwa kasi zaidi.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Hii ni adapta ya PyTorch (PEFT), si adapta ya MLX.',
@@ -519,6 +580,12 @@ export const sw: Messages = {
     'Adapta hii ilitengenezwa kwa ajili ya modeli tofauti na {model}.',
   'adapter.issue.wrongModel.hint':
     'Matabaka {missing} kati ya {total} inayoyabadilisha hayapo kwenye modeli hii.',
+  'adapter.issue.notGgufAdapter.message': 'Faili hii si adapta ya GGUF.',
+  'adapter.issue.notGgufAdapter.hint':
+    'Modeli ya GGUF inahitaji adapta ya LoRA iliyobadilishwa kuwa GGUF, kwa mfano kwa convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Ilitengenezwa kwa ajili ya usanifu wa {adapter}, lakini modeli hii inatumia {model}.',
   'adapter.issue.wrongSize.message': 'Adapta hii haioani na {model}.',
   'adapter.issue.wrongSize.hint':
     'Matabaka {different} kati ya {total} inayoyabadilisha yana ukubwa tofauti kwenye modeli hii.',
@@ -551,6 +618,12 @@ export const sw: Messages = {
   'engine.error.unreadableModel.message': 'Injini haikuweza kusoma modeli hii.',
   'engine.error.unreadableModel.hint':
     'Ilibadilishwa kwa mpangilio au kwa toleo la injini ambalo injini hii haielewi.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Faili ya picha iliyo kando ya modeli hii haioani nayo.',
+  'engine.error.projector.hint':
+    'Badilisha faili ya mmproj iliyo kwenye folda ya modeli kwa ile iliyotengenezwa kwa ajili ya modeli hii, au iondoe ili kupakia modeli bila picha.',
+  'engine.error.adapter.message': 'Adapta haioani na modeli hii.',
+  'engine.error.adapter.hint': 'Chagua adapta iliyotengenezwa kwa ajili ya modeli hii.',
   'engine.error.loadFailed.message': 'Modeli haikuweza kupakiwa.',
   'engine.error.loadFailed.hint': 'Maelezo yanaonyesha kile ambacho injini iliripoti.',
   'engine.error.notAnswering.message': 'Injini ilipakia modeli lakini haikuanza kujibu.',
@@ -637,7 +710,11 @@ export const sw: Messages = {
   'dialog.choosePython.button': 'Tumia Python hii',
   'dialog.chooseModel.title': 'Chagua folda ya modeli',
   'dialog.chooseModel.button': 'Chagua modeli',
+  'dialog.chooseGguf.title': 'Chagua faili ya modeli ya GGUF',
   'dialog.chooseAdapter.title': 'Chagua folda ya adapta',
+  'dialog.chooseGgufAdapter.title': 'Chagua faili ya adapta ya GGUF',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'Modeli za GGUF',
   'dialog.chooseAdapter.button': 'Chagua adapta',
   'dialog.chooseModelsFolder.title': 'Chagua mahali pa kuhifadhi modeli zilizopakuliwa',
   'dialog.chooseModelsFolder.button': 'Tumia folda hii',

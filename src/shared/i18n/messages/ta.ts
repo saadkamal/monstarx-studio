@@ -39,7 +39,7 @@ export const ta: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'இந்தக் கணினியில் இன்னும் இயங்காது',
   'unsupported.body':
-    'MonstarX Studio மாடல்களை MLX மூலம் இயக்குகிறது; அதற்கு Apple silicon கொண்ட Mac தேவை. llama.cpp வழியாக Windows ஆதரவு வரவிருக்கிறது.',
+    'MonstarX Studio, Apple silicon கொண்ட Mac-இல் MLX மூலமும், Windows-இல் llama.cpp மூலமும் மாடல்களை இயக்குகிறது. இந்தக் கணினியில் அவற்றை இயக்க முடியாது.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'அரட்டைகள்',
@@ -163,6 +163,10 @@ export const ta: Messages = {
   'chooser.intro':
     'கீழே உள்ள மாடல்களில் ஒன்றைப் பதிவிறக்கவும், அல்லது இந்தக் கணினியில் உள்ள ஒரு MLX மாடலின் கோப்புறையைத் திறக்கவும். அது ஏற்றப்படும் முன் ஓர் அடாப்டரைச் சேர்க்கலாம்.',
   'chooser.chooseFolder': 'மாடல் கோப்புறையைத் தேர்ந்தெடு',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'கீழே உள்ள மாடல்களில் ஒன்றைப் பதிவிறக்கவும், அல்லது இந்தக் கணினியில் உள்ள ஒரு GGUF மாடல் கோப்பைத் திறக்கவும். அது ஏற்றப்படும் முன் ஓர் அடாப்டரைச் சேர்க்கலாம்.',
+  'chooser.chooseFile': 'GGUF கோப்பைத் தேர்ந்தெடு',
   'chooser.loadedNow': 'இப்போது ஏற்றப்பட்டுள்ளது',
   'chooser.inMemory': 'நினைவகத்தில் {size}',
   'chooser.unload': 'இறக்கு',
@@ -260,6 +264,8 @@ export const ta: Messages = {
   'modelReview.size': 'அளவு',
   'modelReview.fits': 'நினைவகத்தில் அடங்கும்',
   'modelReview.tightFit': 'நினைவகத்தில் இறுக்கமாக அடங்கும்',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'ஒரு பகுதி பிராசஸரில்',
   'modelReview.tooLarge': 'நினைவகத்தை விடப் பெரியது',
   'modelReview.context': 'சூழல்',
   'modelReview.contextValue': '{count} டோக்கன்கள் வரை',
@@ -307,6 +313,10 @@ export const ta: Messages = {
   'modelPanel.thinkingOff': 'ஆஃப்',
   'modelPanel.context': 'சூழல்',
   'modelPanel.contextHint': 'மாடல் ஒரே நேரத்தில் பார்க்கும் அரட்டையின் அளவு. அதிகமானால் அதிக நினைவகம் தேவைப்படும்.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'மாடல் {loaded} டோக்கன்களுடன் ஏற்றப்பட்டது. நீண்ட சூழலைப் பயன்படுத்த, அதை மீண்டும் ஏற்றவும்.',
+  'modelPanel.reload': 'மீண்டும் ஏற்று',
   'modelPanel.contextHintMemory':
     'மாடல் ஒரே நேரத்தில் பார்க்கும் அரட்டையின் அளவு. அந்த நீள அரட்டைக்குத் தேவைப்படும் நினைவகம் ஒவ்வொரு அளவுடனும் காட்டப்படும்.',
   'modelPanel.contextHintOver':
@@ -361,6 +371,12 @@ export const ta: Messages = {
   'engineSetup.stepPython': 'Python-ஐ நிறுவுதல்',
   'engineSetup.stepEngine': 'MLX இன்ஜினை நிறுவுதல்',
   'engineSetup.stepVerify': 'இயங்குகிறதா எனச் சரிபார்த்தல்',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio மாடல்களை llama.cpp மூலம் இயக்குகிறது. அமைவின்போது, இந்தக் கணினியின் கிராஃபிக்ஸ் கார்டுக்கான பதிப்பு செயலியின் சொந்தக் கோப்புறையில் பதிவிறக்கப்படும். இந்தக் கணினியில் வேறு எதுவும் மாறாது.',
+  'engineSetup.installingIntroLlama': 'இதற்கு ஓரிரு நிமிடங்கள் ஆகும்; ஒருமுறை மட்டுமே நடக்கும்.',
+  'engineSetup.stepDownload': 'llama.cpp-ஐப் பதிவிறக்குதல்',
+  'engineSetup.stepGraphics': 'கிராஃபிக்ஸ் கார்டைச் சரிபார்த்தல்',
 
   // Settings.
   'settings.title': 'அமைப்புகள்',
@@ -390,6 +406,14 @@ export const ta: Messages = {
   'settings.engineUseBuiltIn': 'உள்ளமைந்த இன்ஜினைப் பயன்படுத்து',
   'settings.engineUseOwnPython': 'எனது சொந்த Python-ஐப் பயன்படுத்து',
   'settings.engineChooseAnotherPython': 'வேறு Python-ஐத் தேர்ந்தெடு',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'கிராஃபிக்ஸ் கார்டு எதுவும் கிடைக்கவில்லை: மாடல்கள் பிராசஸரில் இயங்கும்.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'கிராஃபிக்ஸ்',
+  'settings.graphicsHint':
+    'llama.cpp-இல் ஒவ்வொரு கிராஃபிக்ஸ் கார்டு வகைக்கும் தனிப் பதிப்பு உள்ளது. “தானியங்கி” தேர்வு, இந்தக் கணினி பயன்படுத்தக்கூடியவற்றில் மிக வேகமானதைத் தேர்ந்தெடுக்கும். மாற்றினால், அந்தப் பதிப்பு பதிவிறக்கப்படும்.',
+  'settings.graphicsAuto': 'தானியங்கி',
+  'settings.graphicsCpu': 'பிராசஸர் மட்டும்',
   'settings.modelsFolder': 'மாடல்கள் கோப்புறை',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'பதிவிறக்கிய மாடல்கள் {folder}-இல் சேமிக்கப்படும்.',
@@ -478,9 +502,32 @@ export const ta: Messages = {
     'நிறுவப்பட்டுள்ள இன்ஜினால் "{architecture}" கட்டமைப்பை இன்னும் இயக்க முடியாது.',
   'model.issue.unsupportedArchitecture.hint':
     'புதிய இன்ஜின் இதை ஆதரிக்கக்கூடும். அமைப்புகளில் புதுப்பிப்பு உள்ளதா எனப் பார்க்கவும்.',
-  'model.issue.gguf.message': 'GGUF மாடல்கள் இன்னும் ஆதரிக்கப்படவில்லை.',
+  'model.issue.gguf.message': 'GGUF மாடல்கள் Mac-இல் இன்னும் இயங்காது.',
   'model.issue.gguf.hint':
-    'llama.cpp வழியாக GGUF ஆதரவு திட்டமிடப்பட்டுள்ளது. இப்போதைக்கு ஒரு MLX மாடலைத் தேர்ந்தெடுக்கவும்.',
+    'அவை Windows-க்கான MonstarX Studio-இல் இயங்கும். Mac-இல் ஒரு MLX மாடலைத் தேர்ந்தெடுக்கவும்.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'இது GGUF மாடல் அல்ல.',
+  'model.issue.notGguf.hint': '{reason} ஒரு .gguf கோப்பைத் தேர்ந்தெடுக்கவும்.',
+  'model.issue.chooseGguf.hint': 'மாடலின் .gguf கோப்பைத் தேர்ந்தெடுக்கவும்.',
+  'model.issue.ggufFolder.message':
+    'இந்தக் கோப்புறையில் GGUF கோப்புகள் உள்ளன. கோப்புறைக்குப் பதிலாக அவற்றில் ஒன்றைத் திறக்கவும்.',
+  'model.issue.ggufIsAdapter.message': 'இந்தக் கோப்பு ஓர் அடாப்டர், மாடல் அல்ல.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'இது எந்த மாடலுக்காக உருவாக்கப்பட்டதோ அதைத் தேர்ந்தெடுத்து, பின்னர் “{button}” மூலம் இந்தக் கோப்பைச் சேர்க்கவும்.',
+  'model.issue.ggufIsProjector.message': 'இந்தக் கோப்பு ஒரு மாடலின் படங்களுக்கான பகுதி; மாடல் அல்ல.',
+  'model.issue.ggufIsProjector.hint':
+    'மாடலின் முதன்மை .gguf கோப்பைத் தேர்ந்தெடுக்கவும். அதன் அருகில் உள்ள இந்தக் கோப்பைச் செயலி கண்டறிந்து, படங்களுக்குப் பயன்படுத்தும்.',
+  'model.issue.ggufNotFirstPart.message': 'இது பல கோப்புகளாகப் பிரிக்கப்பட்ட ஒரு மாடலின் ஒரு பகுதி.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'முதல் பகுதியான {file}-ஐத் தேர்ந்தெடுக்கவும்.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'இந்த மாடலின் ஒரு பகுதி இல்லை: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'இந்த மாடல் {parts} கோப்புகளாகப் பிரிக்கப்பட்டுள்ளது. அவை அனைத்தையும் ஒரே கோப்புறையில் வைத்திருக்கவும்.',
+  'model.issue.mlxNeedsMac.message': 'இது MLX மாடல்; இது Mac-இல் மட்டுமே இயங்கும்.',
+  'model.issue.mlxNeedsMac.hint':
+    'இந்த மாடலின் GGUF பதிப்பைப் பதிவிறக்கி, அதன் .gguf கோப்பைத் தேர்ந்தெடுக்கவும்.',
   'model.issue.noWeights.message': 'இந்தக் கோப்புறையில் மாடல் எடைகள் இல்லை.',
   'model.issue.noWeights.hint':
     '.safetensors கோப்புகளும் config.json-உம் உள்ள கோப்புறையைத் தேர்ந்தெடுக்கவும்.',
@@ -497,6 +544,16 @@ export const ta: Messages = {
     'இந்த மாடல் இந்தக் கணினியின் GPU நினைவகத்தை விடப் பெரியது ({limit}-இல் {size}).',
   'model.issue.memoryTooLarge.hint':
     'இது மிக மெதுவாக இயங்கும் அல்லது ஏற்றப்படாமல் போகும். சிறிய குவாண்டைசேஷன் சிறப்பாகச் செயல்படும்.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'இந்த மாடலுக்கு இந்தக் கணினியின் நினைவகத்தின் பெரும்பகுதி தேவை ({limit}-இல் {size}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'இந்த மாடல் இந்தக் கணினியின் நினைவகத்தை விடப் பெரியது ({limit}-இல் {size}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'இந்த மாடல் கிராஃபிக்ஸ் கார்டின் நினைவகத்தை விடப் பெரியது ({limit}-இல் {size}).',
+  'model.issue.memoryPartial.hint':
+    'இதன் ஒரு பகுதி பிராசஸரில் இயங்கும்; அது மெதுவானது. சிறிய குவாண்டைசேஷன் வேகமாக இயங்கும்.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'இது PyTorch (PEFT) அடாப்டர், MLX அடாப்டர் அல்ல.',
@@ -508,6 +565,12 @@ export const ta: Messages = {
   'adapter.issue.unreadable': 'அடாப்டரைப் படிக்க முடியவில்லை.',
   'adapter.issue.wrongModel.message': 'இந்த அடாப்டர் {model}-க்காக அல்ல, வேறொரு மாடலுக்காக உருவாக்கப்பட்டது.',
   'adapter.issue.wrongModel.hint': 'இது மாற்றும் {total} அடுக்குகளில் {missing} இந்த மாடலில் இல்லை.',
+  'adapter.issue.notGgufAdapter.message': 'இந்தக் கோப்பு GGUF அடாப்டர் அல்ல.',
+  'adapter.issue.notGgufAdapter.hint':
+    'GGUF மாடலுக்கு, GGUF-க்கு மாற்றப்பட்ட LoRA அடாப்டர் தேவை; எடுத்துக்காட்டாக, convert_lora_to_gguf.py மூலம் மாற்றலாம்.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'இது {adapter} கட்டமைப்புக்காக உருவாக்கப்பட்டது; ஆனால் இந்த மாடல் {model} கட்டமைப்பைக் கொண்டது.',
   'adapter.issue.wrongSize.message': 'இந்த அடாப்டர் {model}-க்குப் பொருந்தவில்லை.',
   'adapter.issue.wrongSize.hint':
     'இது மாற்றும் {total} அடுக்குகளில் {different} இந்த மாடலில் வேறு அளவில் உள்ளன.',
@@ -539,6 +602,12 @@ export const ta: Messages = {
   'engine.error.unreadableModel.message': 'இன்ஜினால் இந்த மாடலைப் படிக்க முடியவில்லை.',
   'engine.error.unreadableModel.hint':
     'இந்த இன்ஜினுக்குப் புரியாத ஓர் அமைப்பிலோ இன்ஜின் பதிப்புக்காகவோ இது மாற்றப்பட்டுள்ளது.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'இந்த மாடலின் அருகில் உள்ள படக் கோப்பு இதற்குப் பொருந்தவில்லை.',
+  'engine.error.projector.hint':
+    'மாடலின் கோப்புறையில் உள்ள mmproj கோப்புக்குப் பதிலாக, இந்த மாடலுக்காக உருவாக்கப்பட்ட கோப்பை வைக்கவும்; அல்லது படங்கள் இல்லாமல் மாடலை ஏற்ற, அதை நீக்கவும்.',
+  'engine.error.adapter.message': 'அடாப்டர் இந்த மாடலுக்குப் பொருந்தவில்லை.',
+  'engine.error.adapter.hint': 'இந்த மாடலுக்காக உருவாக்கப்பட்ட அடாப்டரைத் தேர்ந்தெடுக்கவும்.',
   'engine.error.loadFailed.message': 'மாடலை ஏற்ற முடியவில்லை.',
   'engine.error.loadFailed.hint': 'இன்ஜின் தெரிவித்ததை விவரங்களில் காணலாம்.',
   'engine.error.notAnswering.message': 'இன்ஜின் மாடலை ஏற்றியது, ஆனால் பதிலளிக்கத் தொடங்கவில்லை.',
@@ -620,7 +689,11 @@ export const ta: Messages = {
   'dialog.choosePython.button': 'இந்த Python-ஐப் பயன்படுத்து',
   'dialog.chooseModel.title': 'மாடல் கோப்புறையைத் தேர்ந்தெடுக்கவும்',
   'dialog.chooseModel.button': 'மாடலைத் தேர்ந்தெடு',
+  'dialog.chooseGguf.title': 'GGUF மாடல் கோப்பைத் தேர்ந்தெடுக்கவும்',
   'dialog.chooseAdapter.title': 'அடாப்டர் கோப்புறையைத் தேர்ந்தெடுக்கவும்',
+  'dialog.chooseGgufAdapter.title': 'GGUF அடாப்டர் கோப்பைத் தேர்ந்தெடுக்கவும்',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF மாடல்கள்',
   'dialog.chooseAdapter.button': 'அடாப்டரைத் தேர்ந்தெடு',
   'dialog.chooseModelsFolder.title': 'பதிவிறக்கிய மாடல்களைச் சேமிக்கும் இடத்தைத் தேர்ந்தெடுக்கவும்',
   'dialog.chooseModelsFolder.button': 'இந்தக் கோப்புறையைப் பயன்படுத்து',

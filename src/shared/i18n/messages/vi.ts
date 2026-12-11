@@ -39,7 +39,7 @@ export const vi: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Chưa hỗ trợ máy tính này',
   'unsupported.body':
-    'MonstarX Studio chạy mô hình bằng MLX, vốn cần máy Mac dùng chip Apple silicon. Hỗ trợ cho Windows, thông qua llama.cpp, đang được phát triển.',
+    'MonstarX Studio chạy mô hình bằng MLX trên máy Mac dùng chip Apple silicon, và bằng llama.cpp trên Windows. Ứng dụng không thể chạy mô hình trên máy tính này.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Đoạn chat',
@@ -164,6 +164,10 @@ export const vi: Messages = {
   'chooser.intro':
     'Tải về một mô hình bên dưới, hoặc mở thư mục của một mô hình MLX trên máy tính này. Bạn có thể thêm adapter trước khi nạp.',
   'chooser.chooseFolder': 'Chọn thư mục mô hình',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Tải về một mô hình bên dưới, hoặc mở một tệp mô hình GGUF trên máy tính này. Bạn có thể thêm adapter trước khi nạp.',
+  'chooser.chooseFile': 'Chọn tệp GGUF',
   'chooser.loadedNow': 'Hiện đã nạp',
   'chooser.inMemory': '{size} trong bộ nhớ',
   'chooser.unload': 'Gỡ khỏi bộ nhớ',
@@ -261,6 +265,8 @@ export const vi: Messages = {
   'modelReview.size': 'Dung lượng',
   'modelReview.fits': 'Vừa với bộ nhớ',
   'modelReview.tightFit': 'Sát giới hạn bộ nhớ',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Một phần chạy trên CPU',
   'modelReview.tooLarge': 'Vượt quá bộ nhớ',
   'modelReview.context': 'Ngữ cảnh',
   'modelReview.contextValue': 'Tối đa {count} token',
@@ -310,6 +316,10 @@ export const vi: Messages = {
   'modelPanel.context': 'Ngữ cảnh',
   'modelPanel.contextHint':
     'Lượng nội dung đoạn chat mà mô hình thấy được cùng lúc. Càng lớn càng tốn bộ nhớ.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Mô hình đã được nạp với {loaded} token. Hãy nạp lại để dùng ngữ cảnh dài hơn.',
+  'modelPanel.reload': 'Nạp lại',
   'modelPanel.contextHintMemory':
     'Lượng nội dung đoạn chat mà mô hình thấy được cùng lúc. Mỗi mức cho biết lượng bộ nhớ mà một đoạn chat dài chừng đó sử dụng.',
   'modelPanel.contextHintOver':
@@ -364,6 +374,12 @@ export const vi: Messages = {
   'engineSetup.stepPython': 'Cài đặt Python',
   'engineSetup.stepEngine': 'Cài đặt engine MLX',
   'engineSetup.stepVerify': 'Kiểm tra hoạt động',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio chạy mô hình bằng llama.cpp. Quá trình thiết lập sẽ tải phiên bản dành cho card đồ họa của máy tính này về thư mục riêng của ứng dụng. Không có gì khác trên máy tính này bị thay đổi.',
+  'engineSetup.installingIntroLlama': 'Việc này mất một đến hai phút và chỉ diễn ra một lần.',
+  'engineSetup.stepDownload': 'Tải về llama.cpp',
+  'engineSetup.stepGraphics': 'Kiểm tra card đồ họa',
 
   // Settings.
   'settings.title': 'Cài đặt',
@@ -393,6 +409,14 @@ export const vi: Messages = {
   'settings.engineUseBuiltIn': 'Dùng engine tích hợp sẵn',
   'settings.engineUseOwnPython': 'Dùng Python của tôi',
   'settings.engineChooseAnotherPython': 'Chọn Python khác',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'Không tìm thấy card đồ họa: mô hình chạy trên CPU.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Đồ họa',
+  'settings.graphicsHint':
+    'llama.cpp có phiên bản riêng cho từng loại card đồ họa. “Tự động” sẽ chọn phiên bản nhanh nhất mà máy tính này dùng được. Khi thay đổi, phiên bản đó sẽ được tải về.',
+  'settings.graphicsAuto': 'Tự động',
+  'settings.graphicsCpu': 'Chỉ dùng CPU',
   'settings.modelsFolder': 'Thư mục lưu mô hình',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Các mô hình tải về được lưu trong {folder}.',
@@ -483,9 +507,33 @@ export const vi: Messages = {
     'Engine đã cài đặt chưa chạy được kiến trúc “{architecture}”.',
   'model.issue.unsupportedArchitecture.hint':
     'Engine mới hơn có thể hỗ trợ kiến trúc này. Hãy kiểm tra bản cập nhật trong Cài đặt.',
-  'model.issue.gguf.message': 'Chưa hỗ trợ mô hình GGUF.',
+  'model.issue.gguf.message': 'Mô hình GGUF chưa chạy được trên máy Mac.',
   'model.issue.gguf.hint':
-    'Dự kiến sẽ hỗ trợ GGUF thông qua llama.cpp. Hiện tại, hãy chọn một mô hình MLX.',
+    'Các mô hình này chạy được trong MonstarX Studio cho Windows. Trên máy Mac, hãy chọn một mô hình MLX.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Đây không phải là mô hình GGUF.',
+  'model.issue.notGguf.hint': '{reason} Hãy chọn một tệp .gguf.',
+  'model.issue.chooseGguf.hint': 'Hãy chọn tệp .gguf của mô hình.',
+  'model.issue.ggufFolder.message':
+    'Thư mục này chứa các tệp GGUF. Thay vào đó, hãy mở một trong các tệp này.',
+  'model.issue.ggufIsAdapter.message': 'Tệp này là adapter, không phải mô hình.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Hãy chọn mô hình mà adapter này được tạo ra để dùng cùng, rồi thêm tệp này bằng nút “{button}”.',
+  'model.issue.ggufIsProjector.message':
+    'Tệp này là phần xử lý hình ảnh của một mô hình, không phải bản thân mô hình.',
+  'model.issue.ggufIsProjector.hint':
+    'Hãy chọn tệp .gguf chính của mô hình. Ứng dụng sẽ tìm thấy tệp này nằm cạnh tệp đó và dùng nó cho hình ảnh.',
+  'model.issue.ggufNotFirstPart.message': 'Đây là một phần của mô hình được chia thành nhiều tệp.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Hãy chọn phần đầu tiên, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Mô hình này bị thiếu một phần: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'Mô hình này được chia thành {parts} tệp. Hãy để tất cả trong cùng một thư mục.',
+  'model.issue.mlxNeedsMac.message': 'Đây là mô hình MLX, chỉ chạy được trên máy Mac.',
+  'model.issue.mlxNeedsMac.hint':
+    'Hãy tải về phiên bản GGUF của mô hình, rồi chọn tệp .gguf của phiên bản đó.',
   'model.issue.noWeights.message': 'Thư mục này không có trọng số mô hình.',
   'model.issue.noWeights.hint':
     'Hãy chọn thư mục chứa các tệp .safetensors và một tệp config.json.',
@@ -502,6 +550,16 @@ export const vi: Messages = {
     'Mô hình này lớn hơn bộ nhớ GPU của máy tính này ({size} / {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Mô hình sẽ chạy rất chậm hoặc không nạp được. Một bản lượng tử hóa nhỏ hơn sẽ phù hợp hơn.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Mô hình này cần phần lớn bộ nhớ của máy tính này ({size} / {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Mô hình này lớn hơn bộ nhớ của máy tính này ({size} / {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Mô hình này lớn hơn bộ nhớ của card đồ họa ({size} / {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Một phần mô hình sẽ chạy trên CPU, vốn chậm hơn. Một bản lượng tử hóa nhỏ hơn sẽ chạy nhanh hơn.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Đây là adapter PyTorch (PEFT), không phải adapter MLX.',
@@ -515,6 +573,12 @@ export const vi: Messages = {
     'Adapter này được tạo cho một mô hình khác, không phải {model}.',
   'adapter.issue.wrongModel.hint':
     '{missing} trong số {total} lớp mà adapter thay đổi không tồn tại trong mô hình này.',
+  'adapter.issue.notGgufAdapter.message': 'Tệp này không phải là adapter GGUF.',
+  'adapter.issue.notGgufAdapter.hint':
+    'Mô hình GGUF cần một adapter LoRA đã được chuyển đổi sang GGUF, chẳng hạn bằng convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Adapter này được tạo cho kiến trúc {adapter}, còn mô hình này dùng kiến trúc {model}.',
   'adapter.issue.wrongSize.message': 'Adapter này không khớp với {model}.',
   'adapter.issue.wrongSize.hint':
     '{different} trong số {total} lớp mà adapter thay đổi có kích thước khác trong mô hình này.',
@@ -547,6 +611,13 @@ export const vi: Messages = {
   'engine.error.unreadableModel.message': 'Engine không đọc được mô hình này.',
   'engine.error.unreadableModel.hint':
     'Mô hình được chuyển đổi theo một bố cục, hoặc cho một phiên bản engine, mà engine này không hiểu.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message':
+    'Tệp xử lý hình ảnh nằm cạnh mô hình này không khớp với mô hình.',
+  'engine.error.projector.hint':
+    'Hãy thay tệp mmproj trong thư mục của mô hình bằng tệp được tạo cho mô hình này, hoặc xóa tệp đó để nạp mô hình mà không dùng hình ảnh.',
+  'engine.error.adapter.message': 'Adapter không khớp với mô hình này.',
+  'engine.error.adapter.hint': 'Hãy chọn một adapter được tạo cho mô hình này.',
   'engine.error.loadFailed.message': 'Không nạp được mô hình.',
   'engine.error.loadFailed.hint': 'Phần chi tiết cho biết engine đã báo cáo gì.',
   'engine.error.notAnswering.message': 'Engine đã nạp mô hình nhưng không bắt đầu phản hồi.',
@@ -626,7 +697,11 @@ export const vi: Messages = {
   'dialog.choosePython.button': 'Dùng Python này',
   'dialog.chooseModel.title': 'Chọn thư mục mô hình',
   'dialog.chooseModel.button': 'Chọn mô hình',
+  'dialog.chooseGguf.title': 'Chọn tệp mô hình GGUF',
   'dialog.chooseAdapter.title': 'Chọn thư mục adapter',
+  'dialog.chooseGgufAdapter.title': 'Chọn tệp adapter GGUF',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'Mô hình GGUF',
   'dialog.chooseAdapter.button': 'Chọn adapter',
   'dialog.chooseModelsFolder.title': 'Chọn nơi lưu các mô hình tải về',
   'dialog.chooseModelsFolder.button': 'Dùng thư mục này',

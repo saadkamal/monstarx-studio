@@ -1,6 +1,6 @@
 /** The app's one window, with the web content locked down. */
 
-import { BrowserWindow, shell } from 'electron'
+import { BrowserWindow, nativeTheme, shell, type TitleBarOverlayOptions } from 'electron'
 import { paths } from './paths'
 
 const isMac = process.platform === 'darwin'
@@ -8,6 +8,18 @@ const isWindows = process.platform === 'win32'
 
 /** Height of the custom title bar; the interface draws its top bar to match. */
 const TITLE_BAR_HEIGHT = 48
+
+/**
+ * The Windows caption buttons, drawn over the window's corner: no background
+ * of their own, and symbols in the interface's ink colour for the theme.
+ */
+function captionButtons(): TitleBarOverlayOptions {
+  return {
+    color: '#00000000',
+    symbolColor: nativeTheme.shouldUseDarkColors ? '#f2f2f0' : '#20211f',
+    height: TITLE_BAR_HEIGHT,
+  }
+}
 
 export function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
@@ -27,12 +39,7 @@ export function createMainWindow(): BrowserWindow {
           backgroundColor: '#00000000',
         }
       : {}),
-    ...(isWindows
-      ? {
-          titleBarOverlay: { color: '#00000000', height: TITLE_BAR_HEIGHT },
-          backgroundMaterial: 'mica' as const,
-        }
-      : {}),
+    ...(isWindows ? { titleBarOverlay: captionButtons() } : {}),
     webPreferences: {
       preload: paths.preloadScript(),
       // The interface runs sandboxed, without Node, and reaches the app core
@@ -44,6 +51,13 @@ export function createMainWindow(): BrowserWindow {
   })
 
   window.once('ready-to-show', () => window.show())
+
+  if (isWindows) {
+    // The buttons follow the theme as Settings or the system change it.
+    const recolor = () => window.setTitleBarOverlay(captionButtons())
+    nativeTheme.on('updated', recolor)
+    window.once('closed', () => nativeTheme.off('updated', recolor))
+  }
 
   // Links in replies open in the browser; the window itself never navigates.
   window.webContents.setWindowOpenHandler(({ url }) => {

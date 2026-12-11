@@ -39,7 +39,7 @@ export const ha: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Ba ta aiki a wannan kwamfutar tukuna',
   'unsupported.body':
-    'MonstarX Studio na gudanar da samfura da MLX, wanda ke buƙatar Mac mai Apple silicon. Tallafin Windows, ta hanyar llama.cpp, yana tafe.',
+    'MonstarX Studio na gudanar da samfura a kan Mac mai Apple silicon ta hanyar MLX, da kuma a kan Windows ta hanyar llama.cpp. Ba za ta iya gudanar da su a wannan kwamfutar ba.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Taɗi',
@@ -165,6 +165,10 @@ export const ha: Messages = {
   'chooser.intro':
     'Sauke ɗaya daga cikin samfuran da ke ƙasa, ko buɗe babban fayil na samfurin MLX a wannan kwamfutar. Za ka iya ƙara adafta kafin a loda shi.',
   'chooser.chooseFolder': 'Zaɓi babban fayil na samfuri',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Sauke ɗaya daga cikin samfuran da ke ƙasa, ko buɗe fayil na samfurin GGUF a wannan kwamfutar. Za ka iya ƙara adafta kafin a loda shi.',
+  'chooser.chooseFile': 'Zaɓi fayil na GGUF',
   'chooser.loadedNow': 'Wanda aka loda yanzu',
   'chooser.inMemory': '{size} a ƙwaƙwalwa',
   'chooser.unload': 'Cire',
@@ -264,6 +268,8 @@ export const ha: Messages = {
   'modelReview.size': 'Girma',
   'modelReview.fits': 'Zai shiga ƙwaƙwalwa',
   'modelReview.tightFit': 'Da ƙyar zai shiga ƙwaƙwalwa',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Wani sashe a kan naʼurar sarrafawa',
   'modelReview.tooLarge': 'Ya fi ƙwaƙwalwa girma',
   'modelReview.context': 'Mahalli',
   'modelReview.contextValue': 'Har zuwa token {count}',
@@ -313,6 +319,10 @@ export const ha: Messages = {
   'modelPanel.context': 'Mahalli',
   'modelPanel.contextHint':
     'Yawan taɗin da samfurin ke gani a lokaci guda. Idan ya ƙaru, yana cin ƙarin ƙwaƙwalwa.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'An loda samfurin da token {loaded}. Sake loda shi don amfani da mahallin da ya fi tsawo.',
+  'modelPanel.reload': 'Sake lodawa',
   'modelPanel.contextHintMemory':
     'Yawan taɗin da samfurin ke gani a lokaci guda. Kowane girma yana nuna ƙwaƙwalwar da taɗi mai wannan tsawo ke ci.',
   'modelPanel.contextHintOver':
@@ -369,6 +379,13 @@ export const ha: Messages = {
   'engineSetup.stepPython': 'Shigar da Python',
   'engineSetup.stepEngine': 'Shigar da injin MLX',
   'engineSetup.stepVerify': 'Tabbatar yana aiki',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio na gudanar da samfura da llama.cpp. Saitin zai sauke sigar da ta dace da katin zane na wannan kwamfutar zuwa cikin babban fayil na manhajar kanta. Babu wani abu dabam a wannan kwamfutar da zai canza.',
+  'engineSetup.installingIntroLlama':
+    'Wannan zai ɗauki minti ɗaya ko biyu, kuma sau ɗaya kawai ake yi.',
+  'engineSetup.stepDownload': 'Sauke llama.cpp',
+  'engineSetup.stepGraphics': 'Duba katin zane',
 
   // Settings.
   'settings.title': 'Saituna',
@@ -398,6 +415,15 @@ export const ha: Messages = {
   'settings.engineUseBuiltIn': 'Koma ginannen inji',
   'settings.engineUseOwnPython': 'Yi amfani da Python nawa',
   'settings.engineChooseAnotherPython': 'Zaɓi wani Python',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor':
+    'Ba a sami katin zane ba: samfura suna aiki a kan naʼurar sarrafawa.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Katin zane',
+  'settings.graphicsHint':
+    'llama.cpp na da siga ga kowane irin katin zane. “Atomatik” na zaɓar mafi sauri da wannan kwamfutar za ta iya amfani da ita. Idan aka canza, za a sauke sigar da aka zaɓa.',
+  'settings.graphicsAuto': 'Atomatik',
+  'settings.graphicsCpu': 'Naʼurar sarrafawa kawai',
   'settings.modelsFolder': 'Babban fayil na samfura',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Ana ajiye samfuran da aka sauke a {folder}.',
@@ -490,9 +516,32 @@ export const ha: Messages = {
     'Injin da aka shigar ba zai iya gudanar da tsarin gini na "{architecture}" ba tukuna.',
   'model.issue.unsupportedArchitecture.hint':
     'Mai yiwuwa sabon inji ya goyi bayansa. Duba sabuntawa a Saituna.',
-  'model.issue.gguf.message': 'Ba a goyon bayan samfuran GGUF tukuna.',
-  'model.issue.gguf.hint':
-    'Ana shirin tallafa wa GGUF ta hanyar llama.cpp. A yanzu, zaɓi samfurin MLX.',
+  'model.issue.gguf.message': 'Samfuran GGUF ba sa aiki a kan Mac tukuna.',
+  'model.issue.gguf.hint': 'Suna aiki a MonstarX Studio don Windows. A kan Mac, zaɓi samfurin MLX.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Wannan ba samfurin GGUF ba ne.',
+  'model.issue.notGguf.hint': '{reason} Zaɓi fayil na .gguf.',
+  'model.issue.chooseGguf.hint': 'Zaɓi fayil ɗin .gguf na samfurin.',
+  'model.issue.ggufFolder.message':
+    'Wannan babban fayil yana ɗauke da fayilolin GGUF. Maimakon haka, buɗe ɗaya daga cikinsu.',
+  'model.issue.ggufIsAdapter.message': 'Wannan fayil adafta ce, ba samfuri ba.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Zaɓi samfurin da aka yi ta dominsa, sannan a ƙara wannan fayil ta “{button}”.',
+  'model.issue.ggufIsProjector.message':
+    'Wannan fayil sashen hotuna na samfuri ne, ba samfurin kansa ba.',
+  'model.issue.ggufIsProjector.hint':
+    'Zaɓi ainihin fayil ɗin .gguf na samfurin. Manhajar tana samun wannan fayil a gefensa, kuma tana amfani da shi don hotuna.',
+  'model.issue.ggufNotFirstPart.message':
+    'Wannan sashe ɗaya ne na samfurin da aka raba zuwa fayiloli da dama.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Zaɓi sashen farko, wato {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Wani sashe na wannan samfurin ya ɓace: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'An raba wannan samfurin zuwa fayiloli {parts}. Ajiye su duka a babban fayil ɗaya.',
+  'model.issue.mlxNeedsMac.message': 'Wannan samfurin MLX ne, wanda ke aiki a kan Mac kawai.',
+  'model.issue.mlxNeedsMac.hint': 'Sauke sigar GGUF ta samfurin, sannan zaɓi fayil ɗin .gguf nata.',
   'model.issue.noWeights.message': 'Wannan babban fayil ba shi da nauyin samfuri.',
   'model.issue.noWeights.hint':
     'Zaɓi babban fayil mai ɗauke da fayilolin .safetensors da config.json.',
@@ -509,6 +558,16 @@ export const ha: Messages = {
     'Wannan samfurin ya fi ƙwaƙwalwar GPU ta wannan kwamfutar girma ({size} cikin {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Zai yi aiki a hankali sosai ko a kasa loda shi. Ƙaramin quantization zai fi dacewa.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Wannan samfurin yana buƙatar yawancin ƙwaƙwalwar wannan kwamfutar ({size} cikin {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Wannan samfurin ya fi ƙwaƙwalwar wannan kwamfutar girma ({size} cikin {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Wannan samfurin ya fi ƙwaƙwalwar katin zane girma ({size} cikin {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Wani sashe nasa zai yi aiki a kan naʼurar sarrafawa, wadda ta fi jinkiri. Ƙaramin quantization zai fi sauri.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Wannan adaftar PyTorch (PEFT) ce, ba adaftar MLX ba.',
@@ -522,6 +581,12 @@ export const ha: Messages = {
     'An yi wannan adaftar don wani samfuri dabam ne, ba {model} ba.',
   'adapter.issue.wrongModel.hint':
     'Layer {missing} cikin {total} da take canzawa babu su a wannan samfurin.',
+  'adapter.issue.notGgufAdapter.message': 'Wannan fayil ba adaftar GGUF ba ne.',
+  'adapter.issue.notGgufAdapter.hint':
+    'Samfurin GGUF yana buƙatar adaftar LoRA da aka juya zuwa GGUF, misali da convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'An yi ta ne don tsarin gini na {adapter}, amma tsarin ginin wannan samfurin {model} ne.',
   'adapter.issue.wrongSize.message': 'Wannan adaftar ba ta dace da {model} ba.',
   'adapter.issue.wrongSize.hint':
     'Layer {different} cikin {total} da take canzawa suna da girma dabam a wannan samfurin.',
@@ -555,6 +620,13 @@ export const ha: Messages = {
   'engine.error.unreadableModel.message': 'Injin ya kasa karanta wannan samfurin.',
   'engine.error.unreadableModel.hint':
     'An juya shi a wani tsari ko don wata sigar inji da wannan bai fahimta ba.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message':
+    'Fayil ɗin hotuna da ke gefen wannan samfurin bai dace da shi ba.',
+  'engine.error.projector.hint':
+    'Maye gurbin fayil ɗin mmproj da ke babban fayil ɗinsa da wanda aka yi don wannan samfurin, ko cire shi don a loda samfurin ba tare da hotuna ba.',
+  'engine.error.adapter.message': 'Adaftar ba ta dace da wannan samfurin ba.',
+  'engine.error.adapter.hint': 'Zaɓi adafta da aka yi don wannan samfurin.',
   'engine.error.loadFailed.message': 'An kasa loda samfurin.',
   'engine.error.loadFailed.hint': 'Bayanan suna nuna abin da injin ya ruwaito.',
   'engine.error.notAnswering.message': 'Injin ya loda samfurin amma bai fara amsawa ba.',
@@ -638,7 +710,11 @@ export const ha: Messages = {
   'dialog.choosePython.button': 'Zaɓi wannan Python',
   'dialog.chooseModel.title': 'Zaɓi babban fayil na samfuri',
   'dialog.chooseModel.button': 'Zaɓi samfuri',
+  'dialog.chooseGguf.title': 'Zaɓi fayil na samfurin GGUF',
   'dialog.chooseAdapter.title': 'Zaɓi babban fayil na adafta',
+  'dialog.chooseGgufAdapter.title': 'Zaɓi fayil na adaftar GGUF',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'Samfuran GGUF',
   'dialog.chooseAdapter.button': 'Zaɓi adafta',
   'dialog.chooseModelsFolder.title': 'Zaɓi inda za a ajiye samfuran da aka sauke',
   'dialog.chooseModelsFolder.button': 'Zaɓi wannan babban fayil',

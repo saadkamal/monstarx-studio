@@ -38,7 +38,7 @@ export const zhCN: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': '暂不支持这台电脑',
   'unsupported.body':
-    'MonstarX Studio 使用 MLX 运行模型，需要搭载 Apple 芯片的 Mac。通过 llama.cpp 实现的 Windows 支持即将推出。',
+    'MonstarX Studio 在搭载 Apple 芯片的 Mac 上通过 MLX 运行模型，在 Windows 上则通过 llama.cpp 运行，但无法在这台电脑上运行。',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': '对话',
@@ -156,6 +156,10 @@ export const zhCN: Messages = {
   'chooser.intro':
     '从下方下载一个模型，或打开这台电脑上 MLX 模型所在的文件夹。加载前可以添加适配器。',
   'chooser.chooseFolder': '选取模型文件夹',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    '从下方下载一个模型，或打开这台电脑上的 GGUF 模型文件。加载前可以添加适配器。',
+  'chooser.chooseFile': '选取 GGUF 文件',
   'chooser.loadedNow': '当前已加载',
   'chooser.inMemory': '占用内存 {size}',
   'chooser.unload': '卸载',
@@ -253,6 +257,8 @@ export const zhCN: Messages = {
   'modelReview.size': '大小',
   'modelReview.fits': '内存充足',
   'modelReview.tightFit': '内存紧张',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': '部分在 CPU 上运行',
   'modelReview.tooLarge': '超出内存',
   'modelReview.context': '上下文',
   'modelReview.contextValue': '最多 {count} token',
@@ -300,6 +306,10 @@ export const zhCN: Messages = {
   'modelPanel.thinkingOff': '关闭',
   'modelPanel.context': '上下文',
   'modelPanel.contextHint': '模型一次能看到多少对话内容。数值越大，占用内存越多。',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    '模型加载时的上下文为 {loaded} token。请重新加载，以使用更长的上下文。',
+  'modelPanel.reload': '重新加载',
   'modelPanel.contextHintMemory':
     '模型一次能看到多少对话内容。每个选项都标出了相应长度的对话所占用的内存。',
   'modelPanel.contextHintOver':
@@ -350,6 +360,12 @@ export const zhCN: Messages = {
   'engineSetup.stepPython': '安装 Python',
   'engineSetup.stepEngine': '安装 MLX 引擎',
   'engineSetup.stepVerify': '检查能否正常运行',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio 使用 llama.cpp 运行模型。配置过程会将适用于这台电脑显卡的版本下载到 App 自己的文件夹中，不会改动这台电脑上的其他任何内容。',
+  'engineSetup.installingIntroLlama': '这需要一两分钟，且只需进行一次。',
+  'engineSetup.stepDownload': '下载 llama.cpp',
+  'engineSetup.stepGraphics': '检查显卡',
 
   // Settings.
   'settings.title': '设置',
@@ -378,6 +394,14 @@ export const zhCN: Messages = {
   'settings.engineUseBuiltIn': '使用内置引擎',
   'settings.engineUseOwnPython': '使用我自己的 Python',
   'settings.engineChooseAnotherPython': '选取其他 Python',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': '未找到显卡：模型在 CPU 上运行。',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': '显卡',
+  'settings.graphicsHint':
+    'llama.cpp 为每种显卡都提供了对应的版本。“自动”会选取这台电脑可用的最快版本。更改后会下载相应版本。',
+  'settings.graphicsAuto': '自动',
+  'settings.graphicsCpu': '仅 CPU',
   'settings.modelsFolder': '模型存储位置',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': '下载的模型会存储在 {folder} 中。',
@@ -460,8 +484,29 @@ export const zhCN: Messages = {
   'model.issue.noConfig.hint': '模型文件夹中需要有 config.json，与权重文件放在一起。',
   'model.issue.unsupportedArchitecture.message': '已安装的引擎暂时无法运行“{architecture}”架构。',
   'model.issue.unsupportedArchitecture.hint': '较新的引擎可能支持。请在“设置”中检查更新。',
-  'model.issue.gguf.message': '暂不支持 GGUF 模型。',
-  'model.issue.gguf.hint': '计划通过 llama.cpp 支持 GGUF。目前请选取 MLX 模型。',
+  'model.issue.gguf.message': 'GGUF 模型暂时无法在 Mac 上运行。',
+  'model.issue.gguf.hint':
+    '它们可以在 Windows 版 MonstarX Studio 中运行。在 Mac 上，请选取 MLX 模型。',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': '这不是 GGUF 模型。',
+  'model.issue.notGguf.hint': '{reason} 请选取 .gguf 文件。',
+  'model.issue.chooseGguf.hint': '请选取该模型的 .gguf 文件。',
+  'model.issue.ggufFolder.message': '此文件夹中包含 GGUF 文件。请改为打开其中一个文件。',
+  'model.issue.ggufIsAdapter.message': '此文件是适配器，不是模型。',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint': '请先选取它所适用的模型，再通过“{button}”添加此文件。',
+  'model.issue.ggufIsProjector.message': '此文件是模型中处理图像的部分，不是模型本身。',
+  'model.issue.ggufIsProjector.hint':
+    '请选取该模型的主 .gguf 文件。App 会在它旁边找到此文件，并用它处理图像。',
+  'model.issue.ggufNotFirstPart.message': '这是拆分为多个文件的模型中的一部分。',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': '请选取第一部分：{file}。',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': '此模型缺少一部分：{file}。',
+  'model.issue.ggufPartMissing.hint':
+    '此模型拆分为 {parts} 个文件。请将它们全部放在同一个文件夹中。',
+  'model.issue.mlxNeedsMac.message': '这是 MLX 模型，只能在 Mac 上运行。',
+  'model.issue.mlxNeedsMac.hint': '请下载该模型的 GGUF 版本，然后选取其 .gguf 文件。',
   'model.issue.noWeights.message': '此文件夹中没有模型权重。',
   'model.issue.noWeights.hint': '请选取包含 .safetensors 文件和 config.json 的文件夹。',
   'model.issue.pytorch.message': '这是 PyTorch 模型，不是转换后的 MLX 模型。',
@@ -474,6 +519,14 @@ export const zhCN: Messages = {
   'model.issue.memoryTight.hint': '加载前请关闭其他 App，并保持较短的上下文。',
   'model.issue.memoryTooLarge.message': '此模型超出了这台电脑的 GPU 内存（{size} / {limit}）。',
   'model.issue.memoryTooLarge.hint': '它会运行得非常慢，或者无法加载。改用更小的量化版本会更合适。',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    '此模型需要占用这台电脑的大部分内存（{size} / {limit}）。',
+  'model.issue.memoryTooLargeSystem.message': '此模型超出了这台电脑的内存（{size} / {limit}）。',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message': '此模型超出了显卡的显存（{size} / {limit}）。',
+  'model.issue.memoryPartial.hint':
+    '其中一部分会在 CPU 上运行，速度较慢。更小的量化版本运行得更快。',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': '这是 PyTorch（PEFT）适配器，不是 MLX 适配器。',
@@ -484,6 +537,12 @@ export const zhCN: Messages = {
   'adapter.issue.unreadable': '无法读取适配器。',
   'adapter.issue.wrongModel.message': '此适配器是为其他模型制作的，不适用于 {model}。',
   'adapter.issue.wrongModel.hint': '它修改的 {total} 个层中，有 {missing} 个在此模型中不存在。',
+  'adapter.issue.notGgufAdapter.message': '此文件不是 GGUF 适配器。',
+  'adapter.issue.notGgufAdapter.hint':
+    'GGUF 模型需要已转换为 GGUF 格式的 LoRA 适配器，例如使用 convert_lora_to_gguf.py 转换的适配器。',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    '它是为 {adapter} 架构制作的，而此模型采用的是 {model} 架构。',
   'adapter.issue.wrongSize.message': '此适配器与 {model} 不匹配。',
   'adapter.issue.wrongSize.hint': '它修改的 {total} 个层中，有 {different} 个在此模型中大小不同。',
 
@@ -507,6 +566,12 @@ export const zhCN: Messages = {
   'engine.error.missingFiles.hint': '请确认下载已完成，然后重新选取该文件夹。',
   'engine.error.unreadableModel.message': '引擎无法读取此模型。',
   'engine.error.unreadableModel.hint': '它转换时采用的布局或针对的引擎版本，是此引擎无法识别的。',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': '此模型旁边用于图像的文件与它不匹配。',
+  'engine.error.projector.hint':
+    '请将模型文件夹中的 mmproj 文件替换为专为此模型制作的文件，或者删除它，以不带图像功能的方式加载模型。',
+  'engine.error.adapter.message': '适配器与此模型不匹配。',
+  'engine.error.adapter.hint': '请选取为此模型制作的适配器。',
   'engine.error.loadFailed.message': '无法加载模型。',
   'engine.error.loadFailed.hint': '详细信息中显示了引擎报告的内容。',
   'engine.error.notAnswering.message': '引擎已加载模型，但没有开始响应。',
@@ -580,7 +645,11 @@ export const zhCN: Messages = {
   'dialog.choosePython.button': '使用此 Python',
   'dialog.chooseModel.title': '选取模型文件夹',
   'dialog.chooseModel.button': '选取模型',
+  'dialog.chooseGguf.title': '选取 GGUF 模型文件',
   'dialog.chooseAdapter.title': '选取适配器文件夹',
+  'dialog.chooseGgufAdapter.title': '选取 GGUF 适配器文件',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF 模型',
   'dialog.chooseAdapter.button': '选取适配器',
   'dialog.chooseModelsFolder.title': '选取已下载模型的存储位置',
   'dialog.chooseModelsFolder.button': '使用此文件夹',

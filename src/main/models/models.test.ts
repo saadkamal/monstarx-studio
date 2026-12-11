@@ -302,7 +302,12 @@ describe('adapters', () => {
       const model = await mlxModel({
         'model.safetensors': safetensors(layer(`${prefix}.layers.0.self_attn.o_proj`)),
       })
-      const info = await inspectAdapter(adapter, { path: model, name: 'base' })
+      const info = await inspectAdapter(adapter, {
+        path: model,
+        name: 'base',
+        format: 'mlx',
+        architecture: 'qwen3',
+      })
       expect(info).toMatchObject({ kind: 'lora', rank: 4, targetCount: 1, issues: [] })
     }
   })
@@ -312,10 +317,20 @@ describe('adapters', () => {
     const wrongModel = await adapterFolder('model.layers.7.other_proj')
     const wrongSize = await adapterFolder('model.layers.0.self_attn.o_proj', 1024)
 
-    const missing = await inspectAdapter(wrongModel, { path: model, name: 'base' })
+    const missing = await inspectAdapter(wrongModel, {
+      path: model,
+      name: 'base',
+      format: 'mlx',
+      architecture: 'qwen3',
+    })
     expect(missing.issues[0]).toMatchObject({ level: 'error' })
     expect(missing.issues[0]?.message).toContain('different model')
-    const resized = await inspectAdapter(wrongSize, { path: model, name: 'base' })
+    const resized = await inspectAdapter(wrongSize, {
+      path: model,
+      name: 'base',
+      format: 'mlx',
+      architecture: 'qwen3',
+    })
     expect(resized.issues[0]?.message).toContain('does not fit')
   })
 
@@ -325,7 +340,7 @@ describe('adapters', () => {
       'adapter_config.json': { peft_type: 'LORA' },
       'adapter_model.safetensors': safetensors({}),
     })
-    const base = { path: model, name: 'base' }
+    const base = { path: model, name: 'base', format: 'mlx' as const, architecture: 'qwen3' }
     expect((await inspectAdapter(peft, base)).issues[0]?.message).toContain('PEFT')
     expect((await inspectAdapter(model, base)).issues[0]?.message).toContain('not an MLX adapter')
   })

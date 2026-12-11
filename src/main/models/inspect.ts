@@ -5,7 +5,6 @@
  */
 
 import { join } from 'node:path'
-import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
 import { memoryFit } from '@shared/memory'
 import type {
@@ -25,14 +24,22 @@ import {
   readJsonFile,
   readTextFile,
 } from '../files'
+import { inspectGgufModel, isGgufFile } from './inspect-gguf'
+import { describeMemory } from './memory'
 import { displayName } from './name'
 import { readSafetensorsHeader } from './safetensors'
 import { detectReasoning, detectTools, templateFromTokenizerConfig } from './template'
 
 /** What inspection needs to know about this computer and its engines. */
 export interface Host {
+  /** The model formats the engine here runs. MLX alone when not given. */
+  formats?: ReadonlySet<ModelFormat>
   /** GPU memory a model can use, or null when unknown. */
   memoryLimitBytes: number | null
+  /** System memory a model can also spill into, more slowly, beside a graphics card (llama.cpp). */
+  memorySpillBytes?: number
+  /** The limit is system memory: llama.cpp runs on the processor, with no graphics card. */
+  memoryIsSystem?: boolean
   /** Architectures the installed engines can run, or null when no engine is installed. */
   supportedArchitectures: ReadonlySet<string> | null
   /** Architectures whose engine version is installed the first time such a model loads. */
@@ -45,6 +52,10 @@ export interface Host {
 const MAX_SANE_CONTEXT = 100_000_000
 
 export async function inspectModel(modelPath: string, host: Host): Promise<ModelInfo> {
+  if (isGgufFile(modelPath) && !(await isDirectory(modelPath))) {
+    return inspectGgufModel(modelPath, host)
+  }
+  const runsMlx = host.formats?.has('mlx') ?? true
   const info: ModelInfo = {
     path: modelPath,
     name: displayName(modelPath),
@@ -62,11 +73,19 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
   }
 
   if (!(await isDirectory(modelPath))) {
-    info.issues.push({
-      level: 'error',
-      message: t('model.issue.notAFolder.message'),
-      hint: t('model.issue.notAFolder.hint'),
-    })
+    info.issues.push(
+      runsMlx
+        ? {
+            level: 'error',
+            message: t('model.issue.notAFolder.message'),
+            hint: t('model.issue.notAFolder.hint'),
+          }
+        : {
+            level: 'error',
+            message: t('model.issue.notGguf.message'),
+            hint: t('model.issue.chooseGguf.hint'),
+          },
+    )
     return info
   }
 
@@ -96,6 +115,24 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
   info.layout = weights.layout
   info.issues.push(...weights.issues)
 
+  if (info.format === 'gguf' && host.formats?.has('gguf')) {
+    // A folder of GGUF files: llama.cpp runs one file, so that is what to choose.
+    info.issues = [
+      {
+        level: 'error',
+        message: t('model.issue.ggufFolder.message'),
+        hint: t('model.issue.chooseGguf.hint'),
+      },
+    ]
+  }
+  if (info.format === 'mlx' && !runsMlx) {
+    info.issues.push({
+      level: 'error',
+      message: t('model.issue.mlxNeedsMac.message'),
+      hint: t('model.issue.mlxNeedsMac.hint'),
+    })
+    return info
+  }
   if (info.format === 'mlx') {
     if (Object.keys(config).length === 0) {
       info.issues.push({
@@ -122,7 +159,7 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
       }
     }
     info.memory = memoryFit(info.sizeBytes, host.memoryLimitBytes)
-    const memoryIssue = describeMemory(info.memory, info.sizeBytes)
+    const memoryIssue = describeMemory(info.memory, info.sizeBytes, host)
     if (memoryIssue) info.issues.push(memoryIssue)
   }
   return info
@@ -246,22 +283,6 @@ async function readCapabilities(
 async function readSampling(modelPath: string): Promise<ModelInfo['sampling']> {
   const generation = asRecord(await readJsonFile(join(modelPath, 'generation_config.json')))
   return { temperature: asNumber(generation.temperature), topP: asNumber(generation.top_p) }
-}
-
-function describeMemory(memory: ModelInfo['memory'], sizeBytes: number): Issue | null {
-  if (!memory || memory.fit === 'fits') return null
-  const sizes = { size: formatBytes(sizeBytes), limit: formatBytes(memory.limitBytes) }
-  return memory.fit === 'tight'
-    ? {
-        level: 'warning',
-        message: t('model.issue.memoryTight.message', sizes),
-        hint: t('model.issue.memoryTight.hint'),
-      }
-    : {
-        level: 'warning',
-        message: t('model.issue.memoryTooLarge.message', sizes),
-        hint: t('model.issue.memoryTooLarge.hint'),
-      }
 }
 
 function sum(files: FolderEntry[]): number {

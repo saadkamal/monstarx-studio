@@ -19,12 +19,16 @@ export function describeServerKind(kind: ServerKind): string {
 
 /**
  * "MLX · 4-bit", or "MLX · 4-bit, some layers 8-bit" for a mixed-precision
- * build, or "LM Studio · studio.local" for a model on another computer.
+ * build, "GGUF · Q4_K_M", or "LM Studio · studio.local" for a model on
+ * another computer.
  */
 export function describeModelFormat(model: ModelInfo): string {
   if (model.remote) return `${describeServerKind(model.remote.kind)} · ${model.remote.host}`
   const format =
     model.format === 'mlx' ? 'MLX' : model.format === 'gguf' ? 'GGUF' : t('modelFormat.unknown')
+  if (model.format === 'gguf' && model.quantization?.name) {
+    return `${format} · ${model.quantization.name}`
+  }
   if (model.format !== 'mlx') return format
   const { quantization } = model
   if (!quantization) return `${format} · ${t('modelFormat.fullPrecision')}`

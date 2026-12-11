@@ -12,7 +12,7 @@
 import { createHash, type Hash } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { mkdir, rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -38,6 +38,11 @@ export interface DownloadModelOptions {
   catalogId: string
   repo: string
   revision: string
+  /**
+   * The files to fetch, when the list names them, as it does for a GGUF
+   * build. Otherwise the files mlx-lm reads are listed from the repository.
+   */
+  files?: HubFile[]
   signal: AbortSignal
   /** Reports how much of the model is on disk. */
   onProgress: (receivedBytes: number, totalBytes: number) => void
@@ -59,8 +64,8 @@ export async function downloadModel(options: DownloadModelOptions): Promise<Mani
   await mkdir(folder, { recursive: true })
   let manifest = await readManifest(folder)
   if (!manifest || manifest.repo !== repo || manifest.revision !== revision) {
-    const files = await hub.listFiles(repo, revision, signal)
-    if (!files.some((file) => file.path.endsWith('.safetensors'))) {
+    const files = options.files ?? (await hub.listFiles(repo, revision, signal))
+    if (!files.some((file) => /\.(safetensors|gguf)$/.test(file.path))) {
       throw new Error(`${repo} has no model weights at revision ${revision}.`)
     }
     manifest = { catalogId: options.catalogId, repo, revision, files, done: [] }
@@ -71,7 +76,7 @@ export async function downloadModel(options: DownloadModelOptions): Promise<Mani
   const onDisk = new Map<string, number>()
   for (const file of current.files) {
     const done = current.done.includes(file.path)
-    onDisk.set(file.path, done ? file.sizeBytes : await partialSize(join(folder, file.path), file))
+    onDisk.set(file.path, done ? file.sizeBytes : await partialSize(localPath(folder, file), file))
   }
   const totalBytes = current.files.reduce((total, file) => total + file.sizeBytes, 0)
   const report = () => {
@@ -93,7 +98,7 @@ export async function downloadModel(options: DownloadModelOptions): Promise<Mani
 
   await inParallel(pending, PARALLEL_FILES, signal, async (file, fileSignal) => {
     await withRetries(fileSignal, options.retryDelayMs ?? RETRY_DELAY_MS, () =>
-      fetchFile(hub.fileUrl(repo, revision, file.path), join(folder, file.path), file, {
+      fetchFile(hub.fileUrl(repo, revision, file.path), localPath(folder, file), file, {
         signal: fileSignal,
         onBytes: (bytes) => {
           onDisk.set(file.path, bytes)
@@ -149,9 +154,17 @@ export async function bytesOnDisk(folder: string, manifest: Manifest): Promise<n
   for (const file of manifest.files) {
     total += manifest.done.includes(file.path)
       ? file.sizeBytes
-      : await partialSize(join(folder, file.path), file)
+      : await partialSize(localPath(folder, file), file)
   }
   return total
+}
+
+/**
+ * Where a file is saved: in the model's folder by its name alone, which is
+ * where llama.cpp looks for the other parts of a split GGUF model.
+ */
+function localPath(folder: string, file: HubFile): string {
+  return join(folder, basename(file.path))
 }
 
 interface FetchOptions {

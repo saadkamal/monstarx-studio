@@ -38,7 +38,7 @@ export const th: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'ยังใช้กับคอมพิวเตอร์เครื่องนี้ไม่ได้',
   'unsupported.body':
-    'MonstarX Studio เรียกใช้โมเดลด้วย MLX ซึ่งต้องใช้ Mac ที่มี Apple Silicon ส่วนการรองรับ Windows ผ่าน llama.cpp กำลังจะตามมา',
+    'MonstarX Studio เรียกใช้โมเดลด้วย MLX บน Mac ที่มี Apple Silicon และด้วย llama.cpp บน Windows แต่เรียกใช้โมเดลบนคอมพิวเตอร์เครื่องนี้ไม่ได้',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'แชท',
@@ -157,6 +157,10 @@ export const th: Messages = {
   'chooser.intro':
     'ดาวน์โหลดโมเดลจากรายการด้านล่าง หรือเปิดโฟลเดอร์ของโมเดล MLX บนคอมพิวเตอร์เครื่องนี้ คุณเพิ่มอะแดปเตอร์ได้ก่อนโหลดโมเดล',
   'chooser.chooseFolder': 'เลือกโฟลเดอร์โมเดล',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'ดาวน์โหลดโมเดลจากรายการด้านล่าง หรือเปิดไฟล์โมเดล GGUF บนคอมพิวเตอร์เครื่องนี้ คุณเพิ่มอะแดปเตอร์ได้ก่อนโหลดโมเดล',
+  'chooser.chooseFile': 'เลือกไฟล์ GGUF',
   'chooser.loadedNow': 'โหลดอยู่ตอนนี้',
   'chooser.inMemory': 'ใช้หน่วยความจำ {size}',
   'chooser.unload': 'เลิกโหลด',
@@ -254,6 +258,8 @@ export const th: Messages = {
   'modelReview.size': 'ขนาด',
   'modelReview.fits': 'หน่วยความจำเพียงพอ',
   'modelReview.tightFit': 'หน่วยความจำเกือบไม่พอ',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'บางส่วนทำงานบน CPU',
   'modelReview.tooLarge': 'ใหญ่เกินหน่วยความจำ',
   'modelReview.context': 'บริบท',
   'modelReview.contextValue': 'สูงสุด {count} โทเค็น',
@@ -301,6 +307,9 @@ export const th: Messages = {
   'modelPanel.thinkingOff': 'ปิด',
   'modelPanel.context': 'บริบท',
   'modelPanel.contextHint': 'ปริมาณของแชทที่โมเดลมองเห็นได้ในคราวเดียว ยิ่งมากยิ่งใช้หน่วยความจำมาก',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload': 'โมเดลโหลดไว้ด้วยบริบท {loaded} โทเค็น โหลดใหม่เพื่อใช้บริบทที่ยาวขึ้น',
+  'modelPanel.reload': 'โหลดใหม่',
   'modelPanel.contextHintMemory':
     'ปริมาณของแชทที่โมเดลมองเห็นได้ในคราวเดียว แต่ละขนาดแสดงหน่วยความจำที่แชทยาวเท่านั้นใช้',
   'modelPanel.contextHintOver':
@@ -352,6 +361,12 @@ export const th: Messages = {
   'engineSetup.stepPython': 'ติดตั้ง Python',
   'engineSetup.stepEngine': 'ติดตั้งเอนจิน MLX',
   'engineSetup.stepVerify': 'ตรวจสอบว่าใช้งานได้',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio เรียกใช้โมเดลด้วย llama.cpp การติดตั้งจะดาวน์โหลดเวอร์ชันสำหรับการ์ดกราฟิกของคอมพิวเตอร์เครื่องนี้ลงในโฟลเดอร์ของแอปเอง โดยไม่เปลี่ยนแปลงสิ่งอื่นใดในคอมพิวเตอร์เครื่องนี้',
+  'engineSetup.installingIntroLlama': 'ใช้เวลาราวหนึ่งถึงสองนาที และทำเพียงครั้งเดียว',
+  'engineSetup.stepDownload': 'ดาวน์โหลด llama.cpp',
+  'engineSetup.stepGraphics': 'ตรวจสอบการ์ดกราฟิก',
 
   // Settings.
   'settings.title': 'การตั้งค่า',
@@ -380,6 +395,14 @@ export const th: Messages = {
   'settings.engineUseBuiltIn': 'ใช้เอนจินในตัว',
   'settings.engineUseOwnPython': 'ใช้ Python ของฉันเอง',
   'settings.engineChooseAnotherPython': 'เลือก Python อื่น',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'ไม่พบการ์ดกราฟิก โมเดลจึงทำงานบน CPU',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'กราฟิก',
+  'settings.graphicsHint':
+    'llama.cpp มีเวอร์ชันแยกสำหรับการ์ดกราฟิกแต่ละประเภท “อัตโนมัติ” จะเลือกเวอร์ชันที่เร็วที่สุดที่คอมพิวเตอร์เครื่องนี้ใช้ได้ เมื่อเปลี่ยน แอปจะดาวน์โหลดเวอร์ชันนั้น',
+  'settings.graphicsAuto': 'อัตโนมัติ',
+  'settings.graphicsCpu': 'CPU เท่านั้น',
   'settings.modelsFolder': 'โฟลเดอร์เก็บโมเดล',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'โมเดลที่ดาวน์โหลดจะบันทึกไว้ใน {folder}',
@@ -465,8 +488,28 @@ export const th: Messages = {
   'model.issue.unsupportedArchitecture.message':
     'เอนจินที่ติดตั้งอยู่ยังเรียกใช้สถาปัตยกรรม “{architecture}” ไม่ได้',
   'model.issue.unsupportedArchitecture.hint': 'เอนจินรุ่นใหม่กว่าอาจรองรับ ตรวจหาอัปเดตได้ในการตั้งค่า',
-  'model.issue.gguf.message': 'ยังไม่รองรับโมเดล GGUF',
-  'model.issue.gguf.hint': 'มีแผนจะรองรับ GGUF ผ่าน llama.cpp ตอนนี้โปรดเลือกโมเดล MLX',
+  'model.issue.gguf.message': 'ยังใช้โมเดล GGUF บน Mac ไม่ได้',
+  'model.issue.gguf.hint':
+    'โมเดล GGUF ใช้ได้ใน MonstarX Studio สำหรับ Windows บน Mac โปรดเลือกโมเดล MLX',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'นี่ไม่ใช่โมเดล GGUF',
+  'model.issue.notGguf.hint': '{reason} เลือกไฟล์ .gguf',
+  'model.issue.chooseGguf.hint': 'เลือกไฟล์ .gguf ของโมเดล',
+  'model.issue.ggufFolder.message': 'โฟลเดอร์นี้มีไฟล์ GGUF อยู่ ให้เปิดไฟล์ใดไฟล์หนึ่งแทน',
+  'model.issue.ggufIsAdapter.message': 'ไฟล์นี้เป็นอะแดปเตอร์ ไม่ใช่โมเดล',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint': 'เลือกโมเดลที่อะแดปเตอร์นี้สร้างมาเพื่อใช้ด้วย แล้วเพิ่มไฟล์นี้ด้วย “{button}”',
+  'model.issue.ggufIsProjector.message': 'ไฟล์นี้เป็นส่วนสำหรับรูปภาพของโมเดล ไม่ใช่ตัวโมเดล',
+  'model.issue.ggufIsProjector.hint':
+    'เลือกไฟล์ .gguf หลักของโมเดล แอปจะพบไฟล์นี้ที่อยู่ข้างกันและใช้กับรูปภาพเอง',
+  'model.issue.ggufNotFirstPart.message': 'ไฟล์นี้เป็นส่วนหนึ่งของโมเดลที่แบ่งเป็นหลายไฟล์',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'เลือกส่วนแรก ซึ่งก็คือ {file}',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'โมเดลนี้ขาดไปหนึ่งส่วน: {file}',
+  'model.issue.ggufPartMissing.hint': 'โมเดลนี้แบ่งเป็น {parts} ไฟล์ เก็บไฟล์ทั้งหมดไว้ในโฟลเดอร์เดียวกัน',
+  'model.issue.mlxNeedsMac.message': 'นี่เป็นโมเดล MLX ซึ่งใช้ได้บน Mac เท่านั้น',
+  'model.issue.mlxNeedsMac.hint': 'ดาวน์โหลดโมเดลนี้ในเวอร์ชัน GGUF แล้วเลือกไฟล์ .gguf ของเวอร์ชันนั้น',
   'model.issue.noWeights.message': 'โฟลเดอร์นี้ไม่มีค่าน้ำหนักของโมเดล',
   'model.issue.noWeights.hint': 'เลือกโฟลเดอร์ที่มีไฟล์ .safetensors และ config.json',
   'model.issue.pytorch.message': 'นี่เป็นโมเดล PyTorch ไม่ใช่โมเดลที่แปลงเป็น MLX แล้ว',
@@ -481,6 +524,15 @@ export const th: Messages = {
     'โมเดลนี้ใหญ่กว่าหน่วยความจำ GPU ของคอมพิวเตอร์เครื่องนี้ ({size} / {limit})',
   'model.issue.memoryTooLarge.hint':
     'โมเดลจะทำงานช้ามากหรือโหลดไม่สำเร็จ เวอร์ชันควอนไทซ์ที่เล็กกว่าจะทำงานได้ดีกว่า',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'โมเดลนี้ต้องใช้หน่วยความจำเกือบทั้งหมดของคอมพิวเตอร์เครื่องนี้ ({size} / {limit})',
+  'model.issue.memoryTooLargeSystem.message':
+    'โมเดลนี้ใหญ่กว่าหน่วยความจำของคอมพิวเตอร์เครื่องนี้ ({size} / {limit})',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message': 'โมเดลนี้ใหญ่กว่าหน่วยความจำของการ์ดกราฟิก ({size} / {limit})',
+  'model.issue.memoryPartial.hint':
+    'บางส่วนของโมเดลจะทำงานบน CPU ซึ่งช้ากว่า เวอร์ชันควอนไทซ์ที่เล็กกว่าจะทำงานได้เร็วกว่า',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'นี่เป็นอะแดปเตอร์ PyTorch (PEFT) ไม่ใช่อะแดปเตอร์ MLX',
@@ -491,6 +543,12 @@ export const th: Messages = {
   'adapter.issue.unreadable': 'อ่านอะแดปเตอร์ไม่ได้',
   'adapter.issue.wrongModel.message': 'อะแดปเตอร์นี้สร้างมาสำหรับโมเดลอื่นที่ไม่ใช่ {model}',
   'adapter.issue.wrongModel.hint': '{missing} จาก {total} เลเยอร์ที่อะแดปเตอร์นี้เปลี่ยนแปลงไม่มีอยู่ในโมเดลนี้',
+  'adapter.issue.notGgufAdapter.message': 'ไฟล์นี้ไม่ใช่อะแดปเตอร์ GGUF',
+  'adapter.issue.notGgufAdapter.hint':
+    'โมเดล GGUF ต้องใช้อะแดปเตอร์ LoRA ที่แปลงเป็น GGUF แล้ว เช่น แปลงด้วย convert_lora_to_gguf.py',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'อะแดปเตอร์นี้สร้างมาสำหรับสถาปัตยกรรม {adapter} แต่โมเดลนี้ใช้สถาปัตยกรรม {model}',
   'adapter.issue.wrongSize.message': 'อะแดปเตอร์นี้ไม่เข้ากับ {model}',
   'adapter.issue.wrongSize.hint':
     '{different} จาก {total} เลเยอร์ที่อะแดปเตอร์นี้เปลี่ยนแปลงมีขนาดต่างออกไปในโมเดลนี้',
@@ -516,6 +574,12 @@ export const th: Messages = {
   'engine.error.missingFiles.hint': 'ตรวจสอบว่าดาวน์โหลดเสร็จแล้ว จากนั้นเลือกโฟลเดอร์อีกครั้ง',
   'engine.error.unreadableModel.message': 'เอนจินอ่านโมเดลนี้ไม่ได้',
   'engine.error.unreadableModel.hint': 'โมเดลนี้ถูกแปลงด้วยโครงสร้างหรือสำหรับเอนจินเวอร์ชันที่เอนจินนี้ไม่รู้จัก',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'ไฟล์สำหรับรูปภาพที่อยู่ข้างโมเดลนี้ไม่เข้ากับโมเดล',
+  'engine.error.projector.hint':
+    'แทนที่ไฟล์ mmproj ในโฟลเดอร์ของโมเดลด้วยไฟล์ที่สร้างมาสำหรับโมเดลนี้ หรือลบไฟล์นั้นออกเพื่อโหลดโมเดลโดยไม่ใช้รูปภาพ',
+  'engine.error.adapter.message': 'อะแดปเตอร์ไม่เข้ากับโมเดลนี้',
+  'engine.error.adapter.hint': 'เลือกอะแดปเตอร์ที่สร้างมาสำหรับโมเดลนี้',
   'engine.error.loadFailed.message': 'โหลดโมเดลไม่ได้',
   'engine.error.loadFailed.hint': 'รายละเอียดจะแสดงสิ่งที่เอนจินรายงาน',
   'engine.error.notAnswering.message': 'เอนจินโหลดโมเดลแล้วแต่ไม่เริ่มตอบสนอง',
@@ -590,7 +654,11 @@ export const th: Messages = {
   'dialog.choosePython.button': 'ใช้ Python นี้',
   'dialog.chooseModel.title': 'เลือกโฟลเดอร์โมเดล',
   'dialog.chooseModel.button': 'เลือกโมเดล',
+  'dialog.chooseGguf.title': 'เลือกไฟล์โมเดล GGUF',
   'dialog.chooseAdapter.title': 'เลือกโฟลเดอร์อะแดปเตอร์',
+  'dialog.chooseGgufAdapter.title': 'เลือกไฟล์อะแดปเตอร์ GGUF',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'โมเดล GGUF',
   'dialog.chooseAdapter.button': 'เลือกอะแดปเตอร์',
   'dialog.chooseModelsFolder.title': 'เลือกตำแหน่งที่จะบันทึกโมเดลที่ดาวน์โหลด',
   'dialog.chooseModelsFolder.button': 'ใช้โฟลเดอร์นี้',

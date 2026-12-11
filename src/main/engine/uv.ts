@@ -6,11 +6,10 @@
  * here; a download that does not match is rejected.
  */
 
-import { chmod, mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { chmod, mkdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { pathExists } from '../files'
-import { downloadFile } from './download'
-import { run } from './run'
+import { findFile, pathExists } from '../files'
+import { downloadFile, extract } from './download'
 
 const UV_VERSION = '0.13.13'
 
@@ -56,8 +55,7 @@ export async function ensureUv(
 
     await rm(unpacked, { recursive: true, force: true })
     await mkdir(unpacked, { recursive: true })
-    // bsdtar ships with macOS and Windows and reads both .tar.gz and .zip.
-    await run('tar', ['-xf', archive, '-C', unpacked])
+    await extract(archive, unpacked)
 
     const extracted = await findFile(unpacked, BINARY_NAME)
     if (!extracted) throw new Error(`The uv download did not contain ${BINARY_NAME}.`)
@@ -69,16 +67,4 @@ export async function ensureUv(
     await rm(archive, { force: true })
     await rm(unpacked, { recursive: true, force: true })
   }
-}
-
-async function findFile(folder: string, name: string): Promise<string | null> {
-  for (const entry of await readdir(folder, { withFileTypes: true })) {
-    const path = join(folder, entry.name)
-    if (entry.isFile() && entry.name === name) return path
-    if (entry.isDirectory()) {
-      const nested = await findFile(path, name)
-      if (nested) return nested
-    }
-  }
-  return null
 }

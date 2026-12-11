@@ -2,9 +2,11 @@
  * Finding servers on this network without typing an address.
  *
  * Copies of MonstarX Studio that share a model announce themselves with
- * Bonjour, and are found by browsing for them. LM Studio and Ollama announce
- * nothing, so they are found by looking at their usual ports: on this
- * computer always, and on the rest of the local network when asked to.
+ * Bonjour, and are found by browsing for them: through macOS's own responder
+ * with `dns-sd` on a Mac, and with the app's own mDNS code (mdns.ts) on
+ * Windows, which has no `dns-sd`. LM Studio and Ollama announce nothing, so
+ * they are found by looking at their usual ports: on this computer always,
+ * and on the rest of the local network when asked to.
  */
 
 import { spawn } from 'node:child_process'
@@ -12,6 +14,7 @@ import { reverse } from 'node:dns/promises'
 import { Socket } from 'node:net'
 import { hostname, networkInterfaces } from 'node:os'
 import type { FoundServer, ServerKind } from '@shared/types'
+import { type Announcement, announceService, browseService } from './mdns'
 import { probeAt, ServerError } from './servers'
 
 /** The Bonjour service type a sharing MonstarX Studio announces. */
@@ -28,12 +31,24 @@ const RESOLVE_MS = 2000
 const CONNECT_MS = 400
 const SCAN_PARALLEL = 96
 
-/** Announces this computer's shared model, while the returned process runs. */
-export function announce(name: string, port: number) {
-  if (process.platform !== 'darwin') return null
-  return spawn('dns-sd', ['-R', name, SERVICE_TYPE, 'local.', String(port), 'path=/v1'], {
-    stdio: 'ignore',
-  })
+/** Announces this computer's shared model, until the announcement is stopped. */
+export async function announce(name: string, port: number): Promise<Announcement | null> {
+  if (process.platform === 'darwin') {
+    const child = spawn('dns-sd', ['-R', name, SERVICE_TYPE, 'local.', String(port), 'path=/v1'], {
+      stdio: 'ignore',
+    })
+    return { stop: () => child.kill() }
+  }
+  if (process.platform === 'win32') {
+    return announceService({
+      instance: name,
+      service: SERVICE_TYPE,
+      host: hostname(),
+      port,
+      txt: ['path=/v1'],
+    })
+  }
+  return null
 }
 
 /** The computer's name as people know it, such as "Saad's Mac Studio". */
@@ -63,6 +78,18 @@ export async function findServers(options: { scan: boolean }): Promise<FoundServ
 
 /** Copies of MonstarX Studio announcing a shared model, other than this one. */
 async function browseAnnounced(): Promise<FoundServer[]> {
+  if (process.platform === 'win32') {
+    const own = hostname().toLowerCase()
+    const found = await browseService(SERVICE_TYPE, BROWSE_MS)
+    return found
+      .filter((service) => service.host.toLowerCase() !== own)
+      .map((service) => ({
+        name: service.instance,
+        address: `${service.addresses[0] ?? `${service.host}.local`}:${service.port}`,
+        kind: 'monstarx',
+        local: false,
+      }))
+  }
   if (process.platform !== 'darwin') return []
   const listing = await output('dns-sd', ['-B', SERVICE_TYPE, 'local.'], BROWSE_MS)
   const names = new Set<string>()

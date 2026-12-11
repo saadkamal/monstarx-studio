@@ -10,7 +10,14 @@ import { ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import { describeModelFormat } from '../lib/describe'
 import { type ContextMemory, contextMemory } from '../lib/memory'
-import { resetParams, setModelViewOpen, unloadModel, updateParams, useStudio } from '../state/store'
+import {
+  reloadModel,
+  resetParams,
+  setModelViewOpen,
+  unloadModel,
+  updateParams,
+  useStudio,
+} from '../state/store'
 import { useParams } from './Composer'
 import { Button, CopyButton, Segmented, Select, Slider, StatusDot } from './ui'
 
@@ -231,33 +238,49 @@ interface ContextFieldProps {
 /**
  * The context size, with what each choice costs in memory once a chat is that
  * long. Sizes this computer cannot hold stay available, clearly marked.
+ *
+ * llama.cpp sets the context aside as the model loads, so a larger one than
+ * it loaded with takes effect when the model loads again; a smaller one at once.
  */
 function ContextField({ engine, contextLength, onChange }: ContextFieldProps) {
   const { model } = engine.target
   const selected = contextMemory(engine, contextLength)
-  const hint = !selected
-    ? t('modelPanel.contextHint')
-    : selected.fits || selected.spareBytes === null
-      ? t('modelPanel.contextHintMemory')
-      : t('modelPanel.contextHintOver', {
-          needed: formatBytes(selected.neededBytes),
-          spare: formatBytes(selected.spareBytes),
-        })
+  const needsReload = engine.contextSize !== null && contextLength > engine.contextSize
+  const hint = needsReload
+    ? t('modelPanel.contextHintReload', {
+        loaded: formatTokensShort(engine.contextSize ?? 0),
+      })
+    : !selected
+      ? t('modelPanel.contextHint')
+      : selected.fits || selected.spareBytes === null
+        ? t('modelPanel.contextHintMemory')
+        : t('modelPanel.contextHintOver', {
+            needed: formatBytes(selected.neededBytes),
+            spare: formatBytes(selected.spareBytes),
+          })
 
   return (
     <Field label={t('modelPanel.context')} hint={hint} warn={selected !== null && !selected.fits}>
       {(id) => (
-        <Select
-          id={id}
-          value={contextLength}
-          onChange={(event) => onChange(Number(event.target.value))}
-        >
-          {withCurrent(contextLengthOptions(model.contextWindow), contextLength).map((length) => (
-            <option key={length} value={length}>
-              {describeContext(length, contextMemory(engine, length))}
-            </option>
-          ))}
-        </Select>
+        <div className="flex gap-2">
+          <Select
+            id={id}
+            className="min-w-0 flex-1"
+            value={contextLength}
+            onChange={(event) => onChange(Number(event.target.value))}
+          >
+            {withCurrent(contextLengthOptions(model.contextWindow), contextLength).map((length) => (
+              <option key={length} value={length}>
+                {describeContext(length, contextMemory(engine, length))}
+              </option>
+            ))}
+          </Select>
+          {needsReload && (
+            <Button className="shrink-0" onClick={() => void reloadModel()}>
+              {t('modelPanel.reload')}
+            </Button>
+          )}
+        </div>
       )}
     </Field>
   )

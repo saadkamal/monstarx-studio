@@ -13,7 +13,6 @@
  * connected, so it is listed for exactly as long as it is.
  */
 
-import type { ChildProcess } from 'node:child_process'
 import {
   createServer,
   request as httpRequest,
@@ -28,6 +27,7 @@ import type { AppError, EngineState, ShareState } from '@shared/types'
 import { type ClientRequest, ShareClients } from './clients'
 import { NAME_HEADER } from './identity'
 import { keysMatch } from './keys'
+import type { Announcement } from './mdns'
 import type { PeerModelDetails } from './servers'
 
 export interface ShareOptions {
@@ -38,8 +38,8 @@ export interface ShareOptions {
   /** What the error is called in the app's language, when the port cannot be opened. */
   describeFailure: (error: unknown) => AppError
   onState: (state: ShareState) => void
-  /** Announces the service on the network; returns the process doing it, if any. */
-  announce?: (port: number) => Promise<ChildProcess | null>
+  /** Announces the service on the network, until the announcement is stopped. */
+  announce?: (port: number) => Promise<Announcement | null>
 }
 
 /** Requests larger than this are refused: a conversation with a few large images fits easily. */
@@ -55,7 +55,7 @@ type ReadyState = Extract<EngineState, { phase: 'ready' }>
 
 export class NetworkShare {
   private server: Server | null = null
-  private announcement: ChildProcess | null = null
+  private announcement: Announcement | null = null
   private state: ShareState = { phase: 'off' }
   private readonly clients = new ShareClients({
     onChange: (clients) => {
@@ -110,7 +110,7 @@ export class NetworkShare {
   }
 
   private stopAnnouncing(): void {
-    this.announcement?.kill()
+    this.announcement?.stop()
     this.announcement = null
   }
 

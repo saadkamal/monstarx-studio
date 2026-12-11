@@ -1,17 +1,20 @@
 # Releasing
 
-A release is a version tag. Pushing the tag makes GitHub Actions build the Mac app, sign it, have Apple notarize it and upload it to a draft release. Publishing the draft is what makes installed apps update.
+A release is a version tag. Pushing the tag makes GitHub Actions build the Mac app, sign it and have Apple notarize it, build the Windows app and sign it, and upload both to one draft release. Publishing the draft is what makes installed apps update.
 
 ## How updates reach people
 
 The app looks at the project's GitHub releases when it starts and every six hours (`src/main/updates`). What happens next depends on how the running build was signed:
 
-| Build                      | When a new version is published                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| Signed with a Developer ID | Downloads it in the background, then shows "Update ready". It installs on the next restart. |
-| Unsigned                   | Shows "Update available" with a Download button that opens the release page.                |
+| Build                           | When a new version is published                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Mac, signed with a Developer ID | Downloads it in the background, then shows "Update ready". It installs on the next restart.            |
+| Mac, unsigned                   | Shows "Update available" with a Download button that opens the release page.                           |
+| Windows, signed or not          | Downloads the new installer in the background, then shows "Update ready". It runs on the next restart. |
 
-macOS only lets an app replace itself with an update signed by the same developer. That is why an unsigned build can announce an update but not install one. An unsigned build has a second problem: macOS warns everyone who downloads it and makes them approve it in System Settings before it opens.
+macOS only lets an app replace itself with an update signed by the same developer. That is why an unsigned Mac build can announce an update but not install one. An unsigned build has a second problem: macOS warns everyone who downloads it and makes them approve it in System Settings before it opens.
+
+Windows lets an unsigned app update itself. A signed one checks that each update is signed by the same publisher. An unsigned installer has the same second problem as on a Mac: SmartScreen warns before it runs, until enough people have run that exact file.
 
 People can turn the automatic check off in Settings.
 
@@ -34,6 +37,30 @@ You need a paid Apple Developer Program membership. An individual or a company a
 
 Until the secrets exist, the release workflow still runs and uploads an unsigned build, with a warning in its log.
 
+## One-time setup: Windows signing
+
+A Windows installer is signed with a code-signing certificate. Since 2023 the private key of a new certificate has to live in hardware or a cloud service, so it cannot be exported as a file. There are two ways to sign in CI:
+
+- **Azure Artifact Signing** (formerly Trusted Signing): Microsoft holds the key, and electron-builder signs through it with `win.azureSignOptions`. It needs an Azure account and an identity check of the company.
+- **A certificate in a cloud key store** from a certificate authority, used through its signing tool.
+
+An older certificate that can still be exported as `.pfx` works through two secrets:
+
+| Secret                     | Value                           |
+| -------------------------- | ------------------------------- |
+| `WIN_CERTIFICATE`          | The `.pfx` file, base64-encoded |
+| `WIN_CERTIFICATE_PASSWORD` | Its password                    |
+
+Without a certificate the workflow builds an unsigned installer, with a warning in its log.
+
+The Windows build carries Microsoft's C++ runtime for llama.cpp. `node scripts/vc-runtime.mjs` copies it from the Visual Studio installed on the build machine into `build/vcruntime`; the workflow runs it before packaging. To build the installer yourself, run it first, on Windows:
+
+```bash
+npm run build
+node scripts/vc-runtime.mjs
+npx electron-builder --win
+```
+
 ## Cut a release
 
 ```bash
@@ -44,7 +71,11 @@ git push --follow-tags
 Then:
 
 1. Wait for the **Release** workflow to finish. It refuses to build when the tag and the version in `package.json` disagree.
-2. Open the draft release on GitHub. It holds the `.dmg` people download, and the `.zip` and `latest-mac.yml` the updater reads. The `.dmg` has the same name in every release, so [one link](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg) always downloads the newest version.
+2. Open the draft release on GitHub. It holds:
+   - the `.dmg` people download, and the `.zip` and `latest-mac.yml` the Mac updater reads;
+   - the Windows installer, `MonstarX-Studio-win-x64.exe`, which is also what the Windows updater downloads, with its block map and `latest.yml`.
+
+   The `.dmg` and the installer have the same names in every release, so [one link](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg) always downloads the newest Mac version and [another](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe) the newest Windows version. One job uploads every file, so the release is never split into two drafts.
 3. Write the release notes and click **Publish release**.
 
 Installed apps find the new version at their next check.

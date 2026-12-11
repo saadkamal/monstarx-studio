@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, windows]
   pull_request:
 
 concurrency:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,3 +29,70 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+
+  windows:
+    name: Windows app, end to end, and its installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      # A small model with thinking, so every step of the test has something
+      # to do. Pinned, and checked against its checksum.
+      - name: Cache the test model
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/models
+          key: gguf-qwen3-0.6b-q4_k_m-50968a44
+      - name: Fetch the test model
+        id: model
+        shell: bash
+        run: |
+          file="$(cygpath -u "$RUNNER_TEMP")/models/Qwen3-0.6B-Q4_K_M.gguf"
+          mkdir -p "$(dirname "$file")"
+          if [ ! -f "$file" ]; then
+            curl -sSfL -o "$file" https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf
+          fi
+          echo "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a  $file" | sha256sum --check
+          echo "path=$(cygpath -w "$file")" >> "$GITHUB_OUTPUT"
+
+      # The app sets up llama.cpp itself, the processor build on these
+      # machines, which have no graphics card.
+      - name: End-to-end test, light and dark
+        shell: bash
+        run: |
+          MXS_E2E_THEME=light node e2e/smoke.mjs
+          mv e2e/shots e2e/shots-light
+          MXS_E2E_THEME=dark node e2e/smoke.mjs
+          mv e2e/shots e2e/shots-dark
+        env:
+          MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots
+          path: e2e/shots*
+          if-no-files-found: ignore
+
+      - name: Build the installer, unsigned
+        shell: bash
+        run: |
+          node scripts/vc-runtime.mjs
+          npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/*.exe
+            dist/latest.yml

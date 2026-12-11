@@ -38,6 +38,7 @@ async function engines(installed: { main?: string[]; extra?: string[] }): Promis
   const found = new Engines({
     rootDir: root,
     probeScript: 'probe.py',
+    serverScript: 'mlx_server.py',
     customPython: () => null,
     onMainState: () => {},
     extraEngines: [EXTRA],

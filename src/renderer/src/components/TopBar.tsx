@@ -2,6 +2,7 @@
 
 import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
+import { textDirection } from '@shared/i18n/locales'
 import type { EngineState } from '@shared/types'
 import clsx from 'clsx'
 import { PanelLeft, PanelRight } from 'lucide-react'
@@ -20,22 +21,41 @@ import { IconButton, StatusDot, type Tone } from './ui'
 /** Room for the Mac window buttons when they sit over this bar. */
 const WINDOW_BUTTONS_WIDTH = 72
 
+/**
+ * Room for the Windows caption buttons, which the system draws over the
+ * window's top corner: the width the title bar area leaves out on that side,
+ * as the Window Controls Overlay reports it, plus a gap.
+ */
+const CAPTION_ROOM_LEFT = 'max(12px, calc(env(titlebar-area-x, 0px) + 8px))'
+const CAPTION_ROOM_RIGHT =
+  'max(12px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px))'
+
 export function TopBar() {
   const chat = useStudio(selectActiveChat)
   const engine = useStudio((state) => state.engine)
   const sidebarOpen = useStudio((state) => state.settings.sidebarOpen)
   const panelOpen = useStudio((state) => state.panelOpen)
   const isMac = useStudio((state) => state.app?.platform === 'darwin')
+  const isWindows = useStudio((state) => state.app?.platform === 'win32')
+  const rightToLeft = useStudio((state) => textDirection(state.locale) === 'rtl')
   const buttonsAtStart = useStudio(selectWindowButtonsAtStart)
   // The buttons sit over the sidebar when it is open on their side. Otherwise
   // they sit over this bar, at its start or at its end.
   const roomAtStart = isMac && buttonsAtStart && !sidebarOpen
   const roomAtEnd = isMac && !buttonsAtStart
+  // On Windows this bar reaches the window's edge on the side away from the
+  // sidebar, and on both sides while the sidebar is hidden.
+  const reachesLeft = isWindows && (rightToLeft || !sidebarOpen)
+  const reachesRight = isWindows && (!rightToLeft || !sidebarOpen)
 
   return (
     <header
       className="drag flex h-12 shrink-0 items-center gap-2 px-3"
-      style={{ paddingInlineEnd: roomAtEnd ? WINDOW_BUTTONS_WIDTH + 8 : undefined }}
+      style={{
+        paddingInlineEnd: roomAtEnd ? WINDOW_BUTTONS_WIDTH + 8 : undefined,
+        paddingLeft: reachesLeft ? CAPTION_ROOM_LEFT : undefined,
+        paddingRight: reachesRight ? CAPTION_ROOM_RIGHT : undefined,
+      }}
     >
       {(!sidebarOpen || !isMac) && (
         <div

@@ -21,6 +21,11 @@ export const paths = {
   defaultModelsFolder: () => join(app.getPath('home'), 'Models'),
   serverScript: () => resource('engine', 'mlx_server.py'),
   probeScript: () => resource('engine', 'probe.py'),
+  /**
+   * Microsoft's C++ runtime, which llama.cpp's Windows builds need beside
+   * them; packaged Windows builds carry it (scripts/vc-runtime.mjs).
+   */
+  windowsRuntime: () => (app.isPackaged ? join(process.resourcesPath, 'vcruntime') : null),
   /** An image for the icon in the menu bar; see scripts/tray-icons.mjs. */
   trayIcon: (name: string) => resource('tray', name),
   /** The app icon as an image file. A packaged app carries its icon in the bundle instead. */

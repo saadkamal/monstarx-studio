@@ -40,7 +40,7 @@ export const ru: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Этот компьютер пока не поддерживается',
   'unsupported.body':
-    'MonstarX Studio запускает модели с помощью MLX, а для этого нужен Mac с чипом Apple. Поддержка Windows через llama.cpp уже на подходе.',
+    'MonstarX Studio запускает модели на Mac с чипом Apple с помощью MLX, а на Windows — с помощью llama.cpp. На этом компьютере запустить их не получится.',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Чаты',
@@ -169,6 +169,10 @@ export const ru: Messages = {
   'chooser.intro':
     'Скачайте модель из списка ниже или откройте папку с моделью MLX на этом компьютере. Перед загрузкой можно добавить адаптер.',
   'chooser.chooseFolder': 'Выбрать папку с моделью',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Скачайте модель из списка ниже или откройте файл модели GGUF на этом компьютере. Перед загрузкой можно добавить адаптер.',
+  'chooser.chooseFile': 'Выбрать файл GGUF',
   'chooser.loadedNow': 'Сейчас загружена',
   'chooser.inMemory': '{size} в памяти',
   'chooser.unload': 'Выгрузить',
@@ -268,6 +272,8 @@ export const ru: Messages = {
   'modelReview.size': 'Размер',
   'modelReview.fits': 'Помещается в память',
   'modelReview.tightFit': 'Едва помещается в память',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Частично на процессоре',
   'modelReview.tooLarge': 'Не помещается в память',
   'modelReview.context': 'Контекст',
   'modelReview.contextValue': 'До {count} токенов',
@@ -316,6 +322,10 @@ export const ru: Messages = {
   'modelPanel.context': 'Контекст',
   'modelPanel.contextHint':
     'Какую часть чата модель видит за один раз. Чем больше контекст, тем больше нужно памяти.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Модель загружена с контекстом в {loaded} токенов. Чтобы использовать более длинный контекст, перезагрузите её.',
+  'modelPanel.reload': 'Перезагрузить',
   'modelPanel.contextHintMemory':
     'Какую часть чата модель видит за один раз. Для каждого размера указано, сколько памяти займёт чат такой длины.',
   'modelPanel.contextHintOver':
@@ -371,6 +381,12 @@ export const ru: Messages = {
   'engineSetup.stepPython': 'Установка Python',
   'engineSetup.stepEngine': 'Установка движка MLX',
   'engineSetup.stepVerify': 'Проверка работы',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio запускает модели с помощью llama.cpp. Установка скачивает сборку для видеокарты этого компьютера в собственную папку приложения. Больше на этом компьютере ничего не меняется.',
+  'engineSetup.installingIntroLlama': 'Это займёт минуту-другую и нужно только один раз.',
+  'engineSetup.stepDownload': 'Скачивание llama.cpp',
+  'engineSetup.stepGraphics': 'Проверка видеокарты',
 
   // Settings.
   'settings.title': 'Настройки',
@@ -400,6 +416,14 @@ export const ru: Messages = {
   'settings.engineUseBuiltIn': 'Вернуть встроенный движок',
   'settings.engineUseOwnPython': 'Использовать свой Python',
   'settings.engineChooseAnotherPython': 'Выбрать другой Python',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'Видеокарта не найдена: модели работают на процессоре.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Видеокарта',
+  'settings.graphicsHint':
+    'Для каждого типа видеокарт у llama.cpp есть своя сборка. «Автоматически» выбирает самую быструю из тех, что может использовать этот компьютер. При смене скачивается выбранная сборка.',
+  'settings.graphicsAuto': 'Автоматически',
+  'settings.graphicsCpu': 'Только процессор',
   'settings.modelsFolder': 'Папка с моделями',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Скачанные модели сохраняются в папку {folder}.',
@@ -490,9 +514,33 @@ export const ru: Messages = {
     'Установленный движок пока не может запускать архитектуру «{architecture}».',
   'model.issue.unsupportedArchitecture.hint':
     'Возможно, её поддерживает более новый движок. Проверьте наличие обновления в настройках.',
-  'model.issue.gguf.message': 'Модели GGUF пока не поддерживаются.',
+  'model.issue.gguf.message': 'Модели GGUF пока не работают на Mac.',
   'model.issue.gguf.hint':
-    'Поддержка GGUF через llama.cpp запланирована. Пока выберите модель MLX.',
+    'Они работают в MonstarX Studio для Windows. На Mac выберите модель MLX.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'Это не модель GGUF.',
+  'model.issue.notGguf.hint': '{reason} Выберите файл .gguf.',
+  'model.issue.chooseGguf.hint': 'Выберите файл модели .gguf.',
+  'model.issue.ggufFolder.message':
+    'В этой папке находятся файлы GGUF. Откройте вместо папки один из них.',
+  'model.issue.ggufIsAdapter.message': 'Этот файл — адаптер, а не модель.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Выберите модель, для которой он создан, а затем добавьте этот файл кнопкой «{button}».',
+  'model.issue.ggufIsProjector.message':
+    'Этот файл — часть модели для работы с изображениями, а не сама модель.',
+  'model.issue.ggufIsProjector.hint':
+    'Выберите основной файл модели .gguf. Приложение найдёт этот файл рядом с ним и будет использовать его для изображений.',
+  'model.issue.ggufNotFirstPart.message':
+    'Это одна из частей модели, разделённой на несколько файлов.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Выберите первую часть — {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Не хватает одной из частей модели: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'Модель разделена на несколько файлов (всего {parts}). Храните их все в одной папке.',
+  'model.issue.mlxNeedsMac.message': 'Это модель MLX, а она работает только на Mac.',
+  'model.issue.mlxNeedsMac.hint': 'Скачайте версию модели в формате GGUF и выберите её файл .gguf.',
   'model.issue.noWeights.message': 'В этой папке нет весов модели.',
   'model.issue.noWeights.hint': 'Выберите папку, в которой есть файлы .safetensors и config.json.',
   'model.issue.pytorch.message': 'Это модель PyTorch, не преобразованная в формат MLX.',
@@ -509,6 +557,16 @@ export const ru: Messages = {
     'Модель не помещается в память графического процессора этого компьютера ({size} из {limit}).',
   'model.issue.memoryTooLarge.hint':
     'Она будет работать очень медленно или не загрузится. Лучше подойдёт квантование с меньшим числом бит.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'Модель займёт большую часть памяти этого компьютера ({size} из {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'Модель не помещается в память этого компьютера ({size} из {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'Модель не помещается в память видеокарты ({size} из {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Часть модели будет работать на процессоре, а это медленнее. Быстрее будет квантование с меньшим числом бит.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'Это адаптер PyTorch (PEFT), а не адаптер MLX.',
@@ -521,6 +579,12 @@ export const ru: Messages = {
   'adapter.issue.wrongModel.message': 'Этот адаптер создан не для {model}, а для другой модели.',
   'adapter.issue.wrongModel.hint':
     'Адаптер изменяет слоёв: {total}. Из них в этой модели отсутствует: {missing}.',
+  'adapter.issue.notGgufAdapter.message': 'Этот файл не является адаптером GGUF.',
+  'adapter.issue.notGgufAdapter.hint':
+    'Модели GGUF нужен адаптер LoRA, преобразованный в GGUF, например с помощью convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'Он создан для архитектуры {adapter}, а у этой модели архитектура {model}.',
   'adapter.issue.wrongSize.message': 'Этот адаптер не подходит к модели {model}.',
   'adapter.issue.wrongSize.hint':
     'Адаптер изменяет слоёв: {total}. Из них в этой модели имеют другой размер: {different}.',
@@ -552,6 +616,12 @@ export const ru: Messages = {
   'engine.error.unreadableModel.message': 'Движок не смог прочитать эту модель.',
   'engine.error.unreadableModel.hint':
     'Модель преобразована в структуру файлов или для версии движка, которые этот движок не понимает.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Файл для изображений рядом с этой моделью ей не подходит.',
+  'engine.error.projector.hint':
+    'Замените файл mmproj в папке модели на файл, созданный для этой модели, или удалите его, чтобы загрузить модель без поддержки изображений.',
+  'engine.error.adapter.message': 'Адаптер не подходит к этой модели.',
+  'engine.error.adapter.hint': 'Выберите адаптер, созданный для этой модели.',
   'engine.error.loadFailed.message': 'Не удалось загрузить модель.',
   'engine.error.loadFailed.hint': 'В подробностях показано, что сообщил движок.',
   'engine.error.notAnswering.message': 'Движок загрузил модель, но не начал отвечать.',
@@ -632,7 +702,11 @@ export const ru: Messages = {
   'dialog.choosePython.button': 'Использовать этот Python',
   'dialog.chooseModel.title': 'Выберите папку с моделью',
   'dialog.chooseModel.button': 'Выбрать модель',
+  'dialog.chooseGguf.title': 'Выберите файл модели GGUF',
   'dialog.chooseAdapter.title': 'Выберите папку с адаптером',
+  'dialog.chooseGgufAdapter.title': 'Выберите файл адаптера GGUF',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'Модели GGUF',
   'dialog.chooseAdapter.button': 'Выбрать адаптер',
   'dialog.chooseModelsFolder.title': 'Выберите, куда сохранять скачанные модели',
   'dialog.chooseModelsFolder.button': 'Использовать эту папку',

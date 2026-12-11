@@ -9,7 +9,13 @@ import { ABOUT } from '@shared/about'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import { yourModels } from '@shared/models'
-import type { AppInfo, LoadTarget, MenuCommand, StartupModel } from '@shared/types'
+import type {
+  AppInfo,
+  EnvironmentState,
+  LoadTarget,
+  MenuCommand,
+  StartupModel,
+} from '@shared/types'
 import {
   app,
   type BrowserWindow,
@@ -25,7 +31,10 @@ import {
 import { PickedPaths } from './access'
 import { ChatService } from './chat/service'
 import { Engines } from './engine/engines'
+import type { GraphicsCard } from './engine/llama/backend'
+import { availableBackends } from './engine/llama/build'
 import { EngineManager } from './engine/manager'
+import { engineKindFor, LlamaEngines, type ModelEngines } from './engine/platform'
 import { asRecord } from './files'
 import { registerIpcHandlers, sendToWindow } from './ipc'
 import { CATALOG, readCatalog } from './library/catalog'
@@ -75,6 +84,12 @@ if (dataFolder) app.setPath('userData', dataFolder)
 const hubUrl = process.env.MONSTARX_STUDIO_HUB ?? HUGGING_FACE
 const catalogFile = process.env.MONSTARX_STUDIO_CATALOG
 
+/**
+ * MLX on a Mac with Apple silicon, llama.cpp on Windows. Developers can run
+ * llama.cpp on a Mac with MONSTARX_STUDIO_ENGINE=llama.
+ */
+const engineKind = engineKindFor(process.platform, process.arch, process.env.MONSTARX_STUDIO_ENGINE)
+
 /** How often a running app looks for a new version. */
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
@@ -108,6 +123,28 @@ function trayImage(state: 'ready' | 'idle'): NativeImage {
   return image
 }
 
+/** The graphics cards the system reports, to choose a llama.cpp build by. */
+async function graphicsCards(): Promise<GraphicsCard[]> {
+  try {
+    const info = asRecord(await app.getGPUInfo('basic'))
+    const devices = Array.isArray(info.gpuDevice) ? info.gpuDevice : []
+    return devices.flatMap((raw): GraphicsCard[] => {
+      const device = asRecord(raw)
+      const { vendorId, deviceId, driverVersion } = device
+      if (typeof vendorId !== 'number' || typeof deviceId !== 'number') return []
+      return [
+        {
+          vendorId,
+          deviceId,
+          ...(typeof driverVersion === 'string' ? { driverVersion } : {}),
+        },
+      ]
+    })
+  } catch {
+    return []
+  }
+}
+
 async function pickPath(options: OpenDialogOptions): Promise<string | null> {
   const result = mainWindow
     ? await dialog.showOpenDialog(mainWindow, options)
@@ -136,16 +173,27 @@ async function start(): Promise<void> {
     if (recent.adapterPath) picked.allow(recent.adapterPath)
   }
 
-  const engines = new Engines({
-    rootDir: paths.engineFolder(),
-    probeScript: paths.probeScript(),
-    customPython: () => settings.get().customPython,
-    onMainState: (state) => {
-      send('environment:state', state)
-      // The engine knows how much memory a model can use, which the download list shows.
-      if (state.phase === 'ready') void library.refresh()
-    },
-  })
+  const onEngineState = (state: EnvironmentState) => {
+    send('environment:state', state)
+    // The engine knows how much memory a model can use, which the download list shows.
+    if (state.phase === 'ready') void library.refresh()
+  }
+  const engines: ModelEngines =
+    engineKind === 'llama'
+      ? new LlamaEngines({
+          rootDir: paths.engineFolder(),
+          choice: () => settings.get().llamaBackend,
+          graphicsCards,
+          onState: onEngineState,
+          libraries: process.platform === 'win32' ? paths.windowsRuntime() : null,
+        })
+      : new Engines({
+          rootDir: paths.engineFolder(),
+          probeScript: paths.probeScript(),
+          serverScript: paths.serverScript(),
+          customPython: () => settings.get().customPython,
+          onMainState: onEngineState,
+        })
   const environment = engines.main
 
   const modelsFolder = () => settings.get().modelsFolder ?? paths.defaultModelsFolder()
@@ -153,7 +201,11 @@ async function start(): Promise<void> {
     hub: new Hub(hubUrl),
     catalog: catalogFile ? readCatalog(JSON.parse(readFileSync(catalogFile, 'utf8'))) : CATALOG,
     folder: modelsFolder,
-    memoryLimitBytes: () => engines.host().memoryLimitBytes,
+    format: engineKind === 'llama' ? 'gguf' : 'mlx',
+    memory: () => {
+      const host = engines.host()
+      return { limitBytes: host.memoryLimitBytes, spillBytes: host.memorySpillBytes ?? 0 }
+    },
     onState: (state) => {
       // Models in the models folder may be opened like folders chosen in a dialog.
       for (const model of state.models) picked.allow(model.path)
@@ -164,7 +216,6 @@ async function start(): Promise<void> {
 
   const presence = new Presence()
   const engine = new EngineManager({
-    serverScript: paths.serverScript(),
     preferredPort: () => settings.get().apiPort,
     onState: (state) => {
       if (state.phase === 'ready') rememberModel(settings, state.target)
@@ -250,7 +301,7 @@ async function start(): Promise<void> {
     await engine.load(
       target,
       toParams(params ?? settings.get().modelParams[target.model.path], target.model),
-      engines.forArchitecture(target.model.architecture),
+      engines.forModel(target.model),
     )
   }
 
@@ -348,8 +399,9 @@ async function start(): Promise<void> {
           process.platform === 'darwin' || process.platform === 'win32'
             ? process.platform
             : 'linux',
-        // MLX needs Apple Silicon. Windows support arrives with the llama.cpp engine.
-        supported: process.platform === 'darwin' && process.arch === 'arm64',
+        supported: engineKind !== null,
+        engine: engineKind,
+        backends: engineKind === 'llama' ? availableBackends() : [],
         deviceLanguages: app.getPreferredSystemLanguages(),
       }),
       'app:quit': () => app.quit(),
@@ -360,6 +412,7 @@ async function start(): Promise<void> {
       'environment:get': () => environment.getState(),
       'environment:install': () => void environment.install(),
       'environment:choose-python': async () => {
+        if (engines.kind !== 'mlx') return false
         const python = await pickPath({
           title: t('dialog.choosePython.title'),
           message: t('dialog.choosePython.message'),
@@ -384,11 +437,21 @@ async function start(): Promise<void> {
       },
 
       'models:choose': async () => {
-        const folder = await pickPath({
-          title: t('dialog.chooseModel.title'),
-          buttonLabel: t('dialog.chooseModel.button'),
-          properties: ['openDirectory', 'showHiddenFiles'],
-        })
+        // llama.cpp runs one GGUF file; MLX runs a model folder.
+        const folder = await pickPath(
+          engines.kind === 'llama'
+            ? {
+                title: t('dialog.chooseGguf.title'),
+                buttonLabel: t('dialog.chooseModel.button'),
+                properties: ['openFile', 'showHiddenFiles'],
+                filters: [{ name: t('dialog.ggufFiles'), extensions: ['gguf'] }],
+              }
+            : {
+                title: t('dialog.chooseModel.title'),
+                buttonLabel: t('dialog.chooseModel.button'),
+                properties: ['openDirectory', 'showHiddenFiles'],
+              },
+        )
         if (!folder) return null
         picked.allow(folder)
         return inspectModel(folder, engines.host())
@@ -396,11 +459,21 @@ async function start(): Promise<void> {
       'models:inspect': (modelPath) => inspectModel(picked.require(modelPath), engines.host()),
       'adapters:choose': async (modelPath) => {
         const model = await inspectModel(picked.require(modelPath), engines.host())
-        const folder = await pickPath({
-          title: t('dialog.chooseAdapter.title'),
-          buttonLabel: t('dialog.chooseAdapter.button'),
-          properties: ['openDirectory', 'showHiddenFiles'],
-        })
+        // A GGUF model takes a GGUF adapter file; an MLX model an adapter folder.
+        const folder = await pickPath(
+          model.format === 'gguf'
+            ? {
+                title: t('dialog.chooseGgufAdapter.title'),
+                buttonLabel: t('dialog.chooseAdapter.button'),
+                properties: ['openFile', 'showHiddenFiles'],
+                filters: [{ name: t('dialog.ggufFiles'), extensions: ['gguf'] }],
+              }
+            : {
+                title: t('dialog.chooseAdapter.title'),
+                buttonLabel: t('dialog.chooseAdapter.button'),
+                properties: ['openDirectory', 'showHiddenFiles'],
+              },
+        )
         if (!folder) return null
         picked.allow(folder)
         return inspectAdapter(folder, model)
@@ -474,9 +547,15 @@ async function start(): Promise<void> {
       'settings:update': (raw) => {
         const patch = toSettingsPatch(raw)
         if (patch.startupModel) patch.startupModel = chosenStartupModel(patch.startupModel)
+        const before = settings.get()
         const updated = settings.update(patch)
         nativeTheme.themeSource = updated.theme
         applyLanguage()
+        // Another llama.cpp build: download it now. A loaded model keeps the
+        // build it started with until it loads again.
+        if (engines.kind === 'llama' && updated.llamaBackend !== before.llamaBackend) {
+          void environment.install()
+        }
         return updated
       },
 

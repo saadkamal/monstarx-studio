@@ -38,7 +38,7 @@ export const bn: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'এই কম্পিউটারে এখনো চলে না',
   'unsupported.body':
-    'MonstarX Studio মডেল চালায় MLX দিয়ে, যার জন্য Apple silicon-যুক্ত Mac প্রয়োজন। llama.cpp-এর মাধ্যমে Windows সাপোর্ট আসছে।',
+    'MonstarX Studio মডেল চালায় Apple silicon-যুক্ত Mac-এ MLX দিয়ে, আর Windows-এ llama.cpp দিয়ে। এই কম্পিউটারে এটি মডেল চালাতে পারে না।',
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'চ্যাট',
@@ -160,6 +160,10 @@ export const bn: Messages = {
   'chooser.intro':
     'নিচের তালিকা থেকে একটি মডেল ডাউনলোড করুন, অথবা এই কম্পিউটারে থাকা কোনো MLX মডেলের ফোল্ডার খুলুন। লোড হওয়ার আগে একটি অ্যাডাপ্টার যোগ করতে পারেন।',
   'chooser.chooseFolder': 'মডেলের ফোল্ডার বেছে নিন',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'নিচের তালিকা থেকে একটি মডেল ডাউনলোড করুন, অথবা এই কম্পিউটারে থাকা কোনো GGUF মডেল ফাইল খুলুন। লোড হওয়ার আগে একটি অ্যাডাপ্টার যোগ করতে পারেন।',
+  'chooser.chooseFile': 'GGUF ফাইল বেছে নিন',
   'chooser.loadedNow': 'এখন লোড করা আছে',
   'chooser.inMemory': 'মেমোরিতে {size}',
   'chooser.unload': 'আনলোড করুন',
@@ -257,6 +261,8 @@ export const bn: Messages = {
   'modelReview.size': 'আকার',
   'modelReview.fits': 'মেমোরিতে ধরবে',
   'modelReview.tightFit': 'মেমোরিতে কোনোমতে ধরবে',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'আংশিকভাবে প্রসেসরে চলবে',
   'modelReview.tooLarge': 'মেমোরির চেয়ে বড়',
   'modelReview.context': 'কনটেক্সট',
   'modelReview.contextValue': 'সর্বোচ্চ {count} টোকেন',
@@ -304,6 +310,10 @@ export const bn: Messages = {
   'modelPanel.thinkingOff': 'বন্ধ',
   'modelPanel.context': 'কনটেক্সট',
   'modelPanel.contextHint': 'মডেল একবারে চ্যাটের কতটা দেখতে পায়। বেশি হলে মেমোরিও বেশি লাগে।',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'মডেলটি {loaded} টোকেন দিয়ে লোড করা হয়েছিল। আরও বড় কনটেক্সট ব্যবহার করতে এটি আবার লোড করুন।',
+  'modelPanel.reload': 'আবার লোড করুন',
   'modelPanel.contextHintMemory':
     'মডেল একবারে চ্যাটের কতটা দেখতে পায়। প্রতিটি আকারের পাশে দেখানো হয় ততটা লম্বা চ্যাটে কত মেমোরি লাগে।',
   'modelPanel.contextHintOver':
@@ -357,6 +367,12 @@ export const bn: Messages = {
   'engineSetup.stepPython': 'Python ইনস্টল',
   'engineSetup.stepEngine': 'MLX ইঞ্জিন ইনস্টল',
   'engineSetup.stepVerify': 'ঠিকমতো চলছে কি না যাচাই',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio মডেল চালায় llama.cpp দিয়ে। সেটআপের সময় এই কম্পিউটারের গ্রাফিক্স কার্ডের উপযোগী সংস্করণটি অ্যাপের নিজের ফোল্ডারে ডাউনলোড হয়। এই কম্পিউটারের আর কিছুই বদলায় না।',
+  'engineSetup.installingIntroLlama': 'এতে এক-দুই মিনিট লাগে এবং এটি একবারই করতে হয়।',
+  'engineSetup.stepDownload': 'llama.cpp ডাউনলোড',
+  'engineSetup.stepGraphics': 'গ্রাফিক্স কার্ড যাচাই',
 
   // Settings.
   'settings.title': 'সেটিংস',
@@ -386,6 +402,14 @@ export const bn: Messages = {
   'settings.engineUseBuiltIn': 'বিল্ট-ইন ইঞ্জিন ব্যবহার করুন',
   'settings.engineUseOwnPython': 'আমার নিজের Python ব্যবহার করুন',
   'settings.engineChooseAnotherPython': 'অন্য Python বেছে নিন',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'কোনো গ্রাফিক্স কার্ড পাওয়া যায়নি: মডেল প্রসেসরে চলে।',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'গ্রাফিক্স',
+  'settings.graphicsHint':
+    'প্রতিটি ধরনের গ্রাফিক্স কার্ডের জন্য llama.cpp-এর আলাদা সংস্করণ আছে। “স্বয়ংক্রিয়” এই কম্পিউটারে ব্যবহারযোগ্য সবচেয়ে দ্রুতটি বেছে নেয়। পরিবর্তন করলে সেই সংস্করণটি ডাউনলোড হয়।',
+  'settings.graphicsAuto': 'স্বয়ংক্রিয়',
+  'settings.graphicsCpu': 'শুধু প্রসেসর',
   'settings.modelsFolder': 'মডেল রাখার ফোল্ডার',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'ডাউনলোড করা মডেলগুলো {folder}-এ সংরক্ষিত হয়।',
@@ -473,9 +497,30 @@ export const bn: Messages = {
     'ইনস্টল করা ইঞ্জিন এখনো "{architecture}" আর্কিটেকচার চালাতে পারে না।',
   'model.issue.unsupportedArchitecture.hint':
     'নতুন ইঞ্জিন হয়তো এটি সাপোর্ট করবে। সেটিংসে আপডেট আছে কি না দেখুন।',
-  'model.issue.gguf.message': 'GGUF মডেল এখনো সাপোর্ট করা হয় না।',
+  'model.issue.gguf.message': 'GGUF মডেল এখনো Mac-এ চলে না।',
   'model.issue.gguf.hint':
-    'llama.cpp-এর মাধ্যমে GGUF সাপোর্টের পরিকল্পনা আছে। আপাতত একটি MLX মডেল বেছে নিন।',
+    'এগুলো Windows-এর জন্য MonstarX Studio-তে চলে। Mac-এ একটি MLX মডেল বেছে নিন।',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'এটি কোনো GGUF মডেল নয়।',
+  'model.issue.notGguf.hint': '{reason} একটি .gguf ফাইল বেছে নিন।',
+  'model.issue.chooseGguf.hint': 'মডেলের .gguf ফাইলটি বেছে নিন।',
+  'model.issue.ggufFolder.message': 'এই ফোল্ডারে GGUF ফাইল আছে। এর বদলে সেগুলোর একটি খুলুন।',
+  'model.issue.ggufIsAdapter.message': 'এই ফাইলটি একটি অ্যাডাপ্টার, মডেল নয়।',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'এটি যে মডেলের জন্য তৈরি সেটি বেছে নিন, তারপর “{button}” দিয়ে এই ফাইলটি যোগ করুন।',
+  'model.issue.ggufIsProjector.message': 'এই ফাইলটি একটি মডেলের ছবির অংশ, মডেল নয়।',
+  'model.issue.ggufIsProjector.hint':
+    'মডেলের মূল .gguf ফাইলটি বেছে নিন। অ্যাপ এর পাশেই এই ফাইলটি খুঁজে নেয় এবং ছবির জন্য এটি ব্যবহার করে।',
+  'model.issue.ggufNotFirstPart.message': 'এটি কয়েকটি ফাইলে ভাগ করা একটি মডেলের একটি অংশ।',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'প্রথম অংশটি বেছে নিন: {file}।',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'এই মডেলের একটি অংশ নেই: {file}।',
+  'model.issue.ggufPartMissing.hint': 'এই মডেলটি {parts}টি ফাইলে ভাগ করা। সবগুলো একই ফোল্ডারে রাখুন।',
+  'model.issue.mlxNeedsMac.message': 'এটি একটি MLX মডেল, যা শুধু Mac-এ চলে।',
+  'model.issue.mlxNeedsMac.hint':
+    'মডেলটির একটি GGUF সংস্করণ ডাউনলোড করুন, তারপর তার .gguf ফাইলটি বেছে নিন।',
   'model.issue.noWeights.message': 'এই ফোল্ডারে মডেলের কোনো ওয়েট নেই।',
   'model.issue.noWeights.hint': 'এমন ফোল্ডার বেছে নিন যাতে .safetensors ফাইল ও একটি config.json আছে।',
   'model.issue.pytorch.message': 'এটি একটি PyTorch মডেল, MLX-এ রূপান্তরিত নয়।',
@@ -491,6 +536,16 @@ export const bn: Messages = {
     'এই মডেলটি এই কম্পিউটারের GPU মেমোরির চেয়ে বড় ({limit}-এর মধ্যে {size})।',
   'model.issue.memoryTooLarge.hint':
     'এটি খুব ধীরে চলবে অথবা লোডই হবে না। আরও ছোট কোয়ান্টাইজেশন ভালো কাজ করবে।',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'এই মডেলের জন্য এই কম্পিউটারের মেমোরির বেশির ভাগই লাগবে ({limit}-এর মধ্যে {size})।',
+  'model.issue.memoryTooLargeSystem.message':
+    'এই মডেলটি এই কম্পিউটারের মেমোরির চেয়ে বড় ({limit}-এর মধ্যে {size})।',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'এই মডেলটি গ্রাফিক্স কার্ডের মেমোরির চেয়ে বড় ({limit}-এর মধ্যে {size})।',
+  'model.issue.memoryPartial.hint':
+    'এর একটি অংশ প্রসেসরে চলবে, যা তুলনায় ধীর। আরও ছোট কোয়ান্টাইজেশন দ্রুত চলবে।',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'এটি একটি PyTorch (PEFT) অ্যাডাপ্টার, MLX অ্যাডাপ্টার নয়।',
@@ -501,6 +556,12 @@ export const bn: Messages = {
   'adapter.issue.unreadable': 'অ্যাডাপ্টারটি পড়া যায়নি।',
   'adapter.issue.wrongModel.message': 'এই অ্যাডাপ্টারটি {model} নয়, অন্য একটি মডেলের জন্য তৈরি।',
   'adapter.issue.wrongModel.hint': 'এটি যে {total}টি লেয়ার বদলায়, তার মধ্যে {missing}টি এই মডেলে নেই।',
+  'adapter.issue.notGgufAdapter.message': 'এই ফাইলটি GGUF অ্যাডাপ্টার নয়।',
+  'adapter.issue.notGgufAdapter.hint':
+    'GGUF মডেলের জন্য GGUF-এ রূপান্তর করা LoRA অ্যাডাপ্টার লাগে, যেমন convert_lora_to_gguf.py দিয়ে।',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'এটি {adapter} আর্কিটেকচারের জন্য তৈরি, কিন্তু এই মডেলের আর্কিটেকচার {model}।',
   'adapter.issue.wrongSize.message': 'এই অ্যাডাপ্টারটি {model}-এর সাথে মেলে না।',
   'adapter.issue.wrongSize.hint':
     'এটি যে {total}টি লেয়ার বদলায়, তার মধ্যে {different}টির আকার এই মডেলে ভিন্ন।',
@@ -528,6 +589,12 @@ export const bn: Messages = {
   'engine.error.unreadableModel.message': 'ইঞ্জিন এই মডেলটি পড়তে পারেনি।',
   'engine.error.unreadableModel.hint':
     'এটি এমন লেআউটে বা ইঞ্জিনের এমন সংস্করণের জন্য রূপান্তর করা হয়েছে, যা এই ইঞ্জিন বোঝে না।',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'এই মডেলের পাশে থাকা ছবির ফাইলটি এর সাথে মেলে না।',
+  'engine.error.projector.hint':
+    'মডেলের ফোল্ডারে থাকা mmproj ফাইলটি এই মডেলের জন্য তৈরি ফাইল দিয়ে বদলে দিন, অথবা ছবি ছাড়া মডেলটি লোড করতে ফাইলটি সরিয়ে দিন।',
+  'engine.error.adapter.message': 'অ্যাডাপ্টারটি এই মডেলের সাথে মেলে না।',
+  'engine.error.adapter.hint': 'এই মডেলের জন্য তৈরি একটি অ্যাডাপ্টার বেছে নিন।',
   'engine.error.loadFailed.message': 'মডেলটি লোড করা যায়নি।',
   'engine.error.loadFailed.hint': 'ইঞ্জিন কী জানিয়েছে তা বিস্তারিত অংশে দেখা যাবে।',
   'engine.error.notAnswering.message': 'ইঞ্জিন মডেলটি লোড করেছে, কিন্তু উত্তর দেওয়া শুরু করেনি।',
@@ -608,7 +675,11 @@ export const bn: Messages = {
   'dialog.choosePython.button': 'এই Python ব্যবহার করুন',
   'dialog.chooseModel.title': 'মডেলের ফোল্ডার বেছে নিন',
   'dialog.chooseModel.button': 'মডেল বেছে নিন',
+  'dialog.chooseGguf.title': 'একটি GGUF মডেল ফাইল বেছে নিন',
   'dialog.chooseAdapter.title': 'অ্যাডাপ্টারের ফোল্ডার বেছে নিন',
+  'dialog.chooseGgufAdapter.title': 'একটি GGUF অ্যাডাপ্টার ফাইল বেছে নিন',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF মডেল',
   'dialog.chooseAdapter.button': 'অ্যাডাপ্টার বেছে নিন',
   'dialog.chooseModelsFolder.title': 'ডাউনলোড করা মডেল কোথায় রাখা হবে তা বেছে নিন',
   'dialog.chooseModelsFolder.button': 'এই ফোল্ডার ব্যবহার করুন',

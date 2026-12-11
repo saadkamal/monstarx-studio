@@ -12,6 +12,7 @@ import type { EngineState, EnvironmentState } from '@shared/types'
 import { afterEach, describe, expect, it } from 'vitest'
 import { temporaryFolder } from '../testing'
 import type { EngineRuntime } from './environment'
+import { MlxLauncher } from './launch'
 import { EngineManager, type EngineSource } from './manager'
 
 const FAKE_ENGINE = `#!/usr/bin/env node
@@ -47,11 +48,16 @@ const target = { model: modelInfo({ name: 'base' }), adapter: null }
 /** An engine that is already installed, or none at all. */
 function installed(runtime: EngineRuntime | null): EngineSource {
   return {
-    getRuntime: () => runtime,
+    launcher: () => launcherFor(runtime),
     getState: () => ({ phase: 'missing' }),
     installOnDemand: false,
     install: async () => {},
   }
+}
+
+/** What starts the stand-in engine, as an installed MLX environment would start mlx_server.py. */
+function launcherFor(runtime: EngineRuntime | null) {
+  return runtime ? new MlxLauncher(runtime.pythonPath, 'mlx_server.py') : null
 }
 
 async function fakeRuntime(): Promise<EngineRuntime> {
@@ -84,7 +90,6 @@ describe.skipIf(process.platform === 'win32')('EngineManager', () => {
     const memory: (number | null)[] = []
     const source = installed(await fakeRuntime())
     const manager = new EngineManager({
-      serverScript: 'mlx_server.py',
       preferredPort: () => preferredPort,
       onState: (state) => states.push(state),
       onMemory: (bytes) => memory.push(bytes),
@@ -180,7 +185,6 @@ describe.skipIf(process.platform === 'win32')('EngineManager', () => {
   it('fails clearly when no engine is installed', async () => {
     const states: EngineState[] = []
     const manager = new EngineManager({
-      serverScript: 'mlx_server.py',
       preferredPort: () => 0,
       onState: (state) => states.push(state),
     })
@@ -200,7 +204,7 @@ describe.skipIf(process.platform === 'win32')('EngineManager', () => {
       let state: EnvironmentState = { phase: 'missing' }
       let finish: () => void = () => {}
       const source: EngineSource = {
-        getRuntime: () => runtime,
+        launcher: () => launcherFor(runtime),
         getState: () => state,
         installOnDemand: true,
         install: (onState) =>
@@ -221,7 +225,6 @@ describe.skipIf(process.platform === 'win32')('EngineManager', () => {
 
     function manager(states: EngineState[]) {
       const created = new EngineManager({
-        serverScript: 'mlx_server.py',
         preferredPort: () => 0,
         onState: (state) => states.push(state),
       })

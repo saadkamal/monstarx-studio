@@ -1,56 +1,62 @@
 # Product overview
 
-Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Features marked **New** are new in version 0.3.0. Everything else came in earlier versions.
+Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Features marked **New** are new in version 0.4.0, which brings MonstarX Studio to Windows. Everything else came in earlier versions.
 
 ## At a glance
 
-|                |                                                                                                                                                                                              |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **What it is** | A free, open-source Mac app for running AI models on your own computer. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network. |
-| **Price**      | Free, with no account. MIT licence.                                                                                                                                                          |
-| **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later. Windows is on the way.                                                                                                      |
-| **Models**     | 28 popular models from 13 makers, ready to download, plus any MLX model you already have.                                                                                                    |
-| **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                 |
-| **Made by**    | Saad Kamal at Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)).                                                                                                                    |
-| **Download**   | [MonstarX-Studio-mac-arm64.dmg](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg). This link always gets the newest version.              |
-| **Source**     | [github.com/saadkamal/monstarx-studio](https://github.com/saadkamal/monstarx-studio)                                                                                                         |
+|                |                                                                                                                                                                                                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **What it is** | A free, open-source app for running AI models on your own Mac or Windows PC. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network.                                                                                                                                |
+| **Price**      | Free, with no account. MIT licence.                                                                                                                                                                                                                                                                                              |
+| **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. **New:** 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone.                                                                                                                          |
+| **Models**     | 28 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                  |
+| **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                                                                                                                                                     |
+| **Made by**    | Saad Kamal at Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)).                                                                                                                                                                                                                                                        |
+| **Download**   | Mac: [MonstarX-Studio-mac-arm64.dmg](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg). Windows: [MonstarX-Studio-win-x64.exe](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe). These links always get the newest version. |
+| **Source**     | [github.com/saadkamal/monstarx-studio](https://github.com/saadkamal/monstarx-studio)                                                                                                                                                                                                                                             |
 
 ## The pitch
 
-**In a line:** Run AI models on your own Mac. Download, load, chat. No setup, no account, and your chats stay on your computer.
+**In a line:** Run AI models on your own Mac or PC. Download, load, chat. No setup, no account, and your chats stay on your computer.
 
-**In a paragraph:** Open-weight AI models keep getting smaller and better, and many now run well on a laptop. MonstarX Studio makes that simple: pick a model from the list, click Download, then Load, and start chatting. There is nothing to configure and no terminal. When you need more, the same app is a server: your other apps can use the model through an OpenAI-compatible API, other computers on your network can share it, and it can run quietly in the menu bar from the moment you log in.
+**In a paragraph:** Open-weight AI models keep getting smaller and better, and many now run well on a laptop or a gaming PC. MonstarX Studio makes that simple: pick a model from the list, click Download, then Load, and start chatting. There is nothing to configure and no terminal. When you need more, the same app is a server: your other apps can use the model through an OpenAI-compatible API, other computers on your network can share it, and it can run quietly in the menu bar from the moment you log in.
 
 ## Who it is for
 
-- **People curious about local AI** who never got past the setup. The app installs its own engine and lists models that fit their Mac.
+- **People curious about local AI** who never got past the setup. The app installs its own engine and lists models that fit their computer.
+- **New: Windows PC owners with a graphics card**, who can run models on it, and share it with the Macs in the house.
 - **Developers** who want a private, OpenAI-compatible endpoint for their tools and scripts, on their own machine.
 - **People who make or modify models**: fine-tunes, adapters, mixed-precision builds and architectures that came out last week, the models that fall through the cracks of catalog-first apps.
-- **Teams** with one powerful Mac: it can serve a model to everyone on the office network, and show who is using it.
+- **Teams** with one powerful computer: it can serve a model to everyone on the office network, Macs and PCs alike, and show who is using it.
 
 ## What makes it different
 
-1. **It runs on your Mac.** The model runs on your computer, and your chats and files stay there, unless you choose to use a model on another computer.
-2. **No setup.** The first launch installs Python and the MLX engine into the app's own folder, in a few minutes, with one click. Nothing else on the computer changes.
+1. **It runs on your computer.** The model runs on your Mac or PC, and your chats and files stay there, unless you choose to use a model on another computer.
+2. **No setup.** The first launch installs the engine into the app's own folder with one click: MLX on a Mac, and on Windows the llama.cpp build for the graphics card. Nothing else on the computer changes.
 3. **Made for the models you bring.** Add an adapter to a base model with a click, and the app checks that it fits before loading. New architectures get the engine version they need, installed on first use.
-4. **A server too.** A local API for your apps, sharing across your network, a menu bar mode that runs in the background, and a model that loads as your Mac starts.
+4. **A server too.** A local API for your apps, sharing across your network, a menu bar or system tray mode that runs in the background, and a model that loads as your computer starts.
 5. **Free and open source.** MIT-licensed, built in the open on GitHub.
 
 ## Features
 
 ### Getting started
 
-- **One-click engine setup.** The first launch downloads Python and a pinned build of Apple's MLX engine, about 520 MB once installed, into the app's own folder. No terminal, no Python knowledge needed. Developers can point the app at their own Python environment instead.
+- **New: Windows.** MonstarX Studio runs on 64-bit Windows 10 and 11, with the same window, chats, controls, sharing and background mode as on a Mac. It installs for your user account, without an administrator.
+- **New: the right engine for your graphics card.** On Windows, setup downloads llama.cpp for the card it finds: CUDA for an NVIDIA card, Vulkan for AMD and Intel cards, or the processor build without one. If a card's build cannot use it, setup falls back by itself. Settings can name a build instead.
+- **One-click engine setup on a Mac.** The first launch downloads Python and a pinned build of Apple's MLX engine, about 520 MB once installed, into the app's own folder. No terminal, no Python knowledge needed. Developers can point the app at their own Python environment instead.
 - **Signed and notarized by Apple.** It opens without a warning, and updates install themselves.
 - **A short notice on first launch** explains what the app is for, and asks you to accept it before anything else.
 
 ### Models
 
-- **A list of 28 popular models to download** from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2. Each one is marked for whether it fits in this Mac's memory. Models too large for it are tucked away, so the list shows what will actually run.
+- **A list of 28 popular models to download** from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2. **New:** each comes as an MLX build on a Mac and a GGUF build on Windows. Each one is marked for whether it fits in this computer's memory. Models too large for it are tucked away, so the list shows what will actually run.
 - **Model details before you download:** a description, the maker, release date, size in parameters, context length, what it can do (thinking, images, tools), download size, licence and links.
 - **Downloads you can trust.** Each model is pinned to a version that was checked to load in the app's engine. Every file is checked against the checksum Hugging Face publishes before the model is put in place. A download that stops resumes where it left off, and the app checks there is enough disk space first.
 - **One place for your models.** Models you downloaded, opened from a folder, or used with an adapter are listed together, so switching takes a click. Downloaded models can be deleted from the same list.
-- **Open any MLX model from a folder.** Nothing is copied. The app reads the folder and shows what it found: architecture, quantization, size, what the model's chat template supports, and whether it fits in memory. A problem, such as a PyTorch model or missing files, is explained in plain words before you load it.
+- **New: open any GGUF model on Windows,** such as the ones LM Studio downloaded. Pick the file; a model split into parts opens from its first part, and a model that reads images finds its `mmproj` file beside it. The app reads the file's header and shows the architecture, quantization (such as Q4_K_M), size and what the model can do, and says before loading if the engine cannot run it.
+- **New: GGUF adapters.** On Windows, add a LoRA adapter in GGUF form. One made for another architecture is caught before loading.
+- **New: fit on a graphics card.** On Windows, each model is marked for whether it fits in the graphics card's memory. A model larger than the card can still run, partly on the processor and more slowly, and is marked so.
+- **Open any MLX model from a folder on a Mac.** Nothing is copied. The app reads the folder and shows what it found: architecture, quantization, size, what the model's chat template supports, and whether it fits in memory. A problem, such as a PyTorch model or missing files, is explained in plain words before you load it.
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
@@ -61,12 +67,12 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 - **Thinking is folded away.** A reasoning model's thinking sits behind a "Thought for 6 s" line, one click from view.
 - **Speed and response time** are shown under every reply: tokens per second and time to the first token.
 - **The everyday controls are within reach:** thinking on or off and how hard the model thinks, a limit on how long it thinks, context size, reply length and a system prompt, with temperature and top-p one step further. They are remembered for each model.
-- **Context sizes show their cost.** Each context size lists the memory a chat that long will use, and warns when it would not fit.
+- **Context sizes show their cost.** Each context size lists the memory a chat that long will use, and warns when it would not fit. On Windows the context is set aside as the model loads, so a longer one takes effect after a reload, which the model panel offers.
 - **Continue.** A reply that stops at its length limit carries on with one click, in the same message.
 - **Stop, edit, retry.** Stop a reply with Esc, edit a message and send it again, ask for another answer to the last one, or copy a reply.
 - **A greeting as the model loads**, which also warms the model up, so the first answer comes quickly. It can be turned off.
-- **Chats are saved on your Mac** and listed by day.
-- **New: memory in use.** The model panel shows how much memory the loaded model takes right now. This is the figure Activity Monitor shows, and it changes as chats grow.
+- **Chats are saved on your computer** and listed by day.
+- **Memory in use.** The model panel shows how much memory the loaded model takes. On a Mac this is the figure Activity Monitor shows, and it changes as chats grow. On Windows it is what llama.cpp set aside for the model, on the graphics card and in system memory.
 
 ### Files and images
 
@@ -77,85 +83,89 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 ### Serving other apps and computers
 
 - **A local API.** While a model is loaded, any app that speaks the OpenAI API can use it at `http://127.0.0.1:8080/v1`. Whatever model name an app asks for, it gets the loaded model. The port can be changed, and if it is taken, the app picks a free one and says so.
-- **Share on your network.** Turn on sharing, and other computers on the network can use the loaded model with an access key. Another MonstarX Studio finds it by itself and gets the same controls as on this Mac. Any other app uses it as an OpenAI API. Sharing is off until you turn it on, and a new key locks out everyone who had the old one.
+- **Share on your network.** Turn on sharing, and other computers on the network can use the loaded model with an access key. Another MonstarX Studio finds it by itself and gets the same controls as on this computer. **New:** Macs and Windows PCs find each other, so a Mac can use the model on a PC's graphics card. Any other app uses it as an OpenAI API. Sharing is off until you turn it on, and a new key locks out everyone who had the old one.
 - **Use a model on another computer.** Chat with a model running on another MonstarX Studio, LM Studio, Ollama or any OpenAI-compatible server. Copies of MonstarX Studio that share announce themselves, and a search finds LM Studio and Ollama on the network.
-- **New: see who is connected.** While a model is shared, the title bar shows how many computers are using it. Click the count to see each one by name or address, the app it uses, and whether a reply is being written for it right now. Another MonstarX Studio is listed for exactly as long as it stays connected. Settings and the menu bar show the same list.
+- **See who is connected.** While a model is shared, the title bar shows how many computers are using it. Click the count to see each one by name or address, the app it uses, and whether a reply is being written for it right now. Another MonstarX Studio is listed for exactly as long as it stays connected. Settings and the menu bar show the same list.
 
 ### Running in the background
 
-- **New: the menu bar.** Turn on "Show in the menu bar" and MonstarX Studio keeps running there after you close its window, out of the Dock, so the model keeps serving. Its menu shows the loaded model, the memory it is using and the computers connected. From the menu you can unload it, load another model, turn sharing on or off, open the app or Settings, and quit. The icon is solid while a model is loaded and faint when none is.
-- **New: open at login.** MonstarX Studio can start when you log in to your Mac.
-- **New: start in the menu bar.** When it opens at login, it can start without a window, quietly in the menu bar.
-- **New: a model at start-up.** Choose a model, and the app loads it with its saved settings every time it starts. Together with the options above, a Mac can come back from a restart with the model loaded and serving, without anyone touching it.
+- **The menu bar.** Turn on "Show in the menu bar" and MonstarX Studio keeps running there after you close its window, out of the Dock, so the model keeps serving. On Windows it is the system tray, and a click on the icon opens the window. Its menu shows the loaded model, the memory it is using and the computers connected. From the menu you can unload it, load another model, turn sharing on or off, open the app or Settings, and quit. The icon is solid while a model is loaded and faint when none is.
+- **Open at login.** MonstarX Studio can start when you log in to your Mac or PC.
+- **Start in the menu bar.** When it opens at login, it can start without a window, quietly in the menu bar.
+- **A model at start-up.** Choose a model, and the app loads it with its saved settings every time it starts. Together with the options above, a computer can come back from a restart with the model loaded and serving, without anyone touching it.
 
 ### Everywhere in the app
 
-- **26 languages:** English, Japanese, Chinese (Simplified), Korean, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Swedish, Danish, Estonian, Luxembourgish, Maltese, Russian, Arabic, Hindi, Bengali, Tamil, Thai, Vietnamese, Indonesian, Malay, Swahili and Hausa. The app follows the Mac's language, and you can choose another in Settings. Arabic is laid out right to left.
-- **Light and dark**, following the Mac or chosen in Settings.
+- **26 languages:** English, Japanese, Chinese (Simplified), Korean, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Swedish, Danish, Estonian, Luxembourgish, Maltese, Russian, Arabic, Hindi, Bengali, Tamil, Thai, Vietnamese, Indonesian, Malay, Swahili and Hausa. The app follows the computer's language, and you can choose another in Settings. Arabic is laid out right to left.
+- **Light and dark**, following the system or chosen in Settings.
 - **Automatic updates.** The app checks GitHub for a new version when it starts and every few hours, downloads it, and installs it when you restart. This can be turned off.
 - **Plain words throughout.** "Thinking", not `enable_thinking`. "Reply length", not `max_tokens`. Every error says what happened and what to do next.
 
 ### Privacy and security
 
-- **Your chats and files stay on your Mac** unless you connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
+- **Your chats and files stay on your computer** unless you connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
 - **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download a model from Hugging Face when you click Download. Update checks can be turned off.
 - **The window is sandboxed.** The part of the app that shows replies and opens files has no access to the computer or the network. Replies are shown as Markdown, never as raw HTML.
 - **The app reads only folders you chose**, in a file dialog or from your list of models.
-- **The engine is pinned:** its installer by version and checksum, the engine itself by exact commit.
-- **Sharing is off until you turn it on.** It then needs an access key of about 100 bits, checked in constant time and stored encrypted with the macOS keychain. The traffic is not encrypted, so share on networks you trust.
+- **The engine is pinned:** on a Mac, its installer by version and checksum and the engine itself by exact commit; on Windows, each llama.cpp build by its checksum. On Windows the engine listens on a private port with a key only the app knows.
+- **Sharing is off until you turn it on.** It then needs an access key of about 100 bits, checked in constant time and stored encrypted with the macOS keychain or Windows' data protection. The traffic is not encrypted, so share on networks you trust.
 
 ## The download list
 
-| Maker             | Model                          | Download | Best at     | Thinking | Images | Tools |
-| ----------------- | ------------------------------ | -------: | ----------- | :------: | :----: | :---: |
-| Qwen              | Qwen4 35B-A3B                  |  32.2 GB | Everyday    |    ✓     |   ✓    |   ✓   |
-| Thinking Machines | Inkling 2 Mini                 |  17.3 GB | Everyday    |    ✓     |   ✓    |   ✓   |
-| Meta              | Muse Glimmer 30B               |  19.4 GB | Everyday    |          |        |   ✓   |
-| Google            | Gemma 4 31B                    |  18.4 GB | Everyday    |    ✓     |        |   ✓   |
-| Google            | Gemma 4 26B-A4B                |  15.4 GB | Everyday    |    ✓     |        |   ✓   |
-| Google            | Gemma 4 12B                    |   6.8 GB | Everyday    |    ✓     |        |   ✓   |
-| Qwen              | Qwen3.8 27B                    |  16.1 GB | Everyday    |    ✓     |        |   ✓   |
-| OpenAI            | gpt-oss 20B                    |  12.1 GB | Reasoning   |    ✓     |        |   ✓   |
-| RecursiveSI       | Flint                          |  22.4 GB | Coding      |    ✓     |        |   ✓   |
-| NVIDIA            | Nemotron 3.5 Lightning 30B-A3B |  17.8 GB | Reasoning   |    ✓     |        |   ✓   |
-| Qwen              | Qwen3.6 35B-A3B                |  20.4 GB | Everyday    |    ✓     |        |   ✓   |
-| Z.ai              | GLM-4.7 Flash                  |  16.9 GB | Coding      |    ✓     |        |   ✓   |
-| Qwen              | Qwen3 Coder Next               |  44.9 GB | Coding      |          |        |   ✓   |
-| Mistral AI        | Devstral Small 2 24B           |  15.1 GB | Coding      |          |        |   ✓   |
-| Mistral AI        | Mistral Small 3.2 24B          |  13.3 GB | Everyday    |          |        |       |
-| Liquid AI         | LFM2 24B-A2B                   |  13.4 GB | Everyday    |          |        |   ✓   |
-| Qwen              | Qwen3.5 9B                     |   6.0 GB | Everyday    |    ✓     |        |   ✓   |
-| Mistral AI        | Ministral 3 8B                 |   5.6 GB | Everyday    |          |        |   ✓   |
-| IBM               | Granite 4.1 8B                 |   5.2 GB | Everyday    |          |        |   ✓   |
-| Meta              | Llama 3.1 8B                   |   4.5 GB | Everyday    |          |        |   ✓   |
-| DeepSeek          | DeepSeek R1 0528 (Qwen3 8B)    |   4.6 GB | Reasoning   |    ✓     |        |       |
-| Google            | Gemma 4 E4B                    |   5.2 GB | Lightweight |    ✓     |        |   ✓   |
-| Google            | Gemma 4 E2B                    |   3.6 GB | Lightweight |    ✓     |        |   ✓   |
-| NVIDIA            | Nemotron 3 Nano 4B             |   2.3 GB | Lightweight |    ✓     |        |   ✓   |
-| Microsoft         | Phi-4 mini                     |   2.2 GB | Lightweight |          |        |   ✓   |
-| Liquid AI         | LFM2.5 1.2B                    |   0.7 GB | Lightweight |          |        |   ✓   |
-| Meta              | Llama 3.3 70B                  |  39.7 GB | Everyday    |          |        |   ✓   |
-| OpenAI            | gpt-oss 120B                   |  65.8 GB | Reasoning   |    ✓     |        |   ✓   |
+| Maker             | Model                          | Mac download | Windows download | Best at     | Thinking | Images | Tools |
+| ----------------- | ------------------------------ | -----------: | ---------------: | ----------- | :------: | :----: | :---: |
+| Qwen              | Qwen4 35B-A3B                  |      32.2 GB |          33.5 GB | Everyday    |    ✓     |   ✓    |   ✓   |
+| Thinking Machines | Inkling 2 Mini                 |      17.3 GB |          17.2 GB | Everyday    |    ✓     |   ✓    |   ✓   |
+| Meta              | Muse Glimmer 30B               |      19.4 GB |          16.8 GB | Everyday    |          |        |   ✓   |
+| Google            | Gemma 4 31B                    |      18.4 GB |          18.3 GB | Everyday    |    ✓     |        |   ✓   |
+| Google            | Gemma 4 26B-A4B                |      15.4 GB |          16.9 GB | Everyday    |    ✓     |        |   ✓   |
+| Google            | Gemma 4 12B                    |       6.8 GB |           7.1 GB | Everyday    |    ✓     |        |   ✓   |
+| Qwen              | Qwen3.8 27B                    |      16.1 GB |          19.4 GB | Everyday    |    ✓     |        |   ✓   |
+| OpenAI            | gpt-oss 20B                    |      12.1 GB |          12.1 GB | Reasoning   |    ✓     |        |   ✓   |
+| RecursiveSI       | Flint                          |      22.4 GB |          23.4 GB | Coding      |    ✓     |        |   ✓   |
+| NVIDIA            | Nemotron 3.5 Lightning 30B-A3B |      17.8 GB |          18.9 GB | Reasoning   |    ✓     |        |   ✓   |
+| Qwen              | Qwen3.6 35B-A3B                |      20.4 GB |          20.5 GB | Everyday    |    ✓     |        |   ✓   |
+| Z.ai              | GLM-4.7 Flash                  |      16.9 GB |          18.2 GB | Coding      |    ✓     |        |   ✓   |
+| Qwen              | Qwen3 Coder Next               |      44.9 GB |          48.4 GB | Coding      |          |        |   ✓   |
+| Mistral AI        | Devstral Small 2 24B           |      15.1 GB |          14.3 GB | Coding      |          |        |   ✓   |
+| Mistral AI        | Mistral Small 3.2 24B          |      13.3 GB |          14.3 GB | Everyday    |          |        |       |
+| Liquid AI         | LFM2 24B-A2B                   |      13.4 GB |          14.4 GB | Everyday    |          |        |   ✓   |
+| Qwen              | Qwen3.5 9B                     |       6.0 GB |           5.7 GB | Everyday    |    ✓     |        |   ✓   |
+| Mistral AI        | Ministral 3 8B                 |       5.6 GB |           5.2 GB | Everyday    |          |        |   ✓   |
+| IBM               | Granite 4.1 8B                 |       5.2 GB |           5.3 GB | Everyday    |          |        |   ✓   |
+| Meta              | Llama 3.1 8B                   |       4.5 GB |           4.9 GB | Everyday    |          |        |   ✓   |
+| DeepSeek          | DeepSeek R1 0528 (Qwen3 8B)    |       4.6 GB |           5.0 GB | Reasoning   |    ✓     |        |       |
+| Google            | Gemma 4 E4B                    |       5.2 GB |           5.0 GB | Lightweight |    ✓     |        |   ✓   |
+| Google            | Gemma 4 E2B                    |       3.6 GB |           3.1 GB | Lightweight |    ✓     |        |   ✓   |
+| NVIDIA            | Nemotron 3 Nano 4B             |       2.3 GB |           2.8 GB | Lightweight |    ✓     |        |   ✓   |
+| Microsoft         | Phi-4 mini                     |       2.2 GB |           2.5 GB | Lightweight |          |        |   ✓   |
+| Liquid AI         | LFM2.5 1.2B                    |       0.7 GB |           0.7 GB | Lightweight |          |        |   ✓   |
+| Meta              | Llama 3.3 70B                  |      39.7 GB |          42.5 GB | Everyday    |          |        |   ✓   |
+| OpenAI            | gpt-oss 120B                   |      65.8 GB |          63.4 GB | Reasoning   |    ✓     |        |   ✓   |
 
-"Images" means the app shows the model pictures today. Gemma 4, Qwen3.5 and Mistral read images too, through an engine the app does not use yet.
+"Images" means the app shows the model pictures today, on a Mac and on Windows. The Windows downloads are GGUF builds of the same models, mostly Q4_K_M, the counterpart of the 4-bit MLX builds. Gemma 4, Qwen3.5 and Mistral read images too, through an engine the app does not use yet.
 
 ## Requirements
 
 - **A Mac with Apple silicon** (M1 or later) and **macOS 14 Sonoma or later**, which the MLX engine needs.
+- **New: or a PC with 64-bit Windows 10 or 11** and an Intel or AMD processor. A graphics card makes models much faster: an NVIDIA card from the GeForce 16 and RTX 20 series on runs on CUDA with a recent driver; other NVIDIA cards, and AMD and Intel cards, run on Vulkan. Without one, models run on the processor.
 - **Memory decides which models run.** A model needs about its download size in memory, plus room for the conversation, and macOS lets models use most, but not all, of a Mac's memory. An 8 GB Mac runs the small models in the list, such as LFM2.5 1.2B, Phi-4 mini and Gemma 4 E2B. Qwen4 35B needs a Mac with 48 GB or more. The app marks each model as fitting, tight or too large for the Mac it runs on, before you download it.
-- **Disk space** for the engine (about 520 MB) and for each model you download.
+- **On Windows, the graphics card's memory decides what runs fast.** A model that fits in it runs at full speed; a larger one runs partly on the processor, from system memory. The app marks each model as fitting, partly on the processor, or too large.
+- **Disk space** for the engine (about 520 MB on a Mac; on Windows about 40 MB, or about 660 MB to download for CUDA) and for each model you download.
 
 ## Numbers worth quoting
 
-- **28** models ready to download, from **13** makers.
+- **2** platforms: Mac and Windows.
+- **28** models ready to download, from **13** makers, on both.
 - **26** languages.
 - Models from **0.7 GB** to **65.8 GB**.
-- **About 520 MB** for the engine, installed once.
+- **About 520 MB** for the engine on a Mac, and **about 40 MB** on most Windows PCs, installed once.
 - **$0**, with no account. MIT licence.
 
 ## Coming next
 
-- **Windows**, through llama.cpp: GGUF models and LoRA adapters, on NVIDIA, AMD and Intel GPUs.
+- **Windows on ARM:** a build for Snapdragon PCs.
+- **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral, through mlx-vlm.
 - **Scanned documents:** PDF pages read as images, for models that read them.
 - **Faster replies:** speculative decoding with draft models.
@@ -170,9 +180,9 @@ MonstarX Studio contains no model. It runs whatever model you give it, including
 
 - **Translations:** the 25 languages other than English were translated by machine and have not been reviewed by native speakers yet.
 - **"Free" and "open source"** are exact: MIT licence, no paid tier, no account.
-- **"Private":** say "runs on your Mac" or "your chats stay on your computer", not "offline". Downloads, update checks and the network features use the internet or the local network.
+- **"Private":** say "runs on your computer" or "your chats stay on your computer", not "offline". Downloads, update checks and the network features use the internet or the local network.
 - **Network sharing** is meant for trusted networks such as a home or office. The traffic is not encrypted, and the product should not be described as secure for use across the internet.
-- **Windows** is planned, with no date yet.
+- **Windows** is new in 0.4.0. Until the installer is signed, Windows SmartScreen asks people to confirm before it runs; say "runs on Windows 10 and 11", and check whether the installer is signed before calling it trusted. It runs on Intel and AMD processors, not yet on ARM.
 
 ## Visuals
 
@@ -182,17 +192,19 @@ The repository has two screenshots: [a chat with a model and an adapter loaded](
 - A chat with thinking folded away and the speed line under a reply.
 - A chat with an attached PDF and a picture.
 - The model panel, with the thinking, context and reply controls and the memory in use.
-- **New:** the menu bar menu, with a model loaded and computers connected.
-- **New:** the title bar's count of connected computers, opened onto the list.
-- **New:** Settings, open at Advanced.
+- The menu bar menu, with a model loaded and computers connected.
+- The title bar's count of connected computers, opened onto the list.
+- **New:** the app on Windows, with a GGUF model loaded, and its system tray menu.
+- **New:** a Mac connected to a model on a Windows PC's graphics card.
 - The app in Arabic, to show right-to-left layout.
 
 ## Links
 
 - Download for Mac: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg
+- Download for Windows: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe
 - Source code: https://github.com/saadkamal/monstarx-studio
 - Releases and release notes: https://github.com/saadkamal/monstarx-studio/releases
 - Report a problem: https://github.com/saadkamal/monstarx-studio/issues
 - Disclaimer: [DISCLAIMER.md](../DISCLAIMER.md)
 
-MonstarX Studio builds on [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) by Apple's machine-learning research team, [uv](https://github.com/astral-sh/uv) by Astral, and [Electron](https://www.electronjs.org).
+MonstarX Studio builds on [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) by Apple's machine-learning research team, [llama.cpp](https://github.com/ggml-org/llama.cpp) by ggml-org, [uv](https://github.com/astral-sh/uv) by Astral, and [Electron](https://www.electronjs.org).

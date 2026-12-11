@@ -39,7 +39,7 @@ export const et: Messages = {
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Selles arvutis veel mitte',
   'unsupported.body':
-    "MonstarX Studio käitab mudeleid MLX-iga, mis vajab Apple'i kiibiga Maci. Windowsi tugi llama.cpp kaudu on tulekul.",
+    "MonstarX Studio käitab mudeleid Apple'i kiibiga Macis MLX-i abil ja Windowsis llama.cpp abil. Selles arvutis ei saa see mudeleid käitada.",
 
   // The sidebar: the list of chats, and the way to models and settings.
   'sidebar.label': 'Vestlused',
@@ -164,6 +164,10 @@ export const et: Messages = {
   'chooser.intro':
     'Laadi allolevast loendist mudel alla või ava selles arvutis oleva MLX-mudeli kaust. Enne laadimist saad lisada adapteri.',
   'chooser.chooseFolder': 'Vali mudeli kaust',
+  // The same, on Windows, where llama.cpp runs a model from one GGUF file.
+  'chooser.introGguf':
+    'Laadi allolevast loendist mudel alla või ava selles arvutis olev GGUF-mudeli fail. Enne laadimist saad lisada adapteri.',
+  'chooser.chooseFile': 'Vali GGUF-fail',
   'chooser.loadedNow': 'Praegu laaditud',
   'chooser.inMemory': '{size} mälus',
   'chooser.unload': 'Eemalda mälust',
@@ -262,6 +266,8 @@ export const et: Messages = {
   'modelReview.size': 'Suurus',
   'modelReview.fits': 'Mahub mällu',
   'modelReview.tightFit': 'Mahub napilt mällu',
+  // Larger than the graphics card's memory: part of it runs on the processor.
+  'modelReview.partialFit': 'Osaliselt protsessoril',
   'modelReview.tooLarge': 'Mälust suurem',
   'modelReview.context': 'Kontekst',
   'modelReview.contextValue': 'Kuni {count} tokenit',
@@ -310,6 +316,10 @@ export const et: Messages = {
   'modelPanel.context': 'Kontekst',
   'modelPanel.contextHint':
     'Kui suurt osa vestlusest mudel korraga näeb. Suurem kontekst kasutab rohkem mälu.',
+  // llama.cpp sets the context aside as a model loads. {loaded} is a size such as "8k".
+  'modelPanel.contextHintReload':
+    'Mudel laaditi {loaded} tokeniga. Pikema konteksti kasutamiseks laadi see uuesti.',
+  'modelPanel.reload': 'Laadi uuesti',
   'modelPanel.contextHintMemory':
     'Kui suurt osa vestlusest mudel korraga näeb. Iga suuruse juures on näha, kui palju mälu nii pikk vestlus kasutab.',
   'modelPanel.contextHintOver':
@@ -364,6 +374,12 @@ export const et: Messages = {
   'engineSetup.stepPython': 'Pythoni installimine',
   'engineSetup.stepEngine': 'MLX-mootori installimine',
   'engineSetup.stepVerify': 'Toimimise kontrollimine',
+  // The same, on Windows, where the engine is llama.cpp.
+  'engineSetup.introLlama':
+    'MonstarX Studio käitab mudeleid llama.cpp abil. Seadistamise käigus laaditakse selle arvuti graafikakaardile sobiv variant alla rakenduse enda kausta. Midagi muud selles arvutis ei muutu.',
+  'engineSetup.installingIntroLlama': 'See võtab minuti või kaks ja seda tehakse ainult üks kord.',
+  'engineSetup.stepDownload': 'llama.cpp allalaadimine',
+  'engineSetup.stepGraphics': 'Graafikakaardi kontrollimine',
 
   // Settings.
   'settings.title': 'Sätted',
@@ -393,6 +409,14 @@ export const et: Messages = {
   'settings.engineUseBuiltIn': 'Kasuta sisseehitatud mootorit',
   'settings.engineUseOwnPython': 'Kasuta oma Pythonit',
   'settings.engineChooseAnotherPython': 'Vali teine Python',
+  // On Windows: llama.cpp found no graphics card it can use.
+  'settings.engineOnProcessor': 'Graafikakaarti ei leitud: mudelid töötavad protsessoril.',
+  // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
+  'settings.graphics': 'Graafika',
+  'settings.graphicsHint':
+    'llama.cpp on olemas eri variantides, iga graafikakaardi tüübi jaoks oma. „Automaatne“ valib kiireima, mida see arvuti kasutada saab. Muutmisel laaditakse valitud variant alla.',
+  'settings.graphicsAuto': 'Automaatne',
+  'settings.graphicsCpu': 'Ainult protsessor',
   'settings.modelsFolder': 'Mudelite kaust',
   // {folder} is a path such as ~/Models.
   'settings.modelsFolderHint': 'Allalaaditud mudelid salvestatakse kausta {folder}.',
@@ -483,8 +507,30 @@ export const et: Messages = {
     'Installitud mootor ei suuda veel käitada arhitektuuri "{architecture}".',
   'model.issue.unsupportedArchitecture.hint':
     'Uuem mootor võib seda toetada. Kontrolli sätetes, kas värskendus on saadaval.',
-  'model.issue.gguf.message': 'GGUF-mudeleid veel ei toetata.',
-  'model.issue.gguf.hint': 'GGUF-i tugi llama.cpp kaudu on plaanis. Praegu vali MLX-mudel.',
+  'model.issue.gguf.message': 'GGUF-mudelid ei tööta Macis veel.',
+  'model.issue.gguf.hint':
+    'Need töötavad MonstarX Studio Windowsi versioonis. Macis vali MLX-mudel.',
+  // GGUF models, which llama.cpp runs on Windows. {reason} is the technical error, in English.
+  'model.issue.notGguf.message': 'See ei ole GGUF-mudel.',
+  'model.issue.notGguf.hint': '{reason} Vali .gguf-fail.',
+  'model.issue.chooseGguf.hint': 'Vali mudeli .gguf-fail.',
+  'model.issue.ggufFolder.message': 'Selles kaustas on GGUF-failid. Ava selle asemel üks neist.',
+  'model.issue.ggufIsAdapter.message': 'See fail on adapter, mitte mudel.',
+  // {button} is the label of the button that adds an adapter.
+  'model.issue.ggufIsAdapter.hint':
+    'Vali mudel, mille jaoks see tehti, ja lisa siis see fail nupuga „{button}“.',
+  'model.issue.ggufIsProjector.message': 'See fail on mudeli pildiosa, mitte mudel ise.',
+  'model.issue.ggufIsProjector.hint':
+    'Vali mudeli peamine .gguf-fail. Rakendus leiab selle faili sealt kõrvalt ja kasutab seda piltide jaoks.',
+  'model.issue.ggufNotFirstPart.message': 'See on üks osa mitmeks failiks jagatud mudelist.',
+  // {file} is the name of the first part.
+  'model.issue.ggufNotFirstPart.hint': 'Vali esimene osa, {file}.',
+  // {file} is a file name.
+  'model.issue.ggufPartMissing.message': 'Selle mudeli üks osa on puudu: {file}.',
+  'model.issue.ggufPartMissing.hint':
+    'See mudel koosneb {parts} failist. Hoia need kõik samas kaustas.',
+  'model.issue.mlxNeedsMac.message': 'See on MLX-mudel, mis töötab ainult Macis.',
+  'model.issue.mlxNeedsMac.hint': 'Laadi alla mudeli GGUF-versioon ja vali selle .gguf-fail.',
   'model.issue.noWeights.message': 'Selles kaustas pole mudeli kaale.',
   'model.issue.noWeights.hint': 'Vali kaust, mis sisaldab .safetensors-faile ja faili config.json.',
   'model.issue.pytorch.message': 'See on PyTorchi mudel, mitte MLX-i teisendus.',
@@ -500,6 +546,16 @@ export const et: Messages = {
     'See mudel on suurem kui selle arvuti GPU-mälu ({size} / {limit}).',
   'model.issue.memoryTooLarge.hint':
     'See töötab väga aeglaselt või selle laadimine nurjub. Väiksem kvantimine töötab paremini.',
+  // The same, on a computer without a graphics card, where models run in its memory.
+  'model.issue.memoryTightSystem.message':
+    'See mudel vajab suuremat osa selle arvuti mälust ({size} / {limit}).',
+  'model.issue.memoryTooLargeSystem.message':
+    'See mudel on suurem kui selle arvuti mälu ({size} / {limit}).',
+  // A model larger than the graphics card's memory, which llama.cpp runs partly on the processor.
+  'model.issue.memoryPartial.message':
+    'See mudel on suurem kui graafikakaardi mälu ({size} / {limit}).',
+  'model.issue.memoryPartial.hint':
+    'Osa sellest töötab protsessoril, mis on aeglasem. Väiksem kvantimine töötab kiiremini.',
 
   // What inspection finds wrong with an adapter folder.
   'adapter.issue.pytorch.message': 'See on PyTorchi (PEFT) adapter, mitte MLX-adapter.',
@@ -513,6 +569,12 @@ export const et: Messages = {
     'See adapter on tehtud teise mudeli jaoks, mitte mudeli {model} jaoks.',
   'adapter.issue.wrongModel.hint':
     'Adapteri muudetavast {total} kihist {missing} puudub selles mudelis.',
+  'adapter.issue.notGgufAdapter.message': 'See fail ei ole GGUF-adapter.',
+  'adapter.issue.notGgufAdapter.hint':
+    'GGUF-mudel vajab GGUF-vormingusse teisendatud LoRA-adapterit, näiteks tööriistaga convert_lora_to_gguf.py.',
+  // {adapter} and {model} are architecture names, such as qwen3moe.
+  'adapter.issue.wrongArchitecture.hint':
+    'See on tehtud arhitektuuri {adapter} jaoks, aga selle mudeli arhitektuur on {model}.',
   'adapter.issue.wrongSize.message': 'See adapter ei sobi mudeliga {model}.',
   'adapter.issue.wrongSize.hint':
     'Adapteri muudetavast {total} kihist {different} on selles mudelis teise suurusega.',
@@ -545,6 +607,12 @@ export const et: Messages = {
   'engine.error.unreadableModel.message': 'Mootor ei suutnud seda mudelit lugeda.',
   'engine.error.unreadableModel.hint':
     'See on teisendatud sellise ülesehitusega või sellise mootoriversiooni jaoks, millest see mootor aru ei saa.',
+  // A GGUF model's image file (mmproj) or adapter that does not fit it.
+  'engine.error.projector.message': 'Selle mudeli kõrval olev pildifail ei sobi sellega.',
+  'engine.error.projector.hint':
+    'Asenda mudeli kaustas olev mmproj-fail selle mudeli jaoks tehtud failiga või eemalda see, et laadida mudel ilma piltideta.',
+  'engine.error.adapter.message': 'Adapter ei sobi selle mudeliga.',
+  'engine.error.adapter.hint': 'Vali adapter, mis on tehtud selle mudeli jaoks.',
   'engine.error.loadFailed.message': 'Mudelit ei õnnestunud laadida.',
   'engine.error.loadFailed.hint': 'Üksikasjad näitavad, mida mootor teatas.',
   'engine.error.notAnswering.message': 'Mootor laadis mudeli, kuid ei hakanud vastama.',
@@ -625,7 +693,11 @@ export const et: Messages = {
   'dialog.choosePython.button': 'Kasuta seda Pythonit',
   'dialog.chooseModel.title': 'Vali mudeli kaust',
   'dialog.chooseModel.button': 'Vali mudel',
+  'dialog.chooseGguf.title': 'Vali GGUF-mudeli fail',
   'dialog.chooseAdapter.title': 'Vali adapteri kaust',
+  'dialog.chooseGgufAdapter.title': 'Vali GGUF-adapteri fail',
+  // The file type in the dialog's list of types.
+  'dialog.ggufFiles': 'GGUF-mudelid',
   'dialog.chooseAdapter.button': 'Vali adapter',
   'dialog.chooseModelsFolder.title': 'Vali, kuhu allalaaditud mudelid salvestada',
   'dialog.chooseModelsFolder.button': 'Kasuta seda kausta',

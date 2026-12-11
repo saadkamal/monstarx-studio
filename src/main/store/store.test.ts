@@ -74,6 +74,7 @@ describe('settings', () => {
       menuBar: true,
       startInMenuBar: true,
       startupModel: { modelPath: '/Models/a', adapterPath: '/adapters/x' },
+      llamaBackend: 'vulkan',
     }
     expect(normalizeSettings(settings)).toEqual(settings)
     // Sharing stays off unless it was turned on, and a damaged remote entry is dropped.

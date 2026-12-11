@@ -172,6 +172,7 @@ describe('context memory', () => {
       memoryBytes: 32e9,
       contextBytesPerToken,
       acceptsImages: false,
+      contextSize: null,
     }) as const
 
   it('compares what a full chat needs with what is left after the model', () => {

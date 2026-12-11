@@ -35,6 +35,7 @@ import {
   ChevronDown,
   Download,
   Eye,
+  FileBox,
   FolderOpen,
   Info,
   Lightbulb,
@@ -119,6 +120,8 @@ function Chooser({ engine }: { engine: EngineState }) {
   const recent = useStudio((state) => state.settings.recentModels)
   const library = useStudio((state) => state.library)
   const home = useStudio((state) => state.app?.homeDir ?? '')
+  // llama.cpp runs a GGUF file; MLX a model folder.
+  const runsFiles = useStudio((state) => state.app?.engine === 'llama')
   const loaded = engine.phase === 'ready' ? engine.target : null
   const models = yourModels(recent, library?.models ?? [])
 
@@ -126,11 +129,13 @@ function Chooser({ engine }: { engine: EngineState }) {
     <div className="animate-fade-in">
       <div className="text-center">
         <h1 className="font-semibold text-[26px] tracking-[-0.02em]">{t('chooser.title')}</h1>
-        <p className="mx-auto mt-2 max-w-md text-[14px] text-soft">{t('chooser.intro')}</p>
+        <p className="mx-auto mt-2 max-w-md text-[14px] text-soft">
+          {runsFiles ? t('chooser.introGguf') : t('chooser.intro')}
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button size="lg" onClick={() => void chooseModel()}>
-            <FolderOpen size={16} />
-            {t('chooser.chooseFolder')}
+            {runsFiles ? <FileBox size={16} /> : <FolderOpen size={16} />}
+            {runsFiles ? t('chooser.chooseFile') : t('chooser.chooseFolder')}
           </Button>
           <Button size="lg" onClick={() => setConnectOpen(true)}>
             <Network size={16} />
@@ -308,9 +313,16 @@ function DownloadList({ library, home }: { library: LibraryState; home: string }
 }
 
 function fitLabel(fit: MemoryFit): { tone: Tone; label: string } {
-  if (fit === 'fits') return { tone: 'ok', label: t('modelReview.fits') }
-  if (fit === 'tight') return { tone: 'warn', label: t('modelReview.tightFit') }
-  return { tone: 'danger', label: t('modelReview.tooLarge') }
+  switch (fit) {
+    case 'fits':
+      return { tone: 'ok', label: t('modelReview.fits') }
+    case 'tight':
+      return { tone: 'warn', label: t('modelReview.tightFit') }
+    case 'partial':
+      return { tone: 'warn', label: t('modelReview.partialFit') }
+    case 'too-large':
+      return { tone: 'danger', label: t('modelReview.tooLarge') }
+  }
 }
 
 function strengthLabel(strength: ModelStrength): string {
@@ -580,7 +592,7 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
           <ModelFacts model={model} listed={listed} />
         </div>
 
-        {model.format === 'mlx' && <AdapterRow adapter={adapter} />}
+        {(model.format === 'mlx' || model.format === 'gguf') && <AdapterRow adapter={adapter} />}
 
         {(issues.length > 0 || failure || model.needsEngineSetup) && (
           <div className="flex flex-col gap-2.5 border-edge border-t px-5 py-4">
@@ -619,12 +631,7 @@ function ModelFacts({ model, listed }: { model: ModelInfo; listed: CatalogModel 
     model.capabilities.vision && t('modelReview.supportsImages'),
     model.capabilities.tools && t('modelReview.supportsTools'),
   ].filter(Boolean)
-  const fit: Record<string, { tone: Tone; label: string }> = {
-    fits: { tone: 'ok', label: t('modelReview.fits') },
-    tight: { tone: 'warn', label: t('modelReview.tightFit') },
-    'too-large': { tone: 'danger', label: t('modelReview.tooLarge') },
-  }
-  const memory = model.memory ? fit[model.memory.fit] : undefined
+  const memory = model.memory ? fitLabel(model.memory.fit) : undefined
 
   return (
     <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[13px]">
