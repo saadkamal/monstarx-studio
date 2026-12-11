@@ -231,17 +231,23 @@ await writeFile(
 )
 
 const packagedApp = process.env.MXS_E2E_APP
-const app = await electron.launch({
-  ...(packagedApp ? { executablePath: packagedApp, args: [] } : { args: [root] }),
-  env: {
-    ...process.env,
-    MONSTARX_STUDIO_DATA: dataFolder,
-    MONSTARX_STUDIO_HUB: hub.url,
-    MONSTARX_STUDIO_CATALOG: catalogFile,
-  },
-  // Playwright emulates a colour scheme of its own, which would override the app's setting.
-  colorScheme,
-})
+/** Starts the app on the test's data folder; the last step starts it a second time. */
+const launch = (env = {}) =>
+  electron.launch({
+    ...(packagedApp ? { executablePath: packagedApp, args: [] } : { args: [root] }),
+    env: {
+      ...process.env,
+      MONSTARX_STUDIO_DATA: dataFolder,
+      MONSTARX_STUDIO_HUB: hub.url,
+      MONSTARX_STUDIO_CATALOG: catalogFile,
+      // Lets the test read and use the menu bar icon's menu.
+      MONSTARX_STUDIO_E2E: '1',
+      ...env,
+    },
+    // Playwright emulates a colour scheme of its own, which would override the app's setting.
+    colorScheme,
+  })
+let app = await launch()
 let step = 0
 const shot = async (page, name) => {
   step += 1
@@ -252,13 +258,23 @@ const shot = async (page, name) => {
   })
 }
 
-try {
-  const page = await app.firstWindow()
+/** Reports errors in a window's page, and gives it the size the screenshots use. */
+async function watch(page) {
   page.on('console', (message) => {
     if (message.type() === 'error') console.error('[renderer]', message.text())
   })
   page.on('pageerror', (error) => console.error('[renderer]', error))
   await page.setViewportSize({ width: 1200, height: 800 })
+  return page
+}
+
+/** The menu of the icon in the menu bar, as the app builds it; empty while the app starts. */
+const trayMenu = () => app.evaluate(() => globalThis.monstarxStudioTest?.trayItems() ?? [])
+const trayAct = (action) =>
+  app.evaluate((_electron, chosen) => globalThis.monstarxStudioTest.act(chosen), action)
+
+try {
+  let page = await watch(await app.firstWindow())
 
   /** Waits for something to appear, failing at once if the app shows an error instead. */
   const expectVisible = async (locator, timeout = 120_000) => {
@@ -360,9 +376,11 @@ try {
     await thought.first().click()
   }
 
-  console.log('6. The model panel shows settings and the local API')
+  console.log('6. The model panel shows settings, the memory in use and the local API')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByText('Local API').waitFor()
+  // The engine reports what it takes, as Activity Monitor counts it.
+  await page.getByText(/^Using [\d.]+ (MB|GB) of memory$/).waitFor({ timeout: 15_000 })
   const contextChoices = await page.getByLabel('Context').locator('option').allTextContents()
   console.log(`   context choices: ${contextChoices.join(' | ')}`)
   assert.ok(
@@ -542,9 +560,32 @@ try {
     body: JSON.stringify({ max_tokens: 8, messages: [{ role: 'user', content: 'Say hi.' }] }),
   })
   assert.equal(sharedReply.status, 200, 'another computer can chat with the shared model')
+  await sharedReply.text()
+
+  console.log('   …and shows who uses it, in Settings and in the title bar')
+  // The test's own requests come from Node, at this computer's address.
+  await settingsDialog.getByText('Node.js').waitFor()
+  await settingsDialog.getByText('127.0.0.1', { exact: true }).waitFor()
+  await shot(page, 'sharing-connected')
+  await page.keyboard.press('Escape')
+  await settingsDialog.waitFor({ state: 'hidden' })
+  const connections = page.getByRole('button', { name: 'Shared on this network' })
+  assert.equal((await connections.textContent())?.trim(), '1', 'one computer is connected')
+  await connections.click()
+  await page.getByText('1 computer connected').waitFor()
+  await shot(page, 'connections')
+  await page.keyboard.press('Escape')
+  const shareItems = await trayMenu()
+  assert.ok(
+    shareItems.some((item) => item.label === '1 computer connected'),
+    'the menu bar menu counts connected computers',
+  )
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await shareSwitch.click()
   await page.waitForTimeout(300)
   await assert.rejects(fetch(`${shared}/models`), 'turning sharing off closes the port')
+  await connections.waitFor({ state: 'hidden' })
   await page.keyboard.press('Escape')
   await settingsDialog.waitFor({ state: 'hidden' })
 
@@ -595,6 +636,97 @@ try {
   } finally {
     remote.close()
   }
+
+  console.log('17. The menu bar icon loads a model, and keeps it running with the window closed')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const menuBarSwitch = settingsDialog.getByRole('switch', { name: 'Show in the menu bar' })
+  await menuBarSwitch.click()
+  assert.equal(await menuBarSwitch.getAttribute('aria-checked'), 'true')
+  if (!packagedApp) {
+    // Run from source, the login item would open Electron itself.
+    await settingsDialog.getByText('Available in the installed app.').waitFor()
+    assert.equal(
+      await settingsDialog.getByRole('switch', { name: 'Open at login' }).isDisabled(),
+      true,
+    )
+  }
+  const startupChoice = settingsDialog.getByLabel('Load a model at start-up')
+  const startupValue = (
+    await startupChoice
+      .locator('option')
+      .evaluateAll((options) => options.map((option) => option.value))
+  ).find((value) => value.includes(model.replace(/\/$/, '')))
+  assert.ok(startupValue, 'the model is offered for start-up')
+  await startupChoice.selectOption(startupValue)
+  // The whole Advanced section, down to its last row.
+  await settingsDialog.getByText('Engine', { exact: true }).scrollIntoViewIfNeeded()
+  await shot(page, 'settings-advanced')
+  await page.keyboard.press('Escape')
+  await settingsDialog.waitFor({ state: 'hidden' })
+
+  const [modelPath, adapterPath] = JSON.parse(startupValue)
+  await trayAct({ type: 'load', modelPath, adapterPath })
+  await page.getByText(/ · Ready · /).waitFor({ timeout: 600_000 })
+  const trayLines = async () =>
+    (await trayMenu()).filter((item) => item.type === 'status').map((item) => item.label)
+  let lines = []
+  for (let tries = 0; tries < 50; tries += 1) {
+    lines = await trayLines()
+    if (lines.some((line) => line.startsWith('Using '))) break
+    await page.waitForTimeout(200)
+  }
+  console.log(`   menu bar: ${lines.join(' | ')}`)
+  assert.match(lines[1] ?? '', /^Using [\d.]+ (MB|GB) of memory$/, 'the menu shows the memory')
+
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close())
+  await page.waitForEvent('close')
+  assert.equal(await app.evaluate(({ app }) => app.dock?.isVisible() ?? false), false)
+  assert.equal(enginesFor(model).length, 1, 'the model keeps running')
+  const localApi = await fetch('http://127.0.0.1:18471/v1/models')
+  assert.equal(localApi.status, 200, 'the local API keeps answering')
+
+  console.log('   …and opens Settings in a new window from the menu bar')
+  const reopened = app.waitForEvent('window')
+  await trayAct({ type: 'settings' })
+  page = await watch(await reopened)
+  await page.getByRole('dialog', { name: 'Settings' }).waitFor()
+  assert.equal(await app.evaluate(({ app }) => app.dock?.isVisible() ?? true), true)
+  await page.keyboard.press('Escape')
+
+  console.log('   …and unloads the model from the menu bar')
+  await trayAct({ type: 'unload' })
+  await page.getByText('No model loaded').waitFor()
+  assert.equal(enginesFor(model).length, 0, 'unloading from the menu bar ends the engine')
+
+  console.log('18. Opened at login, the app starts in the menu bar and loads its model')
+  await app.close()
+  const settingsFile = join(dataFolder, 'settings.json')
+  const saved = JSON.parse(await readFile(settingsFile, 'utf8'))
+  assert.deepEqual(saved.startupModel, { modelPath, adapterPath }, 'the start-up model is saved')
+  // Run from source, Settings cannot turn on opening at login, so the test sets what it would.
+  await writeFile(settingsFile, JSON.stringify({ ...saved, startInMenuBar: true }))
+  app = await launch({ MONSTARX_STUDIO_E2E_AT_LOGIN: '1' })
+  let started = []
+  for (let tries = 0; tries < 3000; tries += 1) {
+    started = (await trayMenu()).filter((item) => item.type === 'status').map((item) => item.label)
+    if (started.some((line) => line.startsWith('Using '))) break
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+  console.log(`   menu bar: ${started.join(' | ')}`)
+  assert.ok(
+    started.some((line) => line.startsWith('Using ')),
+    'the model loads with no window open',
+  )
+  assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 0)
+  assert.equal(await app.evaluate(({ app }) => app.dock?.isVisible() ?? false), false)
+  assert.equal(enginesFor(model).length, 1, 'the model loaded by itself')
+
+  console.log('   …and opens its window from the menu bar, with the model ready')
+  const fromMenuBar = app.waitForEvent('window')
+  await trayAct({ type: 'open' })
+  page = await watch(await fromMenuBar)
+  await page.getByText(/ · Ready · /).waitFor()
+  await shot(page, 'opened-from-menu-bar')
 
   console.log('\nAll steps passed. Screenshots are in e2e/shots.')
 } finally {

@@ -34,6 +34,7 @@ export const ar: Messages = {
   'common.copy': 'نسخ',
   'common.copied': 'تم النسخ',
   'common.copyDetails': 'نسخ التفاصيل',
+  'common.memoryInUse': 'يستخدم {size} من الذاكرة',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'غير متاح على هذا الكمبيوتر بعد',
@@ -190,6 +191,19 @@ export const ar: Messages = {
   'connect.use': 'استخدام',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'خادم متوافق مع OpenAI',
+
+  'connections.title': 'تتم المشاركة على هذه الشبكة',
+  'connections.none': 'لا توجد أجهزة كمبيوتر متصلة',
+  'connections.one': 'كمبيوتر واحد متصل',
+  'connections.many': 'أجهزة الكمبيوتر المتصلة: {count}',
+  'connections.replying': 'جارٍ كتابة رد',
+  'connections.present': 'متصل',
+  'connections.activeNow': 'نشط الآن',
+  'connections.lastSeen': 'آخر طلب {time}',
+  'connections.computerReplying': '{computer} (جارٍ كتابة رد)',
+  'connections.hint':
+    'تتصل أجهزة الكمبيوتر الأخرى باستخدام هذا العنوان ومفتاح الوصول الموجود في الإعدادات.',
+  'connections.settings': 'إعدادات المشاركة',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'نماذجك',
   'chooser.deleteModel': 'حذف النموذج',
@@ -364,6 +378,7 @@ export const ar: Messages = {
   'settings.shareNewKey': 'مفتاح جديد',
   'settings.shareKeyHint':
     'أدخل العنوان والمفتاح في MonstarX Studio على الكمبيوتر الآخر، أو في أي تطبيق يستخدم واجهة OpenAI API. المفتاح الجديد يمنع وصول كل كمبيوتر كان لديه المفتاح القديم.',
+  'settings.shareConnected': 'الأجهزة المتصلة',
   'settings.engine': 'المحرك',
   'settings.engineManaged': 'مثبَّت ويديره التطبيق.',
   'settings.engineCustom': 'بيئتك: {path}',
@@ -395,6 +410,29 @@ export const ar: Messages = {
   'settings.updatesDownloadFromGitHub': 'التنزيل من GitHub',
   'settings.autoUpdate': 'التحقق من التحديثات تلقائيًا',
   'settings.autoUpdateHint': 'يبحث في GitHub عن إصدار جديد عند بدء التطبيق وكل بضع ساعات.',
+  'settings.advanced': 'متقدم',
+  'settings.menuBar': 'إظهار في شريط القوائم',
+  'settings.menuBarHint':
+    'من شريط القوائم، اطّلع على النموذج المحمَّل ومقدار الذاكرة التي يستخدمها والأجهزة المتصلة، وألغِ تحميله. عند إغلاق النافذة، يظل MonstarX Studio يعمل هناك.',
+  'settings.tray': 'إظهار في علبة النظام',
+  'settings.trayHint':
+    'من علبة النظام، اطّلع على النموذج المحمَّل ومقدار الذاكرة التي يستخدمها والأجهزة المتصلة، وألغِ تحميله. عند إغلاق النافذة، يظل MonstarX Studio يعمل هناك.',
+  'settings.openAtLogin': 'فتح عند تسجيل الدخول',
+  'settings.openAtLoginHint': 'يشغّل MonstarX Studio عند تسجيل دخولك إلى هذا الكمبيوتر.',
+  'settings.openAtLoginFromSource': 'متاح في التطبيق المثبَّت.',
+  'settings.openAtLoginApproval':
+    'في انتظار إذنك. فعِّل MonstarX Studio في إعدادات النظام، ضمن عام › عناصر الدخول.',
+  'settings.openLoginItems': 'فتح عناصر الدخول',
+  'settings.startInMenuBar': 'بدء التشغيل في شريط القوائم',
+  'settings.startInMenuBarHint':
+    'عند تسجيل الدخول، يُفتح MonstarX Studio دون نافذة. افتح النافذة من شريط القوائم عندما تحتاج إليها.',
+  'settings.startInTray': 'بدء التشغيل في علبة النظام',
+  'settings.startInTrayHint':
+    'عند تسجيل الدخول، يُفتح MonstarX Studio دون نافذة. افتح النافذة من علبة النظام عندما تحتاج إليها.',
+  'settings.startupModel': 'تحميل نموذج عند بدء التشغيل',
+  'settings.startupModelHint':
+    'في كل مرة يُشغَّل فيها MonstarX Studio، يحمّل هذا النموذج بإعداداته المحفوظة، ليكون جاهزًا لك وللتطبيقات الأخرى ولأجهزة الكمبيوتر الأخرى.',
+  'settings.startupModelNone': 'لا يوجد',
   'settings.about': 'حول',
   'settings.aboutHint': 'الإصدار {version}. مجاني ومفتوح المصدر.',
   'settings.aboutOpen': 'حول التطبيق وإخلاء المسؤولية',
@@ -608,6 +646,14 @@ export const ar: Messages = {
   'menu.help.disclaimer': 'إخلاء المسؤولية',
   'menu.help.github': '{app} على GitHub',
   'menu.help.reportProblem': 'الإبلاغ عن مشكلة',
+
+  'tray.unload': 'إلغاء تحميل النموذج',
+  'tray.stopLoading': 'إيقاف التحميل',
+  'tray.load': 'تحميل نموذج',
+  'tray.noModels': 'لا توجد نماذج بعد',
+  'tray.allModels': 'كل النماذج…',
+  'tray.share': 'المشاركة على هذه الشبكة',
+  'tray.open': 'فتح {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'الأدنى',

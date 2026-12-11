@@ -34,6 +34,7 @@ export const ko: Messages = {
   'common.copy': '복사',
   'common.copied': '복사됨',
   'common.copyDetails': '세부사항 복사',
+  'common.memoryInUse': '메모리 {size} 사용 중',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': '아직 이 컴퓨터를 지원하지 않습니다',
@@ -195,6 +196,18 @@ export const ko: Messages = {
   'connect.use': '사용',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI 호환 서버',
+
+  'connections.title': '이 네트워크에서 공유 중',
+  'connections.none': '연결된 컴퓨터 없음',
+  'connections.one': '컴퓨터 1대 연결됨',
+  'connections.many': '컴퓨터 {count}대 연결됨',
+  'connections.replying': '답변 작성 중',
+  'connections.present': '연결됨',
+  'connections.activeNow': '현재 활동 중',
+  'connections.lastSeen': '마지막 요청 {time}',
+  'connections.computerReplying': '{computer}(답변 작성 중)',
+  'connections.hint': '다른 컴퓨터는 이 주소와 설정에 있는 액세스 키로 연결합니다.',
+  'connections.settings': '공유 설정',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': '내 모델',
   'chooser.deleteModel': '모델 삭제',
@@ -370,6 +383,7 @@ export const ko: Messages = {
   'settings.shareNewKey': '새 키 생성',
   'settings.shareKeyHint':
     '상대 컴퓨터의 MonstarX Studio 또는 OpenAI API를 사용하는 앱에 이 주소와 키를 입력하세요. 새 키를 생성하면 이전 키를 사용하던 모든 컴퓨터의 접근이 차단됩니다.',
+  'settings.shareConnected': '연결됨',
   'settings.engine': '엔진',
   'settings.engineManaged': '앱이 설치하고 관리합니다.',
   'settings.engineCustom': '사용자 환경: {path}',
@@ -401,6 +415,29 @@ export const ko: Messages = {
   'settings.updatesDownloadFromGitHub': 'GitHub에서 다운로드',
   'settings.autoUpdate': '자동으로 업데이트 확인',
   'settings.autoUpdateHint': '앱을 시작할 때와 몇 시간마다 GitHub에서 새 버전을 확인합니다.',
+  'settings.advanced': '고급',
+  'settings.menuBar': '메뉴 막대에 표시',
+  'settings.menuBarHint':
+    '메뉴 막대에서 로드된 모델과 모델이 사용하는 메모리, 연결된 컴퓨터를 확인하고 모델을 언로드할 수 있습니다. 윈도우를 닫아도 MonstarX Studio는 메뉴 막대에서 계속 실행됩니다.',
+  'settings.tray': '시스템 트레이에 표시',
+  'settings.trayHint':
+    '시스템 트레이에서 로드된 모델과 모델이 사용하는 메모리, 연결된 컴퓨터를 확인하고 모델을 언로드할 수 있습니다. 윈도우를 닫아도 MonstarX Studio는 시스템 트레이에서 계속 실행됩니다.',
+  'settings.openAtLogin': '로그인 시 열기',
+  'settings.openAtLoginHint': '이 컴퓨터에 로그인하면 MonstarX Studio가 시작됩니다.',
+  'settings.openAtLoginFromSource': '설치된 앱에서 사용할 수 있습니다.',
+  'settings.openAtLoginApproval':
+    '허용을 기다리는 중입니다. 시스템 설정의 일반 › 로그인 항목에서 MonstarX Studio를 켜세요.',
+  'settings.openLoginItems': '로그인 항목 열기',
+  'settings.startInMenuBar': '메뉴 막대에서 시작',
+  'settings.startInMenuBarHint':
+    '로그인할 때 MonstarX Studio가 윈도우 없이 열립니다. 필요할 때 메뉴 막대에서 윈도우를 여세요.',
+  'settings.startInTray': '시스템 트레이에서 시작',
+  'settings.startInTrayHint':
+    '로그인할 때 MonstarX Studio가 윈도우 없이 열립니다. 필요할 때 시스템 트레이에서 윈도우를 여세요.',
+  'settings.startupModel': '시작 시 모델 로드',
+  'settings.startupModelHint':
+    'MonstarX Studio가 시작될 때마다 이 모델을 저장된 설정으로 로드하여 사용자, 다른 앱, 다른 컴퓨터가 바로 사용할 수 있게 합니다.',
+  'settings.startupModelNone': '없음',
   'settings.about': '정보',
   'settings.aboutHint': '버전 {version}. 무료 오픈 소스입니다.',
   'settings.aboutOpen': '정보 및 면책 조항',
@@ -624,6 +661,14 @@ export const ko: Messages = {
   'menu.help.disclaimer': '면책 조항',
   'menu.help.github': 'GitHub에서 {app} 보기',
   'menu.help.reportProblem': '문제 신고',
+
+  'tray.unload': '모델 언로드',
+  'tray.stopLoading': '로드 중지',
+  'tray.load': '모델 로드',
+  'tray.noModels': '아직 모델 없음',
+  'tray.allModels': '모든 모델…',
+  'tray.share': '이 네트워크에서 공유',
+  'tray.open': '{app} 열기',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': '최소',

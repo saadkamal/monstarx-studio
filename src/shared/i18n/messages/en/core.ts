@@ -202,6 +202,16 @@ export const core = {
   'menu.help.github': '{app} on GitHub',
   'menu.help.reportProblem': 'Report a Problem',
 
+  // The menu of the app's icon in the menu bar (the system tray on Windows).
+  // Commands are styled like those of the menu bar above. {app} is the app's name.
+  'tray.unload': 'Unload Model',
+  'tray.stopLoading': 'Stop Loading',
+  'tray.load': 'Load Model',
+  'tray.noModels': 'No models yet',
+  'tray.allModels': 'All Models…',
+  'tray.share': 'Share on This Network',
+  'tray.open': 'Open {app}',
+
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimal',
   'reasoning.effort.low': 'Low',

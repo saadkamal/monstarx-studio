@@ -1,6 +1,6 @@
 /** Builders for test data shared by the app core's tests and the interface's. */
 
-import type { GenerationParams, ModelInfo } from './types'
+import type { GenerationParams, ModelInfo, RecentModel } from './types'
 
 export function modelInfo(overrides: Partial<ModelInfo> = {}): ModelInfo {
   return {
@@ -31,5 +31,17 @@ export function generationParams(overrides: Partial<GenerationParams> = {}): Gen
     topP: 0.95,
     systemPrompt: '',
     ...overrides,
+  }
+}
+
+/** A model in the recent list, with an adapter when `adapterPath` is given. */
+export function recentModel(modelPath: string, adapterPath: string | null = null): RecentModel {
+  return {
+    modelPath,
+    modelName: modelPath.split('/').at(-1) ?? '',
+    adapterPath,
+    adapterName: adapterPath ? (adapterPath.split('/').at(-1) ?? '') : null,
+    sizeBytes: 1,
+    lastUsedAt: 0,
   }
 }

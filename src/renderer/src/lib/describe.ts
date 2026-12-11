@@ -1,7 +1,7 @@
 /** Short descriptions of models for the interface. */
 
 import { getLocale, t } from '@shared/i18n'
-import type { LoadTarget, ModelInfo, ServerKind } from '@shared/types'
+import type { ModelInfo, ServerKind } from '@shared/types'
 
 /** The app a server runs. The names are the apps' own, so they are not translated. */
 export function describeServerKind(kind: ServerKind): string {
@@ -42,10 +42,8 @@ function joinList(items: string[]): string {
   return new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(items)
 }
 
-/** "Qwen4-35B-A3B-4bit + abliterated-v1". */
-export function describeTarget(target: LoadTarget): string {
-  return target.adapter ? `${target.model.name} + ${target.adapter.name}` : target.model.name
-}
+// The app core names models in the menu bar the same way.
+export { describeTarget } from '@shared/models'
 
 /** Shortens a path under the home folder to start with `~`. */
 export function tildePath(path: string, home: string): string {

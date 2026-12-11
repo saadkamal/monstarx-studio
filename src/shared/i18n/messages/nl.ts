@@ -33,6 +33,7 @@ export const nl: Messages = {
   'common.copy': 'Kopieer',
   'common.copied': 'Gekopieerd',
   'common.copyDetails': 'Kopieer details',
+  'common.memoryInUse': 'Gebruikt {size} geheugen',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Nog niet beschikbaar op deze computer',
@@ -196,6 +197,19 @@ export const nl: Messages = {
   'connect.use': 'Gebruik',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-compatibele server',
+
+  'connections.title': 'Gedeeld op dit netwerk',
+  'connections.none': 'Geen computers verbonden',
+  'connections.one': '1 computer verbonden',
+  'connections.many': '{count} computers verbonden',
+  'connections.replying': 'Antwoord wordt geschreven',
+  'connections.present': 'Verbonden',
+  'connections.activeNow': 'Nu actief',
+  'connections.lastSeen': 'Laatste verzoek {time}',
+  'connections.computerReplying': '{computer} (antwoord wordt geschreven)',
+  'connections.hint':
+    'Andere computers maken verbinding via dit adres, met de toegangssleutel uit Instellingen.',
+  'connections.settings': 'Instellingen voor delen',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Je modellen',
   'chooser.deleteModel': 'Verwijder model',
@@ -372,6 +386,7 @@ export const nl: Messages = {
   'settings.shareNewKey': 'Nieuwe sleutel',
   'settings.shareKeyHint':
     'Voer het adres en de sleutel in op de andere computer, in MonstarX Studio of in elke app die de OpenAI-API gebruikt. Met een nieuwe sleutel hebben computers met de oude sleutel geen toegang meer.',
+  'settings.shareConnected': 'Verbonden',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Geïnstalleerd en beheerd door de app.',
   'settings.engineCustom': 'Je eigen omgeving: {path}',
@@ -405,6 +420,29 @@ export const nl: Messages = {
   'settings.autoUpdate': 'Zoek automatisch naar updates',
   'settings.autoUpdateHint':
     'Zoekt op GitHub naar een nieuwe versie bij het starten van de app en daarna om de paar uur.',
+  'settings.advanced': 'Geavanceerd',
+  'settings.menuBar': 'Toon in menubalk',
+  'settings.menuBarHint':
+    'Bekijk in de menubalk welk model is geladen, hoeveel geheugen het gebruikt en wie er verbonden is, en ontlaad het van daaruit. Als je het venster sluit, blijft MonstarX Studio daar draaien.',
+  'settings.tray': 'Toon in systeemvak',
+  'settings.trayHint':
+    'Bekijk in het systeemvak welk model is geladen, hoeveel geheugen het gebruikt en wie er verbonden is, en ontlaad het van daaruit. Als je het venster sluit, blijft MonstarX Studio daar draaien.',
+  'settings.openAtLogin': 'Open bij inloggen',
+  'settings.openAtLoginHint': 'Opent MonstarX Studio wanneer je op deze computer inlogt.',
+  'settings.openAtLoginFromSource': 'Beschikbaar in de geïnstalleerde app.',
+  'settings.openAtLoginApproval':
+    'Wachten op je toestemming. Zet MonstarX Studio aan in Systeeminstellingen, onder Algemeen › Inlogonderdelen.',
+  'settings.openLoginItems': 'Open Inlogonderdelen',
+  'settings.startInMenuBar': 'Start in menubalk',
+  'settings.startInMenuBarHint':
+    'Bij het inloggen opent MonstarX Studio zonder venster. Open het venster vanuit de menubalk wanneer je het nodig hebt.',
+  'settings.startInTray': 'Start in systeemvak',
+  'settings.startInTrayHint':
+    'Bij het inloggen opent MonstarX Studio zonder venster. Open het venster vanuit het systeemvak wanneer je het nodig hebt.',
+  'settings.startupModel': 'Laad een model bij het starten',
+  'settings.startupModelHint':
+    'Telkens als MonstarX Studio start, laadt het dit model met de opgeslagen instellingen, klaar voor jou, andere apps en andere computers.',
+  'settings.startupModelNone': 'Geen',
   'settings.about': 'Info',
   'settings.aboutHint': 'Versie {version}. Gratis en open source.',
   'settings.aboutOpen': 'Info en disclaimer',
@@ -636,6 +674,14 @@ export const nl: Messages = {
   'menu.help.disclaimer': 'Disclaimer',
   'menu.help.github': '{app} op GitHub',
   'menu.help.reportProblem': 'Meld een probleem',
+
+  'tray.unload': 'Ontlaad model',
+  'tray.stopLoading': 'Stop met laden',
+  'tray.load': 'Laad model',
+  'tray.noModels': 'Nog geen modellen',
+  'tray.allModels': 'Alle modellen…',
+  'tray.share': 'Deel op dit netwerk',
+  'tray.open': 'Open {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimaal',

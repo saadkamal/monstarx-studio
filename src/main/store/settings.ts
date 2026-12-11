@@ -8,6 +8,7 @@ import type {
   RemoteSource,
   ServerKind,
   Settings,
+  StartupModel,
   Theme,
 } from '@shared/types'
 import { asNumber, asRecord, readJsonFile, writeJsonFile } from '../files'
@@ -25,6 +26,9 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'system',
   acceptedDisclaimer: null,
   shareOnNetwork: false,
+  menuBar: false,
+  startInMenuBar: false,
+  startupModel: null,
 }
 
 const THEMES: readonly Theme[] = ['system', 'light', 'dark']
@@ -119,6 +123,21 @@ export function normalizeSettings(raw: unknown): Settings {
     acceptedDisclaimer:
       typeof record.acceptedDisclaimer === 'string' ? record.acceptedDisclaimer : null,
     shareOnNetwork: record.shareOnNetwork === true,
+    menuBar: record.menuBar === true,
+    // Without the menu bar, an app started without a window could not be reached.
+    startInMenuBar: record.menuBar === true && record.startInMenuBar === true,
+    startupModel: normalizeStartupModel(record.startupModel),
+  }
+}
+
+function normalizeStartupModel(raw: unknown): StartupModel | null {
+  const record = asRecord(raw)
+  const isFolder = (value: unknown): value is string =>
+    typeof value === 'string' && value.startsWith('/')
+  if (!isFolder(record.modelPath)) return null
+  return {
+    modelPath: record.modelPath,
+    adapterPath: isFolder(record.adapterPath) ? record.adapterPath : null,
   }
 }
 

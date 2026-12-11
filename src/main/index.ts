@@ -8,12 +8,15 @@ import { mkdir } from 'node:fs/promises'
 import { ABOUT } from '@shared/about'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
-import type { AppInfo, LoadTarget } from '@shared/types'
+import { yourModels } from '@shared/models'
+import type { AppInfo, LoadTarget, MenuCommand, StartupModel } from '@shared/types'
 import {
   app,
   type BrowserWindow,
   dialog,
   Menu,
+  type NativeImage,
+  nativeImage,
   nativeTheme,
   type OpenDialogOptions,
   safeStorage,
@@ -28,11 +31,14 @@ import { registerIpcHandlers, sendToWindow } from './ipc'
 import { CATALOG, readCatalog } from './library/catalog'
 import { HUGGING_FACE, Hub } from './library/hub'
 import { ModelLibrary } from './library/library'
+import { loginItemState, openLoginItemsSettings, setOpenAtLogin, wasOpenedAtLogin } from './login'
 import { installMenu } from './menu'
 import { inspectAdapter } from './models/adapter'
 import { inspectModel } from './models/inspect'
 import { announce, computerName, findServers } from './network/discover'
+import { setIdentity } from './network/identity'
 import { AccessKeys } from './network/keys'
+import { Presence } from './network/presence'
 import {
   AddressError,
   describeOllamaModel,
@@ -47,6 +53,8 @@ import { NetworkShare } from './network/share'
 import { paths } from './paths'
 import { ChatStore } from './store/chats'
 import { SettingsStore } from './store/settings'
+import { type TrayAction, type TrayStatus, trayItems } from './tray/items'
+import { MenuBarIcon } from './tray/tray'
 import { canInstallUpdates, createUpdateSource } from './updates/electron'
 import { UpdateManager } from './updates/manager'
 import {
@@ -71,16 +79,33 @@ const catalogFile = process.env.MONSTARX_STUDIO_CATALOG
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 let mainWindow: BrowserWindow | null = null
+/** Resolves once the window's page has loaded, so a command sent to it then is not lost. */
+let windowLoaded: Promise<void> = Promise.resolve()
 
 function send<E extends IpcEvent>(channel: E, payload: IpcEvents[E]): void {
   sendToWindow(mainWindow, channel, payload)
 }
 
-function openWindow(): void {
-  mainWindow = createMainWindow()
-  mainWindow.on('closed', () => {
-    mainWindow = null
-  })
+/** The images of the icon in the menu bar, drawn by scripts/tray-icons.mjs. */
+const trayImages = new Map<string, NativeImage>()
+
+function trayImage(state: 'ready' | 'idle'): NativeImage {
+  const file =
+    process.platform === 'darwin'
+      ? state === 'ready'
+        ? 'trayTemplate.png'
+        : 'trayIdleTemplate.png'
+      : state === 'ready'
+        ? 'tray-windows.png'
+        : 'tray-windows-idle.png'
+  let image = trayImages.get(file)
+  if (!image) {
+    image = nativeImage.createFromPath(paths.trayIcon(file))
+    // macOS draws a template in the menu bar's own colour, light or dark.
+    if (process.platform === 'darwin') image.setTemplateImage(true)
+    trayImages.set(file, image)
+  }
+  return image
 }
 
 async function pickPath(options: OpenDialogOptions): Promise<string | null> {
@@ -91,11 +116,18 @@ async function pickPath(options: OpenDialogOptions): Promise<string | null> {
 }
 
 async function start(): Promise<void> {
-  const settings = new SettingsStore(paths.settingsFile(), (changed) =>
-    send('settings:changed', changed),
-  )
+  // The icon in the menu bar is made first and shown last: its menu reads
+  // the parts below whenever they change.
+  const tray = new MenuBarIcon({ status: trayStatus, act, image: trayImage })
+  const settings = new SettingsStore(paths.settingsFile(), (changed) => {
+    send('settings:changed', changed)
+    tray.setVisible(changed.menuBar)
+    tray.refresh()
+  })
   await settings.load()
   nativeTheme.themeSource = settings.get().theme
+  setIdentity({ version: app.getVersion(), name: null })
+  void computerName().then((name) => setIdentity({ version: app.getVersion(), name }))
 
   const picked = new PickedPaths()
   for (const recent of settings.get().recentModels) {
@@ -126,15 +158,29 @@ async function start(): Promise<void> {
       // Models in the models folder may be opened like folders chosen in a dialog.
       for (const model of state.models) picked.allow(model.path)
       send('library:state', state)
+      tray.refresh()
     },
   })
 
+  const presence = new Presence()
   const engine = new EngineManager({
     serverScript: paths.serverScript(),
     preferredPort: () => settings.get().apiPort,
     onState: (state) => {
       if (state.phase === 'ready') rememberModel(settings, state.target)
+      // Another MonstarX Studio lists this computer for as long as it uses its model.
+      const remote = state.phase === 'ready' ? state.target.model.remote : undefined
+      if (remote?.kind === 'monstarx') {
+        presence.join(remote.baseUrl, keys.serverKey(new URL(remote.baseUrl).origin))
+      } else {
+        presence.leave()
+      }
       send('engine:state', state)
+      tray.refresh()
+    },
+    onMemory: (bytes) => {
+      send('engine:memory', bytes)
+      tray.refresh()
     },
   })
 
@@ -161,7 +207,10 @@ async function start(): Promise<void> {
       hint: t('network.error.shareFailedHint'),
       details: error instanceof Error ? error.message : String(error),
     }),
-    onState: (state) => send('network:share-state', state),
+    onState: (state) => {
+      send('network:share-state', state)
+      tray.refresh()
+    },
     announce: async (port) => announce(await computerName(), port),
   })
   if (settings.get().shareOnNetwork) void share.start()
@@ -190,6 +239,106 @@ async function start(): Promise<void> {
     return { model, adapter } satisfies LoadTarget
   }
 
+  /** Loads a model the user chose, with the settings saved for it unless others are given. */
+  async function loadModel(
+    modelPath: string,
+    adapterPath: string | null,
+    params?: unknown,
+  ): Promise<void> {
+    const target = await resolveTarget(modelPath, adapterPath)
+    chat.stopAll()
+    await engine.load(
+      target,
+      toParams(params ?? settings.get().modelParams[target.model.path], target.model),
+      engines.forArchitecture(target.model.architecture),
+    )
+  }
+
+  async function setSharing(enabled: boolean): Promise<void> {
+    settings.update({ shareOnNetwork: enabled })
+    if (enabled) await share.start()
+    else await share.stop()
+  }
+
+  /** A model for start-up must be one the user chose, like any model the interface names. */
+  function chosenStartupModel(raw: unknown): StartupModel | null {
+    if (raw === null) return null
+    const { modelPath, adapterPath } = asRecord(raw)
+    return {
+      modelPath: picked.require(modelPath),
+      adapterPath:
+        adapterPath === null || adapterPath === undefined ? null : picked.require(adapterPath),
+    }
+  }
+
+  /** The models the menu bar icon offers to load: those on this computer. */
+  function localModels() {
+    const { recentModels } = settings.get()
+    return yourModels(recentModels, library.getState().models).filter((model) => !model.remote)
+  }
+
+  function trayStatus(): TrayStatus {
+    return {
+      appName: app.name,
+      engine: engine.getState(),
+      memoryBytes: engine.getMemory(),
+      sharing: settings.get().shareOnNetwork,
+      share: share.getState(),
+      models: localModels(),
+    }
+  }
+
+  function act(action: TrayAction): void {
+    switch (action.type) {
+      case 'open':
+        void showWindow()
+        return
+      case 'settings':
+        void showWindow('open-settings')
+        return
+      case 'models':
+        void showWindow('open-models')
+        return
+      case 'unload':
+        chat.stopAll()
+        void engine.unload()
+        return
+      case 'load':
+        if (!isLoaded(action.modelPath, action.adapterPath)) {
+          void loadModel(action.modelPath, action.adapterPath).catch((error: unknown) =>
+            showLoadProblem(action.modelPath, error),
+          )
+        }
+        return
+      case 'share':
+        void setSharing(action.enabled)
+        return
+      case 'quit':
+        app.quit()
+    }
+  }
+
+  /** Whether that model is loaded here, or loading. */
+  function isLoaded(modelPath: string, adapterPath: string | null): boolean {
+    const state = engine.getState()
+    return (
+      (state.phase === 'ready' || state.phase === 'loading') &&
+      !state.target.model.remote &&
+      state.target.model.path === modelPath &&
+      (state.target.adapter?.path ?? null) === adapterPath
+    )
+  }
+
+  /** A model chosen in the menu bar that could not even start loading, such as a deleted folder. */
+  function showLoadProblem(modelPath: string, error: unknown): void {
+    const known = localModels().find((model) => model.modelPath === modelPath)
+    void dialog.showMessageBox({
+      type: 'warning',
+      message: t('topBar.modelFailed', { model: known?.name ?? modelPath }),
+      detail: error instanceof Error ? error.message : String(error),
+    })
+  }
+
   registerIpcHandlers(
     {
       'app:info': (): AppInfo => ({
@@ -204,6 +353,9 @@ async function start(): Promise<void> {
         deviceLanguages: app.getPreferredSystemLanguages(),
       }),
       'app:quit': () => app.quit(),
+      'app:login-item-get': () => loginItemState(),
+      'app:login-item-set': (enabled) => setOpenAtLogin(enabled === true),
+      'app:open-login-items': () => openLoginItemsSettings(),
 
       'environment:get': () => environment.getState(),
       'environment:install': () => void environment.install(),
@@ -269,11 +421,12 @@ async function start(): Promise<void> {
           throw new Error(t('library.error.inUse'))
         }
         await library.remove(path)
-        const { recentModels, modelParams } = settings.get()
+        const { recentModels, modelParams, startupModel } = settings.get()
         const { [path]: _forgotten, ...keptParams } = modelParams
         settings.update({
           recentModels: recentModels.filter((recent) => recent.modelPath !== path),
           modelParams: keptParams,
+          ...(startupModel?.modelPath === path ? { startupModel: null } : {}),
         })
       },
       'library:choose-folder': async () => {
@@ -296,19 +449,14 @@ async function start(): Promise<void> {
       'engine:get': () => engine.getState(),
       'engine:load': async (raw) => {
         const request = toLoadRequest(raw)
-        const target = await resolveTarget(request.modelPath, request.adapterPath)
-        chat.stopAll()
-        await engine.load(
-          target,
-          toParams(request.params, target.model),
-          engines.forArchitecture(target.model.architecture),
-        )
+        await loadModel(request.modelPath, request.adapterPath, request.params)
       },
       'engine:unload': async () => {
         chat.stopAll()
         await engine.unload()
       },
       'engine:log': () => engine.getLog(),
+      'engine:memory-get': () => engine.getMemory(),
 
       'chat:start': (raw) => {
         const state = engine.getState()
@@ -324,7 +472,9 @@ async function start(): Promise<void> {
 
       'settings:get': () => settings.get(),
       'settings:update': (raw) => {
-        const updated = settings.update(toSettingsPatch(raw))
+        const patch = toSettingsPatch(raw)
+        if (patch.startupModel) patch.startupModel = chosenStartupModel(patch.startupModel)
+        const updated = settings.update(patch)
         nativeTheme.themeSource = updated.theme
         applyLanguage()
         return updated
@@ -373,9 +523,7 @@ async function start(): Promise<void> {
       'network:find': (options) => findServers({ scan: asRecord(options).scan === true }),
       'network:share-get': () => shareInfo(),
       'network:share-set': async (enabled) => {
-        settings.update({ shareOnNetwork: enabled === true })
-        if (enabled === true) await share.start()
-        else await share.stop()
+        await setSharing(enabled === true)
         return shareInfo()
       },
       'network:share-new-key': () => {
@@ -391,23 +539,67 @@ async function start(): Promise<void> {
     const locale = resolveLocale(settings.get().language, app.getPreferredSystemLanguages())
     if (locale === getLocale() && Menu.getApplicationMenu()) return
     setLocale(locale)
-    installMenu((command) => {
-      if (!mainWindow) openWindow()
-      send('menu:command', command)
-    })
+    installMenu((command) => void showWindow(command))
+    tray.refresh()
   }
   applyLanguage()
 
+  function openWindow(): void {
+    const window = createMainWindow()
+    mainWindow = window
+    windowLoaded = new Promise((resolve) => {
+      window.webContents.once('did-finish-load', () => resolve())
+    })
+    window.on('closed', () => {
+      if (mainWindow === window) mainWindow = null
+      // In the menu bar, the app runs on without a window, out of the Dock.
+      if (settings.get().menuBar) app.dock?.hide()
+    })
+  }
+
+  /** Brings the window forward, opening it if it is closed, and gives it a command once it can act on it. */
+  async function showWindow(command?: MenuCommand): Promise<void> {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.show()
+    } else {
+      // From the menu bar, the app comes back to the Dock with its window.
+      await app.dock?.show()
+      openWindow()
+    }
+    app.focus({ steal: true })
+    if (command) {
+      await windowLoaded
+      send('menu:command', command)
+    }
+  }
+
+  /** Loads the model Settings name for start-up, once the engine and the models folder are known. */
+  async function loadStartupModel(): Promise<void> {
+    const choice = settings.get().startupModel
+    if (!choice || environment.getState().phase !== 'ready' || engine.getState().phase !== 'idle') {
+      return
+    }
+    try {
+      await loadModel(choice.modelPath, choice.adapterPath)
+    } catch (error) {
+      // Its folder was deleted or moved. The menu bar and the window show no model loaded.
+      console.error('The model for start-up could not be loaded:', error)
+    }
+  }
+
   app.on('activate', () => {
-    if (!mainWindow) openWindow()
+    if (!mainWindow) void showWindow()
   })
-  app.on('second-instance', () => {
-    if (!mainWindow) return openWindow()
-    if (mainWindow.isMinimized()) mainWindow.restore()
-    mainWindow.focus()
+  app.on('second-instance', () => void showWindow())
+  app.on('window-all-closed', () => {
+    // A Mac app stays open, and so does the local API, until it is quit. Elsewhere
+    // closing the window quits, unless the app lives on in the system tray.
+    if (process.platform !== 'darwin' && !settings.get().menuBar) app.quit()
   })
   app.on('before-quit', () => {
     chat.stopAll()
+    presence.leave()
     void share.stop()
     engine.dispose()
     // Downloads stop where they are, and continue from there next time.
@@ -417,9 +609,19 @@ async function start(): Promise<void> {
   // Run from source, the Dock would show Electron's icon.
   if (!app.isPackaged && process.platform === 'darwin') app.dock?.setIcon(paths.developmentIcon())
 
-  openWindow()
-  void engines.detect()
-  void library.refresh()
+  // Opened at login to sit in the menu bar, the app shows no window until asked.
+  const { menuBar, startInMenuBar } = settings.get()
+  if (menuBar && startInMenuBar && wasOpenedAtLogin()) app.dock?.hide()
+  else openWindow()
+  tray.setVisible(menuBar)
+  void Promise.all([engines.detect(), library.refresh()]).then(loadStartupModel)
+
+  // The end-to-end test reads the menu bar icon's menu and uses it through this.
+  if (process.env.MONSTARX_STUDIO_E2E) {
+    Object.assign(globalThis, {
+      monstarxStudioTest: { trayItems: () => trayItems(trayStatus()), act },
+    })
+  }
 
   checkForUpdates()
   setInterval(checkForUpdates, UPDATE_CHECK_INTERVAL_MS).unref()
@@ -457,10 +659,6 @@ function networkError(error: unknown, address: string, keyGiven: boolean): Error
 
 // One instance owns the settings, the engine and its port.
 if (app.requestSingleInstanceLock()) {
-  app.on('window-all-closed', () => {
-    // On a Mac the app stays open, and so does the local API, until it is quit.
-    if (process.platform !== 'darwin') app.quit()
-  })
   void app.whenReady().then(start)
 } else {
   app.quit()

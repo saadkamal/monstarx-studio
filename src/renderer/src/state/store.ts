@@ -33,11 +33,13 @@ import type {
   GenerationParams,
   LibraryState,
   LoadTarget,
+  LoginItemState,
   MenuCommand,
   ModelInfo,
   ServerSummary,
   Settings,
   ShareInfo,
+  StartupModel,
   Theme,
   UpdateState,
 } from '@shared/types'
@@ -112,8 +114,12 @@ export interface StudioState {
   notice: string | null
   /** The dialog for using a model on another computer is open. */
   connectOpen: boolean
-  /** Sharing this computer's model, as the app core last said; null until Settings asks. */
+  /** Sharing this computer's model, and who uses it, as the app core last said. */
   share: ShareInfo | null
+  /** The memory the engine takes now, or null when no model runs here. */
+  memoryInUse: number | null
+  /** Whether the app opens at login, as the system said when Settings last asked. */
+  loginItem: LoginItemState | null
   /** Files attached in the composer, by draft: a chat's id, or `NEW_CHAT_DRAFT`. */
   pendingFiles: Record<string, PendingFile[]>
   /** Why the files attached last could not all be, until more are attached or a message is sent. */
@@ -133,6 +139,9 @@ const EMPTY_SETTINGS: Settings = {
   language: 'system',
   acceptedDisclaimer: null,
   shareOnNetwork: false,
+  menuBar: false,
+  startInMenuBar: false,
+  startupModel: null,
 }
 
 export const useStudio = create<StudioState>(() => ({
@@ -156,6 +165,8 @@ export const useStudio = create<StudioState>(() => ({
   notice: null,
   connectOpen: false,
   share: null,
+  memoryInUse: null,
+  loginItem: null,
   pendingFiles: {},
   attachProblems: [],
 }))
@@ -199,21 +210,36 @@ export function selectIsStreamingHere(state: StudioState): boolean {
 /** Loads the first state and subscribes to changes. Returns a function that unsubscribes. */
 export async function startStudio(): Promise<() => void> {
   const api = studio()
-  const [app, settings, environment, engine, chats, updates, library] = await Promise.all([
-    api.app.info(),
-    api.settings.get(),
-    api.environment.get(),
-    api.engine.get(),
-    api.chats.list(),
-    api.updates.get(),
-    api.library.get(),
-  ])
+  const [app, settings, environment, engine, memoryInUse, chats, updates, library, share] =
+    await Promise.all([
+      api.app.info(),
+      api.settings.get(),
+      api.environment.get(),
+      api.engine.get(),
+      api.engine.memory(),
+      api.chats.list(),
+      api.updates.get(),
+      api.library.get(),
+      api.network.getShare(),
+    ])
   applyLanguage(settings, app)
-  set({ started: true, app, settings, environment, engine, chats, updates, library })
+  set({
+    started: true,
+    app,
+    settings,
+    environment,
+    engine,
+    memoryInUse,
+    chats,
+    updates,
+    library,
+    share,
+  })
 
   const unsubscribe = [
     api.environment.onState(onEnvironmentState),
     api.engine.onState(onEngineState),
+    api.engine.onMemory((memoryInUse) => set({ memoryInUse })),
     api.library.onState((library) => set({ library })),
     api.settings.onChange(onSettingsChanged),
     api.chat.onEvent(onChatEvent),
@@ -257,6 +283,7 @@ function onSettingsChanged(incoming: Settings): void {
 const MENU_ACTIONS: Record<MenuCommand, () => void> = {
   'new-chat': () => newChat(),
   'open-model': () => void chooseModel(),
+  'open-models': () => set({ candidate: null, modelViewOpen: true, settingsOpen: false }),
   'toggle-sidebar': () => toggleSidebar(),
   'toggle-model-panel': () => togglePanel(),
   'open-settings': () => setSettingsOpen(true),
@@ -334,6 +361,35 @@ export async function setSharing(enabled: boolean): Promise<void> {
 export async function newShareKey(): Promise<void> {
   const share = await attempt(() => studio().network.newShareKey())
   if (share) set({ share })
+}
+
+// --- Running in the background ---------------------------------------------------
+
+export function setMenuBar(menuBar: boolean): void {
+  void saveSettings({ menuBar })
+}
+
+export function setStartInMenuBar(startInMenuBar: boolean): void {
+  void saveSettings({ startInMenuBar })
+}
+
+export function setStartupModel(startupModel: StartupModel | null): void {
+  void saveSettings({ startupModel })
+}
+
+/** Asks the system whether the app opens at login; the user may have changed it there. */
+export async function loadLoginItem(): Promise<void> {
+  const loginItem = await attempt(() => studio().app.loginItem())
+  if (loginItem) set({ loginItem })
+}
+
+export async function setOpenAtLogin(enabled: boolean): Promise<void> {
+  const loginItem = await attempt(() => studio().app.setLoginItem(enabled))
+  if (loginItem) set({ loginItem })
+}
+
+export function openLoginItems(): void {
+  void attempt(() => studio().app.openLoginItems())
 }
 
 // --- Downloads ----------------------------------------------------------------

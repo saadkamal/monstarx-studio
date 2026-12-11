@@ -26,6 +26,7 @@ Here you pick a folder, add an adapter if you have one, and chat.
 - **Puts the everyday controls in reach.** Thinking and its effort level, a limit on how long it thinks, context, reply length and system prompt, remembered per model. A reply that runs out of length can be continued with one click.
 - **Serves a local API.** While a model is loaded, any app that speaks the OpenAI API can use it at `http://127.0.0.1:8080/v1`. Whatever model name the app sends, it gets the loaded model, adapter included.
 - **Works across your network.** Chat with a model on another computer: another MonstarX Studio that shares its model, LM Studio, Ollama or any OpenAI-compatible server. Copies of MonstarX Studio that share announce themselves, and a search finds LM Studio and Ollama. Sharing the model loaded here is off until you turn it on in Settings, and then needs an access key.
+- **Runs quietly as a server.** Turn on **Show in the menu bar** and the app stays there when you close its window, out of the Dock. Its menu shows the loaded model, the memory it takes and who is connected, and loads, unloads and shares models. In **Settings → Advanced** it can also open at login, start without a window, and load a model of your choice whenever it starts.
 - **Frees memory when you unload.** A model lives in its own process. Unloading ends that process, so the memory comes back at once.
 - **Speaks 26 languages.** The app follows your device's language and lets you switch in Settings. Arabic is laid out right to left.
 - **Keeps itself up to date.** The app looks at this repository's releases and tells you when there is a new version. A signed build downloads and installs it for you.
@@ -78,6 +79,8 @@ curl http://studio.local:8090/v1/chat/completions \
   -d '{"messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
+While the model is shared, the title bar shows how many computers are using it. Click the count to see each one and what it is doing; Settings and the menu bar list them too. Another MonstarX Studio appears under its computer's name for as long as it stays connected. Any other app appears under its computer's address for five minutes after its last request.
+
 ## How it works
 
 The app has three parts, each in its own process:
@@ -122,7 +125,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - The app core only reads folders you picked in a system file dialog, that are in your list of recent models, or that are in the models folder.
 - The engine installer and the engine itself are pinned: uv by version and SHA-256 checksum, mlx-lm by commit.
 - Sharing on the network is off unless you turn it on. Then the app answers on port 8090 on every network interface, only to requests that carry the access key, compared in constant time, and passes only chat requests to the engine, which itself keeps listening on `127.0.0.1`. The traffic is plain HTTP, so share on networks you trust. Access keys are stored encrypted with the macOS keychain, and a new key locks out every computer that had the old one.
-- Connecting to a server on another computer sends it your messages and attached files. The app sends it no other data, and follows no redirects.
+- Connecting to a server on another computer sends it your messages and attached files. If the server is another MonstarX Studio, it also gets this computer's name, so its owner can see who is connected. The app sends no other data, and follows no redirects.
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
 - To find updates, the app contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings.

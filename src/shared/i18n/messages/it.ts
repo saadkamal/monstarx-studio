@@ -34,6 +34,7 @@ export const it: Messages = {
   'common.copy': 'Copia',
   'common.copied': 'Copiato',
   'common.copyDetails': 'Copia dettagli',
+  'common.memoryInUse': '{size} di memoria in uso',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Non ancora disponibile su questo computer',
@@ -198,6 +199,19 @@ export const it: Messages = {
   'connect.use': 'Usa',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Server compatibile con OpenAI',
+
+  'connections.title': 'Condiviso su questa rete',
+  'connections.none': 'Nessun computer connesso',
+  'connections.one': '1 computer connesso',
+  'connections.many': '{count} computer connessi',
+  'connections.replying': 'Risposta in corso',
+  'connections.present': 'Connesso',
+  'connections.activeNow': 'Attivo ora',
+  'connections.lastSeen': 'Ultima richiesta {time}',
+  'connections.computerReplying': '{computer} (risposta in corso)',
+  'connections.hint':
+    'Gli altri computer si connettono con questo indirizzo e la chiave di accesso nelle Impostazioni.',
+  'connections.settings': 'Impostazioni di condivisione',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'I tuoi modelli',
   'chooser.deleteModel': 'Elimina modello',
@@ -374,6 +388,7 @@ export const it: Messages = {
   'settings.shareNewKey': 'Nuova chiave',
   'settings.shareKeyHint':
     "Inserisci l'indirizzo e la chiave in MonstarX Studio sull'altro computer, o in qualsiasi app che usi l'API OpenAI. Una nuova chiave esclude tutti i computer che avevano quella vecchia.",
+  'settings.shareConnected': 'Connessi',
   'settings.engine': 'Motore',
   'settings.engineManaged': "Installato e gestito dall'app.",
   'settings.engineCustom': 'Il tuo ambiente: {path}',
@@ -406,6 +421,29 @@ export const it: Messages = {
   'settings.autoUpdate': 'Controlla automaticamente gli aggiornamenti',
   'settings.autoUpdateHint':
     "Cerca una nuova versione su GitHub all'avvio dell'app e ogni poche ore.",
+  'settings.advanced': 'Avanzate',
+  'settings.menuBar': 'Mostra nella barra dei menu',
+  'settings.menuBarHint':
+    'Dalla barra dei menu puoi vedere il modello caricato, la memoria che usa e chi è connesso, ed espellerlo. Se chiudi la finestra, MonstarX Studio continua a funzionare lì.',
+  'settings.tray': "Mostra nell'area di notifica",
+  'settings.trayHint':
+    "Dall'area di notifica puoi vedere il modello caricato, la memoria che usa e chi è connesso, ed espellerlo. Se chiudi la finestra, MonstarX Studio continua a funzionare lì.",
+  'settings.openAtLogin': 'Apri al login',
+  'settings.openAtLoginHint': 'Avvia MonstarX Studio quando accedi a questo computer.',
+  'settings.openAtLoginFromSource': "Disponibile nell'app installata.",
+  'settings.openAtLoginApproval':
+    'In attesa della tua autorizzazione. Attiva MonstarX Studio in Impostazioni di Sistema, sezione Generali › Elementi login.',
+  'settings.openLoginItems': 'Apri Elementi login',
+  'settings.startInMenuBar': 'Avvia nella barra dei menu',
+  'settings.startInMenuBarHint':
+    'Al login, MonstarX Studio si apre senza finestra. Apri la finestra dalla barra dei menu quando ti serve.',
+  'settings.startInTray': "Avvia nell'area di notifica",
+  'settings.startInTrayHint':
+    "Al login, MonstarX Studio si apre senza finestra. Apri la finestra dall'area di notifica quando ti serve.",
+  'settings.startupModel': "Carica un modello all'avvio",
+  'settings.startupModelHint':
+    'A ogni avvio, MonstarX Studio carica questo modello con le sue impostazioni salvate, pronto per te, per altre app e per altri computer.',
+  'settings.startupModelNone': 'Nessuno',
   'settings.about': 'Informazioni',
   'settings.aboutHint': 'Versione {version}. Gratuito e open source.',
   'settings.aboutOpen': 'Informazioni e disclaimer',
@@ -641,6 +679,14 @@ export const it: Messages = {
   'menu.help.disclaimer': 'Disclaimer',
   'menu.help.github': '{app} su GitHub',
   'menu.help.reportProblem': 'Segnala un problema',
+
+  'tray.unload': 'Espelli modello',
+  'tray.stopLoading': 'Interrompi caricamento',
+  'tray.load': 'Carica modello',
+  'tray.noModels': 'Ancora nessun modello',
+  'tray.allModels': 'Tutti i modelli…',
+  'tray.share': 'Condividi su questa rete',
+  'tray.open': 'Apri {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimo',

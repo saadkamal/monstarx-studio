@@ -40,6 +40,25 @@ export const panels = {
   'connect.use': 'Use',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-compatible server',
+
+  // Who uses the model this computer shares, in the title bar, Settings and
+  // the menu bar. Another MonstarX Studio gives its computer's name; other
+  // apps are shown by their computer's address.
+  'connections.title': 'Shared on this network',
+  'connections.none': 'No computers connected',
+  'connections.one': '1 computer connected',
+  // {count} is 2 or more. Where a plural would need agreement, word it to suit
+  // any number, for example as "Computers connected: {count}".
+  'connections.many': '{count} computers connected',
+  'connections.replying': 'Writing a reply',
+  'connections.present': 'Connected',
+  'connections.activeNow': 'Active now',
+  // {time} is a time in the app's language, such as "3 minutes ago".
+  'connections.lastSeen': 'Last request {time}',
+  // In the menu bar's list of computers; {computer} is a name or an address.
+  'connections.computerReplying': '{computer} (writing a reply)',
+  'connections.hint': 'Other computers connect with this address and the access key in Settings.',
+  'connections.settings': 'Sharing settings',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Your models',
   'chooser.deleteModel': 'Delete model',
@@ -216,6 +235,7 @@ export const panels = {
   'settings.shareNewKey': 'New key',
   'settings.shareKeyHint':
     'Enter the address and key in MonstarX Studio on the other computer, or in any app that uses the OpenAI API. A new key locks out every computer that had the old one.',
+  'settings.shareConnected': 'Connected',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Installed and managed by the app.',
   'settings.engineCustom': 'Your environment: {path}',
@@ -248,6 +268,31 @@ export const panels = {
   'settings.autoUpdate': 'Check for updates automatically',
   'settings.autoUpdateHint':
     'Looks on GitHub for a new version when the app starts and every few hours.',
+  // Settings for running the app as a server in the background.
+  'settings.advanced': 'Advanced',
+  'settings.menuBar': 'Show in the menu bar',
+  'settings.menuBarHint':
+    'See the loaded model, the memory it uses and who is connected, and unload it, from the menu bar. Closing the window keeps MonstarX Studio running there.',
+  // The system tray is the place by the clock on Windows.
+  'settings.tray': 'Show in the system tray',
+  'settings.trayHint':
+    'See the loaded model, the memory it uses and who is connected, and unload it, from the system tray. Closing the window keeps MonstarX Studio running there.',
+  'settings.openAtLogin': 'Open at login',
+  'settings.openAtLoginHint': 'Starts MonstarX Studio when you log in to this computer.',
+  'settings.openAtLoginFromSource': 'Available in the installed app.',
+  'settings.openAtLoginApproval':
+    'Waiting for your permission. Turn MonstarX Studio on in System Settings, under General › Login Items.',
+  'settings.openLoginItems': 'Open Login Items',
+  'settings.startInMenuBar': 'Start in the menu bar',
+  'settings.startInMenuBarHint':
+    'At login, MonstarX Studio opens without a window. Open the window from the menu bar when you need it.',
+  'settings.startInTray': 'Start in the system tray',
+  'settings.startInTrayHint':
+    'At login, MonstarX Studio opens without a window. Open the window from the system tray when you need it.',
+  'settings.startupModel': 'Load a model at start-up',
+  'settings.startupModelHint':
+    'Each time MonstarX Studio starts, it loads this model with its saved settings, ready for you, other apps and other computers.',
+  'settings.startupModelNone': 'None',
   'settings.about': 'About',
   'settings.aboutHint': 'Version {version}. Free and open source.',
   'settings.aboutOpen': 'About and disclaimer',

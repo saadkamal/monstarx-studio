@@ -34,6 +34,7 @@ export const ptBR: Messages = {
   'common.copy': 'Copiar',
   'common.copied': 'Copiado',
   'common.copyDetails': 'Copiar detalhes',
+  'common.memoryInUse': 'Usando {size} de memória',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Ainda não disponível neste computador',
@@ -197,6 +198,19 @@ export const ptBR: Messages = {
   'connect.use': 'Usar',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Servidor compatível com a OpenAI',
+
+  'connections.title': 'Compartilhado nesta rede',
+  'connections.none': 'Nenhum computador conectado',
+  'connections.one': '1 computador conectado',
+  'connections.many': '{count} computadores conectados',
+  'connections.replying': 'Escrevendo uma resposta',
+  'connections.present': 'Conectado',
+  'connections.activeNow': 'Ativo agora',
+  'connections.lastSeen': 'Última solicitação {time}',
+  'connections.computerReplying': '{computer} (escrevendo uma resposta)',
+  'connections.hint':
+    'Outros computadores se conectam com este endereço e a chave de acesso, que fica em Ajustes.',
+  'connections.settings': 'Ajustes de compartilhamento',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Seus modelos',
   'chooser.deleteModel': 'Apagar modelo',
@@ -372,6 +386,7 @@ export const ptBR: Messages = {
   'settings.shareNewKey': 'Nova chave',
   'settings.shareKeyHint':
     'Digite o endereço e a chave no MonstarX Studio do outro computador ou em qualquer app que use a API da OpenAI. Uma nova chave bloqueia todos os computadores que tinham a antiga.',
+  'settings.shareConnected': 'Conectados',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Instalado e gerenciado pelo app.',
   'settings.engineCustom': 'Seu ambiente: {path}',
@@ -405,6 +420,30 @@ export const ptBR: Messages = {
   'settings.autoUpdate': 'Verificar atualizações automaticamente',
   'settings.autoUpdateHint':
     'Procura uma nova versão no GitHub quando o app é aberto e a cada algumas horas.',
+  'settings.advanced': 'Avançado',
+  'settings.menuBar': 'Mostrar na barra de menus',
+  'settings.menuBarHint':
+    'Mostra na barra de menus o modelo carregado, a memória que ele usa e quem está conectado, e permite descarregá-lo dali. Ao fechar a janela, o MonstarX Studio continua em execução na barra de menus.',
+  'settings.tray': 'Mostrar na bandeja do sistema',
+  'settings.trayHint':
+    'Mostra na bandeja do sistema o modelo carregado, a memória que ele usa e quem está conectado, e permite descarregá-lo dali. Ao fechar a janela, o MonstarX Studio continua em execução na bandeja do sistema.',
+  'settings.openAtLogin': 'Abrir ao iniciar a sessão',
+  'settings.openAtLoginHint':
+    'Abre o MonstarX Studio quando você inicia uma sessão neste computador.',
+  'settings.openAtLoginFromSource': 'Disponível no app instalado.',
+  'settings.openAtLoginApproval':
+    'Aguardando sua permissão. Ative o MonstarX Studio nos Ajustes do Sistema, em Geral › Itens de Início de Sessão.',
+  'settings.openLoginItems': 'Abrir Itens de Início de Sessão',
+  'settings.startInMenuBar': 'Iniciar na barra de menus',
+  'settings.startInMenuBarHint':
+    'Ao iniciar a sessão, o MonstarX Studio abre sem janela. Abra a janela pela barra de menus quando precisar.',
+  'settings.startInTray': 'Iniciar na bandeja do sistema',
+  'settings.startInTrayHint':
+    'Ao iniciar a sessão, o MonstarX Studio abre sem janela. Abra a janela pela bandeja do sistema quando precisar.',
+  'settings.startupModel': 'Carregar um modelo na inicialização',
+  'settings.startupModelHint':
+    'Sempre que o MonstarX Studio é aberto, ele carrega este modelo com os ajustes salvos, deixando-o pronto para você, para outros apps e para outros computadores.',
+  'settings.startupModelNone': 'Nenhum',
   'settings.about': 'Sobre',
   'settings.aboutHint': 'Versão {version}. Gratuito e de código aberto.',
   'settings.aboutOpen': 'Sobre o app e aviso legal',
@@ -634,6 +673,14 @@ export const ptBR: Messages = {
   'menu.help.disclaimer': 'Aviso Legal',
   'menu.help.github': '{app} no GitHub',
   'menu.help.reportProblem': 'Relatar um Problema',
+
+  'tray.unload': 'Descarregar Modelo',
+  'tray.stopLoading': 'Parar de Carregar',
+  'tray.load': 'Carregar Modelo',
+  'tray.noModels': 'Nenhum modelo ainda',
+  'tray.allModels': 'Todos os Modelos…',
+  'tray.share': 'Compartilhar Nesta Rede',
+  'tray.open': 'Abrir {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Mínimo',

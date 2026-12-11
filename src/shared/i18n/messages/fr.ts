@@ -34,6 +34,7 @@ export const fr: Messages = {
   'common.copy': 'Copier',
   'common.copied': 'Copié',
   'common.copyDetails': 'Copier les détails',
+  'common.memoryInUse': 'Utilise {size} de mémoire',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Pas encore disponible sur cet ordinateur',
@@ -197,6 +198,19 @@ export const fr: Messages = {
   'connect.use': 'Utiliser',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Serveur compatible avec OpenAI',
+
+  'connections.title': 'Partagé sur ce réseau',
+  'connections.none': 'Aucun ordinateur connecté',
+  'connections.one': '1 ordinateur connecté',
+  'connections.many': '{count} ordinateurs connectés',
+  'connections.replying': 'Réponse en cours',
+  'connections.present': 'Connecté',
+  'connections.activeNow': 'Actif maintenant',
+  'connections.lastSeen': 'Dernière requête {time}',
+  'connections.computerReplying': '{computer} (réponse en cours)',
+  'connections.hint':
+    "Les autres ordinateurs se connectent avec cette adresse et la clé d'accès indiquée dans Réglages.",
+  'connections.settings': 'Réglages de partage',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Vos modèles',
   'chooser.deleteModel': 'Supprimer le modèle',
@@ -374,6 +388,7 @@ export const fr: Messages = {
   'settings.shareNewKey': 'Nouvelle clé',
   'settings.shareKeyHint':
     "Saisissez l'adresse et la clé dans MonstarX Studio sur l'autre ordinateur, ou dans toute app qui utilise l'API OpenAI. Une nouvelle clé coupe l'accès à tous les ordinateurs qui avaient l'ancienne.",
+  'settings.shareConnected': 'Connectés',
   'settings.engine': 'Moteur',
   'settings.engineManaged': "Installé et géré par l'app.",
   'settings.engineCustom': 'Votre environnement : {path}',
@@ -407,6 +422,30 @@ export const fr: Messages = {
   'settings.autoUpdate': 'Rechercher automatiquement les mises à jour',
   'settings.autoUpdateHint':
     "Recherche une nouvelle version sur GitHub au lancement de l'app, puis à quelques heures d'intervalle.",
+  'settings.advanced': 'Avancé',
+  'settings.menuBar': 'Afficher dans la barre des menus',
+  'settings.menuBarHint':
+    "Depuis la barre des menus, consultez le modèle chargé, la mémoire qu'il utilise et qui est connecté, et déchargez-le. Si vous fermez la fenêtre, MonstarX Studio continue de s'exécuter dans la barre des menus.",
+  'settings.tray': "Afficher dans la barre d'état système",
+  'settings.trayHint':
+    "Depuis la barre d'état système, consultez le modèle chargé, la mémoire qu'il utilise et qui est connecté, et déchargez-le. Si vous fermez la fenêtre, MonstarX Studio continue de s'exécuter dans la barre d'état système.",
+  'settings.openAtLogin': 'Ouvrir avec la session',
+  'settings.openAtLoginHint':
+    'Lance MonstarX Studio lorsque vous ouvrez une session sur cet ordinateur.',
+  'settings.openAtLoginFromSource': "Disponible dans l'app installée.",
+  'settings.openAtLoginApproval':
+    'En attente de votre autorisation. Activez MonstarX Studio dans Réglages Système, sous Général › Ouverture.',
+  'settings.openLoginItems': 'Ouvrir les réglages « Ouverture »',
+  'settings.startInMenuBar': 'Démarrer dans la barre des menus',
+  'settings.startInMenuBarHint':
+    "À l'ouverture de session, MonstarX Studio démarre sans fenêtre. Ouvrez la fenêtre depuis la barre des menus quand vous en avez besoin.",
+  'settings.startInTray': "Démarrer dans la barre d'état système",
+  'settings.startInTrayHint':
+    "À l'ouverture de session, MonstarX Studio démarre sans fenêtre. Ouvrez la fenêtre depuis la barre d'état système quand vous en avez besoin.",
+  'settings.startupModel': 'Charger un modèle au démarrage',
+  'settings.startupModelHint':
+    'À chaque démarrage, MonstarX Studio charge ce modèle avec ses réglages enregistrés, prêt pour vous, pour les autres apps et pour les autres ordinateurs.',
+  'settings.startupModelNone': 'Aucun',
   'settings.about': 'À propos',
   'settings.aboutHint': 'Version {version}. Gratuit et open source.',
   'settings.aboutOpen': 'À propos et avertissement',
@@ -646,6 +685,14 @@ export const fr: Messages = {
   'menu.help.disclaimer': 'Avertissement',
   'menu.help.github': '{app} sur GitHub',
   'menu.help.reportProblem': 'Signaler un problème',
+
+  'tray.unload': 'Décharger le modèle',
+  'tray.stopLoading': 'Arrêter le chargement',
+  'tray.load': 'Charger un modèle',
+  'tray.noModels': "Aucun modèle pour l'instant",
+  'tray.allModels': 'Tous les modèles…',
+  'tray.share': 'Partager sur ce réseau',
+  'tray.open': 'Ouvrir {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimale',

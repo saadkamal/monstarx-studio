@@ -34,6 +34,7 @@ export const ms: Messages = {
   'common.copy': 'Salin',
   'common.copied': 'Disalin',
   'common.copyDetails': 'Salin butiran',
+  'common.memoryInUse': 'Menggunakan {size} memori',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Belum tersedia untuk komputer ini',
@@ -197,6 +198,19 @@ export const ms: Messages = {
   'connect.use': 'Gunakan',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Pelayan yang serasi dengan OpenAI',
+
+  'connections.title': 'Dikongsi dalam rangkaian ini',
+  'connections.none': 'Tiada komputer disambungkan',
+  'connections.one': '1 komputer disambungkan',
+  'connections.many': '{count} komputer disambungkan',
+  'connections.replying': 'Sedang menulis balasan',
+  'connections.present': 'Disambungkan',
+  'connections.activeNow': 'Aktif sekarang',
+  'connections.lastSeen': 'Permintaan terakhir {time}',
+  'connections.computerReplying': '{computer} (sedang menulis balasan)',
+  'connections.hint':
+    'Komputer lain bersambung menggunakan alamat ini dan kunci akses dalam Tetapan.',
+  'connections.settings': 'Tetapan perkongsian',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Model anda',
   'chooser.deleteModel': 'Padam model',
@@ -374,6 +388,7 @@ export const ms: Messages = {
   'settings.shareNewKey': 'Kunci baharu',
   'settings.shareKeyHint':
     'Masukkan alamat dan kunci ini dalam MonstarX Studio pada komputer lain, atau dalam mana-mana aplikasi yang menggunakan API OpenAI. Kunci baharu akan menyekat setiap komputer yang mempunyai kunci lama.',
+  'settings.shareConnected': 'Disambungkan',
   'settings.engine': 'Enjin',
   'settings.engineManaged': 'Dipasang dan diurus oleh aplikasi.',
   'settings.engineCustom': 'Persekitaran anda: {path}',
@@ -407,6 +422,30 @@ export const ms: Messages = {
   'settings.autoUpdate': 'Semak kemas kini secara automatik',
   'settings.autoUpdateHint':
     'Mencari versi baharu di GitHub apabila aplikasi dimulakan dan setiap beberapa jam.',
+  'settings.advanced': 'Lanjutan',
+  'settings.menuBar': 'Tunjukkan dalam bar menu',
+  'settings.menuBarHint':
+    'Lihat model yang dimuatkan, memori yang digunakannya dan siapa yang disambungkan, serta nyahmuat model itu, dari bar menu. Apabila tetingkap ditutup, MonstarX Studio terus berjalan di sana.',
+  'settings.tray': 'Tunjukkan dalam dulang sistem',
+  'settings.trayHint':
+    'Lihat model yang dimuatkan, memori yang digunakannya dan siapa yang disambungkan, serta nyahmuat model itu, dari dulang sistem. Apabila tetingkap ditutup, MonstarX Studio terus berjalan di sana.',
+  'settings.openAtLogin': 'Buka semasa daftar masuk',
+  'settings.openAtLoginHint':
+    'Memulakan MonstarX Studio apabila anda mendaftar masuk ke komputer ini.',
+  'settings.openAtLoginFromSource': 'Tersedia dalam aplikasi yang dipasang.',
+  'settings.openAtLoginApproval':
+    'Menunggu kebenaran anda. Hidupkan MonstarX Studio dalam Seting Sistem, di bawah Umum › Item Daftar Masuk.',
+  'settings.openLoginItems': 'Buka Item Daftar Masuk',
+  'settings.startInMenuBar': 'Mula dalam bar menu',
+  'settings.startInMenuBarHint':
+    'Semasa daftar masuk, MonstarX Studio dibuka tanpa tetingkap. Buka tetingkap dari bar menu apabila anda memerlukannya.',
+  'settings.startInTray': 'Mula dalam dulang sistem',
+  'settings.startInTrayHint':
+    'Semasa daftar masuk, MonstarX Studio dibuka tanpa tetingkap. Buka tetingkap dari dulang sistem apabila anda memerlukannya.',
+  'settings.startupModel': 'Muatkan model semasa permulaan',
+  'settings.startupModelHint':
+    'Setiap kali MonstarX Studio dimulakan, ia memuatkan model ini dengan tetapan yang disimpan, sedia untuk anda, aplikasi lain dan komputer lain.',
+  'settings.startupModelNone': 'Tiada',
   'settings.about': 'Perihal',
   'settings.aboutHint': 'Versi {version}. Percuma dan sumber terbuka.',
   'settings.aboutOpen': 'Perihal dan penafian',
@@ -634,6 +673,14 @@ export const ms: Messages = {
   'menu.help.disclaimer': 'Penafian',
   'menu.help.github': '{app} di GitHub',
   'menu.help.reportProblem': 'Laporkan Masalah',
+
+  'tray.unload': 'Nyahmuat Model',
+  'tray.stopLoading': 'Hentikan Pemuatan',
+  'tray.load': 'Muatkan Model',
+  'tray.noModels': 'Belum ada model',
+  'tray.allModels': 'Semua Model…',
+  'tray.share': 'Kongsi dalam Rangkaian Ini',
+  'tray.open': 'Buka {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimum',

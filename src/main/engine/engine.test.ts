@@ -55,6 +55,12 @@ describe('engine events', () => {
     expect(parseEngineEvent('@@mxs {"event": "port_in_use", "port": 8080}')).toEqual({
       event: 'port_in_use',
     })
+    expect(parseEngineEvent('@@mxs {"event": "memory", "bytes": 21474836480}')).toEqual({
+      event: 'memory',
+      bytes: 21_474_836_480,
+    })
+    // A figure the engine could not read is no figure.
+    expect(parseEngineEvent('@@mxs {"event": "memory", "bytes": null}')).toBeNull()
   })
 
   it('separates events from log output', () => {

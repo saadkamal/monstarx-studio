@@ -83,6 +83,7 @@ The engine is `resources/engine/mlx_server.py`, a thin wrapper around `mlx_lm.se
 - never reports a prompt as entirely cached, so there is always a token to decode from (continuing a reply produces exactly that case);
 - warms the model up during loading, so the first reply is not slow;
 - prints one-line JSON events (`@@mxs {...}`) on stdout, which `events.ts` parses. The `loaded` event says whether the model reads images: mlx-lm gives a model an image processor when its code and its files include one;
+- reports the memory it takes, in a `memory` event, whenever that changes noticeably. The figure is the process's physical footprint, which `proc_pid_rusage` gives in under a microsecond: the number Activity Monitor shows. The resident size that `ps` reports leaves out the GPU buffers MLX keeps a model in, and with them about half of what a small model takes;
 - exits when its standard input closes, so it cannot outlive the app.
 
 Unloading kills the process. That is deliberate: it is the only way to hand all of a model's memory back to the system immediately.
@@ -119,6 +120,30 @@ Other apps use the same engine through its OpenAI-compatible API. They get the d
 - **Sharing** (`share.ts`) is off unless turned on in Settings. It is an HTTP server on port 8090 on every interface that checks the access key in constant time, answers `/v1/models` with the loaded model's description, and passes `/v1/chat/completions` and `/v1/completions` to the engine, which keeps listening on `127.0.0.1`. It sends no CORS headers, so web pages cannot read its answers, and it announces itself with Bonjour as `_monstarx._tcp` (`dns-sd -R`).
 - **Finding servers** (`discover.ts`) browses Bonjour for sharing copies of the app, and looks for LM Studio (port 1234) and Ollama (port 11434) on this computer. A search on request also looks at the same ports on the other addresses of each private network this computer is on.
 - **Access keys** (`keys.ts`) never reach the interface, except the sharing key, which Settings shows so it can be given to another computer. They are stored encrypted with Electron's `safeStorage`, which uses the macOS keychain. A sharing key is four groups of five letters and digits, about 100 bits, without characters that are easy to confuse.
+
+### Who is connected
+
+HTTP keeps no lasting connection to count, so `clients.ts` counts the computers that show signs of using the shared model, one entry per address:
+
+- **Another MonstarX Studio** holds a presence stream open while it uses the model: a `GET /monstarx/presence` that the server answers with a comment every 25 seconds and never ends. `presence.ts` on the other computer opens it when it connects and aborts it when it disconnects. A quit or a crash closes it too, so the server lists that computer for exactly as long as it is connected, plus 15 seconds in case the network dropped it and it comes back. Its other requests, such as a look at the model list before connecting, list nothing. A copy of the app from before presence streams gets a 404 and does not try again.
+- **Any other app** is listed for five minutes after its last request.
+- Any computer is listed while a reply is being written for it.
+
+Every request the app makes to a server elsewhere says which app it comes from, in its user agent (`identity.ts`). Requests to a server it actually uses, another MonstarX Studio, also carry the computer's name in `x-monstarx-name`, which the server shows without control or direction characters. A name is only a label: anyone with the key can claim any name, so the address is shown with it. Only requests that carry the access key are counted.
+
+## The menu bar
+
+`src/main/tray` puts the app's icon in the menu bar (the system tray on Windows) while **Show in the menu bar** is on. `items.ts` builds the menu from the app's state as plain data: the loaded model, the memory it takes, the computers connected, and commands to unload, load another model, share, open the window or quit. `tray.ts` turns that into a native menu. The menu is rebuilt whenever that state changes, but never while it is open. The icon is a template image, so macOS draws it in the menu bar's own colour, solid while a model is ready and faint otherwise. `scripts/tray-icons.mjs` draws the images from the logo's geometry.
+
+With the icon on, closing the window keeps the app running in the menu bar and takes it out of the Dock, so the local API and sharing go on. The window, and the Dock icon, come back from the menu. A command from the menu that needs the window, such as **Settings…**, opens the window and is sent once its page has loaded. The preload bridge holds it until the interface listens, which happens a moment later.
+
+## Starting with the computer
+
+**Open at login** is the system's setting, not the app's: a login item on a Mac, which System Settings can also change, and a startup entry on Windows. `login.ts` reads it from the system every time. Run from source, it is unavailable, because the login item would open Electron itself.
+
+When the system opens the app at login, Electron can tell from the event macOS sends, and Windows gets a flag on the command line. If **Start in the menu bar** is on, the app then starts without a window and out of the Dock. That needs the icon in the menu bar, the only way back to the app, so the setting is off whenever the icon is.
+
+**Load a model at start-up** names a model the user has used or downloaded. As the app starts, once the engine and the models folder are known, it loads that model with its saved settings. Like any model the interface names, it must be a folder the user chose.
 
 ## Attachments
 

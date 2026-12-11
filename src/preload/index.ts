@@ -14,6 +14,7 @@ import type {
   StudioApi,
   Unsubscribe,
 } from '@shared/ipc'
+import type { MenuCommand } from '@shared/types'
 import { contextBridge, type IpcRendererEvent, ipcRenderer } from 'electron'
 
 function call<C extends IpcCall>(channel: C) {
@@ -30,8 +31,35 @@ function listen<E extends IpcEvent>(channel: E) {
   }
 }
 
+/**
+ * A command can arrive before the interface listens for one: the menu bar
+ * icon's Settings… opens the window and sends it as soon as the page has
+ * loaded, while the interface is still starting. Commands wait here until it
+ * subscribes.
+ */
+const waitingCommands: MenuCommand[] = []
+let commandListener: ((command: MenuCommand) => void) | null = null
+ipcRenderer.on('menu:command', (_event: IpcRendererEvent, command: MenuCommand) => {
+  if (commandListener) commandListener(command)
+  else waitingCommands.push(command)
+})
+
+function onMenuCommand(listener: (command: MenuCommand) => void): Unsubscribe {
+  commandListener = listener
+  for (const command of waitingCommands.splice(0)) listener(command)
+  return () => {
+    if (commandListener === listener) commandListener = null
+  }
+}
+
 const api: StudioApi = {
-  app: { info: call('app:info'), quit: call('app:quit') },
+  app: {
+    info: call('app:info'),
+    quit: call('app:quit'),
+    loginItem: call('app:login-item-get'),
+    setLoginItem: call('app:login-item-set'),
+    openLoginItems: call('app:open-login-items'),
+  },
   environment: {
     get: call('environment:get'),
     install: call('environment:install'),
@@ -61,7 +89,9 @@ const api: StudioApi = {
     load: call('engine:load'),
     unload: call('engine:unload'),
     log: call('engine:log'),
+    memory: call('engine:memory-get'),
     onState: listen('engine:state'),
+    onMemory: listen('engine:memory'),
   },
   chat: {
     start: call('chat:start'),
@@ -95,7 +125,7 @@ const api: StudioApi = {
     newShareKey: call('network:share-new-key'),
     onShareState: listen('network:share-state'),
   },
-  onMenuCommand: listen('menu:command'),
+  onMenuCommand,
 }
 
 contextBridge.exposeInMainWorld('studio', api)

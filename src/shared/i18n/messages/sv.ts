@@ -33,6 +33,7 @@ export const sv: Messages = {
   'common.copy': 'Kopiera',
   'common.copied': 'Kopierat',
   'common.copyDetails': 'Kopiera detaljer',
+  'common.memoryInUse': 'Använder {size} minne',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Inte på den här datorn än',
@@ -195,6 +196,19 @@ export const sv: Messages = {
   'connect.use': 'Använd',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-kompatibel server',
+
+  'connections.title': 'Delas i det här nätverket',
+  'connections.none': 'Inga datorer anslutna',
+  'connections.one': '1 dator ansluten',
+  'connections.many': '{count} datorer anslutna',
+  'connections.replying': 'Ett svar skrivs',
+  'connections.present': 'Ansluten',
+  'connections.activeNow': 'Aktiv nu',
+  'connections.lastSeen': 'Senaste förfrågan {time}',
+  'connections.computerReplying': '{computer} (ett svar skrivs)',
+  'connections.hint':
+    'Andra datorer ansluter med den här adressen och åtkomstnyckeln i Inställningar.',
+  'connections.settings': 'Inställningar för delning',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Dina modeller',
   'chooser.deleteModel': 'Radera modell',
@@ -369,6 +383,7 @@ export const sv: Messages = {
   'settings.shareNewKey': 'Ny nyckel',
   'settings.shareKeyHint':
     'Ange adressen och nyckeln i MonstarX Studio på den andra datorn, eller i valfri app som använder OpenAI:s API. En ny nyckel stänger ute alla datorer som hade den gamla.',
+  'settings.shareConnected': 'Anslutna',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Installeras och hanteras av appen.',
   'settings.engineCustom': 'Din miljö: {path}',
@@ -401,6 +416,29 @@ export const sv: Messages = {
   'settings.autoUpdate': 'Sök efter uppdateringar automatiskt',
   'settings.autoUpdateHint':
     'Letar efter en ny version på GitHub när appen startar och med några timmars mellanrum.',
+  'settings.advanced': 'Avancerat',
+  'settings.menuBar': 'Visa i menyraden',
+  'settings.menuBarHint':
+    'Se i menyraden vilken modell som är laddad, hur mycket minne den använder och vem som är ansluten, och ladda ur den därifrån. När du stänger fönstret fortsätter MonstarX Studio att köras där.',
+  'settings.tray': 'Visa i systemfältet',
+  'settings.trayHint':
+    'Se i systemfältet vilken modell som är laddad, hur mycket minne den använder och vem som är ansluten, och ladda ur den därifrån. När du stänger fönstret fortsätter MonstarX Studio att köras där.',
+  'settings.openAtLogin': 'Öppna vid inloggning',
+  'settings.openAtLoginHint': 'Startar MonstarX Studio när du loggar in på den här datorn.',
+  'settings.openAtLoginFromSource': 'Tillgängligt i den installerade appen.',
+  'settings.openAtLoginApproval':
+    'Väntar på ditt godkännande. Slå på MonstarX Studio i Systeminställningar, under Allmänt › Startobjekt.',
+  'settings.openLoginItems': 'Öppna Startobjekt',
+  'settings.startInMenuBar': 'Starta i menyraden',
+  'settings.startInMenuBarHint':
+    'Vid inloggning öppnas MonstarX Studio utan fönster. Öppna fönstret från menyraden när du behöver det.',
+  'settings.startInTray': 'Starta i systemfältet',
+  'settings.startInTrayHint':
+    'Vid inloggning öppnas MonstarX Studio utan fönster. Öppna fönstret från systemfältet när du behöver det.',
+  'settings.startupModel': 'Ladda en modell vid start',
+  'settings.startupModelHint':
+    'Varje gång MonstarX Studio startar laddas den här modellen med sina sparade inställningar, redo för dig, andra appar och andra datorer.',
+  'settings.startupModelNone': 'Ingen',
   'settings.about': 'Om',
   'settings.aboutHint': 'Version {version}. Gratis och med öppen källkod.',
   'settings.aboutOpen': 'Om och ansvarsfriskrivning',
@@ -627,6 +665,14 @@ export const sv: Messages = {
   'menu.help.disclaimer': 'Ansvarsfriskrivning',
   'menu.help.github': '{app} på GitHub',
   'menu.help.reportProblem': 'Rapportera ett problem',
+
+  'tray.unload': 'Ladda ur modell',
+  'tray.stopLoading': 'Stoppa laddning',
+  'tray.load': 'Ladda modell',
+  'tray.noModels': 'Inga modeller än',
+  'tray.allModels': 'Alla modeller…',
+  'tray.share': 'Dela i det här nätverket',
+  'tray.open': 'Öppna {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimal',

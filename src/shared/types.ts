@@ -420,9 +420,31 @@ export interface FoundServer {
 
 export type ShareState =
   | { phase: 'off' }
-  /** `addresses` are the ones other computers can use, such as `http://192.168.1.20:8090`. */
-  | { phase: 'on'; port: number; addresses: string[] }
+  | {
+      phase: 'on'
+      port: number
+      /** The addresses other computers can use, such as `http://192.168.1.20:8090`. */
+      addresses: string[]
+      /** The computers using the shared model now, the most recent first. */
+      clients: ShareClient[]
+    }
   | { phase: 'failed'; error: AppError }
+
+/** A computer using the model shared from here. */
+export interface ShareClient {
+  /** Its address on this network, such as `192.168.1.23`. */
+  address: string
+  /** The computer's name, which another MonstarX Studio gives; null for other apps. */
+  name: string | null
+  /** The app it uses, as its requests name it, such as `MonstarX Studio` or `curl`. */
+  app: string | null
+  /** It keeps a connection open while it uses the model, as MonstarX Studio does. */
+  present: boolean
+  /** Replies being written for it now. */
+  replying: number
+  /** When it last asked for something, in milliseconds since 1970. */
+  lastSeenAt: number
+}
 
 /** Sharing as Settings shows it: whether it is on, and the key other computers need. */
 export interface ShareInfo {
@@ -452,6 +474,21 @@ export interface Settings {
   acceptedDisclaimer: string | null
   /** Share the loaded model with other computers on this network. Off unless turned on. */
   shareOnNetwork: boolean
+  /**
+   * Show the app in the menu bar (the system tray on Windows), and keep it
+   * running there when its window closes.
+   */
+  menuBar: boolean
+  /** When the app opens at login, start in the menu bar without a window. Needs `menuBar`. */
+  startInMenuBar: boolean
+  /** The model to load whenever the app starts, or null for none. */
+  startupModel: StartupModel | null
+}
+
+/** A model the app loads as it starts, with its adapter if it has one. */
+export interface StartupModel {
+  modelPath: string
+  adapterPath: string | null
 }
 
 /** The settings the interface may change directly. The rest change through app-core actions. */
@@ -465,7 +502,19 @@ export type EditableSettings = Pick<
   | 'greetOnLoad'
   | 'language'
   | 'acceptedDisclaimer'
+  | 'menuBar'
+  | 'startInMenuBar'
+  | 'startupModel'
 >
+
+/** Whether the app opens when the user logs in. The system keeps this, not the settings file. */
+export interface LoginItemState {
+  /** It can be set: not when the app runs from source, where the system would open Electron itself. */
+  available: boolean
+  enabled: boolean
+  /** macOS waits for the user to allow it in System Settings, under Login Items. */
+  needsApproval: boolean
+}
 
 export interface AppInfo {
   version: string
@@ -478,10 +527,11 @@ export interface AppInfo {
   deviceLanguages: string[]
 }
 
-/** Commands the application menu sends to the interface. */
+/** Commands the application menu and the menu bar icon send to the interface. */
 export type MenuCommand =
   | 'new-chat'
   | 'open-model'
+  | 'open-models'
   | 'toggle-sidebar'
   | 'toggle-model-panel'
   | 'open-settings'

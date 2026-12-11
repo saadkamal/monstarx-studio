@@ -19,6 +19,7 @@ import type {
   FoundServer,
   LibraryState,
   LoadRequest,
+  LoginItemState,
   MenuCommand,
   ModelInfo,
   ServerSummary,
@@ -32,6 +33,11 @@ import type {
 export interface IpcCalls {
   'app:info': () => AppInfo
   'app:quit': () => void
+  /** Whether the app opens when the user logs in, as the system has it. */
+  'app:login-item-get': () => LoginItemState
+  'app:login-item-set': (enabled: boolean) => LoginItemState
+  /** Opens System Settings where a login item is allowed. */
+  'app:open-login-items': () => void
 
   'environment:get': () => EnvironmentState
   'environment:install': () => void
@@ -61,6 +67,8 @@ export interface IpcCalls {
   'engine:load': (request: LoadRequest) => void
   'engine:unload': () => void
   'engine:log': () => string[]
+  /** The memory the engine takes now, or null when no model runs here. */
+  'engine:memory-get': () => number | null
 
   /** Starts a reply and returns the id its `chat:event`s carry. */
   'chat:start': (request: ChatRequest) => string
@@ -100,6 +108,8 @@ export interface IpcCalls {
 export interface IpcEvents {
   'environment:state': EnvironmentState
   'engine:state': EngineState
+  /** The memory the engine takes, as it changes. */
+  'engine:memory': number | null
   'library:state': LibraryState
   'chat:event': ChatStreamEvent
   'settings:changed': Settings
@@ -119,7 +129,13 @@ type Call<C extends IpcCall> = (...args: IpcArgs<C>) => Promise<IpcResult<C>>
 
 /** What the interface sees as `window.studio`. */
 export interface StudioApi {
-  app: { info: Call<'app:info'>; quit: Call<'app:quit'> }
+  app: {
+    info: Call<'app:info'>
+    quit: Call<'app:quit'>
+    loginItem: Call<'app:login-item-get'>
+    setLoginItem: Call<'app:login-item-set'>
+    openLoginItems: Call<'app:open-login-items'>
+  }
   environment: {
     get: Call<'environment:get'>
     install: Call<'environment:install'>
@@ -149,7 +165,9 @@ export interface StudioApi {
     load: Call<'engine:load'>
     unload: Call<'engine:unload'>
     log: Call<'engine:log'>
+    memory: Call<'engine:memory-get'>
     onState: Listen<'engine:state'>
+    onMemory: Listen<'engine:memory'>
   }
   chat: {
     start: Call<'chat:start'>

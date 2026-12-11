@@ -33,6 +33,7 @@ export const da: Messages = {
   'common.copy': 'Kopier',
   'common.copied': 'Kopieret',
   'common.copyDetails': 'Kopier detaljer',
+  'common.memoryInUse': 'Bruger {size} hukommelse',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Ikke på denne computer endnu',
@@ -192,6 +193,19 @@ export const da: Messages = {
   'connect.use': 'Brug',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-kompatibel server',
+
+  'connections.title': 'Delt på dette netværk',
+  'connections.none': 'Ingen computere forbundet',
+  'connections.one': '1 computer forbundet',
+  'connections.many': '{count} computere forbundet',
+  'connections.replying': 'Skriver et svar',
+  'connections.present': 'Forbundet',
+  'connections.activeNow': 'Aktiv nu',
+  'connections.lastSeen': 'Seneste forespørgsel {time}',
+  'connections.computerReplying': '{computer} (skriver et svar)',
+  'connections.hint':
+    'Andre computere opretter forbindelse med denne adresse og adgangsnøglen i Indstillinger.',
+  'connections.settings': 'Delingsindstillinger',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Dine modeller',
   'chooser.deleteModel': 'Slet model',
@@ -366,6 +380,7 @@ export const da: Messages = {
   'settings.shareNewKey': 'Ny nøgle',
   'settings.shareKeyHint':
     "Indtast adressen og nøglen i MonstarX Studio på den anden computer eller i en hvilken som helst app, der bruger OpenAI's API. En ny nøgle udelukker alle computere, der havde den gamle.",
+  'settings.shareConnected': 'Forbundet',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Installeres og administreres af appen.',
   'settings.engineCustom': 'Dit miljø: {path}',
@@ -398,6 +413,29 @@ export const da: Messages = {
   'settings.autoUpdate': 'Søg automatisk efter opdateringer',
   'settings.autoUpdateHint':
     'Søger på GitHub efter en ny version, når appen starter, og med få timers mellemrum.',
+  'settings.advanced': 'Avanceret',
+  'settings.menuBar': 'Vis på menulinjen',
+  'settings.menuBarHint':
+    'Fra menulinjen kan du se den indlæste model, hvor meget hukommelse den bruger, og hvem der er forbundet, og lukke modellen. Når du lukker vinduet, kører MonstarX Studio videre der.',
+  'settings.tray': 'Vis i systembakken',
+  'settings.trayHint':
+    'Fra systembakken kan du se den indlæste model, hvor meget hukommelse den bruger, og hvem der er forbundet, og lukke modellen. Når du lukker vinduet, kører MonstarX Studio videre der.',
+  'settings.openAtLogin': 'Åbn ved login',
+  'settings.openAtLoginHint': 'Starter MonstarX Studio, når du logger ind på denne computer.',
+  'settings.openAtLoginFromSource': 'Tilgængelig i den installerede app.',
+  'settings.openAtLoginApproval':
+    'Venter på din tilladelse. Slå MonstarX Studio til i Systemindstillinger under Generelt › Loginemner.',
+  'settings.openLoginItems': 'Åbn Loginemner',
+  'settings.startInMenuBar': 'Start på menulinjen',
+  'settings.startInMenuBarHint':
+    'Ved login starter MonstarX Studio uden et vindue. Åbn vinduet fra menulinjen, når du har brug for det.',
+  'settings.startInTray': 'Start i systembakken',
+  'settings.startInTrayHint':
+    'Ved login starter MonstarX Studio uden et vindue. Åbn vinduet fra systembakken, når du har brug for det.',
+  'settings.startupModel': 'Indlæs en model ved start',
+  'settings.startupModelHint':
+    'Hver gang MonstarX Studio starter, indlæses denne model med sine gemte indstillinger, klar til dig, andre apps og andre computere.',
+  'settings.startupModelNone': 'Ingen',
   'settings.about': 'Om',
   'settings.aboutHint': 'Version {version}. Gratis og open source.',
   'settings.aboutOpen': 'Om og ansvarsfraskrivelse',
@@ -627,6 +665,14 @@ export const da: Messages = {
   'menu.help.disclaimer': 'Ansvarsfraskrivelse',
   'menu.help.github': '{app} på GitHub',
   'menu.help.reportProblem': 'Rapporter et problem',
+
+  'tray.unload': 'Luk model',
+  'tray.stopLoading': 'Stop indlæsning',
+  'tray.load': 'Indlæs model',
+  'tray.noModels': 'Ingen modeller endnu',
+  'tray.allModels': 'Alle modeller…',
+  'tray.share': 'Del på dette netværk',
+  'tray.open': 'Åbn {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimal',

@@ -17,6 +17,7 @@ import type {
   ServerSummary,
 } from '@shared/types'
 import { asNumber, asRecord } from '../files'
+import { appHeaders } from './identity'
 
 export interface ServerAddress {
   /** The API's base, such as `http://192.168.1.20:8090/v1`. */
@@ -317,7 +318,7 @@ function positive(value: unknown): number | null {
 }
 
 async function request(url: string, key: string | null, body?: unknown): Promise<Response> {
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = appHeaders()
   if (key) headers.authorization = `Bearer ${key}`
   if (body !== undefined) headers['content-type'] = 'application/json'
   try {

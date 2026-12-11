@@ -53,6 +53,7 @@ function EmptyPanel() {
 function LoadedPanel({ engine }: { engine: ReadyEngine }) {
   const { model, adapter } = engine.target
   const { remote } = model
+  const memoryInUse = useStudio((state) => state.memoryInUse)
   const params = useParams(model)
   const change = (patch: Partial<GenerationParams>) => updateParams(model, patch)
   // Another MonstarX Studio takes the same settings; other servers keep their own context size.
@@ -80,6 +81,11 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
               ]
           ).join(' · ')}
         </p>
+        {!remote && memoryInUse !== null && (
+          <p className="text-soft tabular-nums">
+            {t('common.memoryInUse', { size: formatBytes(memoryInUse) })}
+          </p>
+        )}
         <div className="mt-3 flex gap-2">
           <Button className="flex-1" onClick={() => setModelViewOpen(true)}>
             {t('modelPanel.changeModel')}

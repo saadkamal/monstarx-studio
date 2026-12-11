@@ -34,6 +34,7 @@ export const ja: Messages = {
   'common.copy': 'コピー',
   'common.copied': 'コピーしました',
   'common.copyDetails': '詳細をコピー',
+  'common.memoryInUse': '{size}のメモリを使用中',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'このコンピュータにはまだ対応していません',
@@ -196,6 +197,19 @@ export const ja: Messages = {
   'connect.use': '使用',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI互換サーバ',
+
+  'connections.title': 'このネットワークで共有中',
+  'connections.none': '接続中のコンピュータはありません',
+  'connections.one': '1台のコンピュータが接続中',
+  'connections.many': '{count}台のコンピュータが接続中',
+  'connections.replying': '応答を作成中',
+  'connections.present': '接続中',
+  'connections.activeNow': '現在アクティブ',
+  'connections.lastSeen': '最終リクエスト: {time}',
+  'connections.computerReplying': '{computer}（応答を作成中）',
+  'connections.hint':
+    'ほかのコンピュータは、このアドレスと「設定」のアクセスキーを使って接続します。',
+  'connections.settings': '共有設定',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'お使いのモデル',
   'chooser.deleteModel': 'モデルを削除',
@@ -371,6 +385,7 @@ export const ja: Messages = {
   'settings.shareNewKey': '新しいキーを作成',
   'settings.shareKeyHint':
     '相手のコンピュータのMonstarX Studio、またはOpenAI APIを使用する任意のアプリに、このアドレスとキーを入力してください。新しいキーを作成すると、古いキーを使っていたコンピュータはすべて接続できなくなります。',
+  'settings.shareConnected': '接続中',
   'settings.engine': 'エンジン',
   'settings.engineManaged': 'アプリがインストールして管理しています。',
   'settings.engineCustom': 'お使いの環境: {path}',
@@ -403,6 +418,29 @@ export const ja: Messages = {
   'settings.updatesDownloadFromGitHub': 'GitHubからダウンロード',
   'settings.autoUpdate': 'アップデートを自動的に確認',
   'settings.autoUpdateHint': 'アプリの起動時と数時間おきに、GitHubで新しいバージョンを確認します。',
+  'settings.advanced': '詳細設定',
+  'settings.menuBar': 'メニューバーに表示',
+  'settings.menuBarHint':
+    'メニューバーから、読み込まれているモデル、使用中のメモリ、接続中のコンピュータを確認したり、モデルをアンロードしたりできます。ウインドウを閉じても、MonstarX Studioはメニューバーで動作し続けます。',
+  'settings.tray': 'システムトレイに表示',
+  'settings.trayHint':
+    'システムトレイから、読み込まれているモデル、使用中のメモリ、接続中のコンピュータを確認したり、モデルをアンロードしたりできます。ウインドウを閉じても、MonstarX Studioはシステムトレイで動作し続けます。',
+  'settings.openAtLogin': 'ログイン時に開く',
+  'settings.openAtLoginHint': 'このコンピュータにログインすると、MonstarX Studioが起動します。',
+  'settings.openAtLoginFromSource': 'インストールしたアプリで利用できます。',
+  'settings.openAtLoginApproval':
+    '許可を待っています。システム設定の「一般」›「ログイン項目」で、MonstarX Studioをオンにしてください。',
+  'settings.openLoginItems': 'ログイン項目を開く',
+  'settings.startInMenuBar': 'メニューバーで起動',
+  'settings.startInMenuBarHint':
+    'ログイン時に、MonstarX Studioはウインドウを開かずに起動します。必要なときに、メニューバーからウインドウを開いてください。',
+  'settings.startInTray': 'システムトレイで起動',
+  'settings.startInTrayHint':
+    'ログイン時に、MonstarX Studioはウインドウを開かずに起動します。必要なときに、システムトレイからウインドウを開いてください。',
+  'settings.startupModel': '起動時にモデルを読み込む',
+  'settings.startupModelHint':
+    'MonstarX Studioが起動するたびに、このモデルを保存済みの設定で読み込みます。ご自身でも、ほかのアプリやほかのコンピュータからも、すぐに使えます。',
+  'settings.startupModelNone': 'なし',
   'settings.about': 'このアプリについて',
   'settings.aboutHint': 'バージョン{version}。無料のオープンソースソフトウェアです。',
   'settings.aboutOpen': '概要と免責事項',
@@ -638,6 +676,14 @@ export const ja: Messages = {
   'menu.help.disclaimer': '免責事項',
   'menu.help.github': 'GitHubで{app}を表示',
   'menu.help.reportProblem': '問題を報告',
+
+  'tray.unload': 'モデルをアンロード',
+  'tray.stopLoading': '読み込みを停止',
+  'tray.load': 'モデルを読み込む',
+  'tray.noModels': 'まだモデルがありません',
+  'tray.allModels': 'すべてのモデル…',
+  'tray.share': 'このネットワークで共有',
+  'tray.open': '{app}を開く',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': '最小',

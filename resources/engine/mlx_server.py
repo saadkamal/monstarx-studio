@@ -27,7 +27,8 @@ On top of stock mlx_lm.server it:
   * warms the model up as part of loading, so the first reply is not slow.
   * prints one-line JSON events for the app on stdout, prefixed "@@mxs ":
     starting, loading, loaded (with whether the model reads images),
-    load_failed, request (token counts and speed).
+    load_failed, request (token counts and speed), and memory (what the
+    process takes, whenever that changes noticeably).
   * with --watch-parent, exits when the app goes away, so a crashed app never
     leaves a model holding memory.
 """
@@ -35,6 +36,7 @@ On top of stock mlx_lm.server it:
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import logging
 import os
@@ -49,10 +51,15 @@ import mlx_lm.server as S
 from mlx_lm.tokenizer_utils import TokenizerWrapper
 
 PREFIX = "@@mxs "
+_emitting = threading.Lock()
 
 
 def emit(event: str, **fields) -> None:
-    print(PREFIX + json.dumps({"event": event, **fields}), flush=True)
+    # One write per line, under a lock: events come from more than one thread.
+    line = PREFIX + json.dumps({"event": event, **fields}) + "\n"
+    with _emitting:
+        sys.stdout.write(line)
+        sys.stdout.flush()
 
 
 def _own_args():
@@ -87,6 +94,72 @@ def device_info() -> dict:
         except Exception:
             pass
     return {}
+
+
+# --- memory in use ------------------------------------------------------------
+
+
+class _RusageInfo(ctypes.Structure):
+    """`rusage_info_v0` from <sys/resource.h>."""
+
+    _fields_ = [
+        ("uuid", ctypes.c_uint8 * 16),
+        ("user_time", ctypes.c_uint64),
+        ("system_time", ctypes.c_uint64),
+        ("pkg_idle_wkups", ctypes.c_uint64),
+        ("interrupt_wkups", ctypes.c_uint64),
+        ("pageins", ctypes.c_uint64),
+        ("wired_size", ctypes.c_uint64),
+        ("resident_size", ctypes.c_uint64),
+        ("phys_footprint", ctypes.c_uint64),
+        ("proc_start_abstime", ctypes.c_uint64),
+        ("proc_exit_abstime", ctypes.c_uint64),
+    ]
+
+
+_RUSAGE_INFO_V0 = 0
+_libproc = None
+
+
+def _footprint() -> int | None:
+    """The memory this process takes, as Activity Monitor counts it.
+
+    MLX keeps a model in GPU buffers, which the resident size that `ps`
+    reports leaves out: for a small model `ps` shows about half of what the
+    process holds. The physical footprint counts them. Reading it takes
+    under a microsecond. None where there is no libproc, off macOS.
+    """
+    global _libproc
+    try:
+        if _libproc is None:
+            _libproc = ctypes.CDLL("/usr/lib/libproc.dylib")
+        info = _RusageInfo()
+        if _libproc.proc_pid_rusage(os.getpid(), _RUSAGE_INFO_V0, ctypes.byref(info)) != 0:
+            return None
+        return int(info.phys_footprint)
+    except Exception:  # noqa: BLE001 - the app then shows no figure
+        return None
+
+
+# How often to look, and how much the memory must change before the app hears of it.
+_MEMORY_CHECK_SECONDS = 3.0
+_MEMORY_CHANGE_FRACTION = 0.01
+_MEMORY_CHANGE_MIN_BYTES = 8 << 20
+
+
+def _report_memory() -> None:
+    """Reports the memory in use as it changes: it grows with long chats and
+    shrinks when MLX hands back the buffers it keeps for reuse."""
+    reported = None
+    while True:
+        now = _footprint()
+        if now is not None and (
+            reported is None
+            or abs(now - reported) >= max(reported * _MEMORY_CHANGE_FRACTION, _MEMORY_CHANGE_MIN_BYTES)
+        ):
+            emit("memory", bytes=now)
+            reported = now
+        time.sleep(_MEMORY_CHECK_SECONDS)
 
 
 # --- one model, whatever name a request sends ------------------------------
@@ -207,6 +280,7 @@ def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None
         active_memory=_memory("get_active_memory"),
         peak_memory=_memory("get_peak_memory"),
     )
+    threading.Thread(target=_report_memory, name="memory", daemon=True).start()
     return result
 
 

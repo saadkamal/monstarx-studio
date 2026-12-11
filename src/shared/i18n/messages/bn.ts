@@ -33,6 +33,7 @@ export const bn: Messages = {
   'common.copy': 'কপি করুন',
   'common.copied': 'কপি হয়েছে',
   'common.copyDetails': 'বিস্তারিত কপি করুন',
+  'common.memoryInUse': '{size} মেমোরি ব্যবহার করছে',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'এই কম্পিউটারে এখনো চলে না',
@@ -190,6 +191,18 @@ export const bn: Messages = {
   'connect.use': 'ব্যবহার করুন',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-সামঞ্জস্যপূর্ণ সার্ভার',
+
+  'connections.title': 'এই নেটওয়ার্কে শেয়ার করা হচ্ছে',
+  'connections.none': 'কোনো কম্পিউটার যুক্ত নেই',
+  'connections.one': '1টি কম্পিউটার যুক্ত আছে',
+  'connections.many': '{count}টি কম্পিউটার যুক্ত আছে',
+  'connections.replying': 'উত্তর লেখা হচ্ছে',
+  'connections.present': 'যুক্ত আছে',
+  'connections.activeNow': 'এখন সক্রিয়',
+  'connections.lastSeen': 'শেষ অনুরোধ {time}',
+  'connections.computerReplying': '{computer} (উত্তর লেখা হচ্ছে)',
+  'connections.hint': 'অন্য কম্পিউটারগুলো এই ঠিকানা আর সেটিংসে থাকা অ্যাক্সেস কী দিয়ে যুক্ত হয়।',
+  'connections.settings': 'শেয়ারিং সেটিংস',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'আপনার মডেল',
   'chooser.deleteModel': 'মডেল মুছুন',
@@ -362,6 +375,7 @@ export const bn: Messages = {
   'settings.shareNewKey': 'নতুন কী তৈরি করুন',
   'settings.shareKeyHint':
     'অন্য কম্পিউটারের MonstarX Studio-তে, অথবা OpenAI API ব্যবহার করে এমন যেকোনো অ্যাপে ঠিকানা ও কী লিখুন। নতুন কী তৈরি করলে যেসব কম্পিউটারে পুরোনো কী ছিল, সেগুলো আর যুক্ত হতে পারবে না।',
+  'settings.shareConnected': 'যুক্ত কম্পিউটার',
   'settings.engine': 'ইঞ্জিন',
   'settings.engineManaged': 'অ্যাপ নিজেই ইনস্টল ও পরিচালনা করে।',
   'settings.engineCustom': 'আপনার এনভায়রনমেন্ট: {path}',
@@ -393,6 +407,29 @@ export const bn: Messages = {
   'settings.updatesDownloadFromGitHub': 'GitHub থেকে ডাউনলোড করুন',
   'settings.autoUpdate': 'স্বয়ংক্রিয়ভাবে আপডেট যাচাই করুন',
   'settings.autoUpdateHint': 'অ্যাপ চালু হওয়ার সময় এবং কয়েক ঘণ্টা পরপর GitHub-এ নতুন সংস্করণ খোঁজে।',
+  'settings.advanced': 'উন্নত',
+  'settings.menuBar': 'মেনু বারে দেখান',
+  'settings.menuBarHint':
+    'মেনু বার থেকেই লোড করা মডেল, সেটি কত মেমোরি ব্যবহার করছে এবং কারা যুক্ত আছে তা দেখুন, আর মডেলটি আনলোড করুন। উইন্ডো বন্ধ করলেও MonstarX Studio সেখানে চলতে থাকে।',
+  'settings.tray': 'সিস্টেম ট্রেতে দেখান',
+  'settings.trayHint':
+    'সিস্টেম ট্রে থেকেই লোড করা মডেল, সেটি কত মেমোরি ব্যবহার করছে এবং কারা যুক্ত আছে তা দেখুন, আর মডেলটি আনলোড করুন। উইন্ডো বন্ধ করলেও MonstarX Studio সেখানে চলতে থাকে।',
+  'settings.openAtLogin': 'লগইন করলে খুলুন',
+  'settings.openAtLoginHint': 'এই কম্পিউটারে লগইন করলে MonstarX Studio চালু হয়।',
+  'settings.openAtLoginFromSource': 'ইনস্টল করা অ্যাপে উপলভ্য।',
+  'settings.openAtLoginApproval':
+    'আপনার অনুমতির অপেক্ষায়। সিস্টেম সেটিংসের জেনারেল › লগইন আইটেম অংশে MonstarX Studio চালু করুন।',
+  'settings.openLoginItems': 'লগইন আইটেম খুলুন',
+  'settings.startInMenuBar': 'মেনু বারে চালু করুন',
+  'settings.startInMenuBarHint':
+    'লগইন করলে MonstarX Studio কোনো উইন্ডো ছাড়াই চালু হয়। দরকার হলে মেনু বার থেকে উইন্ডোটি খুলুন।',
+  'settings.startInTray': 'সিস্টেম ট্রেতে চালু করুন',
+  'settings.startInTrayHint':
+    'লগইন করলে MonstarX Studio কোনো উইন্ডো ছাড়াই চালু হয়। দরকার হলে সিস্টেম ট্রে থেকে উইন্ডোটি খুলুন।',
+  'settings.startupModel': 'চালু হওয়ার সময় একটি মডেল লোড করুন',
+  'settings.startupModelHint':
+    'MonstarX Studio যতবার চালু হয়, ততবার সংরক্ষিত সেটিংস সহ এই মডেলটি লোড করে, যাতে এটি আপনার, অন্য অ্যাপের ও অন্য কম্পিউটারের জন্য প্রস্তুত থাকে।',
+  'settings.startupModelNone': 'নেই',
   'settings.about': 'পরিচিতি',
   'settings.aboutHint': 'সংস্করণ {version}। বিনামূল্যের ও ওপেন সোর্স।',
   'settings.aboutOpen': 'পরিচিতি ও দাবিত্যাগ',
@@ -611,6 +648,14 @@ export const bn: Messages = {
   'menu.help.disclaimer': 'দাবিত্যাগ',
   'menu.help.github': 'GitHub-এ {app}',
   'menu.help.reportProblem': 'সমস্যা জানান',
+
+  'tray.unload': 'মডেল আনলোড করুন',
+  'tray.stopLoading': 'লোড করা থামান',
+  'tray.load': 'মডেল লোড করুন',
+  'tray.noModels': 'এখনো কোনো মডেল নেই',
+  'tray.allModels': 'সব মডেল…',
+  'tray.share': 'এই নেটওয়ার্কে শেয়ার করুন',
+  'tray.open': '{app} খুলুন',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'ন্যূনতম',

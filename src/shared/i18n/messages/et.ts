@@ -34,6 +34,7 @@ export const et: Messages = {
   'common.copy': 'Kopeeri',
   'common.copied': 'Kopeeritud',
   'common.copyDetails': 'Kopeeri üksikasjad',
+  'common.memoryInUse': 'Kasutab {size} mälu',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Selles arvutis veel mitte',
@@ -194,6 +195,19 @@ export const et: Messages = {
   'connect.use': 'Kasuta',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-ga ühilduv server',
+
+  'connections.title': 'Jagatud selles võrgus',
+  'connections.none': 'Ühtegi arvutit pole ühendatud',
+  'connections.one': '1 arvuti on ühendatud',
+  'connections.many': '{count} arvutit on ühendatud',
+  'connections.replying': 'Koostatakse vastust',
+  'connections.present': 'Ühendatud',
+  'connections.activeNow': 'Praegu aktiivne',
+  'connections.lastSeen': 'Viimane päring {time}',
+  'connections.computerReplying': '{computer} (koostatakse vastust)',
+  'connections.hint':
+    'Teised arvutid ühenduvad selle aadressi ja sätetes oleva juurdepääsuvõtmega.',
+  'connections.settings': 'Jagamise sätted',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Sinu mudelid',
   'chooser.deleteModel': 'Kustuta mudel',
@@ -368,6 +382,7 @@ export const et: Messages = {
   'settings.shareNewKey': 'Uus võti',
   'settings.shareKeyHint':
     'Sisesta aadress ja võti teise arvuti MonstarX Studio rakendusse või mis tahes rakendusse, mis kasutab OpenAI API-t. Uue võtme loomisel kaotavad kõik vana võtmega arvutid juurdepääsu.',
+  'settings.shareConnected': 'Ühendatud',
   'settings.engine': 'Mootor',
   'settings.engineManaged': 'Rakendus on selle installinud ja haldab seda.',
   'settings.engineCustom': 'Sinu keskkond: {path}',
@@ -401,6 +416,29 @@ export const et: Messages = {
   'settings.autoUpdate': 'Kontrolli värskendusi automaatselt',
   'settings.autoUpdateHint':
     'Otsib GitHubist uut versiooni rakenduse käivitamisel ja iga paari tunni järel.',
+  'settings.advanced': 'Täpsemad sätted',
+  'settings.menuBar': 'Kuva menüüribal',
+  'settings.menuBarHint':
+    'Menüüribal näed laaditud mudelit, kui palju mälu see kasutab ja kes on ühendatud, ning saad mudeli sealt mälust eemaldada. Kui akna sulged, jääb MonstarX Studio sinna tööle.',
+  'settings.tray': 'Kuva süsteemisalves',
+  'settings.trayHint':
+    'Süsteemisalves näed laaditud mudelit, kui palju mälu see kasutab ja kes on ühendatud, ning saad mudeli sealt mälust eemaldada. Kui akna sulged, jääb MonstarX Studio sinna tööle.',
+  'settings.openAtLogin': 'Ava sisselogimisel',
+  'settings.openAtLoginHint': 'Käivitab MonstarX Studio, kui logid selles arvutis sisse.',
+  'settings.openAtLoginFromSource': 'Saadaval installitud rakenduses.',
+  'settings.openAtLoginApproval':
+    'Oodatakse sinu luba. Lülita MonstarX Studio sisse jaotises Süsteemisätted › Üldine › Sisselogimisüksused.',
+  'settings.openLoginItems': 'Ava sisselogimisüksused',
+  'settings.startInMenuBar': 'Käivita menüüribal',
+  'settings.startInMenuBarHint':
+    'Sisselogimisel käivitub MonstarX Studio ilma aknata. Ava aken menüüribalt, kui seda vajad.',
+  'settings.startInTray': 'Käivita süsteemisalves',
+  'settings.startInTrayHint':
+    'Sisselogimisel käivitub MonstarX Studio ilma aknata. Ava aken süsteemisalvest, kui seda vajad.',
+  'settings.startupModel': 'Laadi mudel käivitamisel',
+  'settings.startupModelHint':
+    'MonstarX Studio laadib igal käivitamisel selle mudeli koos salvestatud sätetega, et see oleks valmis sinu, teiste rakenduste ja teiste arvutite jaoks.',
+  'settings.startupModelNone': 'Puudub',
   'settings.about': 'Teave',
   'settings.aboutHint': 'Versioon {version}. Tasuta ja avatud lähtekoodiga.',
   'settings.aboutOpen': 'Teave ja lahtiütlus',
@@ -627,6 +665,14 @@ export const et: Messages = {
   'menu.help.disclaimer': 'Lahtiütlus',
   'menu.help.github': '{app} GitHubis',
   'menu.help.reportProblem': 'Teata probleemist',
+
+  'tray.unload': 'Eemalda mudel mälust',
+  'tray.stopLoading': 'Katkesta laadimine',
+  'tray.load': 'Laadi mudel',
+  'tray.noModels': 'Mudeleid pole veel',
+  'tray.allModels': 'Kõik mudelid…',
+  'tray.share': 'Jaga selles võrgus',
+  'tray.open': 'Ava {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimaalne',

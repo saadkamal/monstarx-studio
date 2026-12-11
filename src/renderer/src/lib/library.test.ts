@@ -1,17 +1,6 @@
-import type { CatalogModel, LibraryModel, LibraryState, RecentModel } from '@shared/types'
+import type { CatalogModel, LibraryModel, LibraryState } from '@shared/types'
 import { describe, expect, it } from 'vitest'
-import { catalogRows, downloadFraction, secondsLeft, yourModels } from './library'
-
-function recent(modelPath: string, adapterPath: string | null = null): RecentModel {
-  return {
-    modelPath,
-    modelName: modelPath.split('/').at(-1) ?? '',
-    adapterPath,
-    adapterName: adapterPath ? 'adapter' : null,
-    sizeBytes: 1,
-    lastUsedAt: 0,
-  }
-}
+import { catalogRows, downloadFraction, secondsLeft } from './library'
 
 function inFolder(path: string, name: string, catalogId: string | null = null): LibraryModel {
   return { path, name, sizeBytes: 5e9, catalogId }
@@ -36,28 +25,6 @@ function catalogModel(id: string, sizeBytes: number): CatalogModel {
     released: '2025-04-29',
   }
 }
-
-describe('yourModels', () => {
-  it('lists recent models first, then the rest of the models folder', () => {
-    const rows = yourModels(
-      [recent('/Models/b'), recent('/elsewhere/c')],
-      [inFolder('/Models/a', 'A'), inFolder('/Models/b', 'B from the list', 'b')],
-    )
-    expect(rows.map((row) => [row.name, row.inModelsFolder])).toEqual([
-      ['B from the list', true],
-      ['c', false],
-      ['A', true],
-    ])
-  })
-
-  it('keeps a model and the same model with an adapter as two rows, deletable only alone', () => {
-    const rows = yourModels([recent('/Models/b', '/adapters/x')], [inFolder('/Models/b', 'B')])
-    expect(rows.map((row) => [row.adapterPath, row.inModelsFolder])).toEqual([
-      ['/adapters/x', false],
-      [null, true],
-    ])
-  })
-})
 
 describe('catalogRows', () => {
   const library: LibraryState = {

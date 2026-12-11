@@ -18,6 +18,7 @@ import type {
   ReplyStats,
 } from '@shared/types'
 import { asNumber, asRecord } from '../files'
+import { appHeaders, connectedHeaders } from '../network/identity'
 import { buildCompletionBody } from './request'
 import { createSseParser } from './sse'
 
@@ -92,6 +93,8 @@ export class ChatService {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
+          // Another MonstarX Studio shows its owner which computer is chatting.
+          ...(remote ? (remote.kind === 'monstarx' ? connectedHeaders() : appHeaders()) : {}),
           ...(key ? { authorization: `Bearer ${key}` } : {}),
         },
         body: JSON.stringify(body),

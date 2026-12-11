@@ -19,6 +19,8 @@ export type EngineEvent =
     }
   | { event: 'load_failed'; error: string }
   | { event: 'port_in_use' }
+  /** What the engine process takes now, as Activity Monitor counts it. */
+  | { event: 'memory'; bytes: number }
 
 /** Parses an event line; returns null for log output and for events the app does not act on. */
 export function parseEngineEvent(line: string): EngineEvent | null {
@@ -44,6 +46,10 @@ export function parseEngineEvent(line: string): EngineEvent | null {
       return { event: 'load_failed', error: String(payload.error ?? 'Unknown error') }
     case 'port_in_use':
       return { event: 'port_in_use' }
+    case 'memory': {
+      const bytes = asNumber(payload.bytes)
+      return bytes !== null && bytes > 0 ? { event: 'memory', bytes } : null
+    }
     default:
       return null
   }

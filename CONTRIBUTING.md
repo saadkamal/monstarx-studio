@@ -44,6 +44,7 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 | `src/preload`      | The bridge that exposes `window.studio` to the interface.                       |
 | `src/renderer`     | The interface: React components and one state store.                            |
 | `resources/engine` | Python scripts that run inside the engine's environment.                        |
+| `resources/tray`   | The menu bar icon's images, drawn by `node scripts/tray-icons.mjs`.             |
 | `scripts`          | Tools for maintainers, such as the check for the download list.                 |
 | `e2e`              | End-to-end tests that drive the built app.                                      |
 | `build`            | The app icon, used when packaging.                                              |

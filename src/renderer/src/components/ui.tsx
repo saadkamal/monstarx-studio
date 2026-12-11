@@ -230,19 +230,21 @@ export function Segmented<T extends string>({
 interface SwitchProps {
   label: string
   checked: boolean
+  disabled?: boolean
   onChange: (checked: boolean) => void
 }
 
-export function Switch({ label, checked, onChange }: SwitchProps) {
+export function Switch({ label, checked, disabled = false, onChange }: SwitchProps) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
       className={clsx(
-        'flex h-[22px] w-[38px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-150',
+        'flex h-[22px] w-[38px] shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 disabled:opacity-40',
         checked ? 'bg-accent' : 'bg-faint/50',
       )}
     >

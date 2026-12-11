@@ -34,7 +34,10 @@ if (mode !== 'slow') {
       if (request.url === '/crash') process.exit(9)
       response.end('{"status": "ok"}')
     })
-    .listen(port, '127.0.0.1', () => emit({ event: 'loaded', seconds: 0.5, active_memory: 1234, context_bytes_per_token: 20480 }))
+    .listen(port, '127.0.0.1', () => {
+      emit({ event: 'loaded', seconds: 0.5, active_memory: 1234, context_bytes_per_token: 20480 })
+      emit({ event: 'memory', bytes: 5000 })
+    })
 }
 process.stdin.on('end', () => process.exit(0)).resume()
 `
@@ -78,16 +81,18 @@ describe.skipIf(process.platform === 'win32')('EngineManager', () => {
   async function setup(mode: 'ok' | 'fail' | 'slow', preferredPort = 0) {
     process.env.FAKE_ENGINE_MODE = mode
     const states: EngineState[] = []
+    const memory: (number | null)[] = []
     const source = installed(await fakeRuntime())
     const manager = new EngineManager({
       serverScript: 'mlx_server.py',
       preferredPort: () => preferredPort,
       onState: (state) => states.push(state),
+      onMemory: (bytes) => memory.push(bytes),
     })
     managers.push(manager)
     const phase = (wanted: EngineState['phase']) =>
       expect.poll(() => manager.getState().phase, { timeout: 10_000 }).toBe(wanted)
-    return { manager, states, phase, source }
+    return { manager, states, memory, phase, source }
   }
 
   it('loads a model and reports where its API is', async () => {
@@ -106,6 +111,17 @@ describe.skipIf(process.platform === 'win32')('EngineManager', () => {
       contextBytesPerToken: 20_480,
     })
     expect(manager.getLog().join('\n')).toContain('fake engine starting')
+  })
+
+  it('passes on the memory the engine takes, until it is unloaded', async () => {
+    const { manager, memory, phase, source } = await setup('ok')
+    await manager.load(target, generationParams(), source)
+    await phase('ready')
+    await expect.poll(() => manager.getMemory()).toBe(5000)
+
+    await manager.unload()
+    expect(manager.getMemory()).toBeNull()
+    expect(memory).toEqual([5000, null])
   })
 
   it('explains a model that fails to load', async () => {

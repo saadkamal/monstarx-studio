@@ -14,6 +14,7 @@ import {
   formatTokensShort,
 } from '@shared/format'
 import { t } from '@shared/i18n'
+import { type YourModel, yourModels } from '@shared/models'
 import type {
   AdapterInfo,
   CatalogCapabilities,
@@ -53,8 +54,6 @@ import {
   downloadFraction,
   listedModel,
   secondsLeft,
-  type YourModel,
-  yourModels,
 } from '../lib/library'
 import {
   cancelDownload,

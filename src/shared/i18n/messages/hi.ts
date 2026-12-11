@@ -33,6 +33,7 @@ export const hi: Messages = {
   'common.copy': 'कॉपी करें',
   'common.copied': 'कॉपी हो गया',
   'common.copyDetails': 'विवरण कॉपी करें',
+  'common.memoryInUse': '{size} मेमोरी इस्तेमाल हो रही है',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'अभी इस कंप्यूटर पर उपलब्ध नहीं',
@@ -190,6 +191,18 @@ export const hi: Messages = {
   'connect.use': 'इस्तेमाल करें',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-संगत सर्वर',
+
+  'connections.title': 'इस नेटवर्क पर शेयर हो रहा है',
+  'connections.none': 'कोई कंप्यूटर कनेक्ट नहीं है',
+  'connections.one': '1 कंप्यूटर कनेक्ट है',
+  'connections.many': '{count} कंप्यूटर कनेक्ट हैं',
+  'connections.replying': 'जवाब लिखा जा रहा है',
+  'connections.present': 'कनेक्ट है',
+  'connections.activeNow': 'अभी सक्रिय',
+  'connections.lastSeen': 'आख़िरी अनुरोध {time}',
+  'connections.computerReplying': '{computer} (जवाब लिखा जा रहा है)',
+  'connections.hint': 'दूसरे कंप्यूटर इस पते और सेटिंग्ज़ में दी गई ऐक्सेस कुंजी से कनेक्ट करते हैं।',
+  'connections.settings': 'शेयरिंग सेटिंग्ज़',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'आपके मॉडल',
   'chooser.deleteModel': 'मॉडल डिलीट करें',
@@ -365,6 +378,7 @@ export const hi: Messages = {
   'settings.shareNewKey': 'नई कुंजी',
   'settings.shareKeyHint':
     'दूसरे कंप्यूटर पर MonstarX Studio में, या OpenAI API इस्तेमाल करने वाले किसी भी ऐप में, यह पता और कुंजी दर्ज करें। नई कुंजी बनाने पर पुरानी कुंजी वाले सभी कंप्यूटरों का ऐक्सेस बंद हो जाता है।',
+  'settings.shareConnected': 'कनेक्ट हुए कंप्यूटर',
   'settings.engine': 'इंजन',
   'settings.engineManaged': 'ऐप ने इंस्टॉल किया है और वही इसे संभालता है।',
   'settings.engineCustom': 'आपका एनवायरनमेंट: {path}',
@@ -396,6 +410,29 @@ export const hi: Messages = {
   'settings.updatesDownloadFromGitHub': 'GitHub से डाउनलोड करें',
   'settings.autoUpdate': 'अपडेट अपने-आप जाँचें',
   'settings.autoUpdateHint': 'ऐप शुरू होने पर और हर कुछ घंटों में GitHub पर नया संस्करण देखता है।',
+  'settings.advanced': 'उन्नत',
+  'settings.menuBar': 'मेनू बार में दिखाएँ',
+  'settings.menuBarHint':
+    'मेनू बार से देखें कि कौन-सा मॉडल लोड है, वह कितनी मेमोरी इस्तेमाल कर रहा है और कौन कनेक्ट है, और मॉडल को वहीं से अनलोड करें। विंडो बंद करने पर भी MonstarX Studio वहाँ चलता रहता है।',
+  'settings.tray': 'सिस्टम ट्रे में दिखाएँ',
+  'settings.trayHint':
+    'सिस्टम ट्रे से देखें कि कौन-सा मॉडल लोड है, वह कितनी मेमोरी इस्तेमाल कर रहा है और कौन कनेक्ट है, और मॉडल को वहीं से अनलोड करें। विंडो बंद करने पर भी MonstarX Studio वहाँ चलता रहता है।',
+  'settings.openAtLogin': 'लॉगिन पर खोलें',
+  'settings.openAtLoginHint': 'इस कंप्यूटर में लॉगिन करने पर MonstarX Studio शुरू हो जाता है।',
+  'settings.openAtLoginFromSource': 'इंस्टॉल किए गए ऐप में उपलब्ध है।',
+  'settings.openAtLoginApproval':
+    'आपकी अनुमति का इंतज़ार है। सिस्टम सेटिंग्ज़ में सामान्य › लॉगिन आइटम के तहत MonstarX Studio चालू करें।',
+  'settings.openLoginItems': 'लॉगिन आइटम खोलें',
+  'settings.startInMenuBar': 'मेनू बार में शुरू करें',
+  'settings.startInMenuBarHint':
+    'लॉगिन पर MonstarX Studio बिना विंडो के खुलता है। ज़रूरत होने पर मेनू बार से विंडो खोलें।',
+  'settings.startInTray': 'सिस्टम ट्रे में शुरू करें',
+  'settings.startInTrayHint':
+    'लॉगिन पर MonstarX Studio बिना विंडो के खुलता है। ज़रूरत होने पर सिस्टम ट्रे से विंडो खोलें।',
+  'settings.startupModel': 'ऐप शुरू होने पर मॉडल लोड करें',
+  'settings.startupModelHint':
+    'MonstarX Studio हर बार शुरू होने पर इस मॉडल को उसकी सेव की गई सेटिंग्ज़ के साथ लोड करता है, ताकि आप, दूसरे ऐप और दूसरे कंप्यूटर इसे तुरंत इस्तेमाल कर सकें।',
+  'settings.startupModelNone': 'कोई नहीं',
   'settings.about': 'परिचय',
   'settings.aboutHint': 'संस्करण {version}। मुफ़्त और ओपन सोर्स।',
   'settings.aboutOpen': 'परिचय और अस्वीकरण',
@@ -607,6 +644,14 @@ export const hi: Messages = {
   'menu.help.disclaimer': 'अस्वीकरण',
   'menu.help.github': 'GitHub पर {app}',
   'menu.help.reportProblem': 'समस्या की रिपोर्ट करें',
+
+  'tray.unload': 'मॉडल अनलोड करें',
+  'tray.stopLoading': 'लोड करना रोकें',
+  'tray.load': 'मॉडल लोड करें',
+  'tray.noModels': 'अभी कोई मॉडल नहीं है',
+  'tray.allModels': 'सभी मॉडल…',
+  'tray.share': 'इस नेटवर्क पर शेयर करें',
+  'tray.open': '{app} खोलें',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'न्यूनतम',

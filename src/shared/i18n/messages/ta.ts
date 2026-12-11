@@ -34,6 +34,7 @@ export const ta: Messages = {
   'common.copy': 'நகலெடு',
   'common.copied': 'நகலெடுக்கப்பட்டது',
   'common.copyDetails': 'விவரங்களை நகலெடு',
+  'common.memoryInUse': '{size} நினைவகத்தைப் பயன்படுத்துகிறது',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'இந்தக் கணினியில் இன்னும் இயங்காது',
@@ -193,6 +194,18 @@ export const ta: Messages = {
   'connect.use': 'பயன்படுத்து',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-இணக்கமான சர்வர்',
+
+  'connections.title': 'இந்த நெட்வொர்க்கில் பகிரப்படுகிறது',
+  'connections.none': 'எந்தக் கணினியும் இணைக்கப்படவில்லை',
+  'connections.one': '1 கணினி இணைக்கப்பட்டுள்ளது',
+  'connections.many': '{count} கணினிகள் இணைக்கப்பட்டுள்ளன',
+  'connections.replying': 'பதில் எழுதப்படுகிறது',
+  'connections.present': 'இணைக்கப்பட்டுள்ளது',
+  'connections.activeNow': 'இப்போது செயலில் உள்ளது',
+  'connections.lastSeen': 'கடைசிக் கோரிக்கை {time}',
+  'connections.computerReplying': '{computer} (பதில் எழுதப்படுகிறது)',
+  'connections.hint': 'பிற கணினிகள் இந்த முகவரியையும் அமைப்புகளில் உள்ள அணுகல் விசையையும் கொண்டு இணைகின்றன.',
+  'connections.settings': 'பகிர்வு அமைப்புகள்',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'உங்கள் மாடல்கள்',
   'chooser.deleteModel': 'மாடலை நீக்கு',
@@ -366,6 +379,7 @@ export const ta: Messages = {
   'settings.shareNewKey': 'புதிய விசை',
   'settings.shareKeyHint':
     'மற்றொரு கணினியில் உள்ள MonstarX Studio-இல், அல்லது OpenAI API-ஐப் பயன்படுத்தும் எந்தச் செயலியிலும் முகவரியையும் விசையையும் உள்ளிடவும். புதிய விசையை உருவாக்கினால், பழைய விசையைப் பயன்படுத்திய எல்லாக் கணினிகளும் அணுகலை இழக்கும்.',
+  'settings.shareConnected': 'இணைக்கப்பட்டவை',
   'settings.engine': 'இன்ஜின்',
   'settings.engineManaged': 'செயலியால் நிறுவப்பட்டு நிர்வகிக்கப்படுகிறது.',
   'settings.engineCustom': 'உங்கள் என்விரான்மென்ட்: {path}',
@@ -398,6 +412,29 @@ export const ta: Messages = {
   'settings.autoUpdate': 'புதுப்பிப்புகளைத் தானாகச் சரிபார்',
   'settings.autoUpdateHint':
     'செயலி தொடங்கும்போதும் சில மணிநேரங்களுக்கு ஒருமுறையும் GitHub-இல் புதிய பதிப்பைத் தேடும்.',
+  'settings.advanced': 'மேம்பட்டவை',
+  'settings.menuBar': 'மெனு பட்டியில் காட்டு',
+  'settings.menuBarHint':
+    'மெனு பட்டியிலேயே ஏற்றப்பட்ட மாடலையும், அது பயன்படுத்தும் நினைவகத்தையும், இணைக்கப்பட்டுள்ள கணினிகளையும் பார்க்கலாம்; அங்கிருந்தே மாடலை இறக்கலாம். சாளரத்தை மூடினாலும் MonstarX Studio அங்கே தொடர்ந்து இயங்கும்.',
+  'settings.tray': 'சிஸ்டம் ட்ரேயில் காட்டு',
+  'settings.trayHint':
+    'சிஸ்டம் ட்ரேயிலேயே ஏற்றப்பட்ட மாடலையும், அது பயன்படுத்தும் நினைவகத்தையும், இணைக்கப்பட்டுள்ள கணினிகளையும் பார்க்கலாம்; அங்கிருந்தே மாடலை இறக்கலாம். சாளரத்தை மூடினாலும் MonstarX Studio அங்கே தொடர்ந்து இயங்கும்.',
+  'settings.openAtLogin': 'உள்நுழையும்போது திற',
+  'settings.openAtLoginHint': 'இந்தக் கணினியில் நீங்கள் உள்நுழையும்போது MonstarX Studio-ஐத் தொடங்கும்.',
+  'settings.openAtLoginFromSource': 'நிறுவப்பட்ட செயலியில் கிடைக்கும்.',
+  'settings.openAtLoginApproval':
+    'உங்கள் அனுமதிக்காகக் காத்திருக்கிறது. System Settings-இல், General › Login Items என்பதன் கீழ் MonstarX Studio-ஐ ஆன் செய்யவும்.',
+  'settings.openLoginItems': 'Login Items-ஐத் திற',
+  'settings.startInMenuBar': 'மெனு பட்டியில் தொடங்கு',
+  'settings.startInMenuBarHint':
+    'உள்நுழையும்போது MonstarX Studio சாளரம் இல்லாமல் திறக்கும். தேவைப்படும்போது மெனு பட்டியிலிருந்து சாளரத்தைத் திறக்கவும்.',
+  'settings.startInTray': 'சிஸ்டம் ட்ரேயில் தொடங்கு',
+  'settings.startInTrayHint':
+    'உள்நுழையும்போது MonstarX Studio சாளரம் இல்லாமல் திறக்கும். தேவைப்படும்போது சிஸ்டம் ட்ரேயிலிருந்து சாளரத்தைத் திறக்கவும்.',
+  'settings.startupModel': 'தொடங்கும்போது ஒரு மாடலை ஏற்று',
+  'settings.startupModelHint':
+    'MonstarX Studio தொடங்கும் ஒவ்வொரு முறையும், இந்த மாடலை அதன் சேமிக்கப்பட்ட அமைப்புகளுடன் ஏற்றும்; அது உங்களுக்கும் பிற செயலிகளுக்கும் பிற கணினிகளுக்கும் தயாராக இருக்கும்.',
+  'settings.startupModelNone': 'எதுவுமில்லை',
   'settings.about': 'செயலி பற்றி',
   'settings.aboutHint': 'பதிப்பு {version}. இலவச, திறந்த மூல மென்பொருள்.',
   'settings.aboutOpen': 'செயலி பற்றியும் பொறுப்புத் துறப்பும்',
@@ -623,6 +660,14 @@ export const ta: Messages = {
   'menu.help.disclaimer': 'பொறுப்புத் துறப்பு',
   'menu.help.github': 'GitHub-இல் {app}',
   'menu.help.reportProblem': 'சிக்கலைப் புகாரளி',
+
+  'tray.unload': 'மாடலை இறக்கு',
+  'tray.stopLoading': 'ஏற்றுவதை நிறுத்து',
+  'tray.load': 'மாடலை ஏற்று',
+  'tray.noModels': 'இன்னும் மாடல்கள் இல்லை',
+  'tray.allModels': 'அனைத்து மாடல்களும்…',
+  'tray.share': 'இந்த நெட்வொர்க்கில் பகிர்',
+  'tray.open': '{app}-ஐத் திற',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'குறைந்தபட்சம்',

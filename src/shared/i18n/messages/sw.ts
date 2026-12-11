@@ -34,6 +34,7 @@ export const sw: Messages = {
   'common.copy': 'Nakili',
   'common.copied': 'Imenakiliwa',
   'common.copyDetails': 'Nakili maelezo',
+  'common.memoryInUse': 'Inatumia kumbukumbu ya {size}',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Bado haipatikani kwenye kompyuta hii',
@@ -196,6 +197,19 @@ export const sw: Messages = {
   'connect.use': 'Tumia',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Seva inayooana na OpenAI',
+
+  'connections.title': 'Inashirikiwa kwenye mtandao huu',
+  'connections.none': 'Hakuna kompyuta iliyounganishwa',
+  'connections.one': 'Kompyuta 1 imeunganishwa',
+  'connections.many': 'Kompyuta {count} zimeunganishwa',
+  'connections.replying': 'Jibu linaandikwa',
+  'connections.present': 'Imeunganishwa',
+  'connections.activeNow': 'Amilifu sasa',
+  'connections.lastSeen': 'Ombi la mwisho: {time}',
+  'connections.computerReplying': '{computer} (jibu linaandikwa)',
+  'connections.hint':
+    'Kompyuta nyingine huunganishwa kwa kutumia anwani hii na ufunguo wa ufikiaji ulio kwenye Mipangilio.',
+  'connections.settings': 'Mipangilio ya kushiriki',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Modeli zako',
   'chooser.deleteModel': 'Futa modeli',
@@ -372,6 +386,7 @@ export const sw: Messages = {
   'settings.shareNewKey': 'Ufunguo mpya',
   'settings.shareKeyHint':
     'Weka anwani na ufunguo katika MonstarX Studio kwenye kompyuta nyingine, au katika programu yoyote inayotumia API ya OpenAI. Ufunguo mpya huzuia kila kompyuta iliyokuwa na ule wa zamani.',
+  'settings.shareConnected': 'Zilizounganishwa',
   'settings.engine': 'Injini',
   'settings.engineManaged': 'Imesakinishwa na inasimamiwa na programu.',
   'settings.engineCustom': 'Mazingira yako: {path}',
@@ -406,6 +421,29 @@ export const sw: Messages = {
   'settings.autoUpdate': 'Kagua masasisho kiotomatiki',
   'settings.autoUpdateHint':
     'Hutafuta toleo jipya kwenye GitHub programu inapoanza na kila baada ya saa chache.',
+  'settings.advanced': 'Mipangilio ya kina',
+  'settings.menuBar': 'Onyesha kwenye upau wa menyu',
+  'settings.menuBarHint':
+    'Kwenye upau wa menyu unaweza kuona modeli iliyopakiwa, kiasi cha kumbukumbu inachotumia na kompyuta zilizounganishwa, na pia kuiondoa. Ukifunga dirisha, MonstarX Studio itaendelea kufanya kazi hapo.',
+  'settings.tray': 'Onyesha kwenye trei ya mfumo',
+  'settings.trayHint':
+    'Kwenye trei ya mfumo unaweza kuona modeli iliyopakiwa, kiasi cha kumbukumbu inachotumia na kompyuta zilizounganishwa, na pia kuiondoa. Ukifunga dirisha, MonstarX Studio itaendelea kufanya kazi hapo.',
+  'settings.openAtLogin': 'Fungua unapoingia',
+  'settings.openAtLoginHint': 'Huanzisha MonstarX Studio unapoingia kwenye kompyuta hii.',
+  'settings.openAtLoginFromSource': 'Inapatikana kwenye programu iliyosakinishwa.',
+  'settings.openAtLoginApproval':
+    'Inasubiri ruhusa yako. Washa MonstarX Studio katika System Settings, chini ya General › Login Items.',
+  'settings.openLoginItems': 'Fungua Login Items',
+  'settings.startInMenuBar': 'Anza kwenye upau wa menyu',
+  'settings.startInMenuBarHint':
+    'Unapoingia, MonstarX Studio hufunguka bila dirisha. Fungua dirisha kutoka kwenye upau wa menyu unapolihitaji.',
+  'settings.startInTray': 'Anza kwenye trei ya mfumo',
+  'settings.startInTrayHint':
+    'Unapoingia, MonstarX Studio hufunguka bila dirisha. Fungua dirisha kutoka kwenye trei ya mfumo unapolihitaji.',
+  'settings.startupModel': 'Pakia modeli programu inapoanza',
+  'settings.startupModelHint':
+    'Kila mara MonstarX Studio inapoanza, hupakia modeli hii pamoja na mipangilio yake iliyohifadhiwa, ili iwe tayari kwa ajili yako, kwa programu nyingine na kwa kompyuta nyingine.',
+  'settings.startupModelNone': 'Hakuna',
   'settings.about': 'Kuhusu',
   'settings.aboutHint': 'Toleo la {version}. Ni ya bure na ya chanzo huria.',
   'settings.aboutOpen': 'Kuhusu na kanusho',
@@ -639,6 +677,14 @@ export const sw: Messages = {
   'menu.help.disclaimer': 'Kanusho',
   'menu.help.github': '{app} kwenye GitHub',
   'menu.help.reportProblem': 'Ripoti tatizo',
+
+  'tray.unload': 'Ondoa modeli',
+  'tray.stopLoading': 'Acha kupakia',
+  'tray.load': 'Pakia modeli',
+  'tray.noModels': 'Bado hakuna modeli',
+  'tray.allModels': 'Modeli zote…',
+  'tray.share': 'Shiriki kwenye mtandao huu',
+  'tray.open': 'Fungua {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Kidogo sana',

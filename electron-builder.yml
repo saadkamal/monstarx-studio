@@ -16,13 +16,18 @@ files:
   - out/**
   - package.json
 
-# The scripts that run inside the engine's Python environment. They sit outside
-# the app archive because Python has to read them as ordinary files.
+# The scripts that run inside the engine's Python environment sit outside the
+# app archive, because Python has to read them as ordinary files.
 extraResources:
   - from: resources/engine
     to: engine
     filter:
       - "*.py"
+  # The images for the icon in the menu bar, drawn by scripts/tray-icons.mjs.
+  - from: resources/tray
+    to: tray
+    filter:
+      - "*.png"
 
 mac:
   category: public.app-category.developer-tools

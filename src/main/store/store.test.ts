@@ -71,6 +71,9 @@ describe('settings', () => {
       language: 'ja',
       acceptedDisclaimer: '2026-12-10',
       shareOnNetwork: true,
+      menuBar: true,
+      startInMenuBar: true,
+      startupModel: { modelPath: '/Models/a', adapterPath: '/adapters/x' },
     }
     expect(normalizeSettings(settings)).toEqual(settings)
     // Sharing stays off unless it was turned on, and a damaged remote entry is dropped.
@@ -79,6 +82,26 @@ describe('settings', () => {
     expect(normalizeSettings({ recentModels: [damaged] }).recentModels[0]).not.toHaveProperty(
       'remote',
     )
+  })
+
+  it('start without a window only from the menu bar, and load only a model folder', () => {
+    // Without the icon in the menu bar, there would be no way back to the app.
+    expect(normalizeSettings({ startInMenuBar: true }).startInMenuBar).toBe(false)
+    expect(normalizeSettings({ menuBar: true, startInMenuBar: true }).startInMenuBar).toBe(true)
+    expect(normalizeSettings({ menuBar: 'yes' }).menuBar).toBe(false)
+
+    expect(normalizeSettings({ startupModel: { modelPath: '/Models/a' } }).startupModel).toEqual({
+      modelPath: '/Models/a',
+      adapterPath: null,
+    })
+    for (const startupModel of [
+      'Models/a',
+      { modelPath: 'relative/a' },
+      { modelPath: 'http://studio.local:8090/v1#qwen4' },
+      { adapterPath: '/adapters/x' },
+    ]) {
+      expect(normalizeSettings({ startupModel }).startupModel).toBeNull()
+    }
   })
 
   it('are saved to disk and announced when they change', async () => {

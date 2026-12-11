@@ -33,6 +33,7 @@ export const zhCN: Messages = {
   'common.copy': '拷贝',
   'common.copied': '已拷贝',
   'common.copyDetails': '拷贝详细信息',
+  'common.memoryInUse': '占用内存 {size}',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': '暂不支持这台电脑',
@@ -186,6 +187,18 @@ export const zhCN: Messages = {
   'connect.use': '使用',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI 兼容服务器',
+
+  'connections.title': '已在此网络中共享',
+  'connections.none': '没有已连接的电脑',
+  'connections.one': '已连接 1 台电脑',
+  'connections.many': '已连接 {count} 台电脑',
+  'connections.replying': '正在生成回复',
+  'connections.present': '已连接',
+  'connections.activeNow': '当前活跃',
+  'connections.lastSeen': '上次请求：{time}',
+  'connections.computerReplying': '{computer}（正在生成回复）',
+  'connections.hint': '其他电脑通过此地址和“设置”中的访问密钥连接。',
+  'connections.settings': '共享设置',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': '你的模型',
   'chooser.deleteModel': '删除模型',
@@ -354,6 +367,7 @@ export const zhCN: Messages = {
   'settings.shareNewKey': '生成新密钥',
   'settings.shareKeyHint':
     '在另一台电脑上的 MonstarX Studio 或任何使用 OpenAI API 的 App 中输入此地址和密钥。生成新密钥后，所有使用旧密钥的电脑都将无法再访问。',
+  'settings.shareConnected': '已连接',
   'settings.engine': '引擎',
   'settings.engineManaged': '由 App 安装并管理。',
   'settings.engineCustom': '你的环境：{path}',
@@ -385,6 +399,29 @@ export const zhCN: Messages = {
   'settings.updatesDownloadFromGitHub': '从 GitHub 下载',
   'settings.autoUpdate': '自动检查更新',
   'settings.autoUpdateHint': 'App 启动时以及每隔几小时，会到 GitHub 上查看是否有新版本。',
+  'settings.advanced': '高级',
+  'settings.menuBar': '在菜单栏中显示',
+  'settings.menuBarHint':
+    '在菜单栏中查看已加载的模型、它占用的内存和已连接的电脑，并可在那里卸载模型。关闭窗口后，MonstarX Studio 仍会在菜单栏中运行。',
+  'settings.tray': '在系统托盘中显示',
+  'settings.trayHint':
+    '在系统托盘中查看已加载的模型、它占用的内存和已连接的电脑，并可在那里卸载模型。关闭窗口后，MonstarX Studio 仍会在系统托盘中运行。',
+  'settings.openAtLogin': '登录时打开',
+  'settings.openAtLoginHint': '登录这台电脑时启动 MonstarX Studio。',
+  'settings.openAtLoginFromSource': '在已安装的 App 中可用。',
+  'settings.openAtLoginApproval':
+    '正在等待你的许可。请在“系统设置”的“通用” › “登录项”中开启 MonstarX Studio。',
+  'settings.openLoginItems': '打开“登录项”',
+  'settings.startInMenuBar': '在菜单栏中启动',
+  'settings.startInMenuBarHint':
+    '登录时，MonstarX Studio 会打开，但不显示窗口。需要时，可从菜单栏打开窗口。',
+  'settings.startInTray': '在系统托盘中启动',
+  'settings.startInTrayHint':
+    '登录时，MonstarX Studio 会打开，但不显示窗口。需要时，可从系统托盘打开窗口。',
+  'settings.startupModel': '启动时加载模型',
+  'settings.startupModelHint':
+    'MonstarX Studio 每次启动时，都会按保存的设置加载此模型，随时可供你、其他 App 和其他电脑使用。',
+  'settings.startupModelNone': '无',
   'settings.about': '关于',
   'settings.aboutHint': '版本 {version}。免费且开源。',
   'settings.aboutOpen': '关于与免责声明',
@@ -583,6 +620,14 @@ export const zhCN: Messages = {
   'menu.help.disclaimer': '免责声明',
   'menu.help.github': 'GitHub 上的 {app}',
   'menu.help.reportProblem': '报告问题',
+
+  'tray.unload': '卸载模型',
+  'tray.stopLoading': '停止加载',
+  'tray.load': '加载模型',
+  'tray.noModels': '还没有模型',
+  'tray.allModels': '所有模型…',
+  'tray.share': '在此网络中共享',
+  'tray.open': '打开 {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': '最低',

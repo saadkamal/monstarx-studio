@@ -31,6 +31,8 @@ export interface EngineManagerOptions {
   serverScript: string
   preferredPort: () => number
   onState: (state: EngineState) => void
+  /** The memory the engine process takes, as it changes; null once no engine runs here. */
+  onMemory?: (bytes: number | null) => void
 }
 
 /** The engine a model runs on: an `EngineEnvironment`, or a stand-in in tests. */
@@ -57,11 +59,17 @@ export class EngineManager {
   /** Counts loads and unloads, so a load that waited for an engine install knows when it was replaced. */
   private attempt = 0
   private readonly log = new LogBuffer(LOG_LINES_KEPT)
+  private memory: number | null = null
 
   constructor(private readonly options: EngineManagerOptions) {}
 
   getState(): EngineState {
     return this.state
+  }
+
+  /** The memory the engine process takes now, as it last reported; null when none runs. */
+  getMemory(): number | null {
+    return this.memory
   }
 
   getLog(): string[] {
@@ -151,6 +159,8 @@ export class EngineManager {
       } else if (event.event === 'port_in_use') {
         // Not translated: diagnose.ts recognises this line, and it is shown only as a detail.
         engineError = `Port ${api.port} was taken by another app while the engine started.`
+      } else if (event.event === 'memory') {
+        this.setMemory(event.bytes)
       }
     }
     const stdout = createLineSplitter(onLine)
@@ -247,7 +257,15 @@ export class EngineManager {
 
   private setState(state: EngineState): void {
     this.state = state
+    // Only a model running here takes memory here.
+    if (state.phase !== 'ready' || state.target.model.remote) this.setMemory(null)
     this.options.onState(state)
+  }
+
+  private setMemory(bytes: number | null): void {
+    if (bytes === this.memory) return
+    this.memory = bytes
+    this.options.onMemory?.(bytes)
   }
 }
 

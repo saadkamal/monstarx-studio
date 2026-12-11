@@ -7,6 +7,10 @@
  * listens only on this computer. Its `/v1/models` describes the model in full,
  * so another MonstarX Studio can offer the same controls, and Bonjour
  * announces it, so other copies of the app find it without an address.
+ *
+ * It also keeps track of who uses the model (see `clients.ts`). Another
+ * MonstarX Studio holds a presence stream open at `PRESENCE_PATH` while it is
+ * connected, so it is listed for exactly as long as it is.
  */
 
 import type { ChildProcess } from 'node:child_process'
@@ -21,6 +25,8 @@ import {
 import type { AddressInfo } from 'node:net'
 import { hostname, networkInterfaces } from 'node:os'
 import type { AppError, EngineState, ShareState } from '@shared/types'
+import { type ClientRequest, ShareClients } from './clients'
+import { NAME_HEADER } from './identity'
 import { keysMatch } from './keys'
 import type { PeerModelDetails } from './servers'
 
@@ -40,6 +46,10 @@ export interface ShareOptions {
 const MAX_BODY_BYTES = 64 * 1024 * 1024
 /** The engine's routes another computer may use. */
 const PASSED = new Set(['/v1/chat/completions', '/v1/completions'])
+/** Where another MonstarX Studio keeps a stream open for as long as it is connected. */
+export const PRESENCE_PATH = '/monstarx/presence'
+/** A presence stream carries a comment this often, so a computer that vanished is noticed. */
+const PRESENCE_PING_MS = 25_000
 
 type ReadyState = Extract<EngineState, { phase: 'ready' }>
 
@@ -47,6 +57,11 @@ export class NetworkShare {
   private server: Server | null = null
   private announcement: ChildProcess | null = null
   private state: ShareState = { phase: 'off' }
+  private readonly clients = new ShareClients({
+    onChange: (clients) => {
+      if (this.state.phase === 'on') this.setState({ ...this.state, clients })
+    },
+  })
 
   constructor(private readonly options: ShareOptions) {}
 
@@ -71,7 +86,12 @@ export class NetworkShare {
     }
     this.server = server
     const { port } = server.address() as AddressInfo
-    this.setState({ phase: 'on', port, addresses: networkAddresses(port) })
+    this.setState({
+      phase: 'on',
+      port,
+      addresses: networkAddresses(port),
+      clients: this.clients.list(),
+    })
     this.announcement = (await this.options.announce?.(port).catch(() => null)) ?? null
     // Stopped while the announcement started.
     if (this.server !== server) this.stopAnnouncing()
@@ -85,6 +105,7 @@ export class NetworkShare {
       server.closeAllConnections()
       await new Promise<void>((resolve) => server.close(() => resolve()))
     }
+    this.clients.clear()
     this.setState({ phase: 'off' })
   }
 
@@ -107,20 +128,43 @@ export class NetworkShare {
       })
       return
     }
+    const client = describeClient(request)
+    const path = new URL(request.url ?? '/', 'http://share').pathname
+    if (request.method === 'GET' && path === PRESENCE_PATH) {
+      this.keepPresence(response, client)
+      return
+    }
     const engine = this.options.engine()
     // A model this app uses from elsewhere is not passed on.
     if (engine.phase !== 'ready' || engine.target.model.remote) {
+      this.clients.seen(client)
       reply(response, 503, 'No model is loaded on this computer right now.')
       return
     }
-    const path = new URL(request.url ?? '/', 'http://share').pathname
-    if (request.method === 'GET' && path === '/v1/models') {
-      json(response, 200, modelList(engine))
-    } else if (request.method === 'POST' && PASSED.has(path)) {
+    if (request.method === 'POST' && PASSED.has(path)) {
+      response.once('close', this.clients.replying(client))
       void this.forward(request, response, engine, path)
-    } else {
-      reply(response, 404, 'Not found.')
+      return
     }
+    this.clients.seen(client)
+    if (request.method === 'GET' && path === '/v1/models') json(response, 200, modelList(engine))
+    else reply(response, 404, 'Not found.')
+  }
+
+  /**
+   * Holds a stream open for another MonstarX Studio for as long as it is
+   * connected. It carries nothing but a comment now and then; when the other
+   * computer disconnects, quits or drops off the network, it closes.
+   */
+  private keepPresence(response: ServerResponse, client: ClientRequest): void {
+    response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' })
+    response.write(': connected\n\n')
+    const left = this.clients.present(client)
+    const ping = setInterval(() => response.write(': ping\n\n'), PRESENCE_PING_MS)
+    response.once('close', () => {
+      clearInterval(ping)
+      left()
+    })
   }
 
   /**
@@ -179,6 +223,16 @@ export class NetworkShare {
     // When the other computer stops reading, the engine stops writing.
     response.on('close', () => upstream.destroy())
     upstream.end(body)
+  }
+}
+
+/** Who sent a request, as far as it says. */
+function describeClient(request: IncomingMessage): ClientRequest {
+  const name = request.headers[NAME_HEADER]
+  return {
+    address: request.socket.remoteAddress,
+    userAgent: request.headers['user-agent'],
+    name: typeof name === 'string' ? name : undefined,
   }
 }
 

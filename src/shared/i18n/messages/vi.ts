@@ -34,6 +34,7 @@ export const vi: Messages = {
   'common.copy': 'Sao chép',
   'common.copied': 'Đã sao chép',
   'common.copyDetails': 'Sao chép chi tiết',
+  'common.memoryInUse': 'Đang dùng {size} bộ nhớ',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Chưa hỗ trợ máy tính này',
@@ -194,6 +195,18 @@ export const vi: Messages = {
   'connect.use': 'Dùng',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Máy chủ tương thích OpenAI',
+
+  'connections.title': 'Đang chia sẻ trong mạng này',
+  'connections.none': 'Không có máy tính nào kết nối',
+  'connections.one': '1 máy tính đã kết nối',
+  'connections.many': '{count} máy tính đã kết nối',
+  'connections.replying': 'Đang viết câu trả lời',
+  'connections.present': 'Đã kết nối',
+  'connections.activeNow': 'Đang hoạt động',
+  'connections.lastSeen': 'Yêu cầu gần nhất: {time}',
+  'connections.computerReplying': '{computer} (đang viết câu trả lời)',
+  'connections.hint': 'Các máy tính khác kết nối bằng địa chỉ này và khóa truy cập trong Cài đặt.',
+  'connections.settings': 'Cài đặt chia sẻ',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Mô hình của bạn',
   'chooser.deleteModel': 'Xóa mô hình',
@@ -369,6 +382,7 @@ export const vi: Messages = {
   'settings.shareNewKey': 'Tạo khóa mới',
   'settings.shareKeyHint':
     'Hãy nhập địa chỉ và khóa này vào MonstarX Studio trên máy tính kia, hoặc vào bất kỳ ứng dụng nào dùng API OpenAI. Khóa mới sẽ chặn mọi máy tính đang dùng khóa cũ.',
+  'settings.shareConnected': 'Đã kết nối',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Do ứng dụng cài đặt và quản lý.',
   'settings.engineCustom': 'Môi trường của bạn: {path}',
@@ -402,6 +416,29 @@ export const vi: Messages = {
   'settings.autoUpdate': 'Tự động kiểm tra bản cập nhật',
   'settings.autoUpdateHint':
     'Tìm phiên bản mới trên GitHub khi ứng dụng khởi động và sau mỗi vài giờ.',
+  'settings.advanced': 'Nâng cao',
+  'settings.menuBar': 'Hiển thị trong thanh menu',
+  'settings.menuBarHint':
+    'Xem mô hình đã nạp, lượng bộ nhớ mô hình dùng và các máy tính đang kết nối, đồng thời gỡ mô hình khỏi bộ nhớ, ngay từ thanh menu. Khi bạn đóng cửa sổ, MonstarX Studio vẫn tiếp tục chạy ở đó.',
+  'settings.tray': 'Hiển thị trong khay hệ thống',
+  'settings.trayHint':
+    'Xem mô hình đã nạp, lượng bộ nhớ mô hình dùng và các máy tính đang kết nối, đồng thời gỡ mô hình khỏi bộ nhớ, ngay từ khay hệ thống. Khi bạn đóng cửa sổ, MonstarX Studio vẫn tiếp tục chạy ở đó.',
+  'settings.openAtLogin': 'Mở khi đăng nhập',
+  'settings.openAtLoginHint': 'Khởi động MonstarX Studio khi bạn đăng nhập vào máy tính này.',
+  'settings.openAtLoginFromSource': 'Có sẵn trong ứng dụng đã cài đặt.',
+  'settings.openAtLoginApproval':
+    'Đang chờ bạn cho phép. Hãy bật MonstarX Studio trong Cài đặt hệ thống, tại Cài đặt chung › Mục đăng nhập.',
+  'settings.openLoginItems': 'Mở Mục đăng nhập',
+  'settings.startInMenuBar': 'Khởi động trong thanh menu',
+  'settings.startInMenuBarHint':
+    'Khi đăng nhập, MonstarX Studio mở mà không hiện cửa sổ. Hãy mở cửa sổ từ thanh menu khi bạn cần.',
+  'settings.startInTray': 'Khởi động trong khay hệ thống',
+  'settings.startInTrayHint':
+    'Khi đăng nhập, MonstarX Studio mở mà không hiện cửa sổ. Hãy mở cửa sổ từ khay hệ thống khi bạn cần.',
+  'settings.startupModel': 'Nạp mô hình khi khởi động',
+  'settings.startupModelHint':
+    'Mỗi lần MonstarX Studio khởi động, ứng dụng sẽ nạp mô hình này với cài đặt đã lưu, sẵn sàng cho bạn, các ứng dụng khác và các máy tính khác.',
+  'settings.startupModelNone': 'Không có',
   'settings.about': 'Giới thiệu',
   'settings.aboutHint': 'Phiên bản {version}. Miễn phí và mã nguồn mở.',
   'settings.aboutOpen': 'Giới thiệu và miễn trừ trách nhiệm',
@@ -629,6 +666,14 @@ export const vi: Messages = {
   'menu.help.disclaimer': 'Miễn trừ trách nhiệm',
   'menu.help.github': '{app} trên GitHub',
   'menu.help.reportProblem': 'Báo cáo sự cố',
+
+  'tray.unload': 'Gỡ mô hình khỏi bộ nhớ',
+  'tray.stopLoading': 'Dừng nạp',
+  'tray.load': 'Nạp mô hình',
+  'tray.noModels': 'Chưa có mô hình nào',
+  'tray.allModels': 'Tất cả mô hình…',
+  'tray.share': 'Chia sẻ trong mạng này',
+  'tray.open': 'Mở {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Tối thiểu',

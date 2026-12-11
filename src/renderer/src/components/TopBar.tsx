@@ -14,6 +14,7 @@ import {
   toggleSidebar,
   useStudio,
 } from '../state/store'
+import { ConnectionsButton } from './Connections'
 import { IconButton, StatusDot, type Tone } from './ui'
 
 /** Room for the Mac window buttons when they sit over this bar. */
@@ -52,6 +53,7 @@ export function TopBar() {
       <p dir="auto" className="min-w-0 flex-1 truncate px-1 text-soft">
         {chat?.title}
       </p>
+      <ConnectionsButton />
       <ModelStatus engine={engine} />
       <IconButton
         label={panelOpen ? t('topBar.hideModelSettings') : t('topBar.showModelSettings')}

@@ -33,6 +33,7 @@ export const th: Messages = {
   'common.copy': 'คัดลอก',
   'common.copied': 'คัดลอกแล้ว',
   'common.copyDetails': 'คัดลอกรายละเอียด',
+  'common.memoryInUse': 'ใช้หน่วยความจำ {size}',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'ยังใช้กับคอมพิวเตอร์เครื่องนี้ไม่ได้',
@@ -187,6 +188,18 @@ export const th: Messages = {
   'connect.use': 'ใช้',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'เซิร์ฟเวอร์ที่เข้ากันได้กับ OpenAI',
+
+  'connections.title': 'กำลังแชร์ในเครือข่ายนี้',
+  'connections.none': 'ไม่มีคอมพิวเตอร์ที่เชื่อมต่ออยู่',
+  'connections.one': 'เชื่อมต่ออยู่ 1 เครื่อง',
+  'connections.many': 'เชื่อมต่ออยู่ {count} เครื่อง',
+  'connections.replying': 'กำลังเขียนคำตอบ',
+  'connections.present': 'เชื่อมต่ออยู่',
+  'connections.activeNow': 'ใช้งานอยู่ตอนนี้',
+  'connections.lastSeen': 'คำขอล่าสุด {time}',
+  'connections.computerReplying': '{computer} (กำลังเขียนคำตอบ)',
+  'connections.hint': 'คอมพิวเตอร์เครื่องอื่นเชื่อมต่อได้ด้วยที่อยู่นี้และคีย์การเข้าถึงในการตั้งค่า',
+  'connections.settings': 'การตั้งค่าการแชร์',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'โมเดลของคุณ',
   'chooser.deleteModel': 'ลบโมเดล',
@@ -356,6 +369,7 @@ export const th: Messages = {
   'settings.shareNewKey': 'สร้างคีย์ใหม่',
   'settings.shareKeyHint':
     'ป้อนที่อยู่และคีย์ใน MonstarX Studio บนคอมพิวเตอร์อีกเครื่อง หรือในแอปใดก็ได้ที่ใช้ OpenAI API คีย์ใหม่จะทำให้คอมพิวเตอร์ทุกเครื่องที่ใช้คีย์เดิมเข้าถึงไม่ได้อีก',
+  'settings.shareConnected': 'เชื่อมต่ออยู่',
   'settings.engine': 'เอนจิน',
   'settings.engineManaged': 'ติดตั้งและจัดการโดยแอป',
   'settings.engineCustom': 'สภาพแวดล้อมของคุณ: {path}',
@@ -387,6 +401,29 @@ export const th: Messages = {
   'settings.updatesDownloadFromGitHub': 'ดาวน์โหลดจาก GitHub',
   'settings.autoUpdate': 'ตรวจหาอัปเดตโดยอัตโนมัติ',
   'settings.autoUpdateHint': 'ตรวจหาเวอร์ชันใหม่บน GitHub เมื่อแอปเริ่มทำงานและทุกๆ สองสามชั่วโมง',
+  'settings.advanced': 'ขั้นสูง',
+  'settings.menuBar': 'แสดงในแถบเมนู',
+  'settings.menuBarHint':
+    'ดูโมเดลที่โหลดอยู่ หน่วยความจำที่โมเดลใช้ และคอมพิวเตอร์ที่เชื่อมต่ออยู่ รวมถึงเลิกโหลดโมเดลได้จากแถบเมนู เมื่อปิดหน้าต่าง MonstarX Studio จะยังทำงานอยู่ที่แถบเมนู',
+  'settings.tray': 'แสดงในถาดระบบ',
+  'settings.trayHint':
+    'ดูโมเดลที่โหลดอยู่ หน่วยความจำที่โมเดลใช้ และคอมพิวเตอร์ที่เชื่อมต่ออยู่ รวมถึงเลิกโหลดโมเดลได้จากถาดระบบ เมื่อปิดหน้าต่าง MonstarX Studio จะยังทำงานอยู่ที่ถาดระบบ',
+  'settings.openAtLogin': 'เปิดเมื่อเข้าสู่ระบบ',
+  'settings.openAtLoginHint': 'เปิด MonstarX Studio เมื่อคุณเข้าสู่ระบบคอมพิวเตอร์เครื่องนี้',
+  'settings.openAtLoginFromSource': 'ใช้ได้ในแอปที่ติดตั้งแล้ว',
+  'settings.openAtLoginApproval':
+    'กำลังรอการอนุญาตจากคุณ เปิดใช้ MonstarX Studio ในการตั้งค่าระบบ ในส่วน ทั่วไป › รายการเข้าสู่ระบบ',
+  'settings.openLoginItems': 'เปิดรายการเข้าสู่ระบบ',
+  'settings.startInMenuBar': 'เริ่มทำงานในแถบเมนู',
+  'settings.startInMenuBarHint':
+    'เมื่อเข้าสู่ระบบ MonstarX Studio จะเปิดโดยไม่มีหน้าต่าง เปิดหน้าต่างได้จากแถบเมนูเมื่อต้องการ',
+  'settings.startInTray': 'เริ่มทำงานในถาดระบบ',
+  'settings.startInTrayHint':
+    'เมื่อเข้าสู่ระบบ MonstarX Studio จะเปิดโดยไม่มีหน้าต่าง เปิดหน้าต่างได้จากถาดระบบเมื่อต้องการ',
+  'settings.startupModel': 'โหลดโมเดลเมื่อเริ่มแอป',
+  'settings.startupModelHint':
+    'ทุกครั้งที่ MonstarX Studio เริ่มทำงาน แอปจะโหลดโมเดลนี้พร้อมการตั้งค่าที่บันทึกไว้ ให้พร้อมใช้งานสำหรับคุณ แอปอื่นๆ และคอมพิวเตอร์เครื่องอื่น',
+  'settings.startupModelNone': 'ไม่มี',
   'settings.about': 'เกี่ยวกับ',
   'settings.aboutHint': 'เวอร์ชัน {version} ฟรีและเป็นโอเพนซอร์ส',
   'settings.aboutOpen': 'เกี่ยวกับและข้อจำกัดความรับผิดชอบ',
@@ -593,6 +630,14 @@ export const th: Messages = {
   'menu.help.disclaimer': 'ข้อจำกัดความรับผิดชอบ',
   'menu.help.github': '{app} บน GitHub',
   'menu.help.reportProblem': 'รายงานปัญหา',
+
+  'tray.unload': 'เลิกโหลดโมเดล',
+  'tray.stopLoading': 'หยุดโหลด',
+  'tray.load': 'โหลดโมเดล',
+  'tray.noModels': 'ยังไม่มีโมเดล',
+  'tray.allModels': 'โมเดลทั้งหมด…',
+  'tray.share': 'แชร์ในเครือข่ายนี้',
+  'tray.open': 'เปิด {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'ต่ำสุด',

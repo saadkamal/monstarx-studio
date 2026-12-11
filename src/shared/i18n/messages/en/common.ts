@@ -33,4 +33,7 @@ export const common = {
   'common.copy': 'Copy',
   'common.copied': 'Copied',
   'common.copyDetails': 'Copy details',
+  // What the loaded model takes now, in the model panel and the menu bar.
+  // {size} is an amount such as "19.8 GB".
+  'common.memoryInUse': 'Using {size} of memory',
 } as const

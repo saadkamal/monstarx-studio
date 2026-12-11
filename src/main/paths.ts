@@ -3,11 +3,11 @@
 import { join } from 'node:path'
 import { app } from 'electron'
 
-/** Scripts that run inside an engine's Python environment. */
-function engineScript(name: string): string {
+/** Files that ship beside the app archive, from `resources` in the repository. */
+function resource(folder: string, name: string): string {
   return app.isPackaged
-    ? join(process.resourcesPath, 'engine', name)
-    : join(app.getAppPath(), 'resources', 'engine', name)
+    ? join(process.resourcesPath, folder, name)
+    : join(app.getAppPath(), 'resources', folder, name)
 }
 
 export const paths = {
@@ -19,8 +19,10 @@ export const paths = {
   engineFolder: () => join(app.getPath('userData'), 'engine'),
   /** Where downloaded models go unless Settings name another folder. */
   defaultModelsFolder: () => join(app.getPath('home'), 'Models'),
-  serverScript: () => engineScript('mlx_server.py'),
-  probeScript: () => engineScript('probe.py'),
+  serverScript: () => resource('engine', 'mlx_server.py'),
+  probeScript: () => resource('engine', 'probe.py'),
+  /** An image for the icon in the menu bar; see scripts/tray-icons.mjs. */
+  trayIcon: (name: string) => resource('tray', name),
   /** The app icon as an image file. A packaged app carries its icon in the bundle instead. */
   developmentIcon: () => join(app.getAppPath(), 'build', 'icon.png'),
   preloadScript: () => join(__dirname, '../preload/index.js'),

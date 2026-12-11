@@ -34,6 +34,7 @@ export const lb: Messages = {
   'common.copy': 'Kopéieren',
   'common.copied': 'Kopéiert',
   'common.copyDetails': 'Detailer kopéieren',
+  'common.memoryInUse': 'Benotzt {size} Aarbechtsspäicher',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Nach net op dësem Computer',
@@ -196,6 +197,19 @@ export const lb: Messages = {
   'connect.use': 'Benotzen',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-kompatibele Server',
+
+  'connections.title': 'An dësem Netzwierk gedeelt',
+  'connections.none': 'Keng Computere verbonnen',
+  'connections.one': '1 Computer verbonnen',
+  'connections.many': '{count} Computere verbonnen',
+  'connections.replying': 'Äntwert gëtt geschriwwen',
+  'connections.present': 'Verbonnen',
+  'connections.activeNow': 'Elo aktiv',
+  'connections.lastSeen': 'Lescht Ufro {time}',
+  'connections.computerReplying': '{computer} (Äntwert gëtt geschriwwen)',
+  'connections.hint':
+    'Aner Computere verbanne sech mat dëser Adress an dem Zougangsschlëssel aus den Astellungen.',
+  'connections.settings': "Astellunge fir d'Deelen",
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Är Modeller',
   'chooser.deleteModel': 'Modell läschen',
@@ -371,6 +385,7 @@ export const lb: Messages = {
   'settings.shareNewKey': 'Neie Schlëssel',
   'settings.shareKeyHint':
     "Gitt d'Adress an de Schlëssel am MonstarX Studio um anere Computer an, oder an iergendenger App, déi d'OpenAI-API benotzt. En neie Schlëssel spaart all Computer aus, deen den ale Schlëssel hat.",
+  'settings.shareConnected': 'Verbonnen',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Vun der App installéiert a geréiert.',
   'settings.engineCustom': 'Är Ëmgéigend: {path}',
@@ -404,6 +419,29 @@ export const lb: Messages = {
   'settings.autoUpdate': 'Automatesch no Updates sichen',
   'settings.autoUpdateHint':
     "Sicht op GitHub no enger neier Versioun, wann d'App start an all puer Stonnen.",
+  'settings.advanced': 'Erweidert',
+  'settings.menuBar': 'An der Menüleescht weisen',
+  'settings.menuBarHint':
+    "Gesitt an der Menüleescht, wéi ee Modell gelueden ass, wéi vill Aarbechtsspäicher e benotzt a wien verbonnen ass, an entluet en do. Wann Dir d'Fënster zoumaacht, leeft MonstarX Studio do weider.",
+  'settings.tray': 'Am Infoberäich weisen',
+  'settings.trayHint':
+    "Gesitt am Infoberäich, wéi ee Modell gelueden ass, wéi vill Aarbechtsspäicher e benotzt a wien verbonnen ass, an entluet en do. Wann Dir d'Fënster zoumaacht, leeft MonstarX Studio do weider.",
+  'settings.openAtLogin': 'Beim Umellen opmaachen',
+  'settings.openAtLoginHint': 'Start MonstarX Studio, wann Dir Iech op dësem Computer umellt.',
+  'settings.openAtLoginFromSource': 'Disponibel an der installéierter App.',
+  'settings.openAtLoginApproval':
+    'Waarden op Är Erlaabnes. Schalt MonstarX Studio an de Systemastellungen ënner Allgemeng › Umeldeobjeten un.',
+  'settings.openLoginItems': 'Umeldeobjeten opmaachen',
+  'settings.startInMenuBar': 'An der Menüleescht starten',
+  'settings.startInMenuBarHint':
+    "Beim Umellen geet MonstarX Studio ouni Fënster op. Maacht d'Fënster iwwer d'Menüleescht op, wann Dir se braucht.",
+  'settings.startInTray': 'Am Infoberäich starten',
+  'settings.startInTrayHint':
+    "Beim Umellen geet MonstarX Studio ouni Fënster op. Maacht d'Fënster iwwer den Infoberäich op, wann Dir se braucht.",
+  'settings.startupModel': 'Beim Start e Modell lueden',
+  'settings.startupModelHint':
+    'All Kéier wa MonstarX Studio start, gëtt dëse Modell mat senge gespäicherten Astellunge gelueden, prett fir Iech, fir aner Appen an aner Computeren.',
+  'settings.startupModelNone': 'Keen',
   'settings.about': 'Info',
   'settings.aboutHint': 'Versioun {version}. Gratis an Open Source.',
   'settings.aboutOpen': 'Info an Haftungsausschloss',
@@ -645,6 +683,14 @@ export const lb: Messages = {
   'menu.help.disclaimer': 'Haftungsausschloss',
   'menu.help.github': '{app} op GitHub',
   'menu.help.reportProblem': 'Problem mellen',
+
+  'tray.unload': 'Modell entlueden',
+  'tray.stopLoading': 'Lueden stoppen',
+  'tray.load': 'Modell lueden',
+  'tray.noModels': 'Nach keng Modeller',
+  'tray.allModels': 'All Modeller…',
+  'tray.share': 'An dësem Netzwierk deelen',
+  'tray.open': '{app} opmaachen',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimal',

@@ -34,6 +34,7 @@ export const mt: Messages = {
   'common.copy': 'Ikkopja',
   'common.copied': 'Ikkupjat',
   'common.copyDetails': 'Ikkopja d-dettalji',
+  'common.memoryInUse': "Qed juża {size} ta' memorja",
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Għadu mhux għal dan il-kompjuter',
@@ -195,6 +196,19 @@ export const mt: Messages = {
   'connect.use': 'Uża',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': "Server kompatibbli ma' OpenAI",
+
+  'connections.title': 'Maqsum fuq dan in-netwerk',
+  'connections.none': 'L-ebda kompjuter konness',
+  'connections.one': 'Kompjuter wieħed konness',
+  'connections.many': 'Kompjuters konnessi: {count}',
+  'connections.replying': 'Qed tinkiteb tweġiba',
+  'connections.present': 'Konness',
+  'connections.activeNow': 'Attiv issa',
+  'connections.lastSeen': 'L-aħħar talba {time}',
+  'connections.computerReplying': '{computer} (qed tinkiteb tweġiba)',
+  'connections.hint':
+    "Kompjuters oħra jikkonnettjaw b'dan l-indirizz u biċ-ċavetta tal-aċċess fis-Settings.",
+  'connections.settings': 'Settings tal-qsim',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Il-mudelli tiegħek',
   'chooser.deleteModel': 'Ħassar il-mudell',
@@ -370,6 +384,7 @@ export const mt: Messages = {
   'settings.shareNewKey': 'Ċavetta ġdida',
   'settings.shareKeyHint':
     "Daħħal l-indirizz u ċ-ċavetta f'MonstarX Studio fuq il-kompjuter l-ieħor, jew f'kwalunkwe app li tuża l-API ta' OpenAI. Ċavetta ġdida tagħlaq barra kull kompjuter li kellu l-qadima.",
+  'settings.shareConnected': 'Konnessi',
   'settings.engine': 'Magna',
   'settings.engineManaged': 'Installata u ġestita mill-app.',
   'settings.engineCustom': 'L-ambjent tiegħek: {path}',
@@ -403,6 +418,29 @@ export const mt: Messages = {
   'settings.autoUpdate': 'Iċċekkja għal aġġornamenti awtomatikament',
   'settings.autoUpdateHint':
     'Tfittex verżjoni ġdida fuq GitHub meta tibda l-app u kull ftit sigħat.',
+  'settings.advanced': 'Avvanzat',
+  'settings.menuBar': 'Uri fil-menu bar',
+  'settings.menuBarHint':
+    "Ara mill-menu bar liema mudell huwa mgħobbi, kemm qed juża memorja u min hu konness, u ħottu minn hemm. Jekk tagħlaq it-tieqa, MonstarX Studio jibqa' jaħdem hemmhekk.",
+  'settings.tray': 'Uri fis-system tray',
+  'settings.trayHint':
+    "Ara mis-system tray liema mudell huwa mgħobbi, kemm qed juża memorja u min hu konness, u ħottu minn hemm. Jekk tagħlaq it-tieqa, MonstarX Studio jibqa' jaħdem hemmhekk.",
+  'settings.openAtLogin': 'Iftaħ mal-login',
+  'settings.openAtLoginHint': "MonstarX Studio jibda meta tidħol f'dan il-kompjuter.",
+  'settings.openAtLoginFromSource': 'Disponibbli fl-app installata.',
+  'settings.openAtLoginApproval':
+    "Qed nistennew il-permess tiegħek. Ixgħel MonstarX Studio f'System Settings, taħt General › Login Items.",
+  'settings.openLoginItems': 'Iftaħ Login Items',
+  'settings.startInMenuBar': 'Ibda fil-menu bar',
+  'settings.startInMenuBarHint':
+    'Mal-login, MonstarX Studio jiftaħ mingħajr tieqa. Iftaħ it-tieqa mill-menu bar meta jkollok bżonnha.',
+  'settings.startInTray': 'Ibda fis-system tray',
+  'settings.startInTrayHint':
+    'Mal-login, MonstarX Studio jiftaħ mingħajr tieqa. Iftaħ it-tieqa mis-system tray meta jkollok bżonnha.',
+  'settings.startupModel': 'Għabbi mudell meta tibda l-app',
+  'settings.startupModelHint':
+    'Kull darba li jibda MonstarX Studio, jgħabbi dan il-mudell bis-settings maħżuna tiegħu, lest għalik, għal apps oħra u għal kompjuters oħra.',
+  'settings.startupModelNone': 'Xejn',
   'settings.about': 'Dwar',
   'settings.aboutHint': "Verżjoni {version}. B'xejn u ta' sors miftuħ.",
   'settings.aboutOpen': "Dwar u ċaħda ta' responsabbiltà",
@@ -632,6 +670,14 @@ export const mt: Messages = {
   'menu.help.disclaimer': "Ċaħda ta' responsabbiltà",
   'menu.help.github': '{app} fuq GitHub',
   'menu.help.reportProblem': 'Irrapporta problema',
+
+  'tray.unload': 'Ħott il-mudell',
+  'tray.stopLoading': 'Waqqaf it-tagħbija',
+  'tray.load': 'Għabbi mudell',
+  'tray.noModels': "Għad m'hemmx mudelli",
+  'tray.allModels': 'Il-mudelli kollha…',
+  'tray.share': 'Aqsam fuq dan in-netwerk',
+  'tray.open': 'Iftaħ {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimu',

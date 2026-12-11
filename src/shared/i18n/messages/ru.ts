@@ -35,6 +35,7 @@ export const ru: Messages = {
   'common.copy': 'Скопировать',
   'common.copied': 'Скопировано',
   'common.copyDetails': 'Скопировать подробности',
+  'common.memoryInUse': 'Занимает {size} памяти',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Этот компьютер пока не поддерживается',
@@ -199,6 +200,19 @@ export const ru: Messages = {
   'connect.use': 'Использовать',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-совместимый сервер',
+
+  'connections.title': 'Общий доступ в этой сети',
+  'connections.none': 'Нет подключённых компьютеров',
+  'connections.one': 'Подключён 1 компьютер',
+  'connections.many': 'Подключено компьютеров: {count}',
+  'connections.replying': 'Пишется ответ',
+  'connections.present': 'Подключён',
+  'connections.activeNow': 'Активен сейчас',
+  'connections.lastSeen': 'Последний запрос {time}',
+  'connections.computerReplying': '{computer} (пишется ответ)',
+  'connections.hint':
+    'Другие компьютеры подключаются по этому адресу с ключом доступа из настроек.',
+  'connections.settings': 'Настройки общего доступа',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Ваши модели',
   'chooser.deleteModel': 'Удалить модель',
@@ -375,6 +389,7 @@ export const ru: Messages = {
   'settings.shareNewKey': 'Новый ключ',
   'settings.shareKeyHint':
     'Введите адрес и ключ в MonstarX Studio на другом компьютере или в любом приложении, которое работает с API OpenAI. Новый ключ закрывает доступ всем компьютерам со старым ключом.',
+  'settings.shareConnected': 'Подключены',
   'settings.engine': 'Движок',
   'settings.engineManaged': 'Установлен и обслуживается приложением.',
   'settings.engineCustom': 'Ваше окружение: {path}',
@@ -407,6 +422,30 @@ export const ru: Messages = {
   'settings.autoUpdate': 'Автоматически проверять обновления',
   'settings.autoUpdateHint':
     'Ищет новую версию на GitHub при запуске приложения и каждые несколько часов.',
+  'settings.advanced': 'Дополнительно',
+  'settings.menuBar': 'Показывать в строке меню',
+  'settings.menuBarHint':
+    'Показывает в строке меню, какая модель загружена, сколько памяти она занимает и кто подключён, и позволяет выгрузить её оттуда. Если закрыть окно, MonstarX Studio продолжит работать в строке меню.',
+  'settings.tray': 'Показывать в системном трее',
+  'settings.trayHint':
+    'Показывает в системном трее, какая модель загружена, сколько памяти она занимает и кто подключён, и позволяет выгрузить её оттуда. Если закрыть окно, MonstarX Studio продолжит работать в системном трее.',
+  'settings.openAtLogin': 'Открывать при входе в систему',
+  'settings.openAtLoginHint':
+    'Запускает MonstarX Studio, когда вы входите в систему на этом компьютере.',
+  'settings.openAtLoginFromSource': 'Доступно в установленном приложении.',
+  'settings.openAtLoginApproval':
+    'Ожидание вашего разрешения. Включите MonstarX Studio в Системных настройках, в разделе «Основные» › «Объекты входа».',
+  'settings.openLoginItems': 'Открыть «Объекты входа»',
+  'settings.startInMenuBar': 'Запускать в строке меню',
+  'settings.startInMenuBarHint':
+    'При входе в систему MonstarX Studio открывается без окна. Окно можно открыть из строки меню, когда понадобится.',
+  'settings.startInTray': 'Запускать в системном трее',
+  'settings.startInTrayHint':
+    'При входе в систему MonstarX Studio открывается без окна. Окно можно открыть из системного трея, когда понадобится.',
+  'settings.startupModel': 'Загружать модель при запуске',
+  'settings.startupModelHint':
+    'При каждом запуске MonstarX Studio загружает эту модель с её сохранёнными настройками, чтобы она была готова для вас, других приложений и других компьютеров.',
+  'settings.startupModelNone': 'Нет',
   'settings.about': 'О приложении',
   'settings.aboutHint': 'Версия {version}. Бесплатное приложение с открытым исходным кодом.',
   'settings.aboutOpen': 'О приложении и дисклеймер',
@@ -633,6 +672,14 @@ export const ru: Messages = {
   'menu.help.disclaimer': 'Дисклеймер',
   'menu.help.github': '{app} на GitHub',
   'menu.help.reportProblem': 'Сообщить о проблеме',
+
+  'tray.unload': 'Выгрузить модель',
+  'tray.stopLoading': 'Остановить загрузку',
+  'tray.load': 'Загрузить модель',
+  'tray.noModels': 'Моделей пока нет',
+  'tray.allModels': 'Все модели…',
+  'tray.share': 'Общий доступ в этой сети',
+  'tray.open': 'Открыть {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Минимум',

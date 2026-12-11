@@ -117,6 +117,23 @@ export function formatTimeLeft(seconds: number): string {
   return withUnit(rest === 0 ? `${hours} h` : `${hours} h ${rest} min`)
 }
 
+const relativeFormatters = new Map<string, Intl.RelativeTimeFormat>()
+
+/** How long ago something happened, the way the app's language says it: 180 → "3 minutes ago". */
+export function formatTimeAgo(seconds: number): string {
+  const locale = getLocale()
+  let formatter = relativeFormatters.get(locale)
+  if (!formatter) {
+    // Latin digits, as everywhere else in the app; the option is set through the locale here.
+    formatter = new Intl.RelativeTimeFormat(`${locale}-u-nu-latn`, { numeric: 'auto' })
+    relativeFormatters.set(locale, formatter)
+  }
+  if (seconds < 60) return formatter.format(-Math.max(0, Math.floor(seconds)), 'second')
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return formatter.format(-minutes, 'minute')
+  return formatter.format(-Math.floor(minutes / 60), 'hour')
+}
+
 const dateFormatters = new Map<string, Intl.DateTimeFormat>()
 
 /** A calendar date the way the app's language writes it: "2026-12-03" → "3 Dec 2026". */

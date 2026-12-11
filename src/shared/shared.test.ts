@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { formatBytes, formatCount, formatSeconds, formatTokensShort } from './format'
+import { describeClientStatus, describeConnections, isClientActive } from './connections'
+import { formatBytes, formatCount, formatSeconds, formatTimeAgo, formatTokensShort } from './format'
+import { yourModels } from './models'
 import {
   contextLengthOptions,
   defaultParams,
@@ -16,8 +18,8 @@ import {
   templateArguments,
   thinkingBudget,
 } from './reasoning'
-import { modelInfo } from './testing'
-import type { ReasoningSupport } from './types'
+import { modelInfo, recentModel } from './testing'
+import type { LibraryModel, ReasoningSupport } from './types'
 
 describe('formatBytes', () => {
   it('uses decimal units, as Finder does', () => {
@@ -197,5 +199,65 @@ describe('generation settings', () => {
     expect(replyLengthOptions(4096)).toEqual([256, 512, 1024, 2048, 4096])
     expect(replyLengthOptions(1_048_576).at(-1)).toBe(131_072)
     expect(replyLengthOptions(100)).toEqual([100])
+  })
+})
+
+function inFolder(path: string, name: string, catalogId: string | null = null): LibraryModel {
+  return { path, name, sizeBytes: 5e9, catalogId }
+}
+
+describe('yourModels', () => {
+  it('lists recent models first, then the rest of the models folder', () => {
+    const rows = yourModels(
+      [recentModel('/Models/b'), recentModel('/elsewhere/c')],
+      [inFolder('/Models/a', 'A'), inFolder('/Models/b', 'B from the list', 'b')],
+    )
+    expect(rows.map((row) => [row.name, row.inModelsFolder])).toEqual([
+      ['B from the list', true],
+      ['c', false],
+      ['A', true],
+    ])
+  })
+
+  it('keeps a model and the same model with an adapter as two rows, deletable only alone', () => {
+    const rows = yourModels([recentModel('/Models/b', '/adapters/x')], [inFolder('/Models/b', 'B')])
+    expect(rows.map((row) => [row.adapterPath, row.inModelsFolder])).toEqual([
+      ['/adapters/x', false],
+      [null, true],
+    ])
+  })
+})
+
+describe('connections', () => {
+  const client = {
+    address: '192.168.1.40',
+    name: null,
+    app: 'curl',
+    present: false,
+    replying: 0,
+    lastSeenAt: 1_000_000,
+  }
+
+  it('count computers in words', () => {
+    expect(describeConnections(0)).toBe('No computers connected')
+    expect(describeConnections(1)).toBe('1 computer connected')
+    expect(describeConnections(3)).toBe('3 computers connected')
+  })
+
+  it('say what a computer is doing', () => {
+    expect(describeClientStatus({ ...client, replying: 1, present: true }, 1_000_000)).toBe(
+      'Writing a reply',
+    )
+    expect(describeClientStatus({ ...client, present: true }, 9_000_000)).toBe('Connected')
+    expect(describeClientStatus(client, 1_030_000)).toBe('Active now')
+    expect(describeClientStatus(client, 1_180_000)).toBe('Last request 3 minutes ago')
+    expect(isClientActive(client, 1_030_000)).toBe(true)
+    expect(isClientActive(client, 1_180_000)).toBe(false)
+  })
+
+  it('say how long ago, in the language of the app', () => {
+    expect(formatTimeAgo(30)).toBe('30 seconds ago')
+    expect(formatTimeAgo(60)).toBe('1 minute ago')
+    expect(formatTimeAgo(7200)).toBe('2 hours ago')
   })
 })

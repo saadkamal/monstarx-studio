@@ -1,25 +1,37 @@
-/** App-wide settings: appearance, the local API, sharing on the network and the engine. */
+/**
+ * App-wide settings: appearance, sharing on the network, updates, and in
+ * Advanced, running in the background as a server, the local API and the engine.
+ */
 
+import { describeConnections } from '@shared/connections'
 import { t } from '@shared/i18n'
-import type { EnvironmentState, Theme, UpdateState } from '@shared/types'
+import { yourModels } from '@shared/models'
+import type { EnvironmentState, Settings, StartupModel, Theme, UpdateState } from '@shared/types'
 import { type ReactNode, useEffect, useState } from 'react'
 import { tildePath } from '../lib/describe'
 import {
   checkForUpdates,
   chooseModelsFolder,
   installUpdate,
+  loadLoginItem,
   loadShare,
   newShareKey,
   openAbout,
+  openLoginItems,
   setApiPort,
   setCheckForUpdates,
   setGreetOnLoad,
+  setMenuBar,
+  setOpenAtLogin,
   setSettingsOpen,
   setSharing,
+  setStartInMenuBar,
+  setStartupModel,
   setTheme,
   showModelsFolder,
   useStudio,
 } from '../state/store'
+import { ClientList } from './Connections'
 import { LanguagePicker } from './LanguagePicker'
 import {
   Button,
@@ -27,6 +39,7 @@ import {
   Dialog,
   ErrorNote,
   Segmented,
+  Select,
   SentenceWithLink,
   Spinner,
   Switch,
@@ -73,21 +86,7 @@ export function SettingsDialog() {
         <LanguagePicker />
       </Row>
 
-      <Row
-        label={t('settings.apiPort')}
-        hint={t('settings.apiPortHint', { url: `http://127.0.0.1:${settings.apiPort}/v1` })}
-      >
-        <PortField port={settings.apiPort} />
-      </Row>
-
       <ShareRow enabled={settings.shareOnNetwork} />
-
-      <Row
-        label={t('settings.engine')}
-        hint={<EngineSummary environment={environment} home={app?.homeDir ?? ''} />}
-      >
-        <EngineActions environment={environment} />
-      </Row>
 
       {library && (
         <Row
@@ -145,12 +144,41 @@ export function SettingsDialog() {
           {t('settings.aboutOpen')}
         </Button>
       </Row>
+
+      <SectionTitle>{t('settings.advanced')}</SectionTitle>
+
+      <BackgroundRows settings={settings} isMac={app?.platform === 'darwin'} />
+
+      <StartupModelRow startupModel={settings.startupModel} />
+
+      <Row
+        label={t('settings.apiPort')}
+        hint={t('settings.apiPortHint', { url: `http://127.0.0.1:${settings.apiPort}/v1` })}
+      >
+        <PortField port={settings.apiPort} />
+      </Row>
+
+      <Row
+        label={t('settings.engine')}
+        hint={<EngineSummary environment={environment} home={app?.homeDir ?? ''} />}
+      >
+        <EngineActions environment={environment} />
+      </Row>
     </Dialog>
   )
 }
 
 function closeSettings(): void {
   setSettingsOpen(false)
+}
+
+/** Starts a group of rows; the row after it needs no line of its own. */
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="border-edge border-t px-5 pt-6 pb-1 font-medium text-[12px] text-faint [&+*]:border-t-0">
+      {children}
+    </h2>
+  )
 }
 
 function Row({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
@@ -218,10 +246,142 @@ function ShareRow({ enabled }: { enabled: boolean }) {
             </Button>
           </dd>
           <dd className="col-span-2 text-soft">{t('settings.shareKeyHint')}</dd>
+          <dt className="text-soft">{t('settings.shareConnected')}</dt>
+          <dd className="min-w-0">
+            {state.clients.length === 0 ? (
+              describeConnections(0)
+            ) : (
+              <ClientList clients={state.clients} className="-mx-3 -my-1.5" />
+            )}
+          </dd>
         </dl>
       )}
       {state?.phase === 'failed' && <ErrorNote error={state.error} className="mt-3" />}
     </div>
+  )
+}
+
+/**
+ * Running as a server in the background: the icon in the menu bar, opening
+ * at login, and starting there without a window.
+ */
+function BackgroundRows({ settings, isMac }: { settings: Settings; isMac: boolean }) {
+  const loginItem = useStudio((state) => state.loginItem)
+  useEffect(() => {
+    // The user may have changed it in System Settings since it was last read.
+    void loadLoginItem()
+  }, [])
+  const opensAtLogin = loginItem !== null && (loginItem.enabled || loginItem.needsApproval)
+
+  return (
+    <>
+      <Row
+        label={isMac ? t('settings.menuBar') : t('settings.tray')}
+        hint={isMac ? t('settings.menuBarHint') : t('settings.trayHint')}
+      >
+        <Switch
+          label={isMac ? t('settings.menuBar') : t('settings.tray')}
+          checked={settings.menuBar}
+          onChange={setMenuBar}
+        />
+      </Row>
+
+      {loginItem && (
+        <Row
+          label={t('settings.openAtLogin')}
+          hint={
+            !loginItem.available ? (
+              t('settings.openAtLoginFromSource')
+            ) : loginItem.needsApproval ? (
+              <>
+                <span className="text-warn">{t('settings.openAtLoginApproval')}</span>{' '}
+                <button
+                  type="button"
+                  onClick={openLoginItems}
+                  className="text-soft underline decoration-edge underline-offset-2 transition-colors hover:text-ink hover:decoration-current"
+                >
+                  {t('settings.openLoginItems')}
+                </button>
+              </>
+            ) : (
+              t('settings.openAtLoginHint')
+            )
+          }
+        >
+          <Switch
+            label={t('settings.openAtLogin')}
+            checked={opensAtLogin}
+            disabled={!loginItem.available}
+            onChange={(enabled) => void setOpenAtLogin(enabled)}
+          />
+        </Row>
+      )}
+
+      {/* Starting without a window needs the menu bar icon, the only way back to the app. */}
+      {opensAtLogin && settings.menuBar && (
+        <Row
+          label={isMac ? t('settings.startInMenuBar') : t('settings.startInTray')}
+          hint={isMac ? t('settings.startInMenuBarHint') : t('settings.startInTrayHint')}
+        >
+          <Switch
+            label={isMac ? t('settings.startInMenuBar') : t('settings.startInTray')}
+            checked={settings.startInMenuBar}
+            onChange={setStartInMenuBar}
+          />
+        </Row>
+      )}
+    </>
+  )
+}
+
+/** The select's value for no model. Every other value is a model, encoded by `startupKey`. */
+const NO_STARTUP_MODEL = ''
+
+function startupKey(model: StartupModel): string {
+  return JSON.stringify([model.modelPath, model.adapterPath])
+}
+
+/** A model to load whenever the app starts: any model on this computer used before or downloaded. */
+function StartupModelRow({ startupModel }: { startupModel: StartupModel | null }) {
+  const recent = useStudio((state) => state.settings.recentModels)
+  const library = useStudio((state) => state.library)
+  const options = yourModels(recent, library?.models ?? [])
+    .filter((model) => !model.remote)
+    .map((model) => ({
+      value: startupKey(model),
+      model: { modelPath: model.modelPath, adapterPath: model.adapterPath },
+      label: model.adapterName ? `${model.name} + ${model.adapterName}` : model.name,
+    }))
+  const current = startupModel ? startupKey(startupModel) : NO_STARTUP_MODEL
+  // A model chosen before and gone from the list since is still shown, by its folder's name.
+  if (startupModel && !options.some((option) => option.value === current)) {
+    options.push({
+      value: current,
+      model: startupModel,
+      label: startupModel.modelPath.split('/').filter(Boolean).at(-1) ?? startupModel.modelPath,
+    })
+  }
+
+  return (
+    <Row label={t('settings.startupModel')} hint={t('settings.startupModelHint')}>
+      <Select
+        aria-label={t('settings.startupModel')}
+        className="w-52"
+        value={current}
+        onChange={(event) =>
+          setStartupModel(
+            options.find((option) => option.value === event.target.value)?.model ?? null,
+          )
+        }
+      >
+        <option value={NO_STARTUP_MODEL}>{t('settings.startupModelNone')}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
+    </Row>
   )
 }
 

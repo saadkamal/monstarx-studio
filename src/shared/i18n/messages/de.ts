@@ -34,6 +34,7 @@ export const de: Messages = {
   'common.copy': 'Kopieren',
   'common.copied': 'Kopiert',
   'common.copyDetails': 'Details kopieren',
+  'common.memoryInUse': '{size} Arbeitsspeicher belegt',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Noch nicht auf diesem Computer',
@@ -198,6 +199,19 @@ export const de: Messages = {
   'connect.use': 'Verwenden',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'OpenAI-kompatibler Server',
+
+  'connections.title': 'In diesem Netzwerk freigegeben',
+  'connections.none': 'Keine Computer verbunden',
+  'connections.one': '1 Computer verbunden',
+  'connections.many': '{count} Computer verbunden',
+  'connections.replying': 'Antwort wird geschrieben',
+  'connections.present': 'Verbunden',
+  'connections.activeNow': 'Gerade aktiv',
+  'connections.lastSeen': 'Letzte Anfrage {time}',
+  'connections.computerReplying': '{computer} (Antwort wird geschrieben)',
+  'connections.hint':
+    'Andere Computer verbinden sich mit dieser Adresse und dem Zugriffsschlüssel aus den Einstellungen.',
+  'connections.settings': 'Freigabeeinstellungen',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Deine Modelle',
   'chooser.deleteModel': 'Modell löschen',
@@ -375,6 +389,7 @@ export const de: Messages = {
   'settings.shareNewKey': 'Neuer Schlüssel',
   'settings.shareKeyHint':
     'Gib die Adresse und den Schlüssel auf dem anderen Computer ein: in MonstarX Studio oder in einer beliebigen App, die die OpenAI-API nutzt. Ein neuer Schlüssel sperrt alle Computer aus, die den alten hatten.',
+  'settings.shareConnected': 'Verbunden',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Von der App installiert und verwaltet.',
   'settings.engineCustom': 'Deine Umgebung: {path}',
@@ -408,6 +423,29 @@ export const de: Messages = {
   'settings.autoUpdate': 'Automatisch nach Updates suchen',
   'settings.autoUpdateHint':
     'Sucht beim Start der App und alle paar Stunden auf GitHub nach einer neuen Version.',
+  'settings.advanced': 'Erweitert',
+  'settings.menuBar': 'In der Menüleiste anzeigen',
+  'settings.menuBarHint':
+    'In der Menüleiste siehst du das geladene Modell, wie viel Arbeitsspeicher es belegt und wer verbunden ist, und kannst es dort entladen. Wenn du das Fenster schließt, läuft MonstarX Studio dort weiter.',
+  'settings.tray': 'Im Infobereich anzeigen',
+  'settings.trayHint':
+    'Im Infobereich der Taskleiste siehst du das geladene Modell, wie viel Arbeitsspeicher es belegt und wer verbunden ist, und kannst es dort entladen. Wenn du das Fenster schließt, läuft MonstarX Studio dort weiter.',
+  'settings.openAtLogin': 'Bei der Anmeldung öffnen',
+  'settings.openAtLoginHint': 'Startet MonstarX Studio, wenn du dich an diesem Computer anmeldest.',
+  'settings.openAtLoginFromSource': 'In der installierten App verfügbar.',
+  'settings.openAtLoginApproval':
+    'Warten auf deine Erlaubnis. Aktiviere MonstarX Studio in den Systemeinstellungen unter Allgemein › Anmeldeobjekte.',
+  'settings.openLoginItems': 'Anmeldeobjekte öffnen',
+  'settings.startInMenuBar': 'In der Menüleiste starten',
+  'settings.startInMenuBarHint':
+    'Bei der Anmeldung startet MonstarX Studio ohne Fenster. Öffne das Fenster über die Menüleiste, wenn du es brauchst.',
+  'settings.startInTray': 'Im Infobereich starten',
+  'settings.startInTrayHint':
+    'Bei der Anmeldung startet MonstarX Studio ohne Fenster. Öffne das Fenster über den Infobereich, wenn du es brauchst.',
+  'settings.startupModel': 'Beim Start ein Modell laden',
+  'settings.startupModelHint':
+    'Bei jedem Start lädt MonstarX Studio dieses Modell mit seinen gespeicherten Einstellungen, sodass es für dich, andere Apps und andere Computer bereitsteht.',
+  'settings.startupModelNone': 'Keines',
   'settings.about': 'Info',
   'settings.aboutHint': 'Version {version}. Kostenlos und Open Source.',
   'settings.aboutOpen': 'Info und Haftungsausschluss',
@@ -651,6 +689,14 @@ export const de: Messages = {
   'menu.help.disclaimer': 'Haftungsausschluss',
   'menu.help.github': '{app} auf GitHub',
   'menu.help.reportProblem': 'Problem melden',
+
+  'tray.unload': 'Modell entladen',
+  'tray.stopLoading': 'Laden abbrechen',
+  'tray.load': 'Modell laden',
+  'tray.noModels': 'Noch keine Modelle',
+  'tray.allModels': 'Alle Modelle …',
+  'tray.share': 'In diesem Netzwerk freigeben',
+  'tray.open': '{app} öffnen',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Minimal',

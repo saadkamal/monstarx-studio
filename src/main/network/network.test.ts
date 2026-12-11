@@ -3,10 +3,20 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { modelInfo } from '@shared/testing'
-import type { EngineState, ShareState } from '@shared/types'
-import { afterEach, describe, expect, it } from 'vitest'
+import type { EngineState, ShareClient, ShareState } from '@shared/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { temporaryFolder } from '../testing'
+import {
+  type ClientRequest,
+  clientAddress,
+  computerName,
+  describeApp,
+  RECENT_MS,
+  RECONNECT_MS,
+  ShareClients,
+} from './clients'
 import { AccessKeys, keysMatch, makeShareKey, normalizeShareKey } from './keys'
+import { Presence } from './presence'
 import {
   AddressError,
   describeOllamaModel,
@@ -17,7 +27,7 @@ import {
   ServerError,
   summarize,
 } from './servers'
-import { NetworkShare } from './share'
+import { NetworkShare, PRESENCE_PATH } from './share'
 
 type Handler = (request: IncomingMessage, response: ServerResponse, body: string) => void
 
@@ -368,5 +378,239 @@ describe('sharing', () => {
       length: String(Buffer.byteLength(body)),
     })
     await sharing.stop()
+  })
+})
+
+describe('who is connected', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const from = (address: string, userAgent?: string, name?: string): ClientRequest => ({
+    address,
+    userAgent,
+    name,
+  })
+
+  function track() {
+    vi.useFakeTimers()
+    const changes: ShareClient[][] = []
+    const clients = new ShareClients({ onChange: (list) => changes.push(list) })
+    return { clients, changes }
+  }
+
+  it('lists an app for a few minutes after its last request', () => {
+    const { clients } = track()
+    clients.seen(from('::ffff:192.168.1.40', 'curl/8.7.1'))
+    expect(clients.list()).toEqual([
+      {
+        address: '192.168.1.40',
+        name: null,
+        app: 'curl',
+        present: false,
+        replying: 0,
+        lastSeenAt: Date.now(),
+      },
+    ])
+    vi.advanceTimersByTime(RECENT_MS - 1)
+    expect(clients.list()).toHaveLength(1)
+    vi.advanceTimersByTime(1)
+    expect(clients.list()).toEqual([])
+  })
+
+  it('lists another MonstarX Studio for as long as it stays connected, and not for a look', () => {
+    const { clients } = track()
+    const studio = from(
+      '192.168.1.30',
+      'MonstarXStudio/0.3.0',
+      encodeURIComponent('Saad’s MacBook Air'),
+    )
+    // Looking at the model list before connecting lists no one.
+    clients.seen(studio)
+    expect(clients.list()).toEqual([])
+
+    const leave = clients.present(studio)
+    expect(clients.list()).toMatchObject([
+      { name: 'Saad’s MacBook Air', app: 'MonstarX Studio', present: true },
+    ])
+    vi.advanceTimersByTime(RECENT_MS * 12)
+    expect(clients.list()).toHaveLength(1)
+
+    leave()
+    leave() // closing twice counts once
+    // Kept a moment longer, in case the network dropped it and it comes back.
+    expect(clients.list()).toMatchObject([{ present: false }])
+    vi.advanceTimersByTime(RECONNECT_MS)
+    expect(clients.list()).toEqual([])
+  })
+
+  it('counts the replies being written, and lists a computer while one is', () => {
+    const { clients, changes } = track()
+    const python = from('192.168.1.41', 'OpenAI/Python 1.55.0')
+    const first = clients.replying(python)
+    const second = clients.replying(python)
+    expect(clients.list()).toMatchObject([{ app: 'OpenAI Python', replying: 2 }])
+    vi.advanceTimersByTime(RECENT_MS * 2)
+    first()
+    first()
+    expect(clients.list()).toMatchObject([{ replying: 1 }])
+    second()
+    expect(clients.list()).toMatchObject([{ replying: 0 }])
+    vi.advanceTimersByTime(RECENT_MS)
+    expect(clients.list()).toEqual([])
+    // Every change was reported once.
+    expect(changes.map((list) => list.map((client) => client.replying))).toEqual([
+      [1],
+      [2],
+      [1],
+      [0],
+      [],
+    ])
+  })
+
+  it('shows names, apps and addresses cleaned up', () => {
+    // Control and direction characters cannot reorder the text around a name.
+    expect(computerName(encodeURIComponent('Studio\u202E\u0007 Mac '))).toBe('Studio Mac')
+    expect(computerName('%E0%A4%A')).toBeNull()
+    expect(computerName(encodeURIComponent('x'.repeat(100)))).toHaveLength(64)
+    expect(computerName(undefined)).toBeNull()
+
+    expect(describeApp('python-httpx/0.27.0')).toBe('Python')
+    expect(describeApp('Python/3.12 aiohttp/3.9.5')).toBe('Python')
+    expect(describeApp('OpenAI/JS 4.77.0')).toBe('OpenAI JavaScript')
+    expect(describeApp('node')).toBe('Node.js')
+    expect(describeApp('LibreChat/1.2 (+https://librechat.ai)')).toBe('LibreChat')
+    expect(describeApp(undefined)).toBeNull()
+
+    expect(clientAddress('::ffff:10.0.0.5')).toBe('10.0.0.5')
+    expect(clientAddress('fe80::1')).toBe('fe80::1')
+  })
+})
+
+describe('sharing, with who is connected', () => {
+  const KEY = 'ABCDE-FGHJK-LMNPQ-RSTUV'
+
+  it('lists a computer while its presence stream is open and while it gets a reply', async () => {
+    let finishReply = () => {}
+    const enginePort = await standIn((_request, response) => {
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.write('data: {"choices":[{"delta":{"content":"Hi"}}]}\n\n')
+      finishReply = () => response.end('data: [DONE]\n\n')
+    })
+    const engine: EngineState = {
+      phase: 'ready',
+      target: { model: modelInfo(), adapter: null },
+      api: {
+        baseUrl: `http://127.0.0.1:${enginePort}/v1`,
+        modelId: 'example',
+        port: enginePort,
+        usingFallbackPort: false,
+      },
+      loadSeconds: 1,
+      memoryBytes: null,
+      contextBytesPerToken: null,
+      acceptsImages: false,
+    }
+    const sharing = new NetworkShare({
+      port: 0,
+      engine: () => engine,
+      key: () => KEY,
+      describeFailure: (error) => ({ message: String(error) }),
+      onState: () => {},
+    })
+    await sharing.start()
+    const state = sharing.getState()
+    if (state.phase !== 'on') throw new Error('sharing did not start')
+    const url = `http://127.0.0.1:${state.port}`
+    const clients = () => {
+      const current = sharing.getState()
+      return current.phase === 'on' ? current.clients : []
+    }
+    const studio = {
+      authorization: `Bearer ${KEY}`,
+      'user-agent': 'MonstarXStudio/0.3.0',
+      'x-monstarx-name': encodeURIComponent('Studio Mac'),
+    }
+
+    // The stream needs the key, like everything else.
+    expect((await fetch(`${url}${PRESENCE_PATH}`)).status).toBe(401)
+
+    const connection = new AbortController()
+    const stream = await fetch(`${url}${PRESENCE_PATH}`, {
+      headers: studio,
+      signal: connection.signal,
+    })
+    expect(stream.status).toBe(200)
+    await expect
+      .poll(clients)
+      .toMatchObject([
+        { address: '127.0.0.1', name: 'Studio Mac', app: 'MonstarX Studio', present: true },
+      ])
+
+    const reply = await fetch(`${url}/v1/chat/completions`, {
+      method: 'POST',
+      headers: { ...studio, 'content-type': 'application/json' },
+      body: '{"messages":[]}',
+    })
+    await expect.poll(() => clients()[0]?.replying).toBe(1)
+    finishReply()
+    await reply.text()
+    await expect.poll(() => clients()[0]?.replying).toBe(0)
+
+    connection.abort()
+    await expect.poll(() => clients()[0]?.present).toBe(false)
+    await sharing.stop()
+    expect(sharing.getState()).toEqual({ phase: 'off' })
+  })
+})
+
+describe('presence', () => {
+  it('holds a stream open with the key while connected, and closes it on leaving', async () => {
+    const opened: IncomingMessage[] = []
+    let closed = 0
+    const port = await standIn((request, response) => {
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.write(': connected\n\n')
+      opened.push(request)
+      response.on('close', () => {
+        closed += 1
+      })
+    })
+    const presence = new Presence()
+    presence.join(`http://127.0.0.1:${port}/v1`, 'the-key')
+    await expect.poll(() => opened.length).toBe(1)
+    expect(new URL(opened[0]?.url ?? '', 'http://x').pathname).toBe(PRESENCE_PATH)
+    expect(opened[0]?.headers.authorization).toBe('Bearer the-key')
+    expect(opened[0]?.headers['user-agent']).toMatch(/^MonstarXStudio\b/)
+
+    // Joining the same server again changes nothing.
+    presence.join(`http://127.0.0.1:${port}/v1`, 'the-key')
+    presence.leave()
+    await expect.poll(() => closed).toBe(1)
+    expect(opened).toHaveLength(1)
+  })
+
+  it('opens a dropped stream again, and gives up on a server without one', async () => {
+    let dropped = 0
+    const dropping = await standIn((_request, response) => {
+      dropped += 1
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.end()
+    })
+    const presence = new Presence(10)
+    presence.join(`http://127.0.0.1:${dropping}/v1`, 'key')
+    await expect.poll(() => dropped).toBeGreaterThanOrEqual(3)
+    presence.leave()
+
+    let asked = 0
+    const older = await standIn((_request, response) => {
+      asked += 1
+      json(response, { error: 'not found' }, 404)
+    })
+    presence.join(`http://127.0.0.1:${older}/v1`, 'key')
+    await expect.poll(() => asked).toBe(1)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(asked).toBe(1)
+    presence.leave()
   })
 })

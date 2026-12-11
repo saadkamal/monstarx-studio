@@ -34,6 +34,7 @@ export const ha: Messages = {
   'common.copy': 'Kwafi',
   'common.copied': 'An kwafa',
   'common.copyDetails': 'Kwafi bayanai',
+  'common.memoryInUse': 'Yana amfani da {size} na ƙwaƙwalwa',
 
   // Shown in place of everything else on a computer that cannot run models.
   'unsupported.title': 'Ba ta aiki a wannan kwamfutar tukuna',
@@ -195,6 +196,19 @@ export const ha: Messages = {
   'connect.use': 'Yi amfani da shi',
   // A server that answers the OpenAI API without saying which app it is.
   'network.otherServer': 'Sabar mai dacewa da OpenAI',
+
+  'connections.title': 'Ana rabawa a wannan hanyar sadarwa',
+  'connections.none': 'Babu kwamfutar da ke haɗe',
+  'connections.one': 'Kwamfuta 1 tana haɗe',
+  'connections.many': 'Kwamfutoci {count} suna haɗe',
+  'connections.replying': 'Ana rubuta amsa',
+  'connections.present': 'A haɗe',
+  'connections.activeNow': 'Yana aiki yanzu',
+  'connections.lastSeen': 'Buƙata ta ƙarshe {time}',
+  'connections.computerReplying': '{computer} (ana rubuta amsa)',
+  'connections.hint':
+    'Sauran kwamfutoci suna haɗawa ta amfani da wannan adireshin da mabuɗin shiga da ke cikin Saituna.',
+  'connections.settings': 'Saitunan rabawa',
   // Models downloaded or opened before; one click opens a model again.
   'chooser.yourModels': 'Samfuranka',
   'chooser.deleteModel': 'Goge samfuri',
@@ -373,6 +387,7 @@ export const ha: Messages = {
   'settings.shareNewKey': 'Sabon mabuɗi',
   'settings.shareKeyHint':
     'Rubuta adireshin da mabuɗin a MonstarX Studio na wata kwamfuta, ko a duk manhajar da ke amfani da API na OpenAI. Sabon mabuɗi zai hana duk kwamfutar da ke da tsohon mabuɗin samun shiga.',
+  'settings.shareConnected': 'Waɗanda ke haɗe',
   'settings.engine': 'Inji',
   'settings.engineManaged': 'Manhajar ce ta shigar da shi kuma take kula da shi.',
   'settings.engineCustom': 'Muhallinka: {path}',
@@ -406,6 +421,29 @@ export const ha: Messages = {
   'settings.autoUpdate': 'Duba sabuntawa ta atomatik',
   'settings.autoUpdateHint':
     'Tana duba GitHub don sabuwar siga idan manhajar ta fara aiki, da kuma bayan kowane ʼyan awanni.',
+  'settings.advanced': 'Saitunan ci gaba',
+  'settings.menuBar': 'Nuna a sandar menu',
+  'settings.menuBarHint':
+    'Daga sandar menu, za ka iya ganin samfurin da aka loda, yawan ƙwaƙwalwar da yake amfani da ita da kuma waɗanda ke haɗe, ka kuma cire shi. Idan ka rufe taga, MonstarX Studio za ta ci gaba da aiki a can.',
+  'settings.tray': 'Nuna a wurin sanarwa',
+  'settings.trayHint':
+    'Daga wurin sanarwa (kusa da agogo), za ka iya ganin samfurin da aka loda, yawan ƙwaƙwalwar da yake amfani da ita da kuma waɗanda ke haɗe, ka kuma cire shi. Idan ka rufe taga, MonstarX Studio za ta ci gaba da aiki a can.',
+  'settings.openAtLogin': 'Buɗe lokacin shiga kwamfuta',
+  'settings.openAtLoginHint': 'Zai buɗe MonstarX Studio idan ka shiga wannan kwamfutar.',
+  'settings.openAtLoginFromSource': 'Akwai shi a manhajar da aka shigar.',
+  'settings.openAtLoginApproval':
+    'Ana jiran izininka. Kunna MonstarX Studio a System Settings, ƙarƙashin General › Login Items.',
+  'settings.openLoginItems': 'Buɗe Login Items',
+  'settings.startInMenuBar': 'Fara a sandar menu',
+  'settings.startInMenuBarHint':
+    'Idan ka shiga kwamfuta, MonstarX Studio za ta buɗe ba tare da taga ba. Buɗe tagar daga sandar menu idan kana buƙatarta.',
+  'settings.startInTray': 'Fara a wurin sanarwa',
+  'settings.startInTrayHint':
+    'Idan ka shiga kwamfuta, MonstarX Studio za ta buɗe ba tare da taga ba. Buɗe tagar daga wurin sanarwa idan kana buƙatarta.',
+  'settings.startupModel': 'Loda samfuri lokacin farawa',
+  'settings.startupModelHint':
+    'Duk lokacin da MonstarX Studio ta fara aiki, za ta loda wannan samfurin tare da saitunansa da aka ajiye, don ya kasance a shirye gare ka, da sauran manhajoji da sauran kwamfutoci.',
+  'settings.startupModelNone': 'Babu',
   'settings.about': 'Game da manhajar',
   'settings.aboutHint': 'Sigar {version}. Kyauta ce kuma buɗaɗɗen tushe ce.',
   'settings.aboutOpen': 'Bayani da ƙin ɗaukar alhaki',
@@ -640,6 +678,14 @@ export const ha: Messages = {
   'menu.help.disclaimer': 'Ƙin ɗaukar alhaki',
   'menu.help.github': '{app} a GitHub',
   'menu.help.reportProblem': 'Ba da rahoton matsala',
+
+  'tray.unload': 'Cire samfuri',
+  'tray.stopLoading': 'Dakatar da lodawa',
+  'tray.load': 'Loda samfuri',
+  'tray.noModels': 'Babu samfura tukuna',
+  'tray.allModels': 'Duk samfura…',
+  'tray.share': 'Raba a wannan hanyar sadarwa',
+  'tray.open': 'Buɗe {app}',
 
   // How hard a model thinks before it answers.
   'reasoning.effort.minimal': 'Kaɗan',

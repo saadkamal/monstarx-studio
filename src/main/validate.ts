@@ -139,6 +139,9 @@ const EDITABLE_SETTINGS = [
   'greetOnLoad',
   'language',
   'acceptedDisclaimer',
+  'menuBar',
+  'startInMenuBar',
+  'startupModel',
 ] as const
 
 /** Keeps only the settings the interface is allowed to change. */
