@@ -96,19 +96,25 @@ export async function downloadModel(options: DownloadModelOptions): Promise<Mani
     .filter((file) => !current.done.includes(file.path))
     .sort((a, b) => b.sizeBytes - a.sizeBytes)
 
-  await inParallel(pending, PARALLEL_FILES, signal, async (file, fileSignal) => {
-    await withRetries(fileSignal, options.retryDelayMs ?? RETRY_DELAY_MS, () =>
-      fetchFile(hub.fileUrl(repo, revision, file.path), localPath(folder, file), file, {
-        signal: fileSignal,
-        onBytes: (bytes) => {
-          onDisk.set(file.path, bytes)
-          report()
-        },
-      }),
-    )
-    markDone(file)
-  })
-  await manifestWrites
+  try {
+    await inParallel(pending, PARALLEL_FILES, signal, async (file, fileSignal) => {
+      await withRetries(fileSignal, options.retryDelayMs ?? RETRY_DELAY_MS, () =>
+        fetchFile(hub.fileUrl(repo, revision, file.path), localPath(folder, file), file, {
+          signal: fileSignal,
+          onBytes: (bytes) => {
+            onDisk.set(file.path, bytes)
+            report()
+          },
+        }),
+      )
+      markDone(file)
+    })
+  } finally {
+    // A stopped download ends only once the manifest is written. Cancelling
+    // deletes the folder next, and a write still under way would fail that
+    // on Windows or bring the folder back.
+    await manifestWrites
+  }
   return current
 }
 

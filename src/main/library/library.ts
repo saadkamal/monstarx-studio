@@ -179,7 +179,8 @@ export class ModelLibrary {
       active.controller.abort()
       await active.finished
     }
-    await rm(this.partialFolder(entry), { recursive: true, force: true })
+    // Retries, for Windows, where a virus scanner can still hold a file it just saw.
+    await rm(this.partialFolder(entry), { recursive: true, force: true, maxRetries: 3 })
     await removeIfEmpty(join(this.options.folder(), PARTIAL_FOLDER))
     this.downloads.delete(id)
     this.freeBytes = await this.freeSpace(this.options.folder())
