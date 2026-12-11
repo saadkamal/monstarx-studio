@@ -14,8 +14,14 @@
  *
  * What a sandbox could break, and is checked: the shipped llama.cpp runs,
  * nothing outside the container can be read, a model in the container loads
- * and answers, the local API and network sharing answer, and Bonjour finds
- * the shared model. Screenshots go to e2e/shots.
+ * and answers, the local API and network sharing answer, the app listens for
+ * Bonjour questions, and Bonjour finds the shared model. Screenshots go to
+ * e2e/shots.
+ *
+ * MXS_E2E_LOCAL_NETWORK=0 leaves out finding it with Bonjour, on a machine
+ * that keeps apps off the local network. macOS asks the user before an app
+ * reaches it, and on a CI machine nobody can answer: GitHub's Macs keep even
+ * a plain Node process off it.
  */
 
 import assert from 'node:assert/strict'
@@ -38,6 +44,7 @@ const built = join(root, 'dist', 'mas-arm64', 'MonstarX Studio.app')
 const model = process.env.MXS_E2E_MODEL
 if (!model) throw new Error('Set MXS_E2E_MODEL to a small GGUF model.')
 const shots = join(root, 'e2e', 'shots')
+const localNetwork = process.env.MXS_E2E_LOCAL_NETWORK !== '0'
 const container = join(homedir(), 'Library', 'Containers', BUNDLE_ID, 'Data')
 
 const started = Date.now()
@@ -50,11 +57,15 @@ try {
   await run()
   console.log('All sandbox steps passed. Screenshots are in e2e/shots.')
 } finally {
-  // macOS registered the copy when it ran; it is forgotten before it goes.
-  try {
-    execFileSync(LSREGISTER, ['-u', app])
-  } catch {
-    // Never ran, so never registered.
+  // macOS registered the copy and its login helper when it ran; they are
+  // forgotten before they go.
+  const helper = join(app, 'Contents', 'Library', 'LoginItems', 'MonstarX Studio Login Helper.app')
+  for (const bundle of [app, helper]) {
+    try {
+      execFileSync(LSREGISTER, ['-u', bundle])
+    } catch {
+      // Never ran, so never registered.
+    }
   }
   rmSync(work, { recursive: true, force: true })
   // The container's own record stays: macOS protects it.
@@ -192,7 +203,7 @@ async function run() {
     assert.equal(answer.status, 200, 'the local API answers')
     await answer.text()
 
-    step('5. Shared on the network, it answers with its key, and Bonjour finds it')
+    step('5. Shared on the network, it answers with its key and takes the Bonjour port')
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     const settings = page.getByRole('dialog', { name: 'Settings' })
     const share = settings.getByRole('switch', { name: 'Share on this network' })
@@ -205,8 +216,26 @@ async function run() {
     })
     assert.equal(shared.status, 200, 'the shared model answers with its key')
     await shared.text()
-    const browsed = await browse('_monstarx._tcp', 4000)
-    assert.match(browsed, /Add .*_monstarx\._tcp\./, `Bonjour finds the shared model:\n${browsed}`)
+    // The sandbox lets it take the Bonjour port, to answer other computers' questions.
+    const listening = execFileSync(
+      'lsof',
+      ['-nP', '-a', '-p', String(instance.process().pid), '-iUDP:5353'],
+      {
+        encoding: 'utf8',
+      },
+    )
+    assert.match(listening, /UDP \*:5353/, 'the app listens for Bonjour questions')
+    if (localNetwork) {
+      step('   …and Bonjour finds it')
+      const browsed = await browse('_monstarx._tcp', 4000)
+      assert.match(
+        browsed,
+        /Add .*_monstarx\._tcp\./,
+        `Bonjour finds the shared model:\n${browsed}`,
+      )
+    } else {
+      console.log('   (not looked for with Bonjour: this machine keeps apps off the local network)')
+    }
     await shot(page, 'sandbox-sharing')
     await share.click()
   } catch (error) {
