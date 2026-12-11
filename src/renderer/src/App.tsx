@@ -3,6 +3,7 @@
 import { t } from '@shared/i18n'
 import { Fragment, useEffect } from 'react'
 import { AboutDialog } from './components/AboutDialog'
+import { ConnectDialog } from './components/ConnectDialog'
 import { Conversation } from './components/Conversation'
 import { EngineSetup } from './components/EngineSetup'
 import { FirstLaunch } from './components/FirstLaunch'
@@ -24,7 +25,9 @@ export function App() {
   const platform = useStudio((state) => state.app?.platform)
   const locale = useStudio((state) => state.locale)
   const needsWelcome = useStudio(selectNeedsWelcome)
-  const dialogOpen = useStudio((state) => state.settingsOpen || state.aboutPage !== null)
+  const dialogOpen = useStudio(
+    (state) => state.settingsOpen || state.connectOpen || state.aboutPage !== null,
+  )
 
   useEffect(() => {
     // The subscription outlives a start that was cancelled before it finished.
@@ -47,8 +50,10 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       // While a dialog is open, Escape closes the dialog and nothing else.
-      const { settingsOpen, aboutPage } = useStudio.getState()
-      if (event.key === 'Escape' && !settingsOpen && aboutPage === null) stopReply()
+      const { settingsOpen, connectOpen, aboutPage } = useStudio.getState()
+      if (event.key === 'Escape' && !settingsOpen && !connectOpen && aboutPage === null) {
+        stopReply()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -69,6 +74,7 @@ export function App() {
         </div>
       </div>
       <SettingsDialog />
+      <ConnectDialog />
       <AboutDialog />
       {needsWelcome && <FirstLaunch />}
       <Notice />

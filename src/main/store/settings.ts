@@ -1,19 +1,30 @@
 /** Settings, kept in one JSON file in the app's data folder. */
 
 import { isLocaleCode } from '@shared/i18n/locales'
-import type { GenerationParams, ReasoningChoice, RecentModel, Settings, Theme } from '@shared/types'
+import type {
+  GenerationParams,
+  ReasoningChoice,
+  RecentModel,
+  RemoteSource,
+  ServerKind,
+  Settings,
+  Theme,
+} from '@shared/types'
 import { asNumber, asRecord, readJsonFile, writeJsonFile } from '../files'
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   apiPort: 8080,
   customPython: null,
+  modelsFolder: null,
   recentModels: [],
   modelParams: {},
   sidebarOpen: true,
   checkForUpdates: true,
+  greetOnLoad: true,
   language: 'system',
   acceptedDisclaimer: null,
+  shareOnNetwork: false,
 }
 
 const THEMES: readonly Theme[] = ['system', 'light', 'dark']
@@ -83,6 +94,10 @@ export function normalizeSettings(raw: unknown): Settings {
       typeof record.customPython === 'string' && record.customPython !== ''
         ? record.customPython
         : null,
+    modelsFolder:
+      typeof record.modelsFolder === 'string' && record.modelsFolder.startsWith('/')
+        ? record.modelsFolder
+        : null,
     recentModels: (Array.isArray(record.recentModels) ? record.recentModels : [])
       .map(normalizeRecentModel)
       .filter((recent): recent is RecentModel => recent !== null)
@@ -98,9 +113,12 @@ export function normalizeSettings(raw: unknown): Settings {
       typeof record.checkForUpdates === 'boolean'
         ? record.checkForUpdates
         : DEFAULT_SETTINGS.checkForUpdates,
+    greetOnLoad:
+      typeof record.greetOnLoad === 'boolean' ? record.greetOnLoad : DEFAULT_SETTINGS.greetOnLoad,
     language: isLocaleCode(record.language) ? record.language : DEFAULT_SETTINGS.language,
     acceptedDisclaimer:
       typeof record.acceptedDisclaimer === 'string' ? record.acceptedDisclaimer : null,
+    shareOnNetwork: record.shareOnNetwork === true,
   }
 }
 
@@ -109,14 +127,34 @@ function normalizeRecentModel(raw: unknown): RecentModel | null {
   if (typeof record.modelPath !== 'string' || typeof record.modelName !== 'string') return null
   const hasAdapter =
     typeof record.adapterPath === 'string' && typeof record.adapterName === 'string'
+  const remote = normalizeRemote(record.remote)
   return {
     modelPath: record.modelPath,
     modelName: record.modelName,
-    adapterPath: hasAdapter ? (record.adapterPath as string) : null,
-    adapterName: hasAdapter ? (record.adapterName as string) : null,
+    adapterPath: hasAdapter && !remote ? (record.adapterPath as string) : null,
+    adapterName: hasAdapter && !remote ? (record.adapterName as string) : null,
     sizeBytes: asNumber(record.sizeBytes) ?? 0,
     lastUsedAt: asNumber(record.lastUsedAt) ?? 0,
+    ...(remote ? { remote } : {}),
   }
+}
+
+const SERVER_KINDS: readonly ServerKind[] = ['monstarx', 'lmstudio', 'ollama', 'other']
+
+function normalizeRemote(raw: unknown): RemoteSource | null {
+  if (raw === undefined) return null
+  const record = asRecord(raw)
+  const kind = SERVER_KINDS.find((known) => known === record.kind)
+  if (
+    typeof record.baseUrl !== 'string' ||
+    !/^https?:\/\//.test(record.baseUrl) ||
+    typeof record.modelId !== 'string' ||
+    typeof record.host !== 'string' ||
+    !kind
+  ) {
+    return null
+  }
+  return { baseUrl: record.baseUrl, modelId: record.modelId, kind, host: record.host }
 }
 
 /** Saved settings are complete or dropped; ranges are checked against the model on use. */

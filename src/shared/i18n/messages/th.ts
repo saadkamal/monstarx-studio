@@ -65,6 +65,8 @@ export const th: Messages = {
   'topBar.showModelSettings': 'แสดงการตั้งค่าโมเดล',
   'topBar.hideModelSettings': 'ซ่อนการตั้งค่าโมเดล',
   'topBar.modelReady': '{model} · พร้อม · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · พร้อม · บน {host}',
   'topBar.modelLoading': 'กำลังโหลด {model}',
   'topBar.modelFailed': 'โหลด {model} ไม่สำเร็จ',
   'topBar.noModel': 'ยังไม่ได้โหลดโมเดล',
@@ -72,6 +74,8 @@ export const th: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'พร้อมแล้ว เริ่มได้เลย',
   'conversation.emptyBody': 'โหลด {model} แล้ว และทำงานบนคอมพิวเตอร์เครื่องนี้ทั้งหมด',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote': '{model} ทำงานบน {host} ข้อความของคุณจะส่งไปที่เครื่องนั้นผ่านเครือข่าย',
   'conversation.emptyBodyWithAdapter':
     'โหลด {model} พร้อม {adapter} แล้ว และทำงานบนคอมพิวเตอร์เครื่องนี้ทั้งหมด',
   'conversation.scrollToLatest': 'เลื่อนไปที่ข้อความล่าสุด',
@@ -115,15 +119,119 @@ export const th: Messages = {
   'composer.thinkingHint': 'ให้โมเดลคิดก่อนตอบ',
   'composer.thinkingChoiceOff': 'ปิด',
   'composer.contextHint': 'ใช้ไป {used} จาก {limit} โทเค็น เมื่อแชทยาวเกินบริบท ข้อความที่เก่าที่สุดจะถูกตัดออก',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'ไฟล์ที่แนบใช้ประมาณ {count} โทเค็น',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'แนบไฟล์',
+  'composer.dropFiles': 'วางไฟล์ที่นี่เพื่อแนบ',
+  'composer.removeFile': 'เอา {name} ออก',
+  'composer.readingFile': 'กำลังอ่าน…',
+  'composer.dismissProblems': 'ปิด',
+  'composer.imagesNotRead': 'โมเดลนี้อ่านรูปภาพไม่ได้ เอารูปภาพออกเพื่อส่งข้อความ',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'ประมาณ {count} โทเค็น',
+  'attachment.viewImage': 'ดู {name}',
+  'attachment.viewText': 'แสดงข้อความที่อ่านได้จาก {name}',
+  'attachment.textNote': 'นี่คือข้อความที่โมเดลอ่านจากไฟล์',
+  'attachment.problem.unsupported':
+    'แนบ {name} ไม่ได้ คุณแนบไฟล์ข้อความและไฟล์โค้ด ไฟล์ PDF, Word, Excel, PowerPoint และ OpenDocument รวมถึงรูปภาพได้',
+  'attachment.problem.convertFirst':
+    '{name} อยู่ในรูปแบบเก่าหรือรูปแบบของ Apple หากต้องการแนบ ให้บันทึกเป็น PDF หรือเป็นไฟล์ Word, Excel หรือ PowerPoint รูปแบบใหม่',
+  'attachment.problem.imageFormat':
+    '{name} อยู่ในรูปแบบรูปภาพที่อ่านในแอปนี้ไม่ได้ แนบไฟล์ PNG, JPEG, WebP หรือ GIF แทน',
+  'attachment.problem.imagesUnsupported': '{name} เป็นรูปภาพ แต่โมเดลนี้อ่านรูปภาพไม่ได้',
+  'attachment.problem.tooLarge': '{name} มีขนาดใหญ่เกินกว่าจะแนบได้',
+  'attachment.problem.tooLong': '{name} มีข้อความมากเกินกว่าที่โมเดลจะอ่านได้ในคราวเดียว',
+  'attachment.problem.noText': '{name} ไม่มีข้อความให้อ่าน เอกสารที่สแกนมามีเพียงภาพของหน้าเอกสารเท่านั้น',
+  'attachment.problem.locked': '{name} ได้รับการป้องกันด้วยรหัสผ่าน หากต้องการแนบ ให้บันทึกสำเนาที่ไม่มีรหัสผ่าน',
+  'attachment.problem.unreadable': 'อ่าน {name} ไม่ได้ ไฟล์อาจเสียหาย',
+  'attachment.problem.tooMany': 'แนบไฟล์ได้สูงสุด {count} ไฟล์ต่อข้อความ',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'ทักทายและแนะนำตัวเองสั้นๆ ในประโยคเดียว',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'เลือกโมเดล',
-  'chooser.intro': 'เลือกโฟลเดอร์ของโมเดล MLX บนคอมพิวเตอร์เครื่องนี้ คุณเพิ่มอะแดปเตอร์ได้ก่อนโหลดโมเดล',
+  'chooser.intro':
+    'ดาวน์โหลดโมเดลจากรายการด้านล่าง หรือเปิดโฟลเดอร์ของโมเดล MLX บนคอมพิวเตอร์เครื่องนี้ คุณเพิ่มอะแดปเตอร์ได้ก่อนโหลดโมเดล',
   'chooser.chooseFolder': 'เลือกโฟลเดอร์โมเดล',
   'chooser.loadedNow': 'โหลดอยู่ตอนนี้',
   'chooser.inMemory': 'ใช้หน่วยความจำ {size}',
   'chooser.unload': 'เลิกโหลด',
-  'chooser.recent': 'ล่าสุด',
+  'chooser.connect': 'เชื่อมต่อกับเซิร์ฟเวอร์',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'บน {host}',
+  'chooser.disconnect': 'ตัดการเชื่อมต่อ',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'เชื่อมต่อกับเซิร์ฟเวอร์',
+  'connect.intro':
+    'แชทกับโมเดลที่ทำงานบนคอมพิวเตอร์เครื่องอื่น ได้แก่ MonstarX Studio อีกเครื่องที่แชร์โมเดลอยู่, LM Studio, Ollama หรือเซิร์ฟเวอร์ใดก็ได้ที่มี API ซึ่งเข้ากันได้กับ OpenAI',
+  'connect.found': 'ในเครือข่ายนี้',
+  'connect.search': 'ค้นหาในเครือข่าย',
+  'connect.searching': 'กำลังค้นหา…',
+  'connect.looking': 'กำลังมองหา…',
+  'connect.nothingFound':
+    'ยังไม่พบอะไรเลย MonstarX Studio เครื่องอื่นที่แชร์โมเดลอยู่จะแสดงที่นี่โดยอัตโนมัติ ค้นหาในเครือข่ายเพื่อหา LM Studio และ Ollama บนคอมพิวเตอร์เครื่องอื่น',
+  'connect.thisComputer': 'คอมพิวเตอร์เครื่องนี้',
+  'connect.address': 'ที่อยู่',
+  'connect.addressPlaceholder': '192.168.1.20 หรือ studio.local:8090',
+  'connect.key': 'คีย์การเข้าถึง',
+  'connect.keyPlaceholder': 'หากเซิร์ฟเวอร์มีคีย์',
+  'connect.connect': 'เชื่อมต่อ',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'เซิร์ฟเวอร์',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} บน {host}',
+  'connect.use': 'ใช้',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'เซิร์ฟเวอร์ที่เข้ากันได้กับ OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'โมเดลของคุณ',
+  'chooser.deleteModel': 'ลบโมเดล',
+  'chooser.confirmDelete': 'ลบ',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'ดาวน์โหลดโมเดล',
+  'download.button': 'ดาวน์โหลด',
+  'download.open': 'เปิด',
+  'download.resume': 'ดาวน์โหลดต่อ',
+  'download.retry': 'ลองอีกครั้ง',
+  'download.cancel': 'ยกเลิกการดาวน์โหลด',
+  // Shown while another download runs first.
+  'download.waiting': 'กำลังรอ',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'เหลืออีก {time}',
+  'download.paused': 'หยุดชั่วคราวที่ {percent}',
+  'download.showMore': 'แสดงโมเดลอีก {count} ตัวที่ต้องใช้หน่วยความจำมากกว่าที่คอมพิวเตอร์เครื่องนี้มี',
+  'download.showLess': 'ซ่อนโมเดลที่ต้องใช้หน่วยความจำมากเกินไป',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'โมเดลที่ดาวน์โหลดจะบันทึกไว้ใน {folder}',
+  'download.changeFolder': 'เปลี่ยน',
+  'download.changeFolderBusy': 'เปลี่ยนโฟลเดอร์ได้เมื่อดาวน์โหลดเสร็จแล้ว',
+  'download.sourceLink': 'เปิดโมเดลต้นฉบับบน Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'แสดงรายละเอียด',
+  'download.hideDetails': 'ซ่อนรายละเอียด',
+  'download.madeBy': 'ผู้พัฒนา',
+  'download.released': 'วันที่เผยแพร่',
+  'download.parameters': 'พารามิเตอร์',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total} (ทำงานจริง {active})',
+  'download.license': 'สัญญาอนุญาต',
+  'download.original': 'โมเดลต้นฉบับ',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'ดาวน์โหลดจาก',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'งานทั่วไป',
+  'download.strength.reasoning': 'การใช้เหตุผล',
+  'download.strength.coding': 'การเขียนโค้ด',
+  'download.strength.lightweight': 'เล็กและเร็ว',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'โมเดลทั้งหมด',
@@ -150,9 +258,12 @@ export const th: Messages = {
   'modelReview.adapterLayers': '{count} เลเยอร์',
   'modelReview.load': 'โหลดโมเดล',
   'modelReview.tryAgain': 'ลองอีกครั้ง',
+  'modelReview.engineSetup':
+    'โมเดลนี้ทำงานบนเอนจินเวอร์ชันที่ใหม่กว่า ซึ่งจะติดตั้งเมื่อโหลดโมเดลครั้งแรก ใช้เวลาไม่กี่นาที และทำเพียงครั้งเดียว',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'กำลังโหลด {size} เข้าหน่วยความจำ',
+  'modelLoading.engineSetup': 'กำลังติดตั้งเอนจินเวอร์ชันที่โมเดลนี้ต้องใช้',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'ไม่ทราบ',
@@ -170,6 +281,7 @@ export const th: Messages = {
   'modelPanel.loadedIn': 'โหลดใน {time}',
   'modelPanel.changeModel': 'เปลี่ยนโมเดล',
   'modelPanel.unload': 'เลิกโหลด',
+  'modelPanel.disconnect': 'ตัดการเชื่อมต่อ',
   'modelPanel.thinking': 'การคิด',
   'modelPanel.thinkingHint': 'ให้โมเดลใช้เหตุผลก่อนตอบ ช้าลง แต่มักได้ผลดีกว่า',
   'modelPanel.thinkingOn': 'เปิด',
@@ -200,6 +312,9 @@ export const th: Messages = {
   'modelPanel.reset': 'รีเซ็ตเป็นค่าเริ่มต้นของโมเดล',
   'modelPanel.localApi': 'API ในเครื่อง',
   'modelPanel.localApiIntro': 'แอปที่รองรับ OpenAI API ใช้โมเดลนี้ได้ตลอดเวลาที่โหลดอยู่',
+  'modelPanel.server': 'เซิร์ฟเวอร์',
+  'modelPanel.serverIntro':
+    'โมเดลนี้ทำงานบนคอมพิวเตอร์เครื่องอื่น ข้อความและไฟล์ของคุณจะส่งไปที่เครื่องนั้นผ่านเครือข่าย',
   'modelPanel.apiAddress': 'ที่อยู่',
   'modelPanel.copyApiAddress': 'คัดลอกที่อยู่',
   'modelPanel.apiModel': 'โมเดล',
@@ -233,6 +348,14 @@ export const th: Messages = {
   'settings.themeDark': 'มืด',
   'settings.apiPort': 'พอร์ตของ API ในเครื่อง',
   'settings.apiPortHint': 'แอปอื่นเข้าถึงโมเดลที่โหลดอยู่ได้ที่ {url} การเปลี่ยนแปลงจะมีผลเมื่อโหลดโมเดลครั้งถัดไป',
+  'settings.share': 'แชร์ในเครือข่ายนี้',
+  'settings.shareHint':
+    'ให้คอมพิวเตอร์เครื่องอื่นในเครือข่ายนี้แชทกับโมเดลที่โหลดอยู่ในเครื่องนี้ได้ โดยใช้คีย์การเข้าถึง macOS อาจถามหนึ่งครั้งว่าจะให้ MonstarX Studio รับการเชื่อมต่อขาเข้าหรือไม่',
+  'settings.shareAddress': 'ที่อยู่',
+  'settings.shareKey': 'คีย์การเข้าถึง',
+  'settings.shareNewKey': 'สร้างคีย์ใหม่',
+  'settings.shareKeyHint':
+    'ป้อนที่อยู่และคีย์ใน MonstarX Studio บนคอมพิวเตอร์อีกเครื่อง หรือในแอปใดก็ได้ที่ใช้ OpenAI API คีย์ใหม่จะทำให้คอมพิวเตอร์ทุกเครื่องที่ใช้คีย์เดิมเข้าถึงไม่ได้อีก',
   'settings.engine': 'เอนจิน',
   'settings.engineManaged': 'ติดตั้งและจัดการโดยแอป',
   'settings.engineCustom': 'สภาพแวดล้อมของคุณ: {path}',
@@ -243,6 +366,12 @@ export const th: Messages = {
   'settings.engineUseBuiltIn': 'ใช้เอนจินในตัว',
   'settings.engineUseOwnPython': 'ใช้ Python ของฉันเอง',
   'settings.engineChooseAnotherPython': 'เลือก Python อื่น',
+  'settings.modelsFolder': 'โฟลเดอร์เก็บโมเดล',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'โมเดลที่ดาวน์โหลดจะบันทึกไว้ใน {folder}',
+  'settings.greeting': 'ให้โมเดลทักทายเมื่อโหลดเสร็จ',
+  'settings.greetingHint':
+    'โมเดลจะทักทายคุณเมื่อโหลดเสร็จ ซึ่งเป็นการอุ่นเครื่องไปในตัว ข้อความแรกของคุณจึงได้คำตอบอย่างรวดเร็ว',
   'settings.updates': 'อัปเดต',
   'settings.updatesDisabled': 'ปิดอยู่ขณะที่แอปทำงานจากซอร์สโค้ด',
   'settings.updatesLatest': 'คุณใช้เวอร์ชันล่าสุดอยู่แล้ว',
@@ -377,6 +506,44 @@ export const th: Messages = {
   'updates.error.installFailed.message': 'ติดตั้งอัปเดตไม่ได้',
   'updates.error.installFailed.hint': 'คุณดาวน์โหลดเวอร์ชันใหม่จาก GitHub แทนได้',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'การดาวน์โหลดหยุดลง',
+  'library.error.network.hint':
+    'ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วคลิก “ลองอีกครั้ง” การดาวน์โหลดจะทำต่อจากจุดที่หยุดไว้',
+  'library.error.damaged.message': 'มีไฟล์ที่ดาวน์โหลดมาเสียหาย',
+  'library.error.damaged.hint': 'คลิก “ลองอีกครั้ง” เพื่อดาวน์โหลดไฟล์นั้นใหม่',
+  'library.error.unavailable.message': 'Hugging Face ไม่มีโมเดลนี้ให้ดาวน์โหลดแล้ว',
+  'library.error.unavailable.hint':
+    'โมเดลนี้อาจถูกย้ายหรือถูกตั้งเป็นส่วนตัว แอปเวอร์ชันใหม่กว่าอาจแสดงโมเดลนี้ในรายการอีกครั้ง',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'พื้นที่ว่างไม่เพียงพอ',
+  'library.error.diskFull.hint':
+    'การดาวน์โหลดนี้ต้องใช้พื้นที่อีก {size} แต่เหลือพื้นที่ว่างเพียง {free} เพิ่มพื้นที่ว่างหรือเลือกโฟลเดอร์เก็บโมเดลอื่น แล้วคลิก “ลองอีกครั้ง”',
+  'library.error.diskFullNow.hint': 'ดิสก์เต็มระหว่างดาวน์โหลด เพิ่มพื้นที่ว่าง แล้วคลิก “ลองอีกครั้ง”',
+  'library.error.folder.message': 'เขียนลงโฟลเดอร์เก็บโมเดลไม่ได้',
+  'library.error.folder.hint': 'เลือกโฟลเดอร์เก็บโมเดลอื่น แล้วคลิก “ลองอีกครั้ง”',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'มีโฟลเดอร์ชื่อนี้อยู่ในโฟลเดอร์เก็บโมเดลแล้ว',
+  'library.error.exists.hint': 'ย้ายหรือเปลี่ยนชื่อ {folder} แล้วคลิก “ลองอีกครั้ง”',
+  'library.error.notInFolder': 'ที่นี่ลบได้เฉพาะโมเดลในโฟลเดอร์เก็บโมเดลเท่านั้น',
+  'library.error.inUse': 'โมเดลนี้โหลดอยู่ เลิกโหลดก่อนจึงจะลบได้',
+  'library.error.busy': 'รอให้ดาวน์โหลดเสร็จก่อน แล้วจึงเปลี่ยนโฟลเดอร์เก็บโมเดล',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'ป้อนที่อยู่ เช่น 192.168.1.20 หรือ studio.local:8090',
+  'network.error.unreachable':
+    'ไม่มีการตอบสนองจาก {address} ตรวจสอบที่อยู่ และดูว่าคอมพิวเตอร์อีกเครื่องเปิดอยู่ อยู่ในเครือข่ายนี้ และเปิดการแชร์ไว้',
+  'network.error.keyNeeded': 'เซิร์ฟเวอร์นี้ต้องใช้คีย์การเข้าถึง',
+  'network.error.keyRefused': 'เซิร์ฟเวอร์ไม่ยอมรับคีย์การเข้าถึง',
+  'network.error.notModelServer': 'มีการตอบสนองจาก {address} แต่ไม่ใช่เซิร์ฟเวอร์โมเดล',
+  'network.error.noModels': 'เซิร์ฟเวอร์นี้ไม่มีโมเดลให้แชทด้วย',
+  'network.error.modelGone': 'เซิร์ฟเวอร์ไม่มีโมเดลนั้นให้ใช้แล้ว',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} หยุดตอบสนอง',
+  'network.error.lostHint': 'ตรวจสอบว่าคอมพิวเตอร์อีกเครื่องเปิดอยู่และอยู่ในเครือข่ายนี้ แล้วลองอีกครั้ง',
+  'network.error.shareFailed': 'เริ่มการแชร์บนพอร์ต {port} ไม่ได้',
+  'network.error.shareFailedHint': 'แอปอื่นอาจกำลังใช้พอร์ตนั้นอยู่ ออกจากแอปนั้น แล้วปิดการแชร์และเปิดใหม่อีกครั้ง',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'โฟลเดอร์นั้นไม่ได้ถูกเลือกในแอปนี้',
 
@@ -388,6 +555,8 @@ export const th: Messages = {
   'dialog.chooseModel.button': 'เลือกโมเดล',
   'dialog.chooseAdapter.title': 'เลือกโฟลเดอร์อะแดปเตอร์',
   'dialog.chooseAdapter.button': 'เลือกอะแดปเตอร์',
+  'dialog.chooseModelsFolder.title': 'เลือกตำแหน่งที่จะบันทึกโมเดลที่ดาวน์โหลด',
+  'dialog.chooseModelsFolder.button': 'ใช้โฟลเดอร์นี้',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

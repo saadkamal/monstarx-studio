@@ -7,12 +7,85 @@ export const panels = {
   // Choosing a model: picking a folder.
   'chooser.title': 'Choose a model',
   'chooser.intro':
-    'Pick the folder of an MLX model on this computer. You can add an adapter before it loads.',
+    'Download one below, or open the folder of an MLX model on this computer. You can add an adapter before it loads.',
   'chooser.chooseFolder': 'Choose model folder',
   'chooser.loadedNow': 'Loaded now',
   'chooser.inMemory': '{size} in memory',
   'chooser.unload': 'Unload',
-  'chooser.recent': 'Recent',
+  'chooser.connect': 'Connect to a server',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'On {host}',
+  'chooser.disconnect': 'Disconnect',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Connect to a server',
+  'connect.intro':
+    'Chat with a model that runs on another computer: another MonstarX Studio that shares its model, LM Studio, Ollama or any server with an OpenAI-compatible API.',
+  'connect.found': 'On this network',
+  'connect.search': 'Search the network',
+  'connect.searching': 'Searching…',
+  'connect.looking': 'Looking…',
+  'connect.nothingFound':
+    'Nothing found yet. Copies of MonstarX Studio that share a model appear here by themselves. Search the network to find LM Studio and Ollama on other computers.',
+  'connect.thisComputer': 'This computer',
+  'connect.address': 'Address',
+  'connect.addressPlaceholder': '192.168.1.20 or studio.local:8090',
+  'connect.key': 'Access key',
+  'connect.keyPlaceholder': 'If the server has one',
+  'connect.connect': 'Connect',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Servers',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} on {host}',
+  'connect.use': 'Use',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-compatible server',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Your models',
+  'chooser.deleteModel': 'Delete model',
+  'chooser.confirmDelete': 'Delete',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Download a model',
+  'download.button': 'Download',
+  'download.open': 'Open',
+  'download.resume': 'Resume',
+  'download.retry': 'Retry',
+  'download.cancel': 'Cancel download',
+  // Shown while another download runs first.
+  'download.waiting': 'Waiting',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} left',
+  'download.paused': 'Paused at {percent}',
+  // {count} is how many models are hidden.
+  'download.showMore': 'Show the models that need more memory than this computer has ({count})',
+  'download.showLess': 'Hide the models that need more memory',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Downloads are saved in {folder}.',
+  'download.changeFolder': 'Change',
+  'download.changeFolderBusy': 'The folder can change once downloads finish.',
+  'download.sourceLink': 'Open the original model on Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Show details',
+  'download.hideDetails': 'Hide details',
+  'download.madeBy': 'Made by',
+  'download.released': 'Released',
+  'download.parameters': 'Parameters',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} active',
+  'download.license': 'License',
+  'download.original': 'Original model',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Downloads from',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Everyday',
+  'download.strength.reasoning': 'Reasoning',
+  'download.strength.coding': 'Coding',
+  'download.strength.lightweight': 'Small and fast',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'All models',
@@ -39,9 +112,12 @@ export const panels = {
   'modelReview.adapterLayers': '{count} layers',
   'modelReview.load': 'Load model',
   'modelReview.tryAgain': 'Try again',
+  'modelReview.engineSetup':
+    'This model runs on a newer engine version. It is installed the first time the model loads, which takes a few minutes once.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Loading {size} into memory',
+  'modelLoading.engineSetup': 'Installing the engine version this model needs',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Unknown',
@@ -59,6 +135,7 @@ export const panels = {
   'modelPanel.loadedIn': 'loaded in {time}',
   'modelPanel.changeModel': 'Change model',
   'modelPanel.unload': 'Unload',
+  'modelPanel.disconnect': 'Disconnect',
   'modelPanel.thinking': 'Thinking',
   'modelPanel.thinkingHint': 'Lets the model reason before it answers. Slower, often better.',
   'modelPanel.thinkingOn': 'On',
@@ -93,6 +170,9 @@ export const panels = {
   'modelPanel.localApi': 'Local API',
   'modelPanel.localApiIntro':
     'Apps that speak the OpenAI API can use this model while it is loaded.',
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    'This model runs on another computer. Your messages and files go to it over the network.',
   'modelPanel.apiAddress': 'Address',
   'modelPanel.copyApiAddress': 'Copy address',
   'modelPanel.apiModel': 'Model',
@@ -128,6 +208,14 @@ export const panels = {
   'settings.apiPort': 'Local API port',
   'settings.apiPortHint':
     'Other apps reach a loaded model at {url}. A change applies the next time a model loads.',
+  'settings.share': 'Share on this network',
+  'settings.shareHint':
+    'Lets other computers on this network chat with the model loaded here, with the access key. macOS may ask once whether MonstarX Studio can accept incoming connections.',
+  'settings.shareAddress': 'Address',
+  'settings.shareKey': 'Access key',
+  'settings.shareNewKey': 'New key',
+  'settings.shareKeyHint':
+    'Enter the address and key in MonstarX Studio on the other computer, or in any app that uses the OpenAI API. A new key locks out every computer that had the old one.',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Installed and managed by the app.',
   'settings.engineCustom': 'Your environment: {path}',
@@ -138,6 +226,12 @@ export const panels = {
   'settings.engineUseBuiltIn': 'Use the built-in engine',
   'settings.engineUseOwnPython': 'Use my own Python',
   'settings.engineChooseAnotherPython': 'Choose another Python',
+  'settings.modelsFolder': 'Models folder',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Downloaded models are saved in {folder}.',
+  'settings.greeting': 'Say hello when a model loads',
+  'settings.greetingHint':
+    'The model greets you as it finishes loading. That also warms it up, so your first message gets a quick answer.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': 'Off while the app runs from source.',
   'settings.updatesLatest': 'You have the latest version.',

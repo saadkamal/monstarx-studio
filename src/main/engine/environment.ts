@@ -32,6 +32,11 @@ export interface EnvironmentOptions {
   /** The interpreter chosen in Settings, or null to use the managed environment. */
   customPython: () => string | null
   onState: (state: EnvironmentState) => void
+  /**
+   * Installed by the engine manager when a model that needs it first loads,
+   * rather than from the setup screen.
+   */
+  installOnDemand?: boolean
 }
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matches terminal colour codes
@@ -40,9 +45,18 @@ const ANSI_CODES = /\u001b\[[0-9;]*[A-Za-z]/g
 export class EngineEnvironment {
   private state: EnvironmentState = { phase: 'missing' }
   private runtime: EngineRuntime | null = null
-  private installing = false
+  private installing: Promise<void> | null = null
+  private installListener: ((state: EnvironmentState) => void) | null = null
 
   constructor(private readonly options: EnvironmentOptions) {}
+
+  get spec(): EngineSpec {
+    return this.options.spec
+  }
+
+  get installOnDemand(): boolean {
+    return this.options.installOnDemand ?? false
+  }
 
   getState(): EnvironmentState {
     return this.state
@@ -58,6 +72,7 @@ export class EngineEnvironment {
     return {
       memoryLimitBytes: probe?.memoryLimitBytes ?? null,
       supportedArchitectures: probe ? new Set(probe.modelTypes) : null,
+      imageArchitectures: probe ? new Set(probe.imageModelTypes) : null,
     }
   }
 
@@ -70,24 +85,38 @@ export class EngineEnvironment {
       await this.adoptCustom(custom)
       return
     }
-    const probe = readProbe(await readJsonFile(this.markerFile))
+    const marker = await readJsonFile(this.markerFile)
+    const probe = readProbe(marker)
     if (probe && (await pathExists(this.managedPython))) {
-      this.setReady({ pythonPath: this.managedPython, source: 'managed', probe })
+      // A check saved before engines reported image support is run again, once.
+      const current = 'imageModelTypes' in asRecord(marker) ? probe : await this.probeAgain(probe)
+      this.setReady({ pythonPath: this.managedPython, source: 'managed', probe: current })
     } else {
       this.setState({ phase: 'missing' })
     }
   }
 
-  /** Installs the managed environment from scratch. */
-  async install(): Promise<void> {
-    if (this.installing) return
-    this.installing = true
+  /**
+   * Installs the managed environment from scratch. A second call while one
+   * runs waits for it; `onState` also sees the steps of the install it joins.
+   */
+  install(onState?: (state: EnvironmentState) => void): Promise<void> {
+    if (onState) this.installListener = onState
+    this.installing ??= this.runInstall().finally(() => {
+      this.installing = null
+      this.installListener = null
+    })
+    return this.installing
+  }
+
+  private async runInstall(): Promise<void> {
     this.runtime = null
     const { rootDir, spec } = this.options
     const env = {
       ...process.env,
       UV_PYTHON_INSTALL_DIR: join(rootDir, 'python'),
-      UV_CACHE_DIR: join(rootDir, 'cache'),
+      // One cache per engine: it is deleted afterwards, and two engines can install at once.
+      UV_CACHE_DIR: join(rootDir, 'cache', spec.id),
     }
     const report = (step: InstallStep) => (line: string) =>
       this.setState({ phase: 'installing', step, detail: tidy(line) })
@@ -140,8 +169,17 @@ export class EngineEnvironment {
           error,
         ),
       })
-    } finally {
-      this.installing = false
+    }
+  }
+
+  /** Checks the installed engine again and saves the answer; keeps the old one if that fails. */
+  private async probeAgain(saved: EngineProbe): Promise<EngineProbe> {
+    try {
+      const probe = await probeEngine(this.managedPython, this.options.probeScript)
+      await writeJsonFile(this.markerFile, probe)
+      return probe
+    } catch {
+      return saved
     }
   }
 
@@ -189,16 +227,20 @@ export class EngineEnvironment {
   private setState(state: EnvironmentState): void {
     this.state = state
     this.options.onState(state)
+    this.installListener?.(state)
   }
 }
 
 function readProbe(value: unknown): EngineProbe | null {
   const record = asRecord(value)
   if (typeof record.mlxLmVersion !== 'string' || !Array.isArray(record.modelTypes)) return null
+  const strings = (list: unknown) =>
+    Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : []
   return {
     pythonVersion: String(record.pythonVersion ?? ''),
     mlxLmVersion: record.mlxLmVersion,
-    modelTypes: record.modelTypes.filter((type): type is string => typeof type === 'string'),
+    modelTypes: strings(record.modelTypes),
+    imageModelTypes: strings(record.imageModelTypes),
     memoryLimitBytes: asNumber(record.memoryLimitBytes),
   }
 }

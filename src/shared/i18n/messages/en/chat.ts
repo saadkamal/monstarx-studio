@@ -32,6 +32,8 @@ export const chat = {
   'topBar.showModelSettings': 'Show model settings',
   'topBar.hideModelSettings': 'Hide model settings',
   'topBar.modelReady': '{model} · Ready · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Ready · on {host}',
   'topBar.modelLoading': 'Loading {model}',
   'topBar.modelFailed': '{model} did not load',
   'topBar.noModel': 'No model loaded',
@@ -39,6 +41,9 @@ export const chat = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Ready when you are',
   'conversation.emptyBody': '{model} is loaded and runs entirely on this computer.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} runs on {host}. Your messages go to it over the network.',
   'conversation.emptyBodyWithAdapter':
     '{model} with {adapter} is loaded and runs entirely on this computer.',
   'conversation.scrollToLatest': 'Scroll to the latest message',
@@ -84,4 +89,37 @@ export const chat = {
   'composer.thinkingChoiceOff': 'Off',
   'composer.contextHint':
     '{used} of {limit} tokens in use. When a chat outgrows the context, its oldest messages are left out.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'The attached files take about {count} tokens.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Attach files',
+  'composer.dropFiles': 'Drop files to attach them',
+  'composer.removeFile': 'Remove {name}',
+  'composer.readingFile': 'Reading…',
+  'composer.dismissProblems': 'Dismiss',
+  'composer.imagesNotRead': 'This model cannot read images. Remove them to send the message.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'About {count} tokens',
+  'attachment.viewImage': 'View {name}',
+  'attachment.viewText': 'Show the text read from {name}',
+  'attachment.textNote': 'This is the text the model reads from the file.',
+  'attachment.problem.unsupported':
+    '{name} cannot be attached. You can attach text and code files, PDFs, Word, Excel, PowerPoint and OpenDocument files, and images.',
+  'attachment.problem.convertFirst':
+    '{name} is in an older or Apple format. Save it as a PDF, or as a newer Word, Excel or PowerPoint file, to attach it.',
+  'attachment.problem.imageFormat':
+    '{name} is in an image format that cannot be read here. Attach a PNG, JPEG, WebP or GIF instead.',
+  'attachment.problem.imagesUnsupported': '{name} is an image, and this model cannot read images.',
+  'attachment.problem.tooLarge': '{name} is too large to attach.',
+  'attachment.problem.tooLong': '{name} has more text than a model can read at once.',
+  'attachment.problem.noText':
+    '{name} has no text to read. A scanned document holds only pictures of its pages.',
+  'attachment.problem.locked':
+    '{name} is protected by a password. Save a copy without the password to attach it.',
+  'attachment.problem.unreadable': '{name} could not be read. It may be damaged.',
+  'attachment.problem.tooMany': 'A message can carry up to {count} files.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Say hello and introduce yourself in one short sentence.',
 } as const

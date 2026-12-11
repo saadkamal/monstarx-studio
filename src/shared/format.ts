@@ -89,3 +89,53 @@ export function formatSeconds(seconds: number): string {
   const rest = whole % 60
   return withUnit(rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`)
 }
+
+const percentFormatters = new Map<string, Intl.NumberFormat>()
+
+/** A share as a whole percentage, the way the app's language writes it: 0.456 → "45%", or "45 %" in French. */
+export function formatPercent(fraction: number): string {
+  const locale = getLocale()
+  let formatter = percentFormatters.get(locale)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: 'percent',
+      numberingSystem: 'latn',
+      maximumFractionDigits: 0,
+    })
+    percentFormatters.set(locale, formatter)
+  }
+  return formatter.format(Math.min(1, Math.max(0, Math.floor(fraction * 100) / 100)))
+}
+
+/** A rough time still to go, rounded up so it never promises too little: 40 → "1 min", 3700 → "1 h 2 min". */
+export function formatTimeLeft(seconds: number): string {
+  if (seconds < 60) return withUnit(`${Math.max(1, Math.ceil(seconds))} s`)
+  const minutes = Math.ceil(seconds / 60)
+  if (minutes < 60) return withUnit(`${minutes} min`)
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return withUnit(rest === 0 ? `${hours} h` : `${hours} h ${rest} min`)
+}
+
+const dateFormatters = new Map<string, Intl.DateTimeFormat>()
+
+/** A calendar date the way the app's language writes it: "2026-12-03" → "3 Dec 2026". */
+export function formatDate(isoDate: string): string {
+  const [year = 1970, month = 1, day = 1] = isoDate.split('-').map(Number)
+  const locale = getLocale()
+  let formatter = dateFormatters.get(locale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+      numberingSystem: 'latn',
+    })
+    dateFormatters.set(locale, formatter)
+  }
+  return formatter.format(Date.UTC(year, month - 1, day))
+}
+
+/** A parameter count in billions: 35 → "35B", 1.2 → "1.2B". */
+export function formatBillions(billions: number): string {
+  return withUnit(`${formatNumber(billions, billions < 10 ? 1 : 0)}B`)
+}

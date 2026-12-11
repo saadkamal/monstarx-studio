@@ -31,7 +31,8 @@ The interface renders text that a model wrote, so it is treated as untrusted:
 - A content security policy (added to release builds in `electron.vite.config.mts`) allows only the app's own scripts and styles, and no network requests at all. The interface never talks to the engine directly; replies reach it as IPC events.
 - The window cannot navigate. Links open in the browser.
 - `src/main/ipc.ts` answers calls only from the main frame of the app's own window.
-- `src/main/validate.ts` rebuilds everything the interface sends from known fields.
+- `src/main/validate.ts` rebuilds everything the interface sends from known fields. An image in a message must be a `data:` URL in a format the engines read: given a web address, the engine would fetch it itself.
+- Attached files are parsed in the interface, inside the sandbox, so a hostile document meets parsers that cannot reach the computer (see [Attachments](#attachments)).
 - `src/main/access.ts` keeps the list of folders the user picked in a system dialog. The interface can only ask the app core to inspect or load those.
 - The interface cannot change the settings that run programs (`customPython`) or grant folder access (`recentModels`).
 
@@ -61,24 +62,42 @@ Failures the user should see travel as data, not as rejected promises: an `AppEr
 
 Everything lives under the app's data folder. An `installed.json` marker is written last, so an interrupted install is detected and redone. Developers can use an existing interpreter instead; it goes through the same probe.
 
+### Several engines
+
+New architectures often arrive in mlx-lm pull requests before a release, and two pull requests are not always in one build. So `catalog.ts` names a main engine and, in `EXTRA_ENGINES`, others that each run a few architectures the main one cannot, such as Inkling 2. `engines.ts` holds them all:
+
+- The setup screen installs the main engine. An extra engine is installed the first time a model that needs it loads, into its own folder under `environments`, sharing uv and Python with the main one.
+- `forArchitecture()` picks the engine for a model: the main engine whenever it supports the architecture, otherwise the extra engine listed for it.
+- For model inspection, an architecture whose engine is not installed yet counts as installable rather than unsupported. The model card says the engine is set up on the first load.
+
 ## Running a model
 
-`src/main/engine/manager.ts` runs one engine process for one model. Its state is one of `idle`, `loading`, `ready` or `failed`, and every change is pushed to the interface.
+`src/main/engine/manager.ts` runs one engine process for one model. Its state is one of `idle`, `loading`, `ready` or `failed`, and every change is pushed to the interface. A load is given the engine to use. When that engine installs on demand and is missing, the manager installs it first and reports each step in the `loading` state. Unloading during the install cancels the load, and the install still finishes for next time.
 
 The engine is `resources/engine/mlx_server.py`, a thin wrapper around `mlx_lm.server`. It:
 
 - serves exactly one model, with its adapter, whatever model name a request sends;
 - enforces a context limit by dropping the oldest turns that no longer fit;
 - enforces a thinking limit: once the model has thought for its budget, a logits processor writes a short hand-over note and the end-of-thinking marker, and the model answers;
-- continues the final assistant message instead of starting a new turn, which is how **Continue** carries on a reply that stopped at its length limit;
+- continues the final assistant message instead of starting a new turn, which is how **Continue** carries on a reply that stopped at its length limit. It runs mlx-lm's own tokenizing path with a tokenizer whose chat template continues the message, so images work as they do in a new reply, and it keeps the space a continuation starts with, which a detokenizer otherwise drops at the start of every reply;
 - never reports a prompt as entirely cached, so there is always a token to decode from (continuing a reply produces exactly that case);
 - warms the model up during loading, so the first reply is not slow;
-- prints one-line JSON events (`@@mxs {...}`) on stdout, which `events.ts` parses;
+- prints one-line JSON events (`@@mxs {...}`) on stdout, which `events.ts` parses. The `loaded` event says whether the model reads images: mlx-lm gives a model an image processor when its code and its files include one;
 - exits when its standard input closes, so it cannot outlive the app.
 
 Unloading kills the process. That is deliberate: it is the only way to hand all of a model's memory back to the system immediately.
 
 When a load fails, `diagnose.ts` turns the engine's output into plain words where it recognises the failure, and always keeps the original text as details.
+
+## The models folder and the download list
+
+`src/main/library` handles the models the app downloads and the folder they live in.
+
+- **The list** is data, in `catalog.json`: 28 MLX models from Hugging Face, each pinned to a commit. Every entry was checked to load in its engine with `scripts/check-models.py`, which reads the model's config, tokenizer and weight headers rather than its weights. `catalog.ts` reads the file strictly, and a malformed entry stops the app at start-up instead of failing later.
+- **Downloads** (`download.ts`) fetch the files mlx-lm reads, and only those: no Python code, nothing below the top folder. A download starts with a manifest of the pinned file list, with the SHA-256 or Git hash Hugging Face publishes for each file. Three files download at a time. A large file that stops part-way continues with a range request. Network trouble is retried with growing waits, and a file whose checksum does not match is fetched again.
+- **The library** (`library.ts`) runs downloads one at a time and checks free disk space first. A download stays in the hidden `.downloads` folder until every file has passed its check; only then is it renamed into the models folder, so that folder never holds half a model. Quitting leaves a download where it is, and the next start shows it as paused. The library also lists every model folder it finds in the models folder, one level deep, however it got there.
+
+Models in the models folder can be opened and deleted from the interface, like folders picked in a dialog. The interface never sends a path to download to: it names an entry in the list, and the app core decides where the files go.
 
 ## Chatting
 
@@ -90,6 +109,27 @@ When a load fails, `diagnose.ts` turns the engine's output into plain words wher
 Stopping a reply aborts the HTTP request. The engine stops generating when the connection closes.
 
 Other apps use the same engine through its OpenAI-compatible API. They get the defaults the model was loaded with.
+
+## Network mode
+
+`src/main/network` lets the app use a model on another computer, and share the one loaded here.
+
+- **Servers** (`servers.ts`) are reached by address. The app asks for `/v1/models`, then tells which app answers: another MonstarX Studio describes its model in a `monstarx` field, LM Studio answers `/api/v0/models` (with context sizes, and `vlm` for models that read images), and Ollama answers `/api/version` (and `/api/show` about a model once it is chosen). Anything else is used as a plain OpenAI API. A remote model becomes a `ModelInfo` like any other, with `remote` set, and `EngineManager.connect` makes it the ready model without starting a process.
+- **Chats** with a remote model go through the same `ChatService`, with the server's access key as a Bearer token. Another MonstarX Studio gets the app's extensions (context and thinking limits, continuing a reply); other servers get the standard OpenAI fields only, and Continue is hidden.
+- **Sharing** (`share.ts`) is off unless turned on in Settings. It is an HTTP server on port 8090 on every interface that checks the access key in constant time, answers `/v1/models` with the loaded model's description, and passes `/v1/chat/completions` and `/v1/completions` to the engine, which keeps listening on `127.0.0.1`. It sends no CORS headers, so web pages cannot read its answers, and it announces itself with Bonjour as `_monstarx._tcp` (`dns-sd -R`).
+- **Finding servers** (`discover.ts`) browses Bonjour for sharing copies of the app, and looks for LM Studio (port 1234) and Ollama (port 11434) on this computer. A search on request also looks at the same ports on the other addresses of each private network this computer is on.
+- **Access keys** (`keys.ts`) never reach the interface, except the sharing key, which Settings shows so it can be given to another computer. They are stored encrypted with Electron's `safeStorage`, which uses the macOS keychain. A sharing key is four groups of five letters and digits, about 100 bits, without characters that are easy to confuse.
+
+## Attachments
+
+Files attached to a message are read in the interface (`src/renderer/src/lib/attachments.ts` and `documents.ts`) and stored with the message in its chat file:
+
+- **Documents** become text. Text and code files are decoded as UTF-8, UTF-16 or, failing those, Windows-1252; a file with zero bytes near its start is binary and refused. PDFs are read by pdf.js in a worker, with the character maps for Chinese, Japanese and Korean bundled, since the interface may not fetch anything. Word, Excel, PowerPoint and OpenDocument files are unzipped with fflate and their XML read for text, with tables kept as rows and cells, and pages, slides and sheets marked by number.
+- **Images** go only to a model the engine reported it can show images. Large pictures are scaled down to about 2.4 megapixels, and JPEGs are always redrawn, which turns photos the right way up and drops their metadata, such as where they were taken.
+
+`src/shared/attachments.ts` decides what a model is sent: each document as its text in a `<file name="…">` tag, ahead of the message, and the images as OpenAI-style `image_url` parts. A model that reads no images is sent the text alone, which only happens to a chat started with another model. The composer counts attachments into the context meter before they are sent, from an estimate of their tokens.
+
+Which models read images is known before loading, too: the engine check (`probe.py`) lists the architectures whose mlx-lm code includes an image processor, and model inspection marks a model with an image encoder in its files and one of those architectures.
 
 ## Languages
 
@@ -107,10 +147,11 @@ Arabic sets the page direction to right to left. Spacing uses logical properties
 
 ## Storage
 
-Settings are one JSON file and each chat is its own JSON file, all in the app's data folder (`src/main/store`). Writes go through a temporary file and a rename. Anything read from disk is rebuilt field by field, so an old or hand-edited file cannot break the app. Model folders are read in place and never copied.
+Settings are one JSON file and each chat is its own JSON file, all in the app's data folder (`src/main/store`). Writes go through a temporary file and a rename. Anything read from disk is rebuilt field by field, so an old or hand-edited file cannot break the app. Model folders are read in place and never copied. Downloaded models go to the models folder, `~/Models` unless Settings name another.
 
 ## Testing
 
-- **Unit tests** (`npm test`) sit next to the code they cover. They use temporary folders and hand-written safetensors headers, a stand-in HTTP server for the chat service, and a stand-in engine script for the engine manager. None of them needs Python or a model.
-- **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model.
+- **Unit tests** (`npm test`) sit next to the code they cover. They use temporary folders and hand-written safetensors headers. They use stand-in HTTP servers for the chat service and for Hugging Face; the Hugging Face one can cut a download short, ignore a range request or send damaged bytes. A stand-in engine script covers the engine manager. None of them needs Python or a model.
+- **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model. That includes downloading a model from the list, served by a stand-in for Hugging Face.
+- **The download-list check** (`scripts/check-models.py`) confirms that every model in the list loads in its engine, from the model's headers alone, and that the list says correctly whether the engine shows it images.
 - **The install test** (`e2e/install.mjs`) installs the engine through the app's setup screen. It downloads a few hundred megabytes, so it is run when the install flow or the pinned engine changes.

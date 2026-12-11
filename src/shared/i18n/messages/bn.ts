@@ -65,6 +65,8 @@ export const bn: Messages = {
   'topBar.showModelSettings': 'মডেল সেটিংস দেখান',
   'topBar.hideModelSettings': 'মডেল সেটিংস লুকান',
   'topBar.modelReady': '{model} · প্রস্তুত · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · প্রস্তুত · {host}-এ',
   'topBar.modelLoading': '{model} লোড হচ্ছে',
   'topBar.modelFailed': '{model} লোড হয়নি',
   'topBar.noModel': 'কোনো মডেল লোড করা নেই',
@@ -72,6 +74,8 @@ export const bn: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'আপনি প্রস্তুত হলেই শুরু করুন',
   'conversation.emptyBody': '{model} লোড হয়েছে এবং পুরোপুরি এই কম্পিউটারেই চলছে।',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote': '{model} {host}-এ চলছে। আপনার বার্তাগুলো নেটওয়ার্কের মাধ্যমে সেখানে যায়।',
   'conversation.emptyBodyWithAdapter':
     '{adapter} সহ {model} লোড হয়েছে এবং পুরোপুরি এই কম্পিউটারেই চলছে।',
   'conversation.scrollToLatest': 'সর্বশেষ বার্তায় যান',
@@ -116,16 +120,121 @@ export const bn: Messages = {
   'composer.thinkingChoiceOff': 'বন্ধ',
   'composer.contextHint':
     '{limit} টোকেনের মধ্যে {used} ব্যবহৃত হচ্ছে। চ্যাট কনটেক্সটের চেয়ে বড় হয়ে গেলে সবচেয়ে পুরোনো বার্তাগুলো বাদ পড়ে।',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'সংযুক্ত ফাইলগুলো প্রায় {count} টোকেন নেয়।',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'ফাইল সংযুক্ত করুন',
+  'composer.dropFiles': 'সংযুক্ত করতে ফাইলগুলো এখানে ছেড়ে দিন',
+  'composer.removeFile': '{name} সরান',
+  'composer.readingFile': 'পড়া হচ্ছে…',
+  'composer.dismissProblems': 'খারিজ করুন',
+  'composer.imagesNotRead': 'এই মডেলটি ছবি পড়তে পারে না। বার্তাটি পাঠাতে ছবিগুলো সরান।',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'প্রায় {count} টোকেন',
+  'attachment.viewImage': '{name} দেখুন',
+  'attachment.viewText': '{name} থেকে পড়া টেক্সট দেখান',
+  'attachment.textNote': 'এটিই সেই টেক্সট, যা মডেল ফাইলটি থেকে পড়ে।',
+  'attachment.problem.unsupported':
+    '{name} সংযুক্ত করা যাবে না। আপনি টেক্সট ও কোড ফাইল, PDF, Word, Excel, PowerPoint ও OpenDocument ফাইল এবং ছবি সংযুক্ত করতে পারেন।',
+  'attachment.problem.convertFirst':
+    '{name} পুরোনো বা Apple-এর ফরম্যাটে আছে। এটি সংযুক্ত করতে PDF হিসেবে, অথবা নতুন ফরম্যাটের Word, Excel বা PowerPoint ফাইল হিসেবে সংরক্ষণ করুন।',
+  'attachment.problem.imageFormat':
+    '{name} এমন একটি ছবির ফরম্যাটে আছে, যা এখানে পড়া যায় না। এর বদলে PNG, JPEG, WebP বা GIF সংযুক্ত করুন।',
+  'attachment.problem.imagesUnsupported': '{name} একটি ছবি, আর এই মডেলটি ছবি পড়তে পারে না।',
+  'attachment.problem.tooLarge': '{name} এত বড় যে সংযুক্ত করা যাবে না।',
+  'attachment.problem.tooLong': '{name}-এ একটি মডেল একবারে যতটা পড়তে পারে, তার চেয়ে বেশি টেক্সট আছে।',
+  'attachment.problem.noText':
+    '{name}-এ পড়ার মতো কোনো টেক্সট নেই। স্ক্যান করা ডকুমেন্টে শুধু পৃষ্ঠাগুলোর ছবি থাকে।',
+  'attachment.problem.locked':
+    '{name} পাসওয়ার্ড দিয়ে সুরক্ষিত। এটি সংযুক্ত করতে পাসওয়ার্ড ছাড়া একটি কপি সংরক্ষণ করুন।',
+  'attachment.problem.unreadable': '{name} পড়া যায়নি। এটি হয়তো নষ্ট হয়ে গেছে।',
+  'attachment.problem.tooMany': 'একটি বার্তায় সর্বোচ্চ {count}টি ফাইল সংযুক্ত করা যায়।',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'সম্ভাষণ জানিয়ে একটি ছোট বাক্যে নিজের পরিচয় দিন।',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'একটি মডেল বেছে নিন',
   'chooser.intro':
-    'এই কম্পিউটারে থাকা কোনো MLX মডেলের ফোল্ডার বেছে নিন। লোড হওয়ার আগে একটি অ্যাডাপ্টার যোগ করতে পারেন।',
+    'নিচের তালিকা থেকে একটি মডেল ডাউনলোড করুন, অথবা এই কম্পিউটারে থাকা কোনো MLX মডেলের ফোল্ডার খুলুন। লোড হওয়ার আগে একটি অ্যাডাপ্টার যোগ করতে পারেন।',
   'chooser.chooseFolder': 'মডেলের ফোল্ডার বেছে নিন',
   'chooser.loadedNow': 'এখন লোড করা আছে',
   'chooser.inMemory': 'মেমোরিতে {size}',
   'chooser.unload': 'আনলোড করুন',
-  'chooser.recent': 'সাম্প্রতিক',
+  'chooser.connect': 'সার্ভারের সাথে সংযোগ করুন',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': '{host}-এ',
+  'chooser.disconnect': 'সংযোগ বিচ্ছিন্ন করুন',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'সার্ভারের সাথে সংযোগ করুন',
+  'connect.intro':
+    'অন্য কম্পিউটারে চলা কোনো মডেলের সাথে চ্যাট করুন: নিজের মডেল শেয়ার করছে এমন অন্য কোনো MonstarX Studio, LM Studio, Ollama, অথবা OpenAI-সামঞ্জস্যপূর্ণ API আছে এমন যেকোনো সার্ভার।',
+  'connect.found': 'এই নেটওয়ার্কে',
+  'connect.search': 'নেটওয়ার্কে খুঁজুন',
+  'connect.searching': 'খোঁজা হচ্ছে…',
+  'connect.looking': 'খুঁজে দেখা হচ্ছে…',
+  'connect.nothingFound':
+    'এখনো কিছু পাওয়া যায়নি। মডেল শেয়ার করছে এমন MonstarX Studio নিজে থেকেই এখানে দেখা যাবে। অন্য কম্পিউটারে থাকা LM Studio ও Ollama খুঁজে পেতে নেটওয়ার্কে খুঁজুন।',
+  'connect.thisComputer': 'এই কম্পিউটার',
+  'connect.address': 'ঠিকানা',
+  'connect.addressPlaceholder': '192.168.1.20 বা studio.local:8090',
+  'connect.key': 'অ্যাক্সেস কী',
+  'connect.keyPlaceholder': 'সার্ভারের থাকলে',
+  'connect.connect': 'সংযোগ করুন',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'সার্ভার',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{host}-এ {server}',
+  'connect.use': 'ব্যবহার করুন',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-সামঞ্জস্যপূর্ণ সার্ভার',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'আপনার মডেল',
+  'chooser.deleteModel': 'মডেল মুছুন',
+  'chooser.confirmDelete': 'মুছুন',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'একটি মডেল ডাউনলোড করুন',
+  'download.button': 'ডাউনলোড করুন',
+  'download.open': 'খুলুন',
+  'download.resume': 'চালিয়ে যান',
+  'download.retry': 'আবার চেষ্টা করুন',
+  'download.cancel': 'ডাউনলোড বাতিল করুন',
+  // Shown while another download runs first.
+  'download.waiting': 'অপেক্ষায়',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} বাকি',
+  'download.paused': '{percent}-এ থেমে আছে',
+  'download.showMore': 'এই কম্পিউটারের মেমোরির চেয়ে বেশি লাগে এমন আরও {count}টি মডেল দেখান',
+  'download.showLess': 'বেশি মেমোরি লাগে এমন মডেলগুলো লুকান',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'ডাউনলোডগুলো {folder}-এ সংরক্ষিত হয়।',
+  'download.changeFolder': 'বদলান',
+  'download.changeFolderBusy': 'ডাউনলোড শেষ হলে ফোল্ডারটি বদলানো যাবে।',
+  'download.sourceLink': 'Hugging Face-এ মূল মডেলটি খুলুন',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'বিস্তারিত দেখান',
+  'download.hideDetails': 'বিস্তারিত লুকান',
+  'download.madeBy': 'নির্মাতা',
+  'download.released': 'প্রকাশিত',
+  'download.parameters': 'প্যারামিটার',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} সক্রিয়',
+  'download.license': 'লাইসেন্স',
+  'download.original': 'মূল মডেল',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'ডাউনলোডের উৎস',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'দৈনন্দিন ব্যবহার',
+  'download.strength.reasoning': 'যুক্তিবিচার',
+  'download.strength.coding': 'কোডিং',
+  'download.strength.lightweight': 'ছোট ও দ্রুত',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'সব মডেল',
@@ -152,9 +261,12 @@ export const bn: Messages = {
   'modelReview.adapterLayers': '{count} লেয়ার',
   'modelReview.load': 'মডেল লোড করুন',
   'modelReview.tryAgain': 'আবার চেষ্টা করুন',
+  'modelReview.engineSetup':
+    'এই মডেলটি ইঞ্জিনের একটি নতুন সংস্করণে চলে। মডেলটি প্রথমবার লোড হওয়ার সময় সংস্করণটি ইনস্টল হয়। এতে কয়েক মিনিট লাগে, এবং এটি একবারই হয়।',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'মেমোরিতে {size} লোড হচ্ছে',
+  'modelLoading.engineSetup': 'এই মডেলের প্রয়োজনীয় ইঞ্জিন সংস্করণ ইনস্টল হচ্ছে',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'অজানা',
@@ -172,6 +284,7 @@ export const bn: Messages = {
   'modelPanel.loadedIn': 'লোড হতে {time} লেগেছে',
   'modelPanel.changeModel': 'মডেল বদলান',
   'modelPanel.unload': 'আনলোড করুন',
+  'modelPanel.disconnect': 'সংযোগ বিচ্ছিন্ন করুন',
   'modelPanel.thinking': 'চিন্তা',
   'modelPanel.thinkingHint': 'উত্তর দেওয়ার আগে মডেলকে চিন্তা করতে দেয়। ধীর, তবে প্রায়ই ভালো।',
   'modelPanel.thinkingOn': 'চালু',
@@ -204,6 +317,9 @@ export const bn: Messages = {
   'modelPanel.localApi': 'লোকাল API',
   'modelPanel.localApiIntro':
     'মডেলটি লোড থাকা অবস্থায় OpenAI API ব্যবহার করে এমন অ্যাপগুলো এটি ব্যবহার করতে পারে।',
+  'modelPanel.server': 'সার্ভার',
+  'modelPanel.serverIntro':
+    'এই মডেলটি অন্য একটি কম্পিউটারে চলে। আপনার বার্তা ও ফাইল নেটওয়ার্কের মাধ্যমে সেখানে যায়।',
   'modelPanel.apiAddress': 'ঠিকানা',
   'modelPanel.copyApiAddress': 'ঠিকানা কপি করুন',
   'modelPanel.apiModel': 'মডেল',
@@ -238,6 +354,14 @@ export const bn: Messages = {
   'settings.apiPort': 'লোকাল API পোর্ট',
   'settings.apiPortHint':
     'অন্য অ্যাপগুলো লোড করা মডেলে পৌঁছায় {url} ঠিকানায়। পরিবর্তনটি পরের বার মডেল লোড হলে কার্যকর হবে।',
+  'settings.share': 'এই নেটওয়ার্কে শেয়ার করুন',
+  'settings.shareHint':
+    'এই নেটওয়ার্কের অন্য কম্পিউটারগুলোকে অ্যাক্সেস কী দিয়ে এখানে লোড করা মডেলের সাথে চ্যাট করতে দেয়। MonstarX Studio আগত সংযোগ গ্রহণ করতে পারবে কি না, macOS তা একবার জিজ্ঞাসা করতে পারে।',
+  'settings.shareAddress': 'ঠিকানা',
+  'settings.shareKey': 'অ্যাক্সেস কী',
+  'settings.shareNewKey': 'নতুন কী তৈরি করুন',
+  'settings.shareKeyHint':
+    'অন্য কম্পিউটারের MonstarX Studio-তে, অথবা OpenAI API ব্যবহার করে এমন যেকোনো অ্যাপে ঠিকানা ও কী লিখুন। নতুন কী তৈরি করলে যেসব কম্পিউটারে পুরোনো কী ছিল, সেগুলো আর যুক্ত হতে পারবে না।',
   'settings.engine': 'ইঞ্জিন',
   'settings.engineManaged': 'অ্যাপ নিজেই ইনস্টল ও পরিচালনা করে।',
   'settings.engineCustom': 'আপনার এনভায়রনমেন্ট: {path}',
@@ -248,6 +372,12 @@ export const bn: Messages = {
   'settings.engineUseBuiltIn': 'বিল্ট-ইন ইঞ্জিন ব্যবহার করুন',
   'settings.engineUseOwnPython': 'আমার নিজের Python ব্যবহার করুন',
   'settings.engineChooseAnotherPython': 'অন্য Python বেছে নিন',
+  'settings.modelsFolder': 'মডেল রাখার ফোল্ডার',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'ডাউনলোড করা মডেলগুলো {folder}-এ সংরক্ষিত হয়।',
+  'settings.greeting': 'লোড হলে মডেল হ্যালো বলবে',
+  'settings.greetingHint':
+    'লোড হওয়া শেষ হতেই মডেল আপনাকে সম্ভাষণ জানায়। এতে মডেলটির ওয়ার্ম-আপও হয়ে যায়, তাই আপনার প্রথম বার্তার উত্তর দ্রুত আসে।',
   'settings.updates': 'আপডেট',
   'settings.updatesDisabled': 'অ্যাপ সোর্স থেকে চালানো হলে বন্ধ থাকে।',
   'settings.updatesLatest': 'আপনার কাছে সর্বশেষ সংস্করণ আছে।',
@@ -390,6 +520,48 @@ export const bn: Messages = {
   'updates.error.installFailed.message': 'আপডেট ইনস্টল করা যায়নি।',
   'updates.error.installFailed.hint': 'এর বদলে আপনি GitHub থেকে নতুন সংস্করণ ডাউনলোড করতে পারেন।',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'ডাউনলোড থেমে গেছে।',
+  'library.error.network.hint':
+    'ইন্টারনেট সংযোগ দেখে নিন, তারপর “আবার চেষ্টা করুন”-এ ক্লিক করুন। যেখানে থেমেছিল, সেখান থেকেই ডাউনলোড আবার চলবে।',
+  'library.error.damaged.message': 'ডাউনলোড করা একটি ফাইল নষ্ট ছিল।',
+  'library.error.damaged.hint': 'ফাইলটি আবার ডাউনলোড করতে “আবার চেষ্টা করুন”-এ ক্লিক করুন।',
+  'library.error.unavailable.message': 'Hugging Face-এ এই মডেলটি আর পাওয়া যায় না।',
+  'library.error.unavailable.hint':
+    'হয়তো এটি সরিয়ে নেওয়া হয়েছে বা প্রাইভেট করা হয়েছে। অ্যাপের নতুন কোনো সংস্করণে এটি আবার তালিকায় আসতে পারে।',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'যথেষ্ট খালি জায়গা নেই।',
+  'library.error.diskFull.hint':
+    'এই ডাউনলোডের জন্য আরও {size} দরকার, কিন্তু খালি আছে {free}। জায়গা খালি করুন অথবা মডেল রাখার জন্য অন্য একটি ফোল্ডার বেছে নিন, তারপর “আবার চেষ্টা করুন”-এ ক্লিক করুন।',
+  'library.error.diskFullNow.hint':
+    'ডাউনলোডের সময় ডিস্ক ভরে গেছে। জায়গা খালি করুন, তারপর “আবার চেষ্টা করুন”-এ ক্লিক করুন।',
+  'library.error.folder.message': 'মডেল রাখার ফোল্ডারে লেখা যাচ্ছে না।',
+  'library.error.folder.hint':
+    'মডেল রাখার জন্য অন্য একটি ফোল্ডার বেছে নিন, তারপর “আবার চেষ্টা করুন”-এ ক্লিক করুন।',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'মডেল রাখার ফোল্ডারে এই নামে আগে থেকেই একটি ফোল্ডার আছে।',
+  'library.error.exists.hint': '{folder} সরিয়ে নিন বা এর নাম বদলান, তারপর “আবার চেষ্টা করুন”-এ ক্লিক করুন।',
+  'library.error.notInFolder': 'এখান থেকে শুধু মডেল রাখার ফোল্ডারে থাকা মডেলই মোছা যায়।',
+  'library.error.inUse': 'এই মডেলটি লোড করা আছে। মোছার আগে এটি আনলোড করুন।',
+  'library.error.busy': 'মডেল রাখার ফোল্ডার বদলানোর আগে ডাউনলোড শেষ হওয়া পর্যন্ত অপেক্ষা করুন।',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'একটি ঠিকানা লিখুন, যেমন 192.168.1.20 বা studio.local:8090।',
+  'network.error.unreachable':
+    '{address} থেকে কোনো সাড়া পাওয়া যায়নি। ঠিকানাটি যাচাই করুন, আর দেখে নিন অন্য কম্পিউটারটি চালু আছে, এই নেটওয়ার্কে যুক্ত আছে এবং শেয়ার করছে কি না।',
+  'network.error.keyNeeded': 'এই সার্ভারে একটি অ্যাক্সেস কী লাগে।',
+  'network.error.keyRefused': 'সার্ভারটি অ্যাক্সেস কী গ্রহণ করেনি।',
+  'network.error.notModelServer': '{address} থেকে সাড়া এসেছে, কিন্তু এটি কোনো মডেল সার্ভার নয়।',
+  'network.error.noModels': 'এই সার্ভারে চ্যাট করার মতো কোনো মডেল নেই।',
+  'network.error.modelGone': 'সার্ভারে ওই মডেলটি আর পাওয়া যায় না।',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} সাড়া দেওয়া বন্ধ করে দিয়েছে।',
+  'network.error.lostHint':
+    'অন্য কম্পিউটারটি চালু আছে ও এই নেটওয়ার্কে যুক্ত আছে কি না দেখে নিন, তারপর আবার চেষ্টা করুন।',
+  'network.error.shareFailed': 'পোর্ট {port}-এ শেয়ারিং চালু করা যায়নি।',
+  'network.error.shareFailedHint':
+    'হয়তো অন্য কোনো অ্যাপ ওই পোর্টটি ব্যবহার করছে। সেটি বন্ধ করুন, তারপর শেয়ারিং বন্ধ করে আবার চালু করুন।',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'ওই ফোল্ডারটি এই অ্যাপে বেছে নেওয়া হয়নি।',
 
@@ -401,6 +573,8 @@ export const bn: Messages = {
   'dialog.chooseModel.button': 'মডেল বেছে নিন',
   'dialog.chooseAdapter.title': 'অ্যাডাপ্টারের ফোল্ডার বেছে নিন',
   'dialog.chooseAdapter.button': 'অ্যাডাপ্টার বেছে নিন',
+  'dialog.chooseModelsFolder.title': 'ডাউনলোড করা মডেল কোথায় রাখা হবে তা বেছে নিন',
+  'dialog.chooseModelsFolder.button': 'এই ফোল্ডার ব্যবহার করুন',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

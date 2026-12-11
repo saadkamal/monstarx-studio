@@ -66,6 +66,8 @@ export const ta: Messages = {
   'topBar.showModelSettings': 'மாடல் அமைப்புகளைக் காட்டு',
   'topBar.hideModelSettings': 'மாடல் அமைப்புகளை மறை',
   'topBar.modelReady': '{model} · தயார் · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · தயார் · {host}-இல்',
   'topBar.modelLoading': '{model} ஏற்றப்படுகிறது',
   'topBar.modelFailed': '{model} ஏற்றப்படவில்லை',
   'topBar.noModel': 'எந்த மாடலும் ஏற்றப்படவில்லை',
@@ -73,6 +75,9 @@ export const ta: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'நீங்கள் தயாரானதும் தொடங்கலாம்',
   'conversation.emptyBody': '{model} ஏற்றப்பட்டு, முழுவதும் இந்தக் கணினியிலேயே இயங்குகிறது.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} {host}-இல் இயங்குகிறது. உங்கள் செய்திகள் நெட்வொர்க் வழியாக அங்கு செல்லும்.',
   'conversation.emptyBodyWithAdapter':
     '{adapter} உடன் {model} ஏற்றப்பட்டு, முழுவதும் இந்தக் கணினியிலேயே இயங்குகிறது.',
   'conversation.scrollToLatest': 'சமீபத்திய செய்திக்குச் செல்',
@@ -118,16 +123,121 @@ export const ta: Messages = {
   'composer.thinkingChoiceOff': 'ஆஃப்',
   'composer.contextHint':
     '{limit} டோக்கன்களில் {used} பயன்பாட்டில் உள்ளன. அரட்டை சூழலை விடப் பெரிதாகும்போது, அதன் மிகப் பழைய செய்திகள் விடுபடும்.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'இணைக்கப்பட்ட கோப்புகள் சுமார் {count} டோக்கன்களைப் பயன்படுத்துகின்றன.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'கோப்புகளை இணை',
+  'composer.dropFiles': 'இணைக்க, கோப்புகளை இங்கே விடவும்',
+  'composer.removeFile': '{name}-ஐ அகற்று',
+  'composer.readingFile': 'படிக்கப்படுகிறது…',
+  'composer.dismissProblems': 'நிராகரி',
+  'composer.imagesNotRead': 'இந்த மாடலால் படங்களைப் படிக்க முடியாது. செய்தியை அனுப்ப, அவற்றை அகற்றவும்.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'சுமார் {count} டோக்கன்கள்',
+  'attachment.viewImage': '{name}-ஐப் பார்',
+  'attachment.viewText': '{name}-இலிருந்து படிக்கப்பட்ட உரையைக் காட்டு',
+  'attachment.textNote': 'இதுதான் மாடல் கோப்பிலிருந்து படிக்கும் உரை.',
+  'attachment.problem.unsupported':
+    '{name}-ஐ இணைக்க முடியாது. உரை மற்றும் குறியீட்டுக் கோப்புகள், PDF-கள், Word, Excel, PowerPoint, OpenDocument கோப்புகள், படங்கள் ஆகியவற்றை இணைக்கலாம்.',
+  'attachment.problem.convertFirst':
+    '{name} பழைய அல்லது Apple வடிவத்தில் உள்ளது. இதை இணைக்க, PDF-ஆகவோ புதிய வடிவ Word, Excel அல்லது PowerPoint கோப்பாகவோ சேமிக்கவும்.',
+  'attachment.problem.imageFormat':
+    '{name} இங்கே படிக்க முடியாத பட வடிவத்தில் உள்ளது. அதற்குப் பதிலாக PNG, JPEG, WebP அல்லது GIF படத்தை இணைக்கவும்.',
+  'attachment.problem.imagesUnsupported': '{name} ஒரு படம்; இந்த மாடலால் படங்களைப் படிக்க முடியாது.',
+  'attachment.problem.tooLarge': '{name} இணைக்க முடியாத அளவுக்குப் பெரியது.',
+  'attachment.problem.tooLong': '{name}-இல் ஒரு மாடல் ஒரே நேரத்தில் படிக்கக்கூடியதை விட அதிக உரை உள்ளது.',
+  'attachment.problem.noText':
+    '{name}-இல் படிக்க எந்த உரையும் இல்லை. ஸ்கேன் செய்யப்பட்ட ஆவணத்தில் அதன் பக்கங்களின் படங்கள் மட்டுமே இருக்கும்.',
+  'attachment.problem.locked':
+    '{name} கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது. இதை இணைக்க, கடவுச்சொல் இல்லாத ஒரு நகலைச் சேமிக்கவும்.',
+  'attachment.problem.unreadable': '{name}-ஐப் படிக்க முடியவில்லை. அது சேதமடைந்திருக்கலாம்.',
+  'attachment.problem.tooMany': 'ஒரு செய்தியில் {count} கோப்புகள் வரை இணைக்கலாம்.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'வணக்கம் சொல்லி, ஒரு சிறிய வாக்கியத்தில் உங்களை அறிமுகப்படுத்திக்கொள்ளுங்கள்.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'மாடலைத் தேர்ந்தெடுக்கவும்',
   'chooser.intro':
-    'இந்தக் கணினியில் உள்ள ஒரு MLX மாடலின் கோப்புறையைத் தேர்ந்தெடுக்கவும். அது ஏற்றப்படும் முன் ஓர் அடாப்டரைச் சேர்க்கலாம்.',
+    'கீழே உள்ள மாடல்களில் ஒன்றைப் பதிவிறக்கவும், அல்லது இந்தக் கணினியில் உள்ள ஒரு MLX மாடலின் கோப்புறையைத் திறக்கவும். அது ஏற்றப்படும் முன் ஓர் அடாப்டரைச் சேர்க்கலாம்.',
   'chooser.chooseFolder': 'மாடல் கோப்புறையைத் தேர்ந்தெடு',
   'chooser.loadedNow': 'இப்போது ஏற்றப்பட்டுள்ளது',
   'chooser.inMemory': 'நினைவகத்தில் {size}',
   'chooser.unload': 'இறக்கு',
-  'chooser.recent': 'சமீபத்தியவை',
+  'chooser.connect': 'சர்வருடன் இணை',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': '{host}-இல்',
+  'chooser.disconnect': 'இணைப்பைத் துண்டி',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'சர்வருடன் இணைக்கவும்',
+  'connect.intro':
+    'வேறொரு கணினியில் இயங்கும் மாடலுடன் அரட்டையடியுங்கள்: தன் மாடலைப் பகிரும் மற்றொரு MonstarX Studio, LM Studio, Ollama அல்லது OpenAI-இணக்கமான API கொண்ட எந்தச் சர்வரும்.',
+  'connect.found': 'இந்த நெட்வொர்க்கில்',
+  'connect.search': 'நெட்வொர்க்கில் தேடு',
+  'connect.searching': 'தேடுகிறது…',
+  'connect.looking': 'தேடிப் பார்க்கிறது…',
+  'connect.nothingFound':
+    'இதுவரை எதுவும் கிடைக்கவில்லை. மாடலைப் பகிரும் பிற MonstarX Studio செயலிகள் தாமாகவே இங்கே தோன்றும். பிற கணினிகளில் உள்ள LM Studio, Ollama ஆகியவற்றைக் கண்டறிய நெட்வொர்க்கில் தேடவும்.',
+  'connect.thisComputer': 'இந்தக் கணினி',
+  'connect.address': 'முகவரி',
+  'connect.addressPlaceholder': '192.168.1.20 அல்லது studio.local:8090',
+  'connect.key': 'அணுகல் விசை',
+  'connect.keyPlaceholder': 'சர்வரில் இருந்தால்',
+  'connect.connect': 'இணை',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'சர்வர்கள்',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{host}-இல் {server}',
+  'connect.use': 'பயன்படுத்து',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-இணக்கமான சர்வர்',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'உங்கள் மாடல்கள்',
+  'chooser.deleteModel': 'மாடலை நீக்கு',
+  'chooser.confirmDelete': 'நீக்கு',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'மாடலைப் பதிவிறக்கவும்',
+  'download.button': 'பதிவிறக்கு',
+  'download.open': 'திற',
+  'download.resume': 'தொடர்',
+  'download.retry': 'மீண்டும் முயல்',
+  'download.cancel': 'பதிவிறக்கத்தை ரத்துசெய்',
+  // Shown while another download runs first.
+  'download.waiting': 'காத்திருக்கிறது',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} மீதமுள்ளது',
+  'download.paused': '{percent}-இல் இடைநிறுத்தப்பட்டது',
+  'download.showMore': 'இந்தக் கணினியில் உள்ளதை விட அதிக நினைவகம் தேவைப்படும் மேலும் {count} மாடல்களைக் காட்டு',
+  'download.showLess': 'அதிக நினைவகம் தேவைப்படும் மாடல்களை மறை',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'பதிவிறக்கங்கள் {folder}-இல் சேமிக்கப்படும்.',
+  'download.changeFolder': 'மாற்று',
+  'download.changeFolderBusy': 'பதிவிறக்கங்கள் முடிந்ததும் கோப்புறையை மாற்றலாம்.',
+  'download.sourceLink': 'அசல் மாடலை Hugging Face-இல் திற',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'விவரங்களைக் காட்டு',
+  'download.hideDetails': 'விவரங்களை மறை',
+  'download.madeBy': 'உருவாக்குநர்',
+  'download.released': 'வெளியிடப்பட்டது',
+  'download.parameters': 'அளவுருக்கள்',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} செயலில்',
+  'download.license': 'உரிமம்',
+  'download.original': 'அசல் மாடல்',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'பதிவிறக்க மூலம்',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'அன்றாடப் பயன்பாடு',
+  'download.strength.reasoning': 'தர்க்கச் சிந்தனை',
+  'download.strength.coding': 'நிரலாக்கம்',
+  'download.strength.lightweight': 'சிறியதும் வேகமானதும்',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'அனைத்து மாடல்களும்',
@@ -154,9 +264,12 @@ export const ta: Messages = {
   'modelReview.adapterLayers': '{count} அடுக்குகள்',
   'modelReview.load': 'மாடலை ஏற்று',
   'modelReview.tryAgain': 'மீண்டும் முயல்',
+  'modelReview.engineSetup':
+    'இந்த மாடல் இன்ஜினின் புதிய பதிப்பில் இயங்குகிறது. மாடல் முதல் முறை ஏற்றப்படும்போது அந்தப் பதிப்பு நிறுவப்படும்; இதற்குச் சில நிமிடங்கள் ஆகும், அதுவும் ஒருமுறை மட்டுமே.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '{size} நினைவகத்தில் ஏற்றப்படுகிறது',
+  'modelLoading.engineSetup': 'இந்த மாடலுக்குத் தேவையான இன்ஜின் பதிப்பு நிறுவப்படுகிறது',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'அறியப்படாதது',
@@ -174,6 +287,7 @@ export const ta: Messages = {
   'modelPanel.loadedIn': 'ஏற்ற {time} ஆனது',
   'modelPanel.changeModel': 'மாடலை மாற்று',
   'modelPanel.unload': 'இறக்கு',
+  'modelPanel.disconnect': 'இணைப்பைத் துண்டி',
   'modelPanel.thinking': 'சிந்தனை',
   'modelPanel.thinkingHint': 'பதிலளிக்கும் முன் மாடலைச் சிந்திக்க விடும். மெதுவானது, ஆனால் பெரும்பாலும் சிறந்தது.',
   'modelPanel.thinkingOn': 'ஆன்',
@@ -206,6 +320,9 @@ export const ta: Messages = {
   'modelPanel.localApi': 'லோக்கல் API',
   'modelPanel.localApiIntro':
     'இந்த மாடல் ஏற்றப்பட்டிருக்கும்போது, OpenAI API-ஐப் பயன்படுத்தும் செயலிகள் இதைப் பயன்படுத்தலாம்.',
+  'modelPanel.server': 'சர்வர்',
+  'modelPanel.serverIntro':
+    'இந்த மாடல் வேறொரு கணினியில் இயங்குகிறது. உங்கள் செய்திகளும் கோப்புகளும் நெட்வொர்க் வழியாக அங்கு செல்லும்.',
   'modelPanel.apiAddress': 'முகவரி',
   'modelPanel.copyApiAddress': 'முகவரியை நகலெடு',
   'modelPanel.apiModel': 'மாடல்',
@@ -241,6 +358,14 @@ export const ta: Messages = {
   'settings.apiPort': 'லோக்கல் API போர்ட்',
   'settings.apiPortHint':
     'ஏற்றப்பட்ட மாடலை மற்ற செயலிகள் {url} என்ற முகவரியில் அணுகும். மாற்றம், அடுத்த முறை மாடல் ஏற்றப்படும்போது நடைமுறைக்கு வரும்.',
+  'settings.share': 'இந்த நெட்வொர்க்கில் பகிர்',
+  'settings.shareHint':
+    'இந்த நெட்வொர்க்கில் உள்ள பிற கணினிகள், அணுகல் விசையைக் கொண்டு, இங்கே ஏற்றப்பட்டுள்ள மாடலுடன் அரட்டையடிக்கலாம். உள்வரும் இணைப்புகளை MonstarX Studio ஏற்கலாமா என macOS ஒருமுறை கேட்கக்கூடும்.',
+  'settings.shareAddress': 'முகவரி',
+  'settings.shareKey': 'அணுகல் விசை',
+  'settings.shareNewKey': 'புதிய விசை',
+  'settings.shareKeyHint':
+    'மற்றொரு கணினியில் உள்ள MonstarX Studio-இல், அல்லது OpenAI API-ஐப் பயன்படுத்தும் எந்தச் செயலியிலும் முகவரியையும் விசையையும் உள்ளிடவும். புதிய விசையை உருவாக்கினால், பழைய விசையைப் பயன்படுத்திய எல்லாக் கணினிகளும் அணுகலை இழக்கும்.',
   'settings.engine': 'இன்ஜின்',
   'settings.engineManaged': 'செயலியால் நிறுவப்பட்டு நிர்வகிக்கப்படுகிறது.',
   'settings.engineCustom': 'உங்கள் என்விரான்மென்ட்: {path}',
@@ -251,6 +376,12 @@ export const ta: Messages = {
   'settings.engineUseBuiltIn': 'உள்ளமைந்த இன்ஜினைப் பயன்படுத்து',
   'settings.engineUseOwnPython': 'எனது சொந்த Python-ஐப் பயன்படுத்து',
   'settings.engineChooseAnotherPython': 'வேறு Python-ஐத் தேர்ந்தெடு',
+  'settings.modelsFolder': 'மாடல்கள் கோப்புறை',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'பதிவிறக்கிய மாடல்கள் {folder}-இல் சேமிக்கப்படும்.',
+  'settings.greeting': 'மாடல் ஏற்றப்பட்டதும் வணக்கம் சொல்லும்',
+  'settings.greetingHint':
+    'மாடல் ஏற்றப்பட்டு முடிந்ததும் உங்களுக்கு வணக்கம் சொல்லும். இது மாடலை முன்கூட்டியே தயார்படுத்துவதால், உங்கள் முதல் செய்திக்கு விரைவாகப் பதில் கிடைக்கும்.',
   'settings.updates': 'புதுப்பிப்புகள்',
   'settings.updatesDisabled': 'செயலி மூலக் குறியீட்டிலிருந்து இயங்கும்போது ஆஃப் ஆக இருக்கும்.',
   'settings.updatesLatest': 'உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.',
@@ -400,6 +531,49 @@ export const ta: Messages = {
   'updates.error.installFailed.message': 'புதுப்பிப்பை நிறுவ முடியவில்லை.',
   'updates.error.installFailed.hint': 'அதற்குப் பதிலாக, புதிய பதிப்பை GitHub-இலிருந்து பதிவிறக்கலாம்.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'பதிவிறக்கம் நின்றுவிட்டது.',
+  'library.error.network.hint':
+    'உங்கள் இணைய இணைப்பைச் சரிபார்த்து, பின்னர் “மீண்டும் முயல்” என்பதைக் கிளிக் செய்யவும். நின்ற இடத்திலிருந்தே பதிவிறக்கம் தொடரும்.',
+  'library.error.damaged.message': 'பதிவிறக்கிய கோப்புகளில் ஒன்று சேதமடைந்திருந்தது.',
+  'library.error.damaged.hint': 'அதை மீண்டும் பதிவிறக்க, “மீண்டும் முயல்” என்பதைக் கிளிக் செய்யவும்.',
+  'library.error.unavailable.message': 'Hugging Face இந்த மாடலை இனி வழங்குவதில்லை.',
+  'library.error.unavailable.hint':
+    'இது வேறு இடத்துக்கு நகர்த்தப்பட்டிருக்கலாம் அல்லது தனிப்பட்டதாக மாற்றப்பட்டிருக்கலாம். செயலியின் புதிய பதிப்பில் இது மீண்டும் பட்டியலில் இடம்பெறக்கூடும்.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'போதுமான காலி இடம் இல்லை.',
+  'library.error.diskFull.hint':
+    'இந்தப் பதிவிறக்கத்துக்கு இன்னும் {size} தேவை, ஆனால் {free} மட்டுமே காலியாக உள்ளது. இடத்தைக் காலிசெய்யவும் அல்லது வேறு மாடல்கள் கோப்புறையைத் தேர்ந்தெடுக்கவும், பின்னர் “மீண்டும் முயல்” என்பதைக் கிளிக் செய்யவும்.',
+  'library.error.diskFullNow.hint':
+    'பதிவிறக்கத்தின்போது வட்டு நிரம்பிவிட்டது. இடத்தைக் காலிசெய்து, பின்னர் “மீண்டும் முயல்” என்பதைக் கிளிக் செய்யவும்.',
+  'library.error.folder.message': 'மாடல்கள் கோப்புறையில் எழுத முடியவில்லை.',
+  'library.error.folder.hint':
+    'வேறு மாடல்கள் கோப்புறையைத் தேர்ந்தெடுத்து, பின்னர் “மீண்டும் முயல்” என்பதைக் கிளிக் செய்யவும்.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'இதே பெயரில் ஒரு கோப்புறை மாடல்கள் கோப்புறையில் ஏற்கெனவே உள்ளது.',
+  'library.error.exists.hint':
+    '{folder} கோப்புறையை நகர்த்தவும் அல்லது மறுபெயரிடவும், பின்னர் “மீண்டும் முயல்” என்பதைக் கிளிக் செய்யவும்.',
+  'library.error.notInFolder': 'மாடல்கள் கோப்புறையில் உள்ள மாடல்களை மட்டுமே இங்கே நீக்க முடியும்.',
+  'library.error.inUse': 'இந்த மாடல் ஏற்றப்பட்டுள்ளது. நீக்கும் முன் அதை இறக்கவும்.',
+  'library.error.busy': 'மாடல்கள் கோப்புறையை மாற்றும் முன், பதிவிறக்கங்கள் முடியும் வரை காத்திருக்கவும்.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': '192.168.1.20 அல்லது studio.local:8090 போன்ற முகவரியை உள்ளிடவும்.',
+  'network.error.unreachable':
+    '{address}-இலிருந்து பதில் எதுவும் வரவில்லை. முகவரியைச் சரிபார்க்கவும்; அந்தக் கணினி இயக்கத்தில் உள்ளதா, இந்த நெட்வொர்க்கில் உள்ளதா, பகிர்கிறதா என்றும் பார்க்கவும்.',
+  'network.error.keyNeeded': 'இந்தச் சர்வருக்கு அணுகல் விசை தேவை.',
+  'network.error.keyRefused': 'சர்வர் அணுகல் விசையை ஏற்கவில்லை.',
+  'network.error.notModelServer': '{address}-இலிருந்து பதில் வந்தது, ஆனால் அது மாடல் சர்வர் அல்ல.',
+  'network.error.noModels': 'இந்தச் சர்வரில் அரட்டையடிக்க எந்த மாடலும் இல்லை.',
+  'network.error.modelGone': 'சர்வர் அந்த மாடலை இனி வழங்குவதில்லை.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} பதிலளிப்பதை நிறுத்திவிட்டது.',
+  'network.error.lostHint':
+    'அந்தக் கணினி இயக்கத்தில் உள்ளதா, இந்த நெட்வொர்க்கில் உள்ளதா எனச் சரிபார்த்து, மீண்டும் முயலவும்.',
+  'network.error.shareFailed': 'போர்ட் {port}-இல் பகிர்வைத் தொடங்க முடியவில்லை.',
+  'network.error.shareFailedHint':
+    'வேறொரு செயலி அந்தப் போர்ட்டைப் பயன்படுத்திக்கொண்டிருக்கலாம். அதை மூடிவிட்டு, பகிர்வை ஆஃப் செய்து மீண்டும் ஆன் செய்யவும்.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'அந்தக் கோப்புறை இந்தச் செயலியில் தேர்ந்தெடுக்கப்படவில்லை.',
 
@@ -411,6 +585,8 @@ export const ta: Messages = {
   'dialog.chooseModel.button': 'மாடலைத் தேர்ந்தெடு',
   'dialog.chooseAdapter.title': 'அடாப்டர் கோப்புறையைத் தேர்ந்தெடுக்கவும்',
   'dialog.chooseAdapter.button': 'அடாப்டரைத் தேர்ந்தெடு',
+  'dialog.chooseModelsFolder.title': 'பதிவிறக்கிய மாடல்களைச் சேமிக்கும் இடத்தைத் தேர்ந்தெடுக்கவும்',
+  'dialog.chooseModelsFolder.button': 'இந்தக் கோப்புறையைப் பயன்படுத்து',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

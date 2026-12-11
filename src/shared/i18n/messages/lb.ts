@@ -66,6 +66,8 @@ export const lb: Messages = {
   'topBar.showModelSettings': 'Modellastellunge weisen',
   'topBar.hideModelSettings': 'Modellastellunge verstoppen',
   'topBar.modelReady': '{model} · Prett · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Prett · op {host}',
   'topBar.modelLoading': '{model} gëtt gelueden',
   'topBar.modelFailed': '{model} gouf net gelueden',
   'topBar.noModel': 'Kee Modell gelueden',
@@ -73,6 +75,9 @@ export const lb: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Prett, wann Dir et sidd',
   'conversation.emptyBody': '{model} ass gelueden a leeft komplett op dësem Computer.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    "{model} leeft op {host}. Är Noriichte ginn iwwer d'Netzwierk un dee Computer geschéckt.",
   'conversation.emptyBodyWithAdapter':
     '{model} mat {adapter} ass gelueden a leeft komplett op dësem Computer.',
   'conversation.scrollToLatest': 'Bei déi neist Noriicht scrollen',
@@ -119,16 +124,124 @@ export const lb: Messages = {
   'composer.thinkingChoiceOff': 'Aus',
   'composer.contextHint':
     '{used} vun {limit} Tokens benotzt. Wann en Chat méi laang gëtt wéi de Kontext, ginn déi eelst Noriichte fortgelooss.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': "D'ugehaange Fichiere brauchen ongeféier {count} Tokens.",
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Fichieren unhänken',
+  'composer.dropFiles': 'Fichieren hei ofleeën, fir se unzehänken',
+  'composer.removeFile': '{name} ewechhuelen',
+  'composer.readingFile': 'Gëtt gelies…',
+  'composer.dismissProblems': 'Zoumaachen',
+  'composer.imagesNotRead':
+    "Dëse Modell ka keng Biller liesen. Huelt se ewech, fir d'Noriicht ze schécken.",
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Ongeféier {count} Tokens',
+  'attachment.viewImage': '{name} ukucken',
+  'attachment.viewText': 'Den Text weisen, deen aus {name} gelies gouf',
+  'attachment.textNote': 'Dat ass den Text, deen de Modell aus dem Fichier liest.',
+  'attachment.problem.unsupported':
+    '{name} kann net ugehaange ginn. Dir kënnt Text- a Codefichieren, PDFen, Word-, Excel-, PowerPoint- an OpenDocument-Fichieren a Biller unhänken.',
+  'attachment.problem.convertFirst':
+    '{name} ass an engem eelere Format oder an engem Apple-Format. Späichert en als PDF oder als méi neie Word-, Excel- oder PowerPoint-Fichier, fir en unzehänken.',
+  'attachment.problem.imageFormat':
+    '{name} ass an engem Bildformat, dat hei net ka gelies ginn. Hänkt amplaz e PNG, JPEG, WebP oder GIF un.',
+  'attachment.problem.imagesUnsupported':
+    '{name} ass e Bild, an dëse Modell ka keng Biller liesen.',
+  'attachment.problem.tooLarge': '{name} ass ze grouss, fir ugehaangen ze ginn.',
+  'attachment.problem.tooLong': '{name} huet méi Text, wéi e Modell op eemol liese kann.',
+  'attachment.problem.noText':
+    '{name} huet kee liesbaren Text. E gescannt Dokument enthält nëmme Biller vu senge Säiten.',
+  'attachment.problem.locked':
+    '{name} ass mat engem Passwuert geschützt. Späichert eng Kopie ouni Passwuert, fir se unzehänken.',
+  'attachment.problem.unreadable': '{name} konnt net gelies ginn. Vläicht ass e beschiedegt.',
+  'attachment.problem.tooMany': 'Eng Noriicht ka bis zu {count} Fichieren enthalen.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Sot Moien a stellt Iech an engem kuerze Saz vir.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Modell auswielen',
   'chooser.intro':
-    'Wielt den Dossier vun engem MLX-Modell op dësem Computer aus. Dir kënnt en Adapter derbäisetzen, ier de Modell geluede gëtt.',
+    'Luet hei ënnen e Modell erof oder maacht den Dossier vun engem MLX-Modell op dësem Computer op. Dir kënnt en Adapter derbäisetzen, ier de Modell geluede gëtt.',
   'chooser.chooseFolder': 'Modelldossier auswielen',
   'chooser.loadedNow': 'Elo gelueden',
   'chooser.inMemory': '{size} am Aarbechtsspäicher',
   'chooser.unload': 'Entlueden',
-  'chooser.recent': 'Rezent benotzt',
+  'chooser.connect': 'Mat engem Server verbannen',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Op {host}',
+  'chooser.disconnect': 'Trennen',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Mat engem Server verbannen',
+  'connect.intro':
+    "Chatt mat engem Modell, deen op engem anere Computer leeft. Dee Computer deelt säi Modell iwwer MonstarX Studio, LM Studio, Ollama oder iergendee Server, deen d'OpenAI-API ënnerstëtzt.",
+  'connect.found': 'An dësem Netzwierk',
+  'connect.search': "D'Netzwierk duerchsichen",
+  'connect.searching': 'Gëtt gesicht…',
+  'connect.looking': 'Sich no Serveren…',
+  'connect.nothingFound':
+    "Nach näischt fonnt. Computere mat MonstarX Studio, déi e Modell deelen, erschéngen hei automatesch. Duerchsicht d'Netzwierk, fir LM Studio an Ollama op anere Computeren ze fannen.",
+  'connect.thisComputer': 'Dëse Computer',
+  'connect.address': 'Adress',
+  'connect.addressPlaceholder': '192.168.1.20 oder studio.local:8090',
+  'connect.key': 'Zougangsschlëssel',
+  'connect.keyPlaceholder': 'Wann de Server een huet',
+  'connect.connect': 'Verbannen',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Serveren',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} op {host}',
+  'connect.use': 'Benotzen',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-kompatibele Server',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Är Modeller',
+  'chooser.deleteModel': 'Modell läschen',
+  'chooser.confirmDelete': 'Läschen',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Modell eroflueden',
+  'download.button': 'Eroflueden',
+  'download.open': 'Opmaachen',
+  'download.resume': 'Weidermaachen',
+  'download.retry': 'Nei probéieren',
+  'download.cancel': 'Download ofbriechen',
+  // Shown while another download runs first.
+  'download.waiting': 'Am Waarden',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'nach {time}',
+  'download.paused': 'Pauséiert bei {percent}',
+  'download.showMore':
+    'Nach {count} weisen, déi méi Aarbechtsspäicher brauchen, wéi dëse Computer huet',
+  'download.showLess': 'Modeller verstoppen, déi méi Aarbechtsspäicher brauchen',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Downloads ginn an {folder} gespäichert.',
+  'download.changeFolder': 'Änneren',
+  'download.changeFolderBusy': "Den Dossier kann geännert ginn, soubal d'Downloads fäerdeg sinn.",
+  'download.sourceLink': 'Originalmodell op Hugging Face opmaachen',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Detailer weisen',
+  'download.hideDetails': 'Detailer verstoppen',
+  'download.madeBy': 'Gemaach vun',
+  'download.released': 'Verëffentlecht',
+  'download.parameters': 'Parameteren',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} aktiv',
+  'download.license': 'Lizenz',
+  'download.original': 'Originalmodell',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Download-Quell',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Fir den Alldag',
+  'download.strength.reasoning': 'Logescht Denken',
+  'download.strength.coding': 'Programméieren',
+  'download.strength.lightweight': 'Kleng a séier',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'All Modeller',
@@ -155,9 +268,12 @@ export const lb: Messages = {
   'modelReview.adapterLayers': '{count} Schichten',
   'modelReview.load': 'Modell lueden',
   'modelReview.tryAgain': 'Nei probéieren',
+  'modelReview.engineSetup':
+    "Dëse Modell leeft op enger méi neier Engine-Versioun. Si gëtt installéiert, wann de Modell fir d'éischt geluede gëtt. Dat dauert e puer Minutten a muss just eemol gemaach ginn.",
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '{size} ginn an den Aarbechtsspäicher gelueden',
+  'modelLoading.engineSetup': "D'Engine-Versioun, déi dëse Modell brauch, gëtt installéiert",
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Onbekannt',
@@ -175,6 +291,7 @@ export const lb: Messages = {
   'modelPanel.loadedIn': 'an {time} gelueden',
   'modelPanel.changeModel': 'Modell wiesselen',
   'modelPanel.unload': 'Entlueden',
+  'modelPanel.disconnect': 'Trennen',
   'modelPanel.thinking': 'Nodenken',
   'modelPanel.thinkingHint': 'Léisst de Modell nodenken, ier en äntwert. Méi lues, dacks besser.',
   'modelPanel.thinkingOn': 'Un',
@@ -208,6 +325,9 @@ export const lb: Messages = {
   'modelPanel.localApi': 'Lokal API',
   'modelPanel.localApiIntro':
     "Appen, déi d'OpenAI-API ënnerstëtzen, kënnen dëse Modell benotzen, soulaang e gelueden ass.",
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    "Dëse Modell leeft op engem anere Computer. Är Noriichten a Fichiere ginn iwwer d'Netzwierk un dee Computer geschéckt.",
   'modelPanel.apiAddress': 'Adress',
   'modelPanel.copyApiAddress': 'Adress kopéieren',
   'modelPanel.apiModel': 'Modell',
@@ -243,6 +363,14 @@ export const lb: Messages = {
   'settings.apiPort': 'Port vun der lokaler API',
   'settings.apiPortHint':
     'Aner Appen erreechen e geluedene Modell ënner {url}. Eng Ännerung gëllt, wann déi nächst Kéier e Modell geluede gëtt.',
+  'settings.share': 'An dësem Netzwierk deelen',
+  'settings.shareHint':
+    'Léisst aner Computeren an dësem Netzwierk mam Modell chatten, deen hei gelueden ass, wa se den Zougangsschlëssel hunn. macOS freet eventuell eemol, ob MonstarX Studio erakommend Verbindungen akzeptéieren däerf.',
+  'settings.shareAddress': 'Adress',
+  'settings.shareKey': 'Zougangsschlëssel',
+  'settings.shareNewKey': 'Neie Schlëssel',
+  'settings.shareKeyHint':
+    "Gitt d'Adress an de Schlëssel am MonstarX Studio um anere Computer an, oder an iergendenger App, déi d'OpenAI-API benotzt. En neie Schlëssel spaart all Computer aus, deen den ale Schlëssel hat.",
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Vun der App installéiert a geréiert.',
   'settings.engineCustom': 'Är Ëmgéigend: {path}',
@@ -253,6 +381,12 @@ export const lb: Messages = {
   'settings.engineUseBuiltIn': 'Integréiert Engine benotzen',
   'settings.engineUseOwnPython': 'Mäin eegene Python benotzen',
   'settings.engineChooseAnotherPython': 'En anere Python auswielen',
+  'settings.modelsFolder': "Dossier fir d'Modeller",
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Erofgeluede Modeller ginn an {folder} gespäichert.',
+  'settings.greeting': 'Moien soen, wann e Modell geluede gëtt',
+  'settings.greetingHint':
+    'De Modell begréisst Iech, soubal e fäerdeg gelueden ass. Dat wiermt en och op, sou datt Är éischt Noriicht séier eng Äntwert kritt.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': "Aus, soulaang d'App aus dem Quellcode leeft.",
   'settings.updatesLatest': 'Dir hutt déi neist Versioun.',
@@ -414,6 +548,53 @@ export const lb: Messages = {
   'updates.error.installFailed.message': 'Den Update konnt net installéiert ginn.',
   'updates.error.installFailed.hint': 'Dir kënnt déi nei Versioun amplaz vu GitHub eroflueden.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Den Download gouf ënnerbrach.',
+  'library.error.network.hint':
+    'Préift Är Internetverbindung a klickt dann op „Nei probéieren“. Den Download geet do weider, wou en ënnerbrach gouf.',
+  'library.error.damaged.message': 'En erofgeluedene Fichier war beschiedegt.',
+  'library.error.damaged.hint': 'Klickt op „Nei probéieren“, fir en nach eng Kéier erofzelueden.',
+  'library.error.unavailable.message': 'Hugging Face bitt dëse Modell net méi un.',
+  'library.error.unavailable.hint':
+    'E gouf vläicht verréckelt oder privat gemaach. An enger méi neier Versioun vun der App kéint en erëm an der Lëscht stoen.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Et ass net genuch fräi Plaz do.',
+  'library.error.diskFull.hint':
+    "Dësen Download brauch nach {size}, an et sinn {free} fräi. Maacht Plaz oder wielt en aneren Dossier fir d'Modeller a klickt dann op „Nei probéieren“.",
+  'library.error.diskFullNow.hint':
+    "D'Festplack ass wärend dem Download voll ginn. Maacht Plaz a klickt dann op „Nei probéieren“.",
+  'library.error.folder.message': "Den Dossier fir d'Modeller ass net beschreifbar.",
+  'library.error.folder.hint':
+    "Wielt en aneren Dossier fir d'Modeller a klickt dann op „Nei probéieren“.",
+  // {folder} is the full path of a folder.
+  'library.error.exists.message':
+    "Am Dossier fir d'Modeller gëtt et schonn en Dossier mat dësem Numm.",
+  'library.error.exists.hint':
+    'Verréckelt {folder} oder benennt en ëm a klickt dann op „Nei probéieren“.',
+  'library.error.notInFolder':
+    "Hei kënnen nëmme Modeller aus dem Dossier fir d'Modeller geläscht ginn.",
+  'library.error.inUse': 'Dëse Modell ass gelueden. Entluet en, ier Dir e läscht.',
+  'library.error.busy':
+    "Waart, bis d'Downloads fäerdeg sinn, ier Dir den Dossier fir d'Modeller ännert.",
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Gitt eng Adress an, z. B. 192.168.1.20 oder studio.local:8090.',
+  'network.error.unreachable':
+    "Ënner {address} huet näischt geäntwert. Préift d'Adress an ob deen anere Computer un ass, mat dësem Netzwierk verbonnen ass an d'Deelen aktivéiert huet.",
+  'network.error.keyNeeded': 'Dëse Server brauch en Zougangsschlëssel.',
+  'network.error.keyRefused': 'De Server huet den Zougangsschlëssel net akzeptéiert.',
+  'network.error.notModelServer':
+    'Ënner {address} huet eppes geäntwert, mee et ass kee Modellserver.',
+  'network.error.noModels': 'Dëse Server huet keng Modeller fir ze chatten.',
+  'network.error.modelGone': 'De Server bitt dee Modell net méi un.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} äntwert net méi.',
+  'network.error.lostHint':
+    'Préift, ob deen anere Computer un a mat dësem Netzwierk verbonnen ass, a probéiert et dann nach eng Kéier.',
+  'network.error.shareFailed': "Um Port {port} konnt d'Deelen net gestart ginn.",
+  'network.error.shareFailedHint':
+    "Vläicht benotzt eng aner App dee Port. Maacht se zou a schalt d'Deelen dann aus an erëm un.",
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Dësen Dossier gouf net an dëser App ausgewielt.',
 
@@ -426,6 +607,8 @@ export const lb: Messages = {
   'dialog.chooseModel.button': 'Modell auswielen',
   'dialog.chooseAdapter.title': 'Adapterdossier auswielen',
   'dialog.chooseAdapter.button': 'Adapter auswielen',
+  'dialog.chooseModelsFolder.title': 'Dossier fir erofgeluede Modeller auswielen',
+  'dialog.chooseModelsFolder.button': 'Dësen Dossier benotzen',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

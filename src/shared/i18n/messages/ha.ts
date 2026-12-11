@@ -66,6 +66,8 @@ export const ha: Messages = {
   'topBar.showModelSettings': 'Nuna saitunan samfuri',
   'topBar.hideModelSettings': 'Ɓoye saitunan samfuri',
   'topBar.modelReady': '{model} · A shirye · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · A shirye · a kan {host}',
   'topBar.modelLoading': 'Ana loda {model}',
   'topBar.modelFailed': 'An kasa loda {model}',
   'topBar.noModel': 'Babu samfurin da aka loda',
@@ -73,6 +75,9 @@ export const ha: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'A shirye idan ka shirya',
   'conversation.emptyBody': 'An loda {model}, kuma yana aiki gaba ɗaya a kan wannan kwamfutar.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} yana aiki a kan {host}. Ana aika saƙonninka zuwa can ta hanyar sadarwa.',
   'conversation.emptyBodyWithAdapter':
     'An loda {model} tare da {adapter}, kuma yana aiki gaba ɗaya a kan wannan kwamfutar.',
   'conversation.scrollToLatest': 'Je zuwa saƙo na ƙarshe',
@@ -118,16 +123,124 @@ export const ha: Messages = {
   'composer.thinkingChoiceOff': 'A kashe',
   'composer.contextHint':
     'Ana amfani da token {used} cikin {limit}. Idan taɗi ya zarce mahallin, ana barin tsofaffin saƙonninsa a baya.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Fayilolin da aka haɗa suna ɗaukar kusan token {count}.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Haɗa fayiloli',
+  'composer.dropFiles': 'Saki fayiloli a nan don haɗa su',
+  'composer.removeFile': 'Cire {name}',
+  'composer.readingFile': 'Ana karantawa…',
+  'composer.dismissProblems': 'Yi watsi',
+  'composer.imagesNotRead': 'Wannan samfurin ba zai iya karanta hotuna ba. Cire su don aika saƙon.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Kusan token {count}',
+  'attachment.viewImage': 'Duba {name}',
+  'attachment.viewText': 'Nuna rubutun da aka karanta daga {name}',
+  'attachment.textNote': 'Wannan shi ne rubutun da samfurin ke karantawa daga fayil ɗin.',
+  'attachment.problem.unsupported':
+    'Ba za a iya haɗa {name} ba. Za ka iya haɗa fayilolin rubutu da na lamba, PDF, fayilolin Word, Excel, PowerPoint da OpenDocument, da kuma hotuna.',
+  'attachment.problem.convertFirst':
+    '{name} yana cikin tsohon tsari ko tsarin Apple. Don ka haɗa shi, ajiye shi a matsayin PDF, ko fayil na Word, Excel ko PowerPoint mai sabon tsari.',
+  'attachment.problem.imageFormat':
+    '{name} yana cikin tsarin hoto da ba za a iya karantawa a nan ba. Maimakon haka, haɗa PNG, JPEG, WebP ko GIF.',
+  'attachment.problem.imagesUnsupported':
+    '{name} hoto ne, kuma wannan samfurin ba zai iya karanta hotuna ba.',
+  'attachment.problem.tooLarge': '{name} ya yi girma da yawa, ba za a iya haɗa shi ba.',
+  'attachment.problem.tooLong':
+    '{name} yana da rubutu fiye da abin da samfuri zai iya karantawa a lokaci guda.',
+  'attachment.problem.noText':
+    '{name} ba shi da rubutun da za a karanta. Takardar da aka yi wa sikan tana ɗauke da hotunan shafukanta ne kawai.',
+  'attachment.problem.locked':
+    'An kare {name} da kalmar sirri. Don ka haɗa shi, ajiye kwafinsa ba tare da kalmar sirri ba.',
+  'attachment.problem.unreadable': 'An kasa karanta {name}. Mai yiwuwa ya lalace.',
+  'attachment.problem.tooMany': 'Saƙo ɗaya zai iya ɗaukar har zuwa fayiloli {count}.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Ka yi gaisuwa kuma ka gabatar da kanka cikin gajeriyar jumla ɗaya.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Zaɓi samfuri',
   'chooser.intro':
-    'Zaɓi babban fayil na samfurin MLX a wannan kwamfutar. Za ka iya ƙara adafta kafin a loda shi.',
+    'Sauke ɗaya daga cikin samfuran da ke ƙasa, ko buɗe babban fayil na samfurin MLX a wannan kwamfutar. Za ka iya ƙara adafta kafin a loda shi.',
   'chooser.chooseFolder': 'Zaɓi babban fayil na samfuri',
   'chooser.loadedNow': 'Wanda aka loda yanzu',
   'chooser.inMemory': '{size} a ƙwaƙwalwa',
   'chooser.unload': 'Cire',
-  'chooser.recent': 'Na kwanan nan',
+  'chooser.connect': 'Haɗa da sabar',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'A kan {host}',
+  'chooser.disconnect': 'Cire haɗi',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Haɗa da sabar',
+  'connect.intro':
+    'Yi taɗi da samfurin da ke aiki a kan wata kwamfuta: wani MonstarX Studio da ke raba samfurinsa, LM Studio, Ollama, ko duk sabar da ke da API mai dacewa da OpenAI.',
+  'connect.found': 'A wannan hanyar sadarwa',
+  'connect.search': 'Bincika hanyar sadarwa',
+  'connect.searching': 'Ana bincike…',
+  'connect.looking': 'Ana nema…',
+  'connect.nothingFound':
+    'Ba a sami komai ba tukuna. Wasu MonstarX Studio da ke raba samfuri za su bayyana a nan da kansu. Bincika hanyar sadarwa don nemo LM Studio da Ollama a kan wasu kwamfutoci.',
+  'connect.thisComputer': 'Wannan kwamfutar',
+  'connect.address': 'Adireshi',
+  'connect.addressPlaceholder': '192.168.1.20 ko studio.local:8090',
+  'connect.key': 'Mabuɗin shiga',
+  'connect.keyPlaceholder': 'Idan sabar na da shi',
+  'connect.connect': 'Haɗa',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Sabar',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} a kan {host}',
+  'connect.use': 'Yi amfani da shi',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'Sabar mai dacewa da OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Samfuranka',
+  'chooser.deleteModel': 'Goge samfuri',
+  'chooser.confirmDelete': 'Goge',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Sauke samfuri',
+  'download.button': 'Sauke',
+  'download.open': 'Buɗe',
+  'download.resume': 'Ci gaba',
+  'download.retry': 'Sake gwadawa',
+  'download.cancel': 'Soke saukewa',
+  // Shown while another download runs first.
+  'download.waiting': 'Ana jira',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'saura {time}',
+  'download.paused': 'An dakata a {percent}',
+  'download.showMore':
+    'Nuna ƙarin samfura {count} masu buƙatar ƙwaƙwalwa fiye da wadda wannan kwamfutar ke da ita',
+  'download.showLess': 'Ɓoye samfuran da ke buƙatar ƙarin ƙwaƙwalwa',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Ana ajiye abubuwan da aka sauke a {folder}.',
+  'download.changeFolder': 'Canza',
+  'download.changeFolderBusy': 'Za a iya canza babban fayil ɗin da zarar saukewa ta kammala.',
+  'download.sourceLink': 'Buɗe ainihin samfurin a Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Nuna bayanai',
+  'download.hideDetails': 'Ɓoye bayanai',
+  'download.madeBy': 'Wanda ya ƙera',
+  'download.released': 'Ranar fitowa',
+  'download.parameters': 'Maʼaunai',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} masu aiki',
+  'download.license': 'Lasisi',
+  'download.original': 'Ainihin samfuri',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Tushen saukewa',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Amfanin yau da kullum',
+  'download.strength.reasoning': 'Nazari',
+  'download.strength.coding': 'Rubuta lamba',
+  'download.strength.lightweight': 'Ƙarami kuma mai sauri',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Duk samfura',
@@ -154,9 +267,12 @@ export const ha: Messages = {
   'modelReview.adapterLayers': 'layer {count}',
   'modelReview.load': 'Loda samfuri',
   'modelReview.tryAgain': 'Sake gwadawa',
+  'modelReview.engineSetup':
+    'Wannan samfurin yana aiki da sabuwar sigar inji. Za a shigar da ita a karon farko da aka loda samfurin. Hakan zai ɗauki ʼyan mintuna, kuma sau ɗaya kawai ake yi.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Ana loda {size} zuwa ƙwaƙwalwa',
+  'modelLoading.engineSetup': 'Ana shigar da sigar injin da wannan samfurin ke buƙata',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Ba a sani ba',
@@ -174,6 +290,7 @@ export const ha: Messages = {
   'modelPanel.loadedIn': 'an loda cikin {time}',
   'modelPanel.changeModel': 'Canza samfuri',
   'modelPanel.unload': 'Cire',
+  'modelPanel.disconnect': 'Cire haɗi',
   'modelPanel.thinking': 'Tunani',
   'modelPanel.thinkingHint':
     'Yana ba samfurin damar yin nazari kafin ya amsa. Ya fi jinkiri, amma galibi ya fi kyau.',
@@ -210,6 +327,9 @@ export const ha: Messages = {
   'modelPanel.localApi': 'API na gida',
   'modelPanel.localApiIntro':
     'Manhajojin da ke amfani da API na OpenAI za su iya amfani da wannan samfurin muddin an loda shi.',
+  'modelPanel.server': 'Sabar',
+  'modelPanel.serverIntro':
+    'Wannan samfurin yana aiki a kan wata kwamfuta. Ana aika saƙonninka da fayilolinka zuwa can ta hanyar sadarwa.',
   'modelPanel.apiAddress': 'Adireshi',
   'modelPanel.copyApiAddress': 'Kwafi adireshi',
   'modelPanel.apiModel': 'Samfuri',
@@ -245,6 +365,14 @@ export const ha: Messages = {
   'settings.apiPort': 'Tashar API na gida',
   'settings.apiPortHint':
     'Sauran manhajoji suna samun samfurin da aka loda a {url}. Canji zai fara aiki idan aka sake loda samfuri.',
+  'settings.share': 'Raba a wannan hanyar sadarwa',
+  'settings.shareHint':
+    'Yana ba sauran kwamfutoci a wannan hanyar sadarwa damar yin taɗi da samfurin da aka loda a nan, ta amfani da mabuɗin shiga. macOS na iya tambaya sau ɗaya ko MonstarX Studio zai iya karɓar haɗin da ke shigowa.',
+  'settings.shareAddress': 'Adireshi',
+  'settings.shareKey': 'Mabuɗin shiga',
+  'settings.shareNewKey': 'Sabon mabuɗi',
+  'settings.shareKeyHint':
+    'Rubuta adireshin da mabuɗin a MonstarX Studio na wata kwamfuta, ko a duk manhajar da ke amfani da API na OpenAI. Sabon mabuɗi zai hana duk kwamfutar da ke da tsohon mabuɗin samun shiga.',
   'settings.engine': 'Inji',
   'settings.engineManaged': 'Manhajar ce ta shigar da shi kuma take kula da shi.',
   'settings.engineCustom': 'Muhallinka: {path}',
@@ -255,6 +383,12 @@ export const ha: Messages = {
   'settings.engineUseBuiltIn': 'Koma ginannen inji',
   'settings.engineUseOwnPython': 'Yi amfani da Python nawa',
   'settings.engineChooseAnotherPython': 'Zaɓi wani Python',
+  'settings.modelsFolder': 'Babban fayil na samfura',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Ana ajiye samfuran da aka sauke a {folder}.',
+  'settings.greeting': 'Samfuri zai gaishe ka idan an loda shi',
+  'settings.greetingHint':
+    'Samfurin zai gaishe ka da zarar an gama loda shi. Hakan kuma yana shirya shi tun da wuri, don haka saƙonka na farko zai sami amsa cikin sauri.',
   'settings.updates': 'Sabuntawa',
   'settings.updatesDisabled': 'A kashe yayin da manhajar ke aiki daga lambar tushe.',
   'settings.updatesLatest': 'Kana da sigar baya-bayan nan.',
@@ -412,6 +546,50 @@ export const ha: Messages = {
   'updates.error.installFailed.message': 'An kasa shigar da sabuntawar.',
   'updates.error.installFailed.hint': 'Maimakon haka, za ka iya sauke sabuwar sigar daga GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Saukewar ta tsaya.',
+  'library.error.network.hint':
+    'Duba haɗin intanet ɗinka, sannan a danna “Sake gwadawa”. Saukewar za ta ci gaba daga inda ta tsaya.',
+  'library.error.damaged.message': 'Wani fayil da aka sauke ya lalace.',
+  'library.error.damaged.hint': 'Danna “Sake gwadawa” don sake sauke shi.',
+  'library.error.unavailable.message': 'Wannan samfurin ba ya samuwa a Hugging Face kuma.',
+  'library.error.unavailable.hint':
+    'Mai yiwuwa an matsar da shi ko an mayar da shi na sirri. Sabuwar sigar manhajar na iya sake saka shi cikin jerin.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Babu isasshen sarari.',
+  'library.error.diskFull.hint':
+    'Wannan saukewar tana buƙatar ƙarin {size}, kuma sararin da ke akwai {free} ne. Samar da sarari ko zaɓi wani babban fayil na samfura, sannan a danna “Sake gwadawa”.',
+  'library.error.diskFullNow.hint':
+    'Faifan ya cika yayin saukewa. Samar da sarari, sannan a danna “Sake gwadawa”.',
+  'library.error.folder.message': 'Ba za a iya rubutawa a babban fayil na samfura ba.',
+  'library.error.folder.hint': 'Zaɓi wani babban fayil na samfura, sannan a danna “Sake gwadawa”.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message':
+    'Tuni akwai babban fayil mai wannan suna a babban fayil na samfura.',
+  'library.error.exists.hint':
+    'Matsar da {folder} ko canza sunansa, sannan a danna “Sake gwadawa”.',
+  'library.error.notInFolder':
+    'Samfuran da ke cikin babban fayil na samfura kaɗai ake iya gogewa a nan.',
+  'library.error.inUse': 'An loda wannan samfurin. Cire shi kafin ka goge shi.',
+  'library.error.busy': 'Jira har saukewa ta kammala kafin ka canza babban fayil na samfura.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Rubuta adireshi kamar 192.168.1.20 ko studio.local:8090.',
+  'network.error.unreachable':
+    'Babu amsa daga {address}. Duba adireshin, kuma ka tabbatar ɗayan kwamfutar tana kunne, tana kan wannan hanyar sadarwa, kuma tana rabawa.',
+  'network.error.keyNeeded': 'Wannan sabar na buƙatar mabuɗin shiga.',
+  'network.error.keyRefused': 'Ba a karɓi mabuɗin shiga ba.',
+  'network.error.notModelServer': 'Wani abu ya amsa a {address}, amma ba sabar samfura ba ne.',
+  'network.error.noModels': 'Babu samfuran da za a yi taɗi da su a wannan sabar.',
+  'network.error.modelGone': 'Wancan samfurin ba ya samuwa a sabar kuma.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} ya daina amsawa.',
+  'network.error.lostHint':
+    'Ka tabbatar ɗayan kwamfutar tana kunne kuma tana kan wannan hanyar sadarwa, sannan a sake gwadawa.',
+  'network.error.shareFailed': 'An kasa fara rabawa a tashar {port}.',
+  'network.error.shareFailedHint':
+    'Mai yiwuwa wata manhaja tana amfani da wannan tashar. Rufe manhajar, sannan ka kashe rabawa ka sake kunna ta.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Ba a zaɓi wancan babban fayil a cikin wannan manhajar ba.',
 
@@ -424,6 +602,8 @@ export const ha: Messages = {
   'dialog.chooseModel.button': 'Zaɓi samfuri',
   'dialog.chooseAdapter.title': 'Zaɓi babban fayil na adafta',
   'dialog.chooseAdapter.button': 'Zaɓi adafta',
+  'dialog.chooseModelsFolder.title': 'Zaɓi inda za a ajiye samfuran da aka sauke',
+  'dialog.chooseModelsFolder.button': 'Zaɓi wannan babban fayil',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

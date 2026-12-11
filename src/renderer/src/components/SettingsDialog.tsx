@@ -1,4 +1,4 @@
-/** App-wide settings: appearance, the local API port and the engine. */
+/** App-wide settings: appearance, the local API, sharing on the network and the engine. */
 
 import { t } from '@shared/i18n'
 import type { EnvironmentState, Theme, UpdateState } from '@shared/types'
@@ -6,16 +6,31 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { tildePath } from '../lib/describe'
 import {
   checkForUpdates,
+  chooseModelsFolder,
   installUpdate,
+  loadShare,
+  newShareKey,
   openAbout,
   setApiPort,
   setCheckForUpdates,
+  setGreetOnLoad,
   setSettingsOpen,
+  setSharing,
   setTheme,
+  showModelsFolder,
   useStudio,
 } from '../state/store'
 import { LanguagePicker } from './LanguagePicker'
-import { Button, Dialog, Segmented, Spinner, Switch } from './ui'
+import {
+  Button,
+  CopyButton,
+  Dialog,
+  ErrorNote,
+  Segmented,
+  SentenceWithLink,
+  Spinner,
+  Switch,
+} from './ui'
 
 /** Called during render, so the labels are in the app's current language. */
 function themeOptions(): { value: Theme; label: string }[] {
@@ -35,6 +50,10 @@ export function SettingsDialog() {
   const environment = useStudio((state) => state.environment)
   const app = useStudio((state) => state.app)
   const updates = useStudio((state) => state.updates)
+  const library = useStudio((state) => state.library)
+  const downloading = Object.values(library?.downloads ?? {}).some(
+    (download) => download.phase === 'downloading' || download.phase === 'waiting',
+  )
 
   if (!open) return null
   return (
@@ -61,11 +80,44 @@ export function SettingsDialog() {
         <PortField port={settings.apiPort} />
       </Row>
 
+      <ShareRow enabled={settings.shareOnNetwork} />
+
       <Row
         label={t('settings.engine')}
         hint={<EngineSummary environment={environment} home={app?.homeDir ?? ''} />}
       >
         <EngineActions environment={environment} />
+      </Row>
+
+      {library && (
+        <Row
+          label={t('settings.modelsFolder')}
+          hint={
+            <SentenceWithLink
+              sentence={(folder) => t('settings.modelsFolderHint', { folder })}
+              link={tildePath(library.folder, app?.homeDir ?? '')}
+              href={encodeURI(`file://${library.folder}`)}
+              title={t('modelReview.showInFolder')}
+              onClick={showModelsFolder}
+            />
+          }
+        >
+          <Button
+            disabled={downloading}
+            title={downloading ? t('download.changeFolderBusy') : undefined}
+            onClick={chooseModelsFolder}
+          >
+            {t('download.changeFolder')}
+          </Button>
+        </Row>
+      )}
+
+      <Row label={t('settings.greeting')} hint={t('settings.greetingHint')}>
+        <Switch
+          label={t('settings.greeting')}
+          checked={settings.greetOnLoad}
+          onChange={setGreetOnLoad}
+        />
       </Row>
 
       <Row label={t('settings.updates')} hint={<UpdateSummary updates={updates} />}>
@@ -109,6 +161,66 @@ function Row({ label, hint, children }: { label: string; hint?: ReactNode; child
         {hint && <div className="mt-0.5 text-[12.5px] text-soft leading-snug">{hint}</div>}
       </div>
       <div className="flex min-h-8 shrink-0 items-center">{children}</div>
+    </div>
+  )
+}
+
+/**
+ * Sharing the loaded model with other computers on this network: off unless
+ * turned on, and then only for those given the access key.
+ */
+function ShareRow({ enabled }: { enabled: boolean }) {
+  const share = useStudio((state) => state.share)
+  useEffect(() => {
+    void loadShare()
+  }, [])
+  const state = share?.state
+
+  return (
+    <div className="border-edge border-t px-5 py-4">
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">{t('settings.share')}</p>
+          <p className="mt-0.5 text-[12.5px] text-soft leading-snug">{t('settings.shareHint')}</p>
+        </div>
+        <div className="flex min-h-8 shrink-0 items-center">
+          <Switch
+            label={t('settings.share')}
+            checked={enabled}
+            onChange={(on) => void setSharing(on)}
+          />
+        </div>
+      </div>
+      {share && state?.phase === 'on' && (
+        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5 rounded-xl bg-surface p-3.5 text-[12.5px]">
+          <dt className="text-soft">{t('settings.shareAddress')}</dt>
+          <dd className="min-w-0">
+            {state.addresses.map((address, index) => (
+              <div key={address} className="flex min-w-0 items-center gap-1">
+                <span
+                  dir="ltr"
+                  className={`selectable truncate font-mono ${index > 0 ? 'text-soft' : ''}`}
+                >
+                  {address}
+                </span>
+                {index === 0 && <CopyButton text={address} />}
+              </div>
+            ))}
+          </dd>
+          <dt className="text-soft">{t('settings.shareKey')}</dt>
+          <dd className="flex min-w-0 flex-wrap items-center gap-1">
+            <span dir="ltr" className="selectable font-mono">
+              {share.key}
+            </span>
+            <CopyButton text={share.key} />
+            <Button variant="ghost" className="ms-auto" onClick={() => void newShareKey()}>
+              {t('settings.shareNewKey')}
+            </Button>
+          </dd>
+          <dd className="col-span-2 text-soft">{t('settings.shareKeyHint')}</dd>
+        </dl>
+      )}
+      {state?.phase === 'failed' && <ErrorNote error={state.error} className="mt-3" />}
     </div>
   )
 }

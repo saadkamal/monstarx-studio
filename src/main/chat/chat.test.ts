@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net'
 import { generationParams, modelInfo } from '@shared/testing'
 import type { ChatStreamEvent, EngineState } from '@shared/types'
 import { afterEach, describe, expect, it } from 'vitest'
-import { buildCompletionBody } from './request'
+import { buildCompletionBody, type CompletionBody } from './request'
 import { ChatService, parseChunk } from './service'
 import { createSseParser, type SseMessage } from './sse'
 
@@ -58,6 +58,9 @@ describe('parseChunk', () => {
   })
 })
 
+/** This app's own engine, for a model that reads only text. */
+const LOCAL = { images: false, extensions: true }
+
 describe('buildCompletionBody', () => {
   const model = modelInfo({
     capabilities: { reasoning: { canDisable: true, efforts: [] }, tools: false, vision: false },
@@ -71,7 +74,7 @@ describe('buildCompletionBody', () => {
       temperature: 0.2,
       topP: 0.9,
     })
-    expect(buildCompletionBody({ messages, params }, model, 'm')).toEqual({
+    expect(buildCompletionBody({ messages, params }, model, 'm', LOCAL)).toEqual({
       model: 'm',
       messages,
       stream: true,
@@ -91,31 +94,74 @@ describe('buildCompletionBody', () => {
       replyLength: 8192,
       thinkingLimit: 2048,
     })
-    expect(buildCompletionBody({ messages, params: thinking }, model, 'm').thinking_budget).toBe(
-      2048,
-    )
+    expect(
+      (buildCompletionBody({ messages, params: thinking }, model, 'm', LOCAL) as CompletionBody)
+        .thinking_budget,
+    ).toBe(2048)
     const off = { ...thinking, reasoning: { enabled: false, effort: null } }
-    expect(buildCompletionBody({ messages, params: off }, model, 'm').thinking_budget).toBe(0)
+    expect(
+      (buildCompletionBody({ messages, params: off }, model, 'm', LOCAL) as CompletionBody)
+        .thinking_budget,
+    ).toBe(0)
   })
 
   it('puts a system prompt first, and leaves a blank one out', () => {
     const withPrompt = generationParams({ systemPrompt: '  Be brief.  ' })
-    expect(buildCompletionBody({ messages, params: withPrompt }, model, 'm').messages[0]).toEqual({
+    expect(
+      buildCompletionBody({ messages, params: withPrompt }, model, 'm', LOCAL).messages[0],
+    ).toEqual({
       role: 'system',
       content: 'Be brief.',
     })
     const blank = generationParams({ systemPrompt: '   ' })
-    expect(buildCompletionBody({ messages, params: blank }, model, 'm').messages).toEqual(messages)
+    expect(buildCompletionBody({ messages, params: blank }, model, 'm', LOCAL).messages).toEqual(
+      messages,
+    )
+  })
+
+  it('sends images only to a model that reads them', () => {
+    const picture = { type: 'image_url' as const, image_url: { url: 'data:image/png;base64,AAAA' } }
+    const withImage = [
+      {
+        role: 'user' as const,
+        content: [picture, { type: 'text' as const, text: 'What is this?' }],
+      },
+    ]
+    const params = generationParams()
+    expect(
+      buildCompletionBody({ messages: withImage, params }, model, 'm', { ...LOCAL, images: true })
+        .messages,
+    ).toEqual(withImage)
+    expect(
+      buildCompletionBody({ messages: withImage, params }, model, 'm', LOCAL).messages,
+    ).toEqual([{ role: 'user', content: 'What is this?' }])
+  })
+
+  it('sends other servers only the standard OpenAI fields', () => {
+    const params = generationParams({ reasoning: { enabled: true, effort: null } })
+    const body = buildCompletionBody({ messages, params, continueLast: true }, model, 'm', {
+      images: false,
+      extensions: false,
+    })
+    expect(Object.keys(body).sort()).toEqual([
+      'max_tokens',
+      'messages',
+      'model',
+      'stream',
+      'stream_options',
+      'temperature',
+      'top_p',
+    ])
   })
 
   it('asks the engine to continue the last message only when requested', () => {
     const params = generationParams()
-    expect(buildCompletionBody({ messages, params }, model, 'm')).not.toHaveProperty(
+    expect(buildCompletionBody({ messages, params }, model, 'm', LOCAL)).not.toHaveProperty(
       'continue_last_message',
     )
-    expect(buildCompletionBody({ messages, params, continueLast: true }, model, 'm')).toMatchObject(
-      { continue_last_message: true },
-    )
+    expect(
+      buildCompletionBody({ messages, params, continueLast: true }, model, 'm', LOCAL),
+    ).toMatchObject({ continue_last_message: true })
   })
 })
 
@@ -155,9 +201,11 @@ describe('ChatService', () => {
       loadSeconds: 1,
       memoryBytes: null,
       contextBytesPerToken: null,
+      acceptsImages: false,
     }
     const service = new ChatService({
       engineState: () => engine,
+      serverKey: () => null,
       emit: (event) => {
         events.push(event)
         if (event.type === 'done' || event.type === 'error') finish()
@@ -252,6 +300,7 @@ describe('ChatService', () => {
     const events: ChatStreamEvent[] = []
     const service = new ChatService({
       engineState: () => ({ phase: 'idle' }),
+      serverKey: () => null,
       emit: (event) => events.push(event),
     })
     service.start(request)

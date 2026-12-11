@@ -66,6 +66,8 @@ export const ja: Messages = {
   'topBar.showModelSettings': 'モデル設定を表示',
   'topBar.hideModelSettings': 'モデル設定を非表示',
   'topBar.modelReady': '{model} · 準備完了 · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · 準備完了 · {host}上',
   'topBar.modelLoading': '{model}を読み込み中',
   'topBar.modelFailed': '{model}を読み込めませんでした',
   'topBar.noModel': 'モデルが読み込まれていません',
@@ -73,6 +75,9 @@ export const ja: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'いつでもどうぞ',
   'conversation.emptyBody': '{model}が読み込まれ、すべてこのコンピュータ上で動作します。',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model}は{host}上で動作します。メッセージはネットワーク経由でそのコンピュータに送信されます。',
   'conversation.emptyBodyWithAdapter':
     '{adapter}を適用した{model}が読み込まれ、すべてこのコンピュータ上で動作します。',
   'conversation.scrollToLatest': '最新のメッセージへスクロール',
@@ -119,16 +124,123 @@ export const ja: Messages = {
   'composer.thinkingChoiceOff': 'オフ',
   'composer.contextHint':
     '{limit}トークン中{used}トークンを使用中。チャットがコンテキストに収まらなくなると、最も古いメッセージから除外されます。',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': '添付ファイルは約{count}トークンを使用します。',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'ファイルを添付',
+  'composer.dropFiles': 'ファイルをドロップして添付',
+  'composer.removeFile': '{name}を取り除く',
+  'composer.readingFile': '読み取り中…',
+  'composer.dismissProblems': '閉じる',
+  'composer.imagesNotRead':
+    'このモデルは画像を読み取れません。メッセージを送信するには、画像を取り除いてください。',
+  // {count} is short, such as "12k".
+  'attachment.tokens': '約{count}トークン',
+  'attachment.viewImage': '{name}を表示',
+  'attachment.viewText': '{name}から読み取ったテキストを表示',
+  'attachment.textNote': 'これは、モデルがこのファイルから読み取るテキストです。',
+  'attachment.problem.unsupported':
+    '{name}は添付できません。添付できるのは、テキストファイル、コードファイル、PDF、Word、Excel、PowerPoint、OpenDocumentのファイル、および画像です。',
+  'attachment.problem.convertFirst':
+    '{name}は古い形式またはAppleの形式です。添付するには、PDFか、新しい形式のWord、Excel、PowerPointファイルとして保存してください。',
+  'attachment.problem.imageFormat':
+    '{name}は、ここでは読み取れない画像形式です。代わりにPNG、JPEG、WebP、GIFのいずれかを添付してください。',
+  'attachment.problem.imagesUnsupported': '{name}は画像ですが、このモデルは画像を読み取れません。',
+  'attachment.problem.tooLarge': '{name}はサイズが大きすぎるため添付できません。',
+  'attachment.problem.tooLong': '{name}のテキストは、モデルが一度に読み取れる量を超えています。',
+  'attachment.problem.noText':
+    '{name}には読み取れるテキストがありません。スキャンした文書には、ページの画像しか含まれていません。',
+  'attachment.problem.locked':
+    '{name}はパスワードで保護されています。添付するには、パスワードなしでコピーを保存してください。',
+  'attachment.problem.unreadable':
+    '{name}を読み取れませんでした。ファイルが破損している可能性があります。',
+  'attachment.problem.tooMany': '1つのメッセージに添付できるファイルは{count}個までです。',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': '挨拶をして、短い一文で自己紹介してください。',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'モデルを選択',
   'chooser.intro':
-    'このコンピュータにあるMLXモデルのフォルダを選択してください。読み込む前にアダプタを追加できます。',
+    '下の一覧からモデルをダウンロードするか、このコンピュータにあるMLXモデルのフォルダを開いてください。読み込む前にアダプタを追加できます。',
   'chooser.chooseFolder': 'モデルフォルダを選択',
   'chooser.loadedNow': '読み込み済み',
   'chooser.inMemory': 'メモリ使用量 {size}',
   'chooser.unload': 'アンロード',
-  'chooser.recent': '最近使ったモデル',
+  'chooser.connect': 'サーバに接続',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': '{host}上で実行中',
+  'chooser.disconnect': '接続解除',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'サーバに接続',
+  'connect.intro':
+    '別のコンピュータで動作しているモデルとチャットできます。接続先には、モデルを共有している別のMonstarX Studio、LM Studio、Ollama、またはOpenAI互換APIを備えた任意のサーバを使用できます。',
+  'connect.found': 'このネットワーク上のサーバ',
+  'connect.search': 'ネットワークを検索',
+  'connect.searching': '検索中…',
+  'connect.looking': '検索中…',
+  'connect.nothingFound':
+    'まだ見つかっていません。モデルを共有しているMonstarX Studioは、ここに自動的に表示されます。ほかのコンピュータのLM StudioやOllamaを見つけるには、ネットワークを検索してください。',
+  'connect.thisComputer': 'このコンピュータ',
+  'connect.address': 'アドレス',
+  'connect.addressPlaceholder': '192.168.1.20 または studio.local:8090',
+  'connect.key': 'アクセスキー',
+  'connect.keyPlaceholder': 'サーバに設定されている場合',
+  'connect.connect': '接続',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'サーバ一覧',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{host}上の{server}',
+  'connect.use': '使用',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI互換サーバ',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'お使いのモデル',
+  'chooser.deleteModel': 'モデルを削除',
+  'chooser.confirmDelete': '削除',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'モデルをダウンロード',
+  'download.button': 'ダウンロード',
+  'download.open': '開く',
+  'download.resume': '再開',
+  'download.retry': '再試行',
+  'download.cancel': 'ダウンロードをキャンセル',
+  // Shown while another download runs first.
+  'download.waiting': '待機中',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/秒',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '残り {time}',
+  'download.paused': '{percent}で一時停止中',
+  'download.showMore': 'このコンピュータのメモリを超えるモデルをさらに{count}件表示',
+  'download.showLess': 'メモリを超えるモデルを非表示',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'ダウンロードしたモデルは{folder}に保存されます。',
+  'download.changeFolder': '変更',
+  'download.changeFolderBusy': '保存先は、ダウンロードが完了してから変更できます。',
+  'download.sourceLink': 'Hugging Faceで元のモデルを開く',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': '詳細を表示',
+  'download.hideDetails': '詳細を非表示',
+  'download.madeBy': '開発元',
+  'download.released': '公開日',
+  'download.parameters': 'パラメータ数',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}（うちアクティブ{active}）',
+  'download.license': 'ライセンス',
+  'download.original': '元のモデル',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'ダウンロード元',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': '汎用',
+  'download.strength.reasoning': '推論',
+  'download.strength.coding': 'コーディング',
+  'download.strength.lightweight': '軽量・高速',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'すべてのモデル',
@@ -155,9 +267,12 @@ export const ja: Messages = {
   'modelReview.adapterLayers': '{count}レイヤー',
   'modelReview.load': 'モデルを読み込む',
   'modelReview.tryAgain': '再試行',
+  'modelReview.engineSetup':
+    'このモデルは新しいバージョンのエンジンで動作します。このバージョンは、モデルを初めて読み込むときにインストールされます。数分かかりますが、この作業は一度だけです。',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '{size}をメモリに読み込み中',
+  'modelLoading.engineSetup': 'このモデルに必要なバージョンのエンジンをインストール中',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': '不明',
@@ -175,6 +290,7 @@ export const ja: Messages = {
   'modelPanel.loadedIn': '読み込み時間 {time}',
   'modelPanel.changeModel': 'モデルを変更',
   'modelPanel.unload': 'アンロード',
+  'modelPanel.disconnect': '接続解除',
   'modelPanel.thinking': '思考',
   'modelPanel.thinkingHint':
     '応答の前にモデルに推論させます。時間はかかりますが、多くの場合、結果が良くなります。',
@@ -209,6 +325,9 @@ export const ja: Messages = {
   'modelPanel.localApi': 'ローカルAPI',
   'modelPanel.localApiIntro':
     'このモデルが読み込まれている間、OpenAI APIに対応したアプリから利用できます。',
+  'modelPanel.server': 'サーバ',
+  'modelPanel.serverIntro':
+    'このモデルは別のコンピュータで動作しています。メッセージとファイルは、ネットワーク経由でそのコンピュータに送信されます。',
   'modelPanel.apiAddress': 'アドレス',
   'modelPanel.copyApiAddress': 'アドレスをコピー',
   'modelPanel.apiModel': 'モデル',
@@ -244,6 +363,14 @@ export const ja: Messages = {
   'settings.apiPort': 'ローカルAPIのポート',
   'settings.apiPortHint':
     'ほかのアプリは、読み込まれたモデルに{url}でアクセスできます。変更は、次回モデルを読み込むときに適用されます。',
+  'settings.share': 'このネットワークで共有',
+  'settings.shareHint':
+    'このネットワーク上のほかのコンピュータが、アクセスキーを使って、このコンピュータで読み込んでいるモデルとチャットできるようにします。macOSから、MonstarX Studioへの受信接続を許可するかどうかを一度だけ確認される場合があります。',
+  'settings.shareAddress': 'アドレス',
+  'settings.shareKey': 'アクセスキー',
+  'settings.shareNewKey': '新しいキーを作成',
+  'settings.shareKeyHint':
+    '相手のコンピュータのMonstarX Studio、またはOpenAI APIを使用する任意のアプリに、このアドレスとキーを入力してください。新しいキーを作成すると、古いキーを使っていたコンピュータはすべて接続できなくなります。',
   'settings.engine': 'エンジン',
   'settings.engineManaged': 'アプリがインストールして管理しています。',
   'settings.engineCustom': 'お使いの環境: {path}',
@@ -254,6 +381,12 @@ export const ja: Messages = {
   'settings.engineUseBuiltIn': '内蔵エンジンを使用',
   'settings.engineUseOwnPython': '自分のPythonを使用',
   'settings.engineChooseAnotherPython': '別のPythonを選択',
+  'settings.modelsFolder': 'モデルの保存先',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'ダウンロードしたモデルは{folder}に保存されます。',
+  'settings.greeting': 'モデルの読み込み時に挨拶する',
+  'settings.greetingHint':
+    '読み込みが終わると、モデルが挨拶します。同時にウォームアップも済むため、最初のメッセージにもすぐに応答します。',
   'settings.updates': 'アップデート',
   'settings.updatesDisabled': 'アプリをソースから実行している間はオフになります。',
   'settings.updatesLatest': 'お使いのバージョンは最新です。',
@@ -413,6 +546,48 @@ export const ja: Messages = {
   'updates.error.installFailed.hint':
     '代わりに、GitHubから新しいバージョンをダウンロードできます。',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'ダウンロードが中断されました。',
+  'library.error.network.hint':
+    'インターネット接続を確認してから、「再試行」をクリックしてください。中断したところから再開されます。',
+  'library.error.damaged.message': 'ダウンロードしたファイルが破損していました。',
+  'library.error.damaged.hint': '「再試行」をクリックして、もう一度ダウンロードしてください。',
+  'library.error.unavailable.message': 'Hugging Faceでは、このモデルは提供されなくなりました。',
+  'library.error.unavailable.hint':
+    '移動されたか、非公開になった可能性があります。アプリの新しいバージョンでは、再び一覧に表示される場合があります。',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': '空き容量が不足しています。',
+  'library.error.diskFull.hint':
+    'このダウンロードにはあと{size}必要ですが、空き容量は{free}です。空き容量を増やすか、別の保存先を選択してから、「再試行」をクリックしてください。',
+  'library.error.diskFullNow.hint':
+    'ダウンロード中にディスクがいっぱいになりました。空き容量を増やしてから、「再試行」をクリックしてください。',
+  'library.error.folder.message': 'モデルの保存先に書き込めません。',
+  'library.error.folder.hint': '別の保存先を選択してから、「再試行」をクリックしてください。',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'モデルの保存先に、同じ名前のフォルダがすでにあります。',
+  'library.error.exists.hint':
+    '{folder}を移動するか名前を変更してから、「再試行」をクリックしてください。',
+  'library.error.notInFolder': 'ここで削除できるのは、モデルの保存先にあるモデルだけです。',
+  'library.error.inUse': 'このモデルは読み込まれています。削除する前にアンロードしてください。',
+  'library.error.busy': 'ダウンロードが完了するまで待ってから、モデルの保存先を変更してください。',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': '192.168.1.20やstudio.local:8090のようなアドレスを入力してください。',
+  'network.error.unreachable':
+    '{address}から応答がありませんでした。アドレスが正しいか、また相手のコンピュータが起動していて、このネットワークに接続され、モデルを共有しているかを確認してください。',
+  'network.error.keyNeeded': 'このサーバにはアクセスキーが必要です。',
+  'network.error.keyRefused': 'サーバがアクセスキーを受け付けませんでした。',
+  'network.error.notModelServer': '{address}から応答がありましたが、モデルサーバではありません。',
+  'network.error.noModels': 'このサーバには、チャットに使えるモデルがありません。',
+  'network.error.modelGone': 'サーバでは、そのモデルは提供されなくなりました。',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host}が応答しなくなりました。',
+  'network.error.lostHint':
+    '相手のコンピュータが起動していて、このネットワークに接続されていることを確認してから、もう一度お試しください。',
+  'network.error.shareFailed': 'ポート{port}で共有を開始できませんでした。',
+  'network.error.shareFailedHint':
+    '別のアプリがそのポートを使用している可能性があります。そのアプリを終了してから、共有をオフにしてもう一度オンにしてください。',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'そのフォルダは、このアプリで選択されたものではありません。',
 
@@ -425,6 +600,8 @@ export const ja: Messages = {
   'dialog.chooseModel.button': 'モデルを選択',
   'dialog.chooseAdapter.title': 'アダプタフォルダを選択',
   'dialog.chooseAdapter.button': 'アダプタを選択',
+  'dialog.chooseModelsFolder.title': 'ダウンロードしたモデルの保存先を選択',
+  'dialog.chooseModelsFolder.button': 'このフォルダを使用',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -16,12 +16,16 @@ Here you pick a folder, add an adapter if you have one, and chat.
 
 ## What it does
 
-- **Loads a model from a folder.** Nothing is copied or downloaded. The app reads the folder and shows what it found: architecture, layout, quantization, size, what the chat template supports and whether it fits in memory.
+- **Downloads popular models.** A list of 28 MLX models from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2, each marked for whether it fits in this Mac's memory. A download goes to a models folder of your choice, continues where it stopped, and checks every file against the checksum Hugging Face publishes. Each model is pinned to a version that was checked to load in the app's engine.
+- **Keeps your models in one place.** Models you downloaded, opened or used with an adapter are listed together, so switching takes a click.
+- **Loads a model from a folder.** Nothing is copied. The app reads the folder and shows what it found: architecture, layout, quantization, size, what the chat template supports and whether it fits in memory.
 - **Adds an adapter and checks that it fits.** An adapter made for another model is caught before loading. mlx-lm on its own would load it without complaint and change nothing.
-- **Installs its own engine.** The first launch downloads Python and a pinned build of [mlx-lm](https://github.com/ml-explore/mlx-lm) into the app's data folder. Nothing else on the computer changes, and no terminal is involved. You can also point the app at a Python environment of your own.
+- **Installs its own engine.** The first launch downloads Python and a pinned build of [mlx-lm](https://github.com/ml-explore/mlx-lm) into the app's data folder. Nothing else on the computer changes, and no terminal is involved. You can also point the app at a Python environment of your own. A model whose architecture is still in an mlx-lm pull request, such as Inkling 2, gets an engine version of its own, installed next to the main one the first time it loads.
 - **Chats, with thinking folded away.** Replies stream in with Markdown and highlighted code. A model's reasoning sits behind a "Thought for 6 s" line. Each reply shows its speed and time to first token.
+- **Reads the files you attach.** Drop, paste or pick text and code files, Markdown, PDFs, Word, Excel, PowerPoint and OpenDocument files: the model reads their text, and you can open each to see exactly what it was given. Models that read images, such as Qwen4 and Inkling 2, also take pictures; large photos are scaled down and stripped of their metadata first.
 - **Puts the everyday controls in reach.** Thinking and its effort level, a limit on how long it thinks, context, reply length and system prompt, remembered per model. A reply that runs out of length can be continued with one click.
 - **Serves a local API.** While a model is loaded, any app that speaks the OpenAI API can use it at `http://127.0.0.1:8080/v1`. Whatever model name the app sends, it gets the loaded model, adapter included.
+- **Works across your network.** Chat with a model on another computer: another MonstarX Studio that shares its model, LM Studio, Ollama or any OpenAI-compatible server. Copies of MonstarX Studio that share announce themselves, and a search finds LM Studio and Ollama. Sharing the model loaded here is off until you turn it on in Settings, and then needs an access key.
 - **Frees memory when you unload.** A model lives in its own process. Unloading ends that process, so the memory comes back at once.
 - **Speaks 26 languages.** The app follows your device's language and lets you switch in Settings. Arabic is laid out right to left.
 - **Keeps itself up to date.** The app looks at this repository's releases and tells you when there is a new version. A signed build downloads and installs it for you.
@@ -37,7 +41,7 @@ You need a Mac with Apple silicon.
 1. [Download MonstarX Studio for Mac](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg), open the `.dmg` and drag MonstarX Studio to Applications. The app is signed and notarized by Apple, so it opens without a warning and installs its own updates.
 1. Read the short notice about what the app is for and click **I understand**.
 1. Click **Set up engine**. This downloads Python and the MLX engine, about 520 MB once installed, and takes a few minutes.
-1. Click **Choose model folder** and pick a folder that holds an MLX model: `config.json` next to `.safetensors` files.
+1. Click **Download** next to a model in the list, then **Open** when it is done. Or click **Choose model folder** and pick a folder that holds an MLX model: `config.json` next to `.safetensors` files.
 1. Optionally click **Add adapter** and pick a folder with `adapters.safetensors` and `adapter_config.json`.
 1. Click **Load model**, then start typing.
 
@@ -62,6 +66,17 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 ```
 
 The port is in Settings. If it is taken when a model loads, the app picks a free one and shows it in the model panel.
+
+### From other computers
+
+Turn on **Share on this network** in Settings to let other computers use the loaded model. Settings then shows this computer's address, such as `http://studio.local:8090`, and an access key. Another MonstarX Studio finds it by itself under **Choose a model → Connect to a server**, with the model's controls as they are here; any other app uses it as an OpenAI API with the key as a Bearer token:
+
+```bash
+curl http://studio.local:8090/v1/chat/completions \
+  -H 'Authorization: Bearer K7QX2-MZ9PD-4VTRH-W8NAC' \
+  -H 'Content-Type: application/json' \
+  -d '{"messages": [{"role": "user", "content": "Hello"}]}'
+```
 
 ## How it works
 
@@ -103,18 +118,23 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 ## Security
 
 - The interface runs sandboxed, with no Node access and a content security policy that blocks all network requests. Model output is rendered as Markdown without raw HTML.
-- The app core only reads folders you picked in a system file dialog, or that are in your list of recent models.
+- Attached files are read inside that sandbox, so a damaged or hostile document meets parsers that cannot reach the rest of the computer. Images reach the engine only as data inside the message, never as a web address it would fetch.
+- The app core only reads folders you picked in a system file dialog, that are in your list of recent models, or that are in the models folder.
 - The engine installer and the engine itself are pinned: uv by version and SHA-256 checksum, mlx-lm by commit.
+- Sharing on the network is off unless you turn it on. Then the app answers on port 8090 on every network interface, only to requests that carry the access key, compared in constant time, and passes only chat requests to the engine, which itself keeps listening on `127.0.0.1`. The traffic is plain HTTP, so share on networks you trust. Access keys are stored encrypted with the macOS keychain, and a new key locks out every computer that had the old one.
+- Connecting to a server on another computer sends it your messages and attached files. The app sends it no other data, and follows no redirects.
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
 - To find updates, the app contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings.
+- Models come from Hugging Face, and only when you click **Download**. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
 
 To report a vulnerability, please open a private security advisory on GitHub instead of a public issue.
 
 ## Roadmap
 
-- **Inputs and layouts:** images for vision models through mlx-vlm, PDFs and documents.
-- **Engine versions per model:** pin a model to a release, commit or pull request, and keep several engines side by side.
+- **Images for more models:** Gemma 4, Qwen3.5 and Mistral read images too, through mlx-vlm. Today the app shows images to the models whose mlx-lm code reads them, Qwen4 and Inkling 2.
+- **Scanned documents:** PDF pages as images, for models that read them.
+- **Engine versions per model:** choose any mlx-lm release, commit or pull request for a model. Today the app picks one for the architectures that need it.
 - **Faster generation:** speculative decoding with draft models.
 - **Windows:** GGUF models and LoRA adapters through llama.cpp, on NVIDIA, AMD and Intel GPUs.
 - **Local API:** an on/off switch, an origin allow-list and a list of recent requests.

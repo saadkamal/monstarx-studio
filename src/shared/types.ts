@@ -22,7 +22,8 @@ export interface Issue {
 
 // --- Models -----------------------------------------------------------------
 
-export type ModelFormat = 'mlx' | 'gguf' | 'unknown'
+/** `remote` is a model another computer serves; see `RemoteSource`. */
+export type ModelFormat = 'mlx' | 'gguf' | 'remote' | 'unknown'
 
 /**
  * The two tensor layouts an MLX conversion can use. mlx-lm writes
@@ -47,6 +48,7 @@ export interface ReasoningSupport {
 export interface ModelCapabilities {
   reasoning: ReasoningSupport | null
   tools: boolean
+  /** It can be shown images: its files include an image encoder that the engine runs. */
   vision: boolean
 }
 
@@ -69,7 +71,11 @@ export interface ModelInfo {
   sampling: { temperature: number | null; topP: number | null }
   /** Whether the weights fit in this computer's GPU memory. Null when unknown. */
   memory: { fit: MemoryFit; limitBytes: number } | null
+  /** The model runs on an engine version that is installed the first time it loads. */
+  needsEngineSetup: boolean
   issues: Issue[]
+  /** Set for a model another computer serves; `path` is then its address and id. */
+  remote?: RemoteSource
 }
 
 export interface AdapterInfo {
@@ -142,7 +148,13 @@ export interface LocalApi {
 
 export type EngineState =
   | { phase: 'idle' }
-  | { phase: 'loading'; target: LoadTarget; startedAt: number }
+  | {
+      phase: 'loading'
+      target: LoadTarget
+      startedAt: number
+      /** Set while the engine version this model needs is installed, before it loads. */
+      setup: { step: InstallStep; detail: string | null } | null
+    }
   | {
       phase: 'ready'
       target: LoadTarget
@@ -152,6 +164,8 @@ export type EngineState =
       memoryBytes: number | null
       /** Memory each token of context adds, as the engine measured it for this model. */
       contextBytesPerToken: number | null
+      /** The model reads images, as the engine found when it loaded it. */
+      acceptsImages: boolean
     }
   | { phase: 'failed'; target: LoadTarget; error: AppError }
 
@@ -159,6 +173,82 @@ export interface LoadRequest {
   modelPath: string
   adapterPath: string | null
   params: GenerationParams
+}
+
+// --- Model library ----------------------------------------------------------
+
+/** What a model in the download list is best at, in a word. */
+export type ModelStrength = 'everyday' | 'reasoning' | 'coding' | 'lightweight'
+
+/** What a model in the download list can do, from its chat template and config. */
+export interface CatalogCapabilities {
+  thinking: boolean
+  vision: boolean
+  tools: boolean
+}
+
+/** A model the app offers to download from Hugging Face. */
+export interface CatalogModel {
+  id: string
+  name: string
+  /** Who made it, such as Google. */
+  maker: string
+  /** The Hugging Face repository the files come from. */
+  repo: string
+  /** The commit the download is pinned to, so everyone gets the files that were checked. */
+  revision: string
+  /** The original model, whose page has its licence and description. */
+  sourceRepo: string
+  license: string
+  /** Every file the app downloads for it. */
+  sizeBytes: number
+  architecture: string
+  strength: ModelStrength
+  /** One or two sentences from the original model's card, in English. */
+  description: string
+  /** In billions. `active` is set for a mixture-of-experts model. */
+  parameters: { total: number; active: number | null }
+  /** The longest context the model was built for, in tokens. */
+  contextWindow: number | null
+  capabilities: CatalogCapabilities
+  /** When the original model was published, as YYYY-MM-DD. */
+  released: string
+}
+
+/** A model folder in the models folder. */
+export interface LibraryModel {
+  path: string
+  name: string
+  sizeBytes: number
+  /** The download-list entry it came from, or null for a folder put there another way. */
+  catalogId: string | null
+}
+
+export type DownloadState =
+  /** Queued behind another download. */
+  | { phase: 'waiting'; receivedBytes: number; totalBytes: number }
+  | {
+      phase: 'downloading'
+      receivedBytes: number
+      totalBytes: number
+      /** Null until there is enough to measure. */
+      bytesPerSecond: number | null
+    }
+  /** Stopped part-way, for example by quitting the app. It continues where it stopped. */
+  | { phase: 'paused'; receivedBytes: number; totalBytes: number }
+  | { phase: 'failed'; receivedBytes: number; totalBytes: number; error: AppError }
+
+export interface LibraryState {
+  /** Where downloads are saved. */
+  folder: string
+  catalog: CatalogModel[]
+  models: LibraryModel[]
+  /** Downloads that have not finished, by download-list id. */
+  downloads: Record<string, DownloadState>
+  /** Free space on the disk that holds the folder, or null when unknown. */
+  freeBytes: number | null
+  /** GPU memory a model can use, for showing what fits. Null until the engine is set up. */
+  memoryLimitBytes: number | null
 }
 
 // --- Chats ------------------------------------------------------------------
@@ -180,6 +270,30 @@ export interface UserMessage {
   role: 'user'
   content: string
   createdAt: number
+  /** Files sent with the message. Left out when there are none. */
+  attachments?: Attachment[]
+}
+
+/** A file sent with a message: a document goes to the model as its text, an image as a picture. */
+export type Attachment = DocumentAttachment | ImageAttachment
+
+export interface DocumentAttachment {
+  kind: 'document'
+  name: string
+  /** The size of the file as it was attached. */
+  sizeBytes: number
+  /** The text read from the file, with pages and slides marked by number. */
+  text: string
+}
+
+export interface ImageAttachment {
+  kind: 'image'
+  name: string
+  sizeBytes: number
+  /** The picture as a `data:` URL, scaled down first if it was large. */
+  dataUrl: string
+  width: number
+  height: number
 }
 
 export interface AssistantMessage {
@@ -194,6 +308,11 @@ export interface AssistantMessage {
   stats: ReplyStats | null
   error: AppError | null
   createdAt: number
+  /**
+   * Said by the model as it finished loading, before the conversation began.
+   * It is shown, but never sent back to the model.
+   */
+  greeting?: boolean
 }
 
 export type ChatMessage = UserMessage | AssistantMessage
@@ -208,8 +327,13 @@ export interface Chat {
 
 export type ChatSummary = Pick<Chat, 'id' | 'title' | 'updatedAt'>
 
+/** Part of a message in the OpenAI format: text, or an image as a `data:` URL. */
+export type ContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } }
+
 export interface ChatRequest {
-  messages: { role: 'user' | 'assistant'; content: string }[]
+  messages: { role: 'user' | 'assistant'; content: string | ContentPart[] }[]
   params: GenerationParams
   /** Keep writing the final assistant message instead of starting a new reply. */
   continueLast?: boolean
@@ -248,6 +372,62 @@ export interface RecentModel {
   adapterName: string | null
   sizeBytes: number
   lastUsedAt: number
+  /** Set for a model another computer serves. */
+  remote?: RemoteSource
+}
+
+// --- Network ------------------------------------------------------------------
+
+/** Which app serves models at an address, as far as it tells. */
+export type ServerKind = 'monstarx' | 'lmstudio' | 'ollama' | 'other'
+
+/** Where a model served by another computer is, for reaching it again. */
+export interface RemoteSource {
+  /** The API's base, such as `http://192.168.1.20:8090/v1`. */
+  baseUrl: string
+  /** What the server calls the model. */
+  modelId: string
+  kind: ServerKind
+  /** The computer, as it was found or typed: `192.168.1.20` or `studio.local`. */
+  host: string
+}
+
+/** A server's answer: which app it is and the models it offers. */
+export interface ServerSummary {
+  baseUrl: string
+  host: string
+  kind: ServerKind
+  models: RemoteModelSummary[]
+}
+
+export interface RemoteModelSummary {
+  id: string
+  name: string
+  contextWindow: number | null
+  acceptsImages: boolean
+}
+
+/** A server found on this network, ready to connect to. */
+export interface FoundServer {
+  /** Its name on the network, or its address. */
+  name: string
+  /** What to connect to: a host and a port. */
+  address: string
+  kind: ServerKind
+  /** It runs on this computer. */
+  local: boolean
+}
+
+export type ShareState =
+  | { phase: 'off' }
+  /** `addresses` are the ones other computers can use, such as `http://192.168.1.20:8090`. */
+  | { phase: 'on'; port: number; addresses: string[] }
+  | { phase: 'failed'; error: AppError }
+
+/** Sharing as Settings shows it: whether it is on, and the key other computers need. */
+export interface ShareInfo {
+  state: ShareState
+  key: string
 }
 
 export interface Settings {
@@ -256,16 +436,22 @@ export interface Settings {
   apiPort: number
   /** A Python interpreter to use instead of the environment the app manages. */
   customPython: string | null
+  /** Where downloaded models are saved, or null for the Models folder in the user's home. */
+  modelsFolder: string | null
   recentModels: RecentModel[]
   /** Generation settings remembered per model folder. */
   modelParams: Record<string, GenerationParams>
   sidebarOpen: boolean
   /** Look for a new version at start-up and every few hours. */
   checkForUpdates: boolean
+  /** Have a model say hello as it finishes loading, which also warms it up. */
+  greetOnLoad: boolean
   /** The app's language, or `system` to follow the device. */
   language: LanguageSetting
   /** The version of the disclaimer the user accepted, or null before they have. */
   acceptedDisclaimer: string | null
+  /** Share the loaded model with other computers on this network. Off unless turned on. */
+  shareOnNetwork: boolean
 }
 
 /** The settings the interface may change directly. The rest change through app-core actions. */
@@ -276,6 +462,7 @@ export type EditableSettings = Pick<
   | 'modelParams'
   | 'sidebarOpen'
   | 'checkForUpdates'
+  | 'greetOnLoad'
   | 'language'
   | 'acceptedDisclaimer'
 >

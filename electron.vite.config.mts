@@ -48,5 +48,7 @@ export default defineConfig({
   renderer: {
     resolve: { alias: { ...alias, '@': resolve(import.meta.dirname, 'src/renderer/src') } },
     plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+    // pdf.js character maps, bundled for reading PDFs in Chinese, Japanese and Korean.
+    assetsInclude: ['**/*.bcmap'],
   },
 })

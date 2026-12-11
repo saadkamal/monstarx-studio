@@ -41,11 +41,49 @@ describe('chat helpers', () => {
       createUserMessage('Again', 0),
       reply({ content: '', status: 'failed' }),
     ]
-    expect(toRequestMessages(messages)).toEqual([
+    expect(toRequestMessages(messages, false)).toEqual([
       { role: 'user', content: 'Question' },
       { role: 'assistant', content: 'Answer' },
       { role: 'user', content: 'Again' },
     ])
+  })
+
+  it('leave out a greeting, so the conversation starts with the user', () => {
+    const messages = [
+      reply({ content: 'Hello! I am a small model.', greeting: true }),
+      createUserMessage('Question', 0),
+    ]
+    expect(toRequestMessages(messages, false)).toEqual([{ role: 'user', content: 'Question' }])
+  })
+
+  it('send attached documents ahead of the message, and images to a model that reads them', () => {
+    const report = {
+      kind: 'document' as const,
+      name: 'Q3 "final".md',
+      sizeBytes: 9,
+      text: '# Q3\n',
+    }
+    const photo = {
+      kind: 'image' as const,
+      name: 'photo.jpg',
+      sizeBytes: 9,
+      dataUrl: 'data:image/jpeg;base64,AAAA',
+      width: 2,
+      height: 2,
+    }
+    const message = createUserMessage('Summarise it', 0, [report, photo])
+    const text = '<file name="Q3 \'final\'.md">\n# Q3\n</file>\n\nSummarise it'
+    expect(toRequestMessages([message], true)).toEqual([
+      {
+        role: 'user',
+        content: [
+          { type: 'image_url', image_url: { url: photo.dataUrl } },
+          { type: 'text', text },
+        ],
+      },
+    ])
+    expect(toRequestMessages([message], false)).toEqual([{ role: 'user', content: text }])
+    expect(createUserMessage('Plain', 0)).not.toHaveProperty('attachments')
   })
 
   it('count the context from the latest reply the engine measured', () => {
@@ -133,6 +171,7 @@ describe('context memory', () => {
       loadSeconds: 1,
       memoryBytes: 32e9,
       contextBytesPerToken,
+      acceptsImages: false,
     }) as const
 
   it('compares what a full chat needs with what is left after the model', () => {

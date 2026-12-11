@@ -16,10 +16,15 @@ import type {
   EditableSettings,
   EngineState,
   EnvironmentState,
+  FoundServer,
+  LibraryState,
   LoadRequest,
   MenuCommand,
   ModelInfo,
+  ServerSummary,
   Settings,
+  ShareInfo,
+  ShareState,
   UpdateState,
 } from './types'
 
@@ -40,6 +45,17 @@ export interface IpcCalls {
   /** Opens a folder picker; `null` when cancelled. */
   'adapters:choose': (modelPath: string) => AdapterInfo | null
   'adapters:inspect': (modelPath: string, adapterPath: string) => AdapterInfo
+
+  'library:get': () => LibraryState
+  /** Starts or resumes downloading a model from the download list, by its id. */
+  'library:download': (catalogId: string) => void
+  /** Stops a download and deletes what it saved so far. */
+  'library:cancel': (catalogId: string) => void
+  /** Deletes a model folder from the models folder. */
+  'library:delete': (modelPath: string) => void
+  /** Opens a folder picker for where downloads go; `false` when cancelled. */
+  'library:choose-folder': () => boolean
+  'library:show-folder': () => void
 
   'engine:get': () => EngineState
   'engine:load': (request: LoadRequest) => void
@@ -65,16 +81,31 @@ export interface IpcCalls {
   'updates:install': () => void
 
   'shell:show-in-folder': (path: string) => void
+
+  /** Finds the server at an address and lists its models. */
+  'network:probe': (request: { address: string; key: string | null }) => ServerSummary
+  /**
+   * Uses a model a server elsewhere offers. `key` is the access key typed
+   * for it; null keeps the one saved for that server.
+   */
+  'network:connect': (request: { baseUrl: string; modelId: string; key: string | null }) => void
+  /** Servers on this network; `scan` also looks at every computer's usual ports. */
+  'network:find': (options: { scan: boolean }) => FoundServer[]
+  'network:share-get': () => ShareInfo
+  'network:share-set': (enabled: boolean) => ShareInfo
+  'network:share-new-key': () => ShareInfo
 }
 
 /** Messages the app core pushes to the interface. */
 export interface IpcEvents {
   'environment:state': EnvironmentState
   'engine:state': EngineState
+  'library:state': LibraryState
   'chat:event': ChatStreamEvent
   'settings:changed': Settings
   'updates:state': UpdateState
   'menu:command': MenuCommand
+  'network:share-state': ShareState
 }
 
 export type IpcCall = keyof IpcCalls
@@ -103,6 +134,15 @@ export interface StudioApi {
   adapters: {
     choose: Call<'adapters:choose'>
     inspect: Call<'adapters:inspect'>
+  }
+  library: {
+    get: Call<'library:get'>
+    download: Call<'library:download'>
+    cancel: Call<'library:cancel'>
+    delete: Call<'library:delete'>
+    chooseFolder: Call<'library:choose-folder'>
+    showFolder: Call<'library:show-folder'>
+    onState: Listen<'library:state'>
   }
   engine: {
     get: Call<'engine:get'>
@@ -134,5 +174,14 @@ export interface StudioApi {
     onState: Listen<'updates:state'>
   }
   shell: { showInFolder: Call<'shell:show-in-folder'> }
+  network: {
+    probe: Call<'network:probe'>
+    connect: Call<'network:connect'>
+    find: Call<'network:find'>
+    getShare: Call<'network:share-get'>
+    setShare: Call<'network:share-set'>
+    newShareKey: Call<'network:share-new-key'>
+    onShareState: Listen<'network:share-state'>
+  }
   onMenuCommand: Listen<'menu:command'>
 }

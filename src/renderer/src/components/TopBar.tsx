@@ -86,10 +86,15 @@ function describeStatus(engine: EngineState): { tone: Tone; text: string } {
     case 'ready':
       return {
         tone: 'ok',
-        text: t('topBar.modelReady', {
-          model: describeTarget(engine.target),
-          size: formatBytes(engine.target.model.sizeBytes),
-        }),
+        text: engine.target.model.remote
+          ? t('topBar.remoteReady', {
+              model: describeTarget(engine.target),
+              host: engine.target.model.remote.host,
+            })
+          : t('topBar.modelReady', {
+              model: describeTarget(engine.target),
+              size: formatBytes(engine.target.model.sizeBytes),
+            }),
       }
     case 'loading':
       return {

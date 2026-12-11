@@ -6,9 +6,11 @@
  * known fields before the app core acts on it.
  */
 
+import { IMAGE_DATA_URL } from '@shared/attachments'
 import { reconcileParams } from '@shared/params'
 import type {
   ChatRequest,
+  ContentPart,
   EditableSettings,
   GenerationParams,
   LoadRequest,
@@ -16,20 +18,77 @@ import type {
 } from '@shared/types'
 import { asRecord } from './files'
 
+/** Well above any image the interface sends: it scales pictures down first. */
+const MAX_IMAGE_URL_LENGTH = 32 * 1024 * 1024
+
 export function toChatRequest(raw: unknown, model: ModelInfo): ChatRequest {
   const record = asRecord(raw)
   if (!Array.isArray(record.messages)) throw new Error('A chat request needs messages.')
   const messages = record.messages.map((entry): ChatRequest['messages'][number] => {
     const { role, content } = asRecord(entry)
-    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') {
-      throw new Error('A chat message needs a role and text.')
-    }
-    return { role, content }
+    if (role === 'assistant' && typeof content === 'string') return { role, content }
+    if (role === 'user') return { role, content: toContent(content) }
+    throw new Error('A chat message needs a role and text.')
   })
   return {
     messages,
     params: toParams(record.params, model),
     continueLast: record.continueLast === true,
+  }
+}
+
+/** A user message's content: text, or text and images in the OpenAI format. */
+function toContent(raw: unknown): string | ContentPart[] {
+  if (typeof raw === 'string') return raw
+  if (!Array.isArray(raw)) throw new Error('A chat message needs a role and text.')
+  return raw.map((entry): ContentPart => {
+    const part = asRecord(entry)
+    if (part.type === 'text' && typeof part.text === 'string') {
+      return { type: 'text', text: part.text }
+    }
+    const url = asRecord(part.image_url).url
+    // Only `data:` URLs: given any other, the engine would fetch it from the network itself.
+    if (
+      part.type === 'image_url' &&
+      typeof url === 'string' &&
+      url.length <= MAX_IMAGE_URL_LENGTH &&
+      IMAGE_DATA_URL.test(url)
+    ) {
+      return { type: 'image_url', image_url: { url } }
+    }
+    throw new Error('A chat message can hold only text and images.')
+  })
+}
+
+/** Long enough for any address or key a person types. */
+const MAX_FIELD_LENGTH = 1000
+
+function field(value: unknown, what: string): string {
+  if (typeof value !== 'string' || value.length > MAX_FIELD_LENGTH) {
+    throw new Error(`A network request needs ${what}.`)
+  }
+  return value
+}
+
+function optionalField(value: unknown): string | null {
+  return typeof value === 'string' && value.length <= MAX_FIELD_LENGTH ? value : null
+}
+
+export function toProbeRequest(raw: unknown): { address: string; key: string | null } {
+  const record = asRecord(raw)
+  return { address: field(record.address, 'an address'), key: optionalField(record.key) }
+}
+
+export function toConnectRequest(raw: unknown): {
+  baseUrl: string
+  modelId: string
+  key: string | null
+} {
+  const record = asRecord(raw)
+  return {
+    baseUrl: field(record.baseUrl, 'an address'),
+    modelId: field(record.modelId, 'a model'),
+    key: optionalField(record.key),
   }
 }
 
@@ -77,6 +136,7 @@ const EDITABLE_SETTINGS = [
   'modelParams',
   'sidebarOpen',
   'checkForUpdates',
+  'greetOnLoad',
   'language',
   'acceptedDisclaimer',
 ] as const

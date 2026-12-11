@@ -66,6 +66,8 @@ export const it: Messages = {
   'topBar.showModelSettings': 'Mostra impostazioni del modello',
   'topBar.hideModelSettings': 'Nascondi impostazioni del modello',
   'topBar.modelReady': '{model} · Pronto · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Pronto · su {host}',
   'topBar.modelLoading': 'Caricamento di {model}',
   'topBar.modelFailed': '{model} non è stato caricato',
   'topBar.noModel': 'Nessun modello caricato',
@@ -73,6 +75,9 @@ export const it: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Pronto quando vuoi',
   'conversation.emptyBody': '{model} è caricato e viene eseguito interamente su questo computer.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} viene eseguito su {host}. I tuoi messaggi gli arrivano tramite la rete.',
   'conversation.emptyBodyWithAdapter':
     '{model} con {adapter} è caricato e viene eseguito interamente su questo computer.',
   'conversation.scrollToLatest': "Vai all'ultimo messaggio",
@@ -119,16 +124,125 @@ export const it: Messages = {
   'composer.thinkingChoiceOff': 'Disattivato',
   'composer.contextHint':
     '{used} su {limit} token in uso. Quando una chat supera il contesto, i messaggi più vecchi vengono esclusi.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'I file allegati occupano circa {count} token.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Allega file',
+  'composer.dropFiles': 'Rilascia i file per allegarli',
+  'composer.removeFile': 'Rimuovi {name}',
+  'composer.readingFile': 'Lettura…',
+  'composer.dismissProblems': 'Chiudi',
+  'composer.imagesNotRead':
+    'Questo modello non può leggere le immagini. Rimuovile per inviare il messaggio.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Circa {count} token',
+  'attachment.viewImage': 'Visualizza {name}',
+  'attachment.viewText': 'Mostra il testo letto da {name}',
+  'attachment.textNote': 'Questo è il testo che il modello legge dal file.',
+  'attachment.problem.unsupported':
+    'Impossibile allegare {name}. Puoi allegare file di testo e di codice, PDF, file Word, Excel, PowerPoint e OpenDocument, oltre alle immagini.',
+  'attachment.problem.convertFirst':
+    '{name} è in un formato meno recente o di Apple. Per allegarlo, salvalo come PDF o in un formato Word, Excel o PowerPoint più recente.',
+  'attachment.problem.imageFormat':
+    '{name} è in un formato immagine che qui non può essere letto. Allega invece un file PNG, JPEG, WebP o GIF.',
+  'attachment.problem.imagesUnsupported':
+    "{name} è un'immagine e questo modello non può leggere le immagini.",
+  'attachment.problem.tooLarge': '{name} è troppo grande per essere allegato.',
+  'attachment.problem.tooLong':
+    '{name} contiene più testo di quanto un modello possa leggere in una volta.',
+  'attachment.problem.noText':
+    '{name} non ha testo da leggere. Un documento scansionato contiene solo immagini delle sue pagine.',
+  'attachment.problem.locked':
+    '{name} è protetto da password. Salvane una copia senza password per allegarla.',
+  'attachment.problem.unreadable':
+    'Impossibile leggere {name}. Il file potrebbe essere danneggiato.',
+  'attachment.problem.tooMany': 'Un messaggio può includere fino a {count} file.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Saluta e presentati in una breve frase.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Scegli un modello',
   'chooser.intro':
-    'Scegli la cartella di un modello MLX su questo computer. Puoi aggiungere un adattatore prima di caricarlo.',
+    'Scaricane uno qui sotto o apri la cartella di un modello MLX su questo computer. Puoi aggiungere un adattatore prima di caricarlo.',
   'chooser.chooseFolder': 'Scegli cartella del modello',
   'chooser.loadedNow': 'Caricato ora',
   'chooser.inMemory': '{size} in memoria',
   'chooser.unload': 'Espelli',
-  'chooser.recent': 'Recenti',
+  'chooser.connect': 'Connettiti a un server',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Su {host}',
+  'chooser.disconnect': 'Disconnetti',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Connettiti a un server',
+  'connect.intro':
+    "Chatta con un modello eseguito su un altro computer: un altro MonstarX Studio che condivide il suo modello, LM Studio, Ollama o qualsiasi server con un'API compatibile con OpenAI.",
+  'connect.found': 'Su questa rete',
+  'connect.search': 'Cerca nella rete',
+  'connect.searching': 'Ricerca in corso…',
+  'connect.looking': 'Ricerca in corso…',
+  'connect.nothingFound':
+    'Ancora nessun risultato. Le copie di MonstarX Studio che condividono un modello compaiono qui automaticamente. Cerca nella rete per trovare LM Studio e Ollama su altri computer.',
+  'connect.thisComputer': 'Questo computer',
+  'connect.address': 'Indirizzo',
+  'connect.addressPlaceholder': '192.168.1.20 o studio.local:8090',
+  'connect.key': 'Chiave di accesso',
+  'connect.keyPlaceholder': 'Se il server ne ha una',
+  'connect.connect': 'Connetti',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Server',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} su {host}',
+  'connect.use': 'Usa',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'Server compatibile con OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'I tuoi modelli',
+  'chooser.deleteModel': 'Elimina modello',
+  'chooser.confirmDelete': 'Elimina',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Scarica un modello',
+  'download.button': 'Scarica',
+  'download.open': 'Apri',
+  'download.resume': 'Riprendi',
+  'download.retry': 'Riprova',
+  'download.cancel': 'Annulla download',
+  // Shown while another download runs first.
+  'download.waiting': 'In attesa',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'mancano {time}',
+  'download.paused': 'In pausa al {percent}',
+  'download.showMore': 'Mostra i modelli che superano la memoria di questo computer ({count})',
+  'download.showLess': 'Nascondi i modelli che superano la memoria',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'I download vengono salvati in {folder}.',
+  'download.changeFolder': 'Cambia',
+  'download.changeFolderBusy': 'La cartella si potrà cambiare al termine dei download.',
+  'download.sourceLink': 'Apri il modello originale su Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Mostra dettagli',
+  'download.hideDetails': 'Nascondi dettagli',
+  'download.madeBy': 'Creato da',
+  'download.released': 'Pubblicato',
+  'download.parameters': 'Parametri',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, di cui {active} attivi',
+  'download.license': 'Licenza',
+  'download.original': 'Modello originale',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Scaricato da',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Uso quotidiano',
+  'download.strength.reasoning': 'Ragionamento',
+  'download.strength.coding': 'Programmazione',
+  'download.strength.lightweight': 'Leggero e veloce',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Tutti i modelli',
@@ -155,9 +269,12 @@ export const it: Messages = {
   'modelReview.adapterLayers': '{count} strati',
   'modelReview.load': 'Carica modello',
   'modelReview.tryAgain': 'Riprova',
+  'modelReview.engineSetup':
+    'Questo modello viene eseguito con una versione più recente del motore, che verrà installata al primo caricamento del modello. Richiede qualche minuto e avviene una sola volta.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Caricamento di {size} in memoria',
+  'modelLoading.engineSetup': 'Installazione della versione del motore richiesta da questo modello',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Sconosciuto',
@@ -175,6 +292,7 @@ export const it: Messages = {
   'modelPanel.loadedIn': 'caricato in {time}',
   'modelPanel.changeModel': 'Cambia modello',
   'modelPanel.unload': 'Espelli',
+  'modelPanel.disconnect': 'Disconnetti',
   'modelPanel.thinking': 'Ragionamento',
   'modelPanel.thinkingHint':
     'Permette al modello di ragionare prima di rispondere. Più lento, spesso migliore.',
@@ -210,6 +328,9 @@ export const it: Messages = {
   'modelPanel.localApi': 'API locale',
   'modelPanel.localApiIntro':
     "Le app compatibili con l'API OpenAI possono usare questo modello finché è caricato.",
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    'Questo modello viene eseguito su un altro computer. I tuoi messaggi e file gli arrivano tramite la rete.',
   'modelPanel.apiAddress': 'Indirizzo',
   'modelPanel.copyApiAddress': 'Copia indirizzo',
   'modelPanel.apiModel': 'Modello',
@@ -245,6 +366,14 @@ export const it: Messages = {
   'settings.apiPort': "Porta dell'API locale",
   'settings.apiPortHint':
     "Le altre app raggiungono un modello caricato all'indirizzo {url}. La modifica si applica al prossimo caricamento di un modello.",
+  'settings.share': 'Condividi su questa rete',
+  'settings.shareHint':
+    'Permette agli altri computer di questa rete di chattare con il modello caricato qui, usando la chiave di accesso. macOS potrebbe chiedere una volta se MonstarX Studio può accettare connessioni in entrata.',
+  'settings.shareAddress': 'Indirizzo',
+  'settings.shareKey': 'Chiave di accesso',
+  'settings.shareNewKey': 'Nuova chiave',
+  'settings.shareKeyHint':
+    "Inserisci l'indirizzo e la chiave in MonstarX Studio sull'altro computer, o in qualsiasi app che usi l'API OpenAI. Una nuova chiave esclude tutti i computer che avevano quella vecchia.",
   'settings.engine': 'Motore',
   'settings.engineManaged': "Installato e gestito dall'app.",
   'settings.engineCustom': 'Il tuo ambiente: {path}',
@@ -255,6 +384,12 @@ export const it: Messages = {
   'settings.engineUseBuiltIn': 'Usa il motore integrato',
   'settings.engineUseOwnPython': 'Usa il mio Python',
   'settings.engineChooseAnotherPython': 'Scegli un altro Python',
+  'settings.modelsFolder': 'Cartella dei modelli',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'I modelli scaricati vengono salvati in {folder}.',
+  'settings.greeting': 'Saluta al caricamento di un modello',
+  'settings.greetingHint':
+    'Il modello ti saluta appena termina il caricamento. Questo serve anche a scaldarlo, così il tuo primo messaggio riceve subito una risposta.',
   'settings.updates': 'Aggiornamenti',
   'settings.updatesDisabled': "Disattivati finché l'app viene eseguita dal codice sorgente.",
   'settings.updatesLatest': 'Hai la versione più recente.',
@@ -414,6 +549,49 @@ export const it: Messages = {
   'updates.error.installFailed.message': "Impossibile installare l'aggiornamento.",
   'updates.error.installFailed.hint': 'In alternativa, puoi scaricare la nuova versione da GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Il download si è interrotto.',
+  'library.error.network.hint':
+    'Controlla la connessione a internet, poi fai clic su “Riprova”. Il download riprenderà da dove si era interrotto.',
+  'library.error.damaged.message': 'Un file scaricato era danneggiato.',
+  'library.error.damaged.hint': 'Fai clic su “Riprova” per scaricarlo di nuovo.',
+  'library.error.unavailable.message': 'Hugging Face non offre più questo modello.',
+  'library.error.unavailable.hint':
+    "Forse è stato spostato o reso privato. Una versione più recente dell'app potrebbe includerlo di nuovo.",
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': "Non c'è abbastanza spazio libero.",
+  'library.error.diskFull.hint':
+    "Questo download richiede altri {size} e ci sono {free} liberi. Libera spazio o scegli un'altra cartella dei modelli, poi fai clic su “Riprova”.",
+  'library.error.diskFullNow.hint':
+    'Il disco si è riempito durante il download. Libera spazio, poi fai clic su “Riprova”.',
+  'library.error.folder.message': 'Impossibile scrivere nella cartella dei modelli.',
+  'library.error.folder.hint': "Scegli un'altra cartella dei modelli, poi fai clic su “Riprova”.",
+  // {folder} is the full path of a folder.
+  'library.error.exists.message':
+    'Nella cartella dei modelli esiste già una cartella con questo nome.',
+  'library.error.exists.hint': 'Sposta o rinomina {folder}, poi fai clic su “Riprova”.',
+  'library.error.notInFolder':
+    'Qui si possono eliminare solo i modelli che si trovano nella cartella dei modelli.',
+  'library.error.inUse': 'Questo modello è caricato. Espellilo prima di eliminarlo.',
+  'library.error.busy': 'Attendi la fine dei download prima di cambiare la cartella dei modelli.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Inserisci un indirizzo come 192.168.1.20 o studio.local:8090.',
+  'network.error.unreachable':
+    "Nessuna risposta da {address}. Controlla l'indirizzo e verifica che l'altro computer sia acceso, connesso a questa rete e che condivida il suo modello.",
+  'network.error.keyNeeded': 'Questo server richiede una chiave di accesso.',
+  'network.error.keyRefused': 'Il server non ha accettato la chiave di accesso.',
+  'network.error.notModelServer': '{address} ha risposto, ma non è un server di modelli.',
+  'network.error.noModels': 'Questo server non ha modelli con cui chattare.',
+  'network.error.modelGone': 'Il server non offre più quel modello.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} ha smesso di rispondere.',
+  'network.error.lostHint':
+    "Controlla che l'altro computer sia acceso e connesso a questa rete, poi riprova.",
+  'network.error.shareFailed': 'Impossibile avviare la condivisione sulla porta {port}.',
+  'network.error.shareFailedHint':
+    "Forse un'altra app sta usando quella porta. Chiudila, poi disattiva e riattiva la condivisione.",
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Quella cartella non è stata scelta in questa app.',
 
@@ -425,6 +603,8 @@ export const it: Messages = {
   'dialog.chooseModel.button': 'Scegli modello',
   'dialog.chooseAdapter.title': 'Scegli la cartella di un adattatore',
   'dialog.chooseAdapter.button': 'Scegli adattatore',
+  'dialog.chooseModelsFolder.title': 'Scegli dove salvare i modelli scaricati',
+  'dialog.chooseModelsFolder.button': 'Usa questa cartella',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

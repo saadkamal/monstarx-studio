@@ -20,10 +20,14 @@ On top of stock mlx_lm.server it:
     request body. Once the model has thought that many tokens, it is made to
     close its thinking and answer.
   * continues the final assistant message when a request sets
-    "continue_last_message", so a reply cut off at its length limit can go on.
+    "continue_last_message", so a reply cut off at its length limit can go on,
+    images and all, without losing the space it goes on with.
+  * reads Inkling 2's replies, whose thinking and answer arrive as separate
+    messages, until the mlx-lm release that runs Inkling also reads them.
   * warms the model up as part of loading, so the first reply is not slow.
   * prints one-line JSON events for the app on stdout, prefixed "@@mxs ":
-    starting, loading, loaded, load_failed, request (token counts and speed).
+    starting, loading, loaded (with whether the model reads images),
+    load_failed, request (token counts and speed).
   * with --watch-parent, exits when the app goes away, so a crashed app never
     leaves a model holding memory.
 """
@@ -42,6 +46,7 @@ import time
 import mlx.core as mx
 import mlx_lm
 import mlx_lm.server as S
+from mlx_lm.tokenizer_utils import TokenizerWrapper
 
 PREFIX = "@@mxs "
 
@@ -136,6 +141,51 @@ def _cache_bytes_per_token(cache) -> int | None:
     return total or None
 
 
+# --- reply formats mlx-lm does not read yet -----------------------------------
+
+# Inkling 2 writes each part of a reply as a message with a header:
+#
+#   <|message_model|><|content_thinking|>…<|end_message|>
+#   <|message_model|><|content_text|>…<|end_message|>
+#
+# mlx-lm pull request #2115 teaches mlx-lm to read this, but the model itself
+# runs on #2086, which lacks it. Without it the headers and the thinking would
+# arrive as the answer. These are #2115's rules, with a tool call shown as text,
+# since this engine has no tool parser for it. An mlx-lm that knows a format
+# for the model keeps its own.
+_INKLING_REPLY_FORMAT = {
+    "initial_state": "normal",
+    "transitions": {
+        "normal": [
+            ("<|message_model|>", "header"),
+            ("<|end_message|>", "normal"),
+            ("<|content_model_end_sampling|>", "normal"),
+        ],
+        "header": [
+            ("<|content_thinking|>", "reasoning"),
+            ("<|content_text|>", "normal"),
+            ("<|content_tool_error|>", "normal"),
+            ("<|content_invoke_tool_text|>", "normal"),
+            ("<|content_invoke_tool_json|>", "normal"),
+        ],
+        "reasoning": [("<|end_message|>", "normal")],
+    },
+}
+_INKLING_MARKERS = ("<|message_model|>", "<|content_thinking|>", "<|content_text|>", "<|end_message|>")
+
+
+def _add_reply_format(tokenizer) -> None:
+    """Gives an Inkling 2 tokenizer the reply format mlx-lm does not ship for it yet."""
+    if not hasattr(tokenizer, "response_transitions") or tokenizer.response_transitions:
+        return  # this mlx-lm reads no reply formats, or already has one for the model
+    try:
+        vocab = tokenizer.get_vocab()
+    except Exception:  # noqa: BLE001 - without a vocabulary there is nothing to recognise
+        return
+    if all(marker in vocab for marker in _INKLING_MARKERS):
+        tokenizer._response_format = _INKLING_REPLY_FORMAT
+
+
 def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None):
     emit("loading", model=model_path, adapter=adapter_path)
     t0 = time.perf_counter()
@@ -146,11 +196,14 @@ def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None
         emit("load_failed", error=f"{type(e).__name__}: {e}")
         # This server exists for one model; without it there is nothing to serve.
         os._exit(1)
+    _add_reply_format(self.tokenizer)
     context_bytes_per_token = _warm_up(self)
     emit(
         "loaded",
         seconds=round(time.perf_counter() - t0, 2),
         context_bytes_per_token=context_bytes_per_token,
+        # mlx-lm gives a model an image processor when its code and its weights read images.
+        images=getattr(self, "processor", None) is not None,
         active_memory=_memory("get_active_memory"),
         peak_memory=_memory("get_peak_memory"),
     )
@@ -204,34 +257,56 @@ def _chat_request_with_limit(self):
     return request
 
 
-def _tokenize_continuation(self, tokenizer, request, args):
-    """Tokenize a request that continues its own final assistant message.
+class _ContinuingTokenizer:
+    """A tokenizer whose chat template continues the final message.
 
-    The chat template renders that message and leaves it open, rather than
-    closing it and adding a new turn, so the model carries straight on from
-    where it stopped. `add_generation_prompt` and `continue_final_message` are
-    mutually exclusive, which is why this does not go through the stock path.
+    The template renders that message and leaves it open, rather than closing
+    it and adding a new turn, so the model carries straight on from where it
+    stopped. `add_generation_prompt` and `continue_final_message` are mutually
+    exclusive; the stock tokenizing path asks for a generation prompt, so it is
+    given this tokenizer instead, and everything else, images included, works
+    as it does for a new reply.
     """
-    chat_template_args = self.model_provider.cli_args.chat_template_args
-    if getattr(args, "chat_template_kwargs", None):
-        chat_template_args = {**chat_template_args, **args.chat_template_kwargs}
-    prompt = tokenizer.apply_chat_template(
-        request.messages,
-        add_generation_prompt=False,
-        continue_final_message=True,
-        tokenize=True,
-        **chat_template_args,
-    )
-    return prompt, [prompt], ["assistant"], "normal", None
+
+    def __init__(self, tokenizer):
+        self._tokenizer = tokenizer
+
+    def __getattr__(self, name):
+        return getattr(self._tokenizer, name)
+
+    def apply_chat_template(self, messages, **kwargs):
+        kwargs["add_generation_prompt"] = False
+        kwargs["continue_final_message"] = True
+        return self._tokenizer.apply_chat_template(messages, **kwargs)
+
+
+# A detokenizer drops the space a reply starts with, so " Hello" reads "Hello".
+# A continued reply does not start anything: dropping its first space would
+# join "or" and " graphic" into "orgraphic". The engine tokenizes each request
+# and then makes its detokenizer, one request at a time on one thread, so a
+# flag set while a continuation is tokenized reaches the detokenizer made for it.
+_keep_next_space = threading.local()
+_orig_detokenizer = TokenizerWrapper.detokenizer
+
+
+def _detokenizer(self):
+    detokenizer = _orig_detokenizer.fget(self)
+    if getattr(_keep_next_space, "value", False):
+        _keep_next_space.value = False
+        # Each request gets a copy; never change the one they are copied from.
+        if detokenizer is not getattr(self, "_detokenizer", None):
+            if hasattr(detokenizer, "trim_space"):  # SentencePiece
+                detokenizer.trim_space = False
+            if hasattr(detokenizer, "_maybe_trim_space"):  # byte-level BPE
+                detokenizer._maybe_trim_space = lambda text: text
+    return detokenizer
 
 
 def _tokenize_within_limit(self, tokenizer, request, args):
     continuing = bool(getattr(request, "continue_last_message", False))
 
     def tokenize():
-        if continuing:
-            return _tokenize_continuation(self, tokenizer, request, args)
-        return _orig_tokenize(self, tokenizer, request, args)
+        return _orig_tokenize(self, _ContinuingTokenizer(tokenizer) if continuing else tokenizer, request, args)
 
     out = tokenize()
     limit = getattr(request, "context_length", None) or OWN.context_length
@@ -353,7 +428,9 @@ def _thinking_budget(request) -> int:
 
 
 def _tokenize_for_request(self, tokenizer, request, args):
+    _keep_next_space.value = False
     out = _tokenize_within_limit(self, tokenizer, request, args)
+    _keep_next_space.value = bool(getattr(request, "continue_last_message", False))
     budget = _thinking_budget(request)
     if request.request_type == "chat" and budget > 0 and tokenizer.has_thinking:
         # The prompt ends inside an open thinking block when the template opens it.
@@ -491,6 +568,7 @@ S.APIHandler.handle_chat_completions = _chat_request_with_limit
 S.ResponseGenerator._tokenize = _tokenize_for_request
 S._make_logits_processors = _logits_processors_with_limit
 S.ResponseGenerator.generate = _generate_with_stats
+TokenizerWrapper.detokenizer = property(_detokenizer)
 _cache_mod.LRUPromptCache.fetch_nearest_cache = _fetch_leaving_one_token
 
 if __name__ == "__main__":

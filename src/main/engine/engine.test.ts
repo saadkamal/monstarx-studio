@@ -35,13 +35,18 @@ describe('engine events', () => {
     })
     expect(
       parseEngineEvent(
-        '@@mxs {"event": "loaded", "seconds": 11.2, "active_memory": 32000000000, "context_bytes_per_token": 20480}',
+        '@@mxs {"event": "loaded", "seconds": 11.2, "active_memory": 32000000000, "context_bytes_per_token": 20480, "images": true}',
       ),
     ).toEqual({
       event: 'loaded',
       seconds: 11.2,
       memoryBytes: 32_000_000_000,
       contextBytesPerToken: 20_480,
+      acceptsImages: true,
+    })
+    // An engine from before images were reported reads text only.
+    expect(parseEngineEvent('@@mxs {"event": "loaded", "seconds": 1}')).toMatchObject({
+      acceptsImages: false,
     })
     expect(parseEngineEvent('@@mxs {"event": "load_failed", "error": "ValueError: no"}')).toEqual({
       event: 'load_failed',
@@ -97,12 +102,13 @@ describe('engine probe', () => {
   it('reads the result line from among other output', () => {
     const output = [
       'warning: something unrelated',
-      '{"python": "3.12.16", "ok": true, "mlx_lm": "0.32.3", "model_types": ["qwen3", "qwen4_moe"], "device": {"max_recommended_working_set_size": 40200896512}}',
+      '{"python": "3.12.16", "ok": true, "mlx_lm": "0.32.3", "model_types": ["qwen3", "qwen4_moe"], "image_model_types": ["qwen4_moe"], "device": {"max_recommended_working_set_size": 40200896512}}',
     ].join('\n')
     expect(parseProbe(output)).toEqual({
       pythonVersion: '3.12.16',
       mlxLmVersion: '0.32.3',
       modelTypes: ['qwen3', 'qwen4_moe'],
+      imageModelTypes: ['qwen4_moe'],
       memoryLimitBytes: 40_200_896_512,
     })
   })

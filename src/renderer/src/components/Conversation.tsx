@@ -5,6 +5,7 @@ import type { EngineState } from '@shared/types'
 import { ArrowDown } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { selectActiveChat, setModelViewOpen, useStudio } from '../state/store'
+import { DropZone } from './Attachments'
 import { Composer } from './Composer'
 import { Message } from './Message'
 import { Button, Spinner } from './ui'
@@ -45,7 +46,7 @@ export function Conversation() {
   }, [messages])
 
   return (
-    <div className="relative flex min-w-0 flex-1 flex-col">
+    <DropZone enabled={engine.phase === 'ready'}>
       <div ref={scroller} onScroll={onScroll} className="flex-1 overflow-y-auto">
         {messages.length === 0 ? (
           <EmptyChat engine={engine} />
@@ -80,7 +81,7 @@ export function Conversation() {
           <NoModelBar engine={engine} />
         )}
       </div>
-    </div>
+    </DropZone>
   )
 }
 
@@ -93,9 +94,11 @@ function EmptyChat({ engine }: { engine: EngineState }) {
         {t('conversation.emptyTitle')}
       </h1>
       <p className="mt-2 max-w-md text-[14px] text-soft">
-        {adapter
-          ? t('conversation.emptyBodyWithAdapter', { model: model.name, adapter: adapter.name })
-          : t('conversation.emptyBody', { model: model.name })}
+        {model.remote
+          ? t('conversation.emptyBodyRemote', { model: model.name, host: model.remote.host })
+          : adapter
+            ? t('conversation.emptyBodyWithAdapter', { model: model.name, adapter: adapter.name })
+            : t('conversation.emptyBody', { model: model.name })}
       </p>
     </div>
   )

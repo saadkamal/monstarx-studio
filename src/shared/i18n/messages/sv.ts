@@ -65,6 +65,8 @@ export const sv: Messages = {
   'topBar.showModelSettings': 'Visa modellinställningar',
   'topBar.hideModelSettings': 'Göm modellinställningar',
   'topBar.modelReady': '{model} · Redo · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Redo · på {host}',
   'topBar.modelLoading': 'Laddar {model}',
   'topBar.modelFailed': '{model} kunde inte laddas',
   'topBar.noModel': 'Ingen modell laddad',
@@ -72,6 +74,9 @@ export const sv: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Redo när du är det',
   'conversation.emptyBody': '{model} är laddad och körs helt på den här datorn.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} körs på {host}. Dina meddelanden skickas dit via nätverket.',
   'conversation.emptyBodyWithAdapter':
     '{model} med {adapter} är laddad och körs helt på den här datorn.',
   'conversation.scrollToLatest': 'Rulla till senaste meddelandet',
@@ -118,16 +123,123 @@ export const sv: Messages = {
   'composer.thinkingChoiceOff': 'Av',
   'composer.contextHint':
     '{used} av {limit} token används. När en chatt växer ur kontexten utelämnas de äldsta meddelandena.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'De bifogade filerna tar upp ungefär {count} token.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Bifoga filer',
+  'composer.dropFiles': 'Släpp filerna för att bifoga dem',
+  'composer.removeFile': 'Ta bort {name}',
+  'composer.readingFile': 'Läser…',
+  'composer.dismissProblems': 'Stäng',
+  'composer.imagesNotRead':
+    'Den här modellen kan inte läsa bilder. Ta bort dem för att skicka meddelandet.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Ungefär {count} token',
+  'attachment.viewImage': 'Visa {name}',
+  'attachment.viewText': 'Visa texten som lästs ur {name}',
+  'attachment.textNote': 'Det här är texten som modellen läser ur filen.',
+  'attachment.problem.unsupported':
+    '{name} kan inte bifogas. Du kan bifoga text- och kodfiler, PDF-filer, Word-, Excel-, PowerPoint- och OpenDocument-filer samt bilder.',
+  'attachment.problem.convertFirst':
+    '{name} har ett äldre format eller ett Apple-format. Spara den som PDF, eller som en nyare Word-, Excel- eller PowerPoint-fil, för att bifoga den.',
+  'attachment.problem.imageFormat':
+    '{name} har ett bildformat som inte kan läsas här. Bifoga en PNG, JPEG, WebP eller GIF i stället.',
+  'attachment.problem.imagesUnsupported':
+    '{name} är en bild, och den här modellen kan inte läsa bilder.',
+  'attachment.problem.tooLarge': '{name} är för stor för att bifogas.',
+  'attachment.problem.tooLong': '{name} innehåller mer text än en modell kan läsa åt gången.',
+  'attachment.problem.noText':
+    '{name} har ingen text att läsa. Ett skannat dokument består bara av bilder av sidorna.',
+  'attachment.problem.locked':
+    '{name} är lösenordsskyddad. Spara en kopia utan lösenord för att bifoga den.',
+  'attachment.problem.unreadable': '{name} kunde inte läsas. Den kan vara skadad.',
+  'attachment.problem.tooMany': 'Ett meddelande kan innehålla upp till {count} filer.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Säg hej och presentera dig i en kort mening.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Välj en modell',
   'chooser.intro':
-    'Välj mappen för en MLX-modell på den här datorn. Du kan lägga till en adapter innan modellen laddas.',
+    'Hämta en modell nedan eller öppna mappen för en MLX-modell på den här datorn. Du kan lägga till en adapter innan modellen laddas.',
   'chooser.chooseFolder': 'Välj modellmapp',
   'chooser.loadedNow': 'Laddad nu',
   'chooser.inMemory': '{size} i minnet',
   'chooser.unload': 'Ladda ur',
-  'chooser.recent': 'Senaste',
+  'chooser.connect': 'Anslut till en server',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'På {host}',
+  'chooser.disconnect': 'Koppla från',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Anslut till en server',
+  'connect.intro':
+    'Chatta med en modell som körs på en annan dator: en annan MonstarX Studio som delar sin modell, LM Studio, Ollama eller vilken server som helst med ett OpenAI-kompatibelt API.',
+  'connect.found': 'I det här nätverket',
+  'connect.search': 'Sök i nätverket',
+  'connect.searching': 'Söker…',
+  'connect.looking': 'Letar…',
+  'connect.nothingFound':
+    'Inget hittat än. Kopior av MonstarX Studio som delar en modell visas här automatiskt. Sök i nätverket för att hitta LM Studio och Ollama på andra datorer.',
+  'connect.thisComputer': 'Den här datorn',
+  'connect.address': 'Adress',
+  'connect.addressPlaceholder': '192.168.1.20 eller studio.local:8090',
+  'connect.key': 'Åtkomstnyckel',
+  'connect.keyPlaceholder': 'Om servern har en',
+  'connect.connect': 'Anslut',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Servrar',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} på {host}',
+  'connect.use': 'Använd',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-kompatibel server',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Dina modeller',
+  'chooser.deleteModel': 'Radera modell',
+  'chooser.confirmDelete': 'Radera',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Hämta en modell',
+  'download.button': 'Hämta',
+  'download.open': 'Öppna',
+  'download.resume': 'Återuppta',
+  'download.retry': 'Försök igen',
+  'download.cancel': 'Avbryt hämtningen',
+  // Shown while another download runs first.
+  'download.waiting': 'Väntar',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} kvar',
+  'download.paused': 'Pausad vid {percent}',
+  'download.showMore': 'Visa {count} till som kräver mer minne än den här datorn har',
+  'download.showLess': 'Göm modellerna som kräver mer minne',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Hämtningar sparas i {folder}.',
+  'download.changeFolder': 'Ändra',
+  'download.changeFolderBusy': 'Mappen kan ändras när hämtningarna är klara.',
+  'download.sourceLink': 'Öppna originalmodellen på Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Visa detaljer',
+  'download.hideDetails': 'Göm detaljer',
+  'download.madeBy': 'Skapad av',
+  'download.released': 'Släppt',
+  'download.parameters': 'Parametrar',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} aktiva',
+  'download.license': 'Licens',
+  'download.original': 'Originalmodell',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Hämtas från',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Vardagsbruk',
+  'download.strength.reasoning': 'Resonemang',
+  'download.strength.coding': 'Kodning',
+  'download.strength.lightweight': 'Liten och snabb',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Alla modeller',
@@ -154,9 +266,12 @@ export const sv: Messages = {
   'modelReview.adapterLayers': '{count} lager',
   'modelReview.load': 'Ladda modell',
   'modelReview.tryAgain': 'Försök igen',
+  'modelReview.engineSetup':
+    'Den här modellen körs på en nyare motorversion. Den installeras första gången modellen laddas. Det tar några minuter och görs bara en gång.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Laddar in {size} i minnet',
+  'modelLoading.engineSetup': 'Installerar motorversionen som den här modellen behöver',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Okänt',
@@ -174,6 +289,7 @@ export const sv: Messages = {
   'modelPanel.loadedIn': 'laddad på {time}',
   'modelPanel.changeModel': 'Byt modell',
   'modelPanel.unload': 'Ladda ur',
+  'modelPanel.disconnect': 'Koppla från',
   'modelPanel.thinking': 'Tänkande',
   'modelPanel.thinkingHint': 'Låter modellen resonera innan den svarar. Långsammare, ofta bättre.',
   'modelPanel.thinkingOn': 'På',
@@ -207,6 +323,9 @@ export const sv: Messages = {
   'modelPanel.localApi': 'Lokalt API',
   'modelPanel.localApiIntro':
     'Appar som talar OpenAI:s API kan använda modellen medan den är laddad.',
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    'Den här modellen körs på en annan dator. Dina meddelanden och filer skickas dit via nätverket.',
   'modelPanel.apiAddress': 'Adress',
   'modelPanel.copyApiAddress': 'Kopiera adress',
   'modelPanel.apiModel': 'Modell',
@@ -242,6 +361,14 @@ export const sv: Messages = {
   'settings.apiPort': 'Port för lokalt API',
   'settings.apiPortHint':
     'Andra appar når en laddad modell på {url}. En ändring gäller nästa gång en modell laddas.',
+  'settings.share': 'Dela i det här nätverket',
+  'settings.shareHint':
+    'Låter andra datorer i det här nätverket chatta med modellen som är laddad här, om de har åtkomstnyckeln. macOS kan fråga en gång om MonstarX Studio får ta emot inkommande anslutningar.',
+  'settings.shareAddress': 'Adress',
+  'settings.shareKey': 'Åtkomstnyckel',
+  'settings.shareNewKey': 'Ny nyckel',
+  'settings.shareKeyHint':
+    'Ange adressen och nyckeln i MonstarX Studio på den andra datorn, eller i valfri app som använder OpenAI:s API. En ny nyckel stänger ute alla datorer som hade den gamla.',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Installeras och hanteras av appen.',
   'settings.engineCustom': 'Din miljö: {path}',
@@ -252,6 +379,12 @@ export const sv: Messages = {
   'settings.engineUseBuiltIn': 'Använd den inbyggda motorn',
   'settings.engineUseOwnPython': 'Använd min egen Python',
   'settings.engineChooseAnotherPython': 'Välj en annan Python',
+  'settings.modelsFolder': 'Mapp för modeller',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Hämtade modeller sparas i {folder}.',
+  'settings.greeting': 'Säg hej när en modell laddas',
+  'settings.greetingHint':
+    'Modellen säger hej när den har laddats klart. Det värmer också upp den, så att ditt första meddelande får ett snabbt svar.',
   'settings.updates': 'Uppdateringar',
   'settings.updatesDisabled': 'Av när appen körs från källkod.',
   'settings.updatesLatest': 'Du har den senaste versionen.',
@@ -403,6 +536,48 @@ export const sv: Messages = {
   'updates.error.installFailed.message': 'Uppdateringen kunde inte installeras.',
   'updates.error.installFailed.hint': 'Du kan hämta den nya versionen från GitHub i stället.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Hämtningen avbröts.',
+  'library.error.network.hint':
+    'Kontrollera internetanslutningen och klicka sedan på Försök igen. Hämtningen fortsätter där den avbröts.',
+  'library.error.damaged.message': 'En hämtad fil var skadad.',
+  'library.error.damaged.hint': 'Klicka på Försök igen för att hämta den på nytt.',
+  'library.error.unavailable.message': 'Hugging Face erbjuder inte längre den här modellen.',
+  'library.error.unavailable.hint':
+    'Den kan ha flyttats eller gjorts privat. En nyare version av appen kan visa den igen.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Det finns inte tillräckligt med ledigt utrymme.',
+  'library.error.diskFull.hint':
+    'Hämtningen behöver {size} till, och {free} är ledigt. Frigör utrymme eller välj en annan mapp för modeller och klicka sedan på Försök igen.',
+  'library.error.diskFullNow.hint':
+    'Disken blev full under hämtningen. Frigör utrymme och klicka sedan på Försök igen.',
+  'library.error.folder.message': 'Det går inte att skriva till mappen för modeller.',
+  'library.error.folder.hint': 'Välj en annan mapp för modeller och klicka sedan på Försök igen.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message':
+    'Det finns redan en mapp med det här namnet i mappen för modeller.',
+  'library.error.exists.hint': 'Flytta eller byt namn på {folder} och klicka sedan på Försök igen.',
+  'library.error.notInFolder': 'Bara modeller i mappen för modeller kan raderas här.',
+  'library.error.inUse': 'Den här modellen är laddad. Ladda ur den innan du raderar den.',
+  'library.error.busy': 'Vänta tills hämtningarna är klara innan du ändrar mappen för modeller.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Ange en adress, till exempel 192.168.1.20 eller studio.local:8090.',
+  'network.error.unreachable':
+    'Inget svar från {address}. Kontrollera adressen och att den andra datorn är påslagen, finns i det här nätverket och har delning aktiverad.',
+  'network.error.keyNeeded': 'Den här servern kräver en åtkomstnyckel.',
+  'network.error.keyRefused': 'Servern godkände inte åtkomstnyckeln.',
+  'network.error.notModelServer': 'Något svarade på {address}, men det är ingen modellserver.',
+  'network.error.noModels': 'Den här servern har inga modeller att chatta med.',
+  'network.error.modelGone': 'Servern erbjuder inte längre den modellen.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} slutade svara.',
+  'network.error.lostHint':
+    'Kontrollera att den andra datorn är påslagen och finns i det här nätverket, och försök sedan igen.',
+  'network.error.shareFailed': 'Delningen kunde inte starta på port {port}.',
+  'network.error.shareFailedHint':
+    'En annan app kanske använder den porten. Avsluta den och slå sedan av och på delningen igen.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Den mappen valdes inte i den här appen.',
 
@@ -414,6 +589,8 @@ export const sv: Messages = {
   'dialog.chooseModel.button': 'Välj modell',
   'dialog.chooseAdapter.title': 'Välj en adaptermapp',
   'dialog.chooseAdapter.button': 'Välj adapter',
+  'dialog.chooseModelsFolder.title': 'Välj var hämtade modeller ska sparas',
+  'dialog.chooseModelsFolder.button': 'Använd denna mapp',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

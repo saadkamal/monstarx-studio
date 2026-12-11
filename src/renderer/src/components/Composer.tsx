@@ -5,18 +5,32 @@ import { t } from '@shared/i18n'
 import { effortLabel } from '@shared/reasoning'
 import type { GenerationParams, LoadTarget, ModelInfo, ReasoningChoice } from '@shared/types'
 import clsx from 'clsx'
-import { ArrowUp, Lightbulb, Square } from 'lucide-react'
-import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowUp, Lightbulb, Paperclip, Square } from 'lucide-react'
+import {
+  type ClipboardEvent,
+  type KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { attachmentTokens } from '../lib/attachments'
 import { tokensInContext } from '../lib/chat'
 import {
+  attachFiles,
+  type PendingFile,
   paramsFor,
+  selectAcceptsImages,
   selectActiveChat,
+  selectDraftKey,
   sendMessage,
   stopReply,
   togglePanel,
   updateParams,
   useStudio,
 } from '../state/store'
+import { AttachNotes, PendingFiles } from './Attachments'
 import { MenuItem, Popover, StatusDot } from './ui'
 
 const MAX_INPUT_HEIGHT = 220
@@ -25,6 +39,7 @@ const CONTEXT_NEARLY_FULL = 0.85
 
 /** What was typed in each chat, so that switching chats or languages does not lose it. */
 const drafts = new Map<string, string>()
+const NO_FILES: PendingFile[] = []
 
 /** Generation settings for a model, recomputed only when they change. */
 export function useParams(model: ModelInfo): GenerationParams {
@@ -44,7 +59,17 @@ export function Composer({ target }: { target: LoadTarget }) {
 
   const [text, setText] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
-  const draftKey = activeChatId ?? 'new'
+  const picker = useRef<HTMLInputElement>(null)
+  const draftKey = useStudio(selectDraftKey)
+  const files = useStudio((state) => state.pendingFiles[draftKey]) ?? NO_FILES
+  const problems = useStudio((state) => state.attachProblems)
+  const acceptsImages = useStudio(selectAcceptsImages)
+  const reading = files.some((file) => file.attachment === null)
+  const imagesNotRead = !acceptsImages && files.some((file) => file.attachment?.kind === 'image')
+  const filesTokens = files.reduce(
+    (total, file) => total + (file.attachment ? attachmentTokens(file.attachment) : 0),
+    0,
+  )
 
   useEffect(() => {
     setText(drafts.get(draftKey) ?? '')
@@ -64,7 +89,8 @@ export function Composer({ target }: { target: LoadTarget }) {
     drafts.set(draftKey, value)
   }
 
-  const canSend = text.trim() !== '' && stream === null
+  const canSend =
+    (text.trim() !== '' || files.length > 0) && !reading && !imagesNotRead && stream === null
   const submit = () => {
     if (!canSend) return
     drafts.delete(draftKey)
@@ -77,9 +103,19 @@ export function Composer({ target }: { target: LoadTarget }) {
       submit()
     }
   }
+  // Pasted files are attached. Text copied from a document can carry a picture
+  // of itself as well; then the text is what was meant.
+  const onPaste = (event: ClipboardEvent) => {
+    const pasted = [...event.clipboardData.files]
+    if (pasted.length === 0 || event.clipboardData.types.includes('text/plain')) return
+    event.preventDefault()
+    attachFiles(pasted)
+  }
 
   return (
     <div className="rounded-[20px] border border-edge bg-raised shadow-float transition-colors focus-within:border-faint">
+      <PendingFiles files={files} draftKey={draftKey} />
+      <AttachNotes problems={problems} imagesNotRead={imagesNotRead} />
       <textarea
         ref={field}
         rows={1}
@@ -90,12 +126,38 @@ export function Composer({ target }: { target: LoadTarget }) {
         value={text}
         onChange={(event) => change(event.target.value)}
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
       />
       <div className="flex items-center gap-1 px-2 pb-2">
+        <button
+          type="button"
+          aria-label={t('composer.attach')}
+          title={t('composer.attach')}
+          onClick={() => picker.current?.click()}
+          className="flex size-8 shrink-0 items-center justify-center rounded-full text-soft transition-colors duration-150 hover:bg-hover hover:text-ink"
+        >
+          <Paperclip size={16} />
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          multiple
+          hidden
+          tabIndex={-1}
+          onChange={(event) => {
+            attachFiles([...(event.target.files ?? [])])
+            // Picking the same file again should attach it again.
+            event.target.value = ''
+          }}
+        />
         <ModelPill target={target} />
         <ThinkingControl model={model} choice={params.reasoning} />
         <div className="flex-1" />
-        <ContextMeter used={tokensInContext(chat?.messages ?? [])} limit={params.contextLength} />
+        <ContextMeter
+          used={tokensInContext(chat?.messages ?? [])}
+          files={filesTokens}
+          limit={params.contextLength}
+        />
         {streamingHere ? (
           <RoundButton label={t('composer.stop')} onClick={stopReply}>
             <Square size={12} fill="currentColor" />
@@ -209,19 +271,31 @@ function ThinkingControl({ model, choice }: { model: ModelInfo; choice: Reasonin
 const RING_RADIUS = 6
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
-function ContextMeter({ used, limit }: { used: number | null; limit: number }) {
-  const share = Math.min((used ?? 0) / limit, 1)
+/** How full the context is: the conversation so far, and the files waiting to be sent. */
+function ContextMeter({
+  used,
+  files,
+  limit,
+}: {
+  used: number | null
+  files: number
+  limit: number
+}) {
+  const total = (used ?? 0) + files
+  const share = Math.min(total / limit, 1)
   const nearlyFull = share > CONTEXT_NEARLY_FULL
+  const hint = t('composer.contextHint', { used: formatCount(total), limit: formatCount(limit) })
   return (
     <div
       className={clsx(
         'me-1.5 flex items-center gap-1.5 text-[12px] tabular-nums',
         nearlyFull ? 'text-warn' : 'text-faint',
       )}
-      title={t('composer.contextHint', {
-        used: formatCount(used ?? 0),
-        limit: formatCount(limit),
-      })}
+      title={
+        files > 0
+          ? `${hint}\n${t('composer.filesHint', { count: formatTokensShort(files) })}`
+          : hint
+      }
     >
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="-rotate-90">
         <circle
@@ -246,7 +320,7 @@ function ContextMeter({ used, limit }: { used: number | null; limit: number }) {
         />
       </svg>
       <span>
-        {formatTokensShort(used ?? 0)} / {formatTokensShort(limit)}
+        {formatTokensShort(total)} / {formatTokensShort(limit)}
       </span>
     </div>
   )

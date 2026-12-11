@@ -50,14 +50,35 @@ describe('settings', () => {
       theme: 'dark',
       apiPort: 1234,
       customPython: '/venv/bin/python',
-      recentModels: [recent('a', '/adapters/x')],
+      modelsFolder: '/Volumes/Models',
+      recentModels: [
+        recent('a', '/adapters/x'),
+        {
+          ...recent('remote'),
+          modelPath: 'http://studio.local:8090/v1#qwen4',
+          remote: {
+            baseUrl: 'http://studio.local:8090/v1',
+            modelId: 'qwen4',
+            kind: 'monstarx',
+            host: 'studio.local',
+          },
+        },
+      ],
       modelParams: {},
       sidebarOpen: false,
       checkForUpdates: false,
+      greetOnLoad: false,
       language: 'ja',
       acceptedDisclaimer: '2026-12-10',
+      shareOnNetwork: true,
     }
     expect(normalizeSettings(settings)).toEqual(settings)
+    // Sharing stays off unless it was turned on, and a damaged remote entry is dropped.
+    expect(normalizeSettings({ shareOnNetwork: 'yes' }).shareOnNetwork).toBe(false)
+    const damaged = { ...recent('r'), remote: { baseUrl: 'file:///etc', modelId: 'x' } }
+    expect(normalizeSettings({ recentModels: [damaged] }).recentModels[0]).not.toHaveProperty(
+      'remote',
+    )
   })
 
   it('are saved to disk and announced when they change', async () => {
@@ -151,6 +172,39 @@ describe('chats', () => {
     expect(restored?.messages[1]).toMatchObject({ status: 'stopped', reasoning: '', stats: null })
     expect(normalizeChat({ id: 'abc' })).toBeNull()
   })
+
+  it('keep the files a message was sent with, and drop damaged ones', () => {
+    const image = {
+      kind: 'image',
+      name: 'cat.png',
+      sizeBytes: 3,
+      dataUrl: 'data:image/png;base64,iVBO',
+      width: 1,
+      height: 1,
+    }
+    const restored = normalizeChat({
+      id: 'abc',
+      messages: [
+        {
+          id: '1',
+          role: 'user',
+          content: '',
+          attachments: [
+            { kind: 'document', name: 'notes.md', sizeBytes: 5, text: '# Hi', extra: true },
+            image,
+            { ...image, dataUrl: 'data:text/html;base64,PHNjcmlwdD4=' },
+            { kind: 'document', name: 'no text' },
+          ],
+        },
+        { id: '2', role: 'user', content: 'Plain', attachments: [] },
+      ],
+    })
+    expect(restored?.messages[0]).toMatchObject({
+      attachments: [{ kind: 'document', name: 'notes.md', sizeBytes: 5, text: '# Hi' }, image],
+    })
+    expect(restored?.messages[0]).not.toHaveProperty('attachments.0.extra')
+    expect(restored?.messages[1]).not.toHaveProperty('attachments')
+  })
 })
 
 describe('input from the interface', () => {
@@ -170,6 +224,22 @@ describe('input from the interface', () => {
       replyLength: 256,
       temperature: 0.3,
     })
+  })
+
+  it('carries text and images, but only images held in the message itself', () => {
+    const picture = { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,/9j/4AAQ' } }
+    const content = [picture, { type: 'text', text: 'What is this?', extra: 1 }]
+    expect(toChatRequest({ messages: [{ role: 'user', content }] }, model).messages).toEqual([
+      { role: 'user', content: [picture, { type: 'text', text: 'What is this?' }] },
+    ])
+    // The engine would fetch any other URL from the network itself.
+    for (const url of ['https://example.com/cat.png', 'file:///etc/passwd', 'data:text/html,<b>']) {
+      const message = { role: 'user', content: [{ type: 'image_url', image_url: { url } }] }
+      expect(() => toChatRequest({ messages: [message] }, model)).toThrow('only text and images')
+    }
+    // Only the user's messages carry files.
+    const reply = { role: 'assistant', content: [{ type: 'text', text: 'x' }] }
+    expect(() => toChatRequest({ messages: [reply] }, model)).toThrow()
   })
 
   it('is refused when malformed', () => {

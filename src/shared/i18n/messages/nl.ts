@@ -65,6 +65,8 @@ export const nl: Messages = {
   'topBar.showModelSettings': 'Toon modelinstellingen',
   'topBar.hideModelSettings': 'Verberg modelinstellingen',
   'topBar.modelReady': '{model} · Gereed · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Gereed · op {host}',
   'topBar.modelLoading': '{model} wordt geladen',
   'topBar.modelFailed': '{model} is niet geladen',
   'topBar.noModel': 'Geen model geladen',
@@ -72,6 +74,9 @@ export const nl: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Klaar wanneer jij dat bent',
   'conversation.emptyBody': '{model} is geladen en draait volledig op deze computer.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} draait op {host}. Je berichten gaan er via het netwerk naartoe.',
   'conversation.emptyBodyWithAdapter':
     '{model} met {adapter} is geladen en draait volledig op deze computer.',
   'conversation.scrollToLatest': 'Ga naar het laatste bericht',
@@ -118,16 +123,125 @@ export const nl: Messages = {
   'composer.thinkingChoiceOff': 'Uit',
   'composer.contextHint':
     '{used} van {limit} tokens in gebruik. Als een chat niet meer in de context past, vallen de oudste berichten weg.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'De toegevoegde bestanden gebruiken ongeveer {count} tokens.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Voeg bestanden toe',
+  'composer.dropFiles': 'Laat de bestanden los om ze toe te voegen',
+  'composer.removeFile': 'Verwijder {name}',
+  'composer.readingFile': 'Lezen…',
+  'composer.dismissProblems': 'Sluit',
+  'composer.imagesNotRead':
+    'Dit model kan geen afbeeldingen lezen. Verwijder ze om het bericht te versturen.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Ongeveer {count} tokens',
+  'attachment.viewImage': 'Bekijk {name}',
+  'attachment.viewText': 'Toon de tekst die uit {name} is gelezen',
+  'attachment.textNote': 'Dit is de tekst die het model uit het bestand leest.',
+  'attachment.problem.unsupported':
+    "{name} kan niet worden toegevoegd. Je kunt tekst- en codebestanden, PDF's, Word-, Excel-, PowerPoint- en OpenDocument-bestanden en afbeeldingen toevoegen.",
+  'attachment.problem.convertFirst':
+    '{name} heeft een oudere indeling of een Apple-indeling. Sla het op als PDF of als nieuwer Word-, Excel- of PowerPoint-bestand om het toe te voegen.',
+  'attachment.problem.imageFormat':
+    '{name} heeft een afbeeldingsindeling die hier niet kan worden gelezen. Voeg in plaats daarvan een PNG, JPEG, WebP of GIF toe.',
+  'attachment.problem.imagesUnsupported':
+    '{name} is een afbeelding en dit model kan geen afbeeldingen lezen.',
+  'attachment.problem.tooLarge': '{name} is te groot om toe te voegen.',
+  'attachment.problem.tooLong': '{name} bevat meer tekst dan een model in één keer kan lezen.',
+  'attachment.problem.noText':
+    "{name} bevat geen leesbare tekst. Een gescand document bestaat alleen uit afbeeldingen van de pagina's.",
+  'attachment.problem.locked':
+    '{name} is beveiligd met een wachtwoord. Sla een kopie zonder wachtwoord op om die toe te voegen.',
+  'attachment.problem.unreadable':
+    '{name} kon niet worden gelezen. Mogelijk is het bestand beschadigd.',
+  'attachment.problem.tooMany': 'Een bericht kan maximaal {count} bestanden bevatten.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Zeg hallo en stel je in één korte zin voor.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Kies een model',
   'chooser.intro':
-    'Kies de map van een MLX-model op deze computer. Je kunt een adapter toevoegen voordat het wordt geladen.',
+    'Download er hieronder een of open de map van een MLX-model op deze computer. Je kunt een adapter toevoegen voordat het wordt geladen.',
   'chooser.chooseFolder': 'Kies modelmap',
   'chooser.loadedNow': 'Nu geladen',
   'chooser.inMemory': '{size} in het geheugen',
   'chooser.unload': 'Ontlaad',
-  'chooser.recent': 'Recent',
+  'chooser.connect': 'Verbind met een server',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Op {host}',
+  'chooser.disconnect': 'Verbreek verbinding',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Verbind met een server',
+  'connect.intro':
+    'Chat met een model dat op een andere computer draait: een andere MonstarX Studio die een model deelt, LM Studio, Ollama of elke server met een OpenAI-compatibele API.',
+  'connect.found': 'Op dit netwerk',
+  'connect.search': 'Doorzoek het netwerk',
+  'connect.searching': 'Zoeken…',
+  'connect.looking': 'Zoeken…',
+  'connect.nothingFound':
+    'Nog niets gevonden. Kopieën van MonstarX Studio die een model delen, verschijnen hier vanzelf. Doorzoek het netwerk om LM Studio en Ollama op andere computers te vinden.',
+  'connect.thisComputer': 'Deze computer',
+  'connect.address': 'Adres',
+  'connect.addressPlaceholder': '192.168.1.20 of studio.local:8090',
+  'connect.key': 'Toegangssleutel',
+  'connect.keyPlaceholder': 'Als de server er een heeft',
+  'connect.connect': 'Verbind',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Servers',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} op {host}',
+  'connect.use': 'Gebruik',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-compatibele server',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Je modellen',
+  'chooser.deleteModel': 'Verwijder model',
+  'chooser.confirmDelete': 'Verwijder',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Download een model',
+  'download.button': 'Download',
+  'download.open': 'Open',
+  'download.resume': 'Hervat',
+  'download.retry': 'Probeer opnieuw',
+  'download.cancel': 'Annuleer download',
+  // Shown while another download runs first.
+  'download.waiting': 'Wachten',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'nog {time}',
+  'download.paused': 'Gepauzeerd op {percent}',
+  'download.showMore':
+    'Toon de modellen die meer geheugen nodig hebben dan deze computer heeft ({count})',
+  'download.showLess': 'Verberg de modellen die meer geheugen nodig hebben',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Downloads worden opgeslagen in {folder}.',
+  'download.changeFolder': 'Wijzig',
+  'download.changeFolderBusy': 'De map kan worden gewijzigd zodra de downloads klaar zijn.',
+  'download.sourceLink': 'Open het oorspronkelijke model op Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Toon details',
+  'download.hideDetails': 'Verberg details',
+  'download.madeBy': 'Gemaakt door',
+  'download.released': 'Uitgebracht',
+  'download.parameters': 'Parameters',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, waarvan {active} actief',
+  'download.license': 'Licentie',
+  'download.original': 'Oorspronkelijk model',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Gedownload van',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Dagelijks gebruik',
+  'download.strength.reasoning': 'Redeneren',
+  'download.strength.coding': 'Programmeren',
+  'download.strength.lightweight': 'Klein en snel',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Alle modellen',
@@ -154,9 +268,12 @@ export const nl: Messages = {
   'modelReview.adapterLayers': '{count} lagen',
   'modelReview.load': 'Laad model',
   'modelReview.tryAgain': 'Probeer opnieuw',
+  'modelReview.engineSetup':
+    'Dit model draait op een nieuwere engineversie. Die wordt geïnstalleerd wanneer het model voor het eerst wordt geladen. Dat duurt eenmalig een paar minuten.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '{size} wordt in het geheugen geladen',
+  'modelLoading.engineSetup': 'De engineversie die dit model nodig heeft, wordt geïnstalleerd',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Onbekend',
@@ -174,6 +291,7 @@ export const nl: Messages = {
   'modelPanel.loadedIn': 'geladen in {time}',
   'modelPanel.changeModel': 'Wissel van model',
   'modelPanel.unload': 'Ontlaad',
+  'modelPanel.disconnect': 'Verbreek verbinding',
   'modelPanel.thinking': 'Nadenken',
   'modelPanel.thinkingHint': 'Laat het model nadenken voordat het antwoordt. Trager, vaak beter.',
   'modelPanel.thinkingOn': 'Aan',
@@ -208,6 +326,9 @@ export const nl: Messages = {
   'modelPanel.localApi': 'Lokale API',
   'modelPanel.localApiIntro':
     'Apps die de OpenAI-API ondersteunen, kunnen dit model gebruiken zolang het is geladen.',
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    'Dit model draait op een andere computer. Je berichten en bestanden gaan er via het netwerk naartoe.',
   'modelPanel.apiAddress': 'Adres',
   'modelPanel.copyApiAddress': 'Kopieer adres',
   'modelPanel.apiModel': 'Model',
@@ -243,6 +364,14 @@ export const nl: Messages = {
   'settings.apiPort': 'Poort van lokale API',
   'settings.apiPortHint':
     'Andere apps bereiken een geladen model via {url}. Een wijziging gaat in zodra er opnieuw een model wordt geladen.',
+  'settings.share': 'Deel op dit netwerk',
+  'settings.shareHint':
+    'Hiermee kunnen andere computers op dit netwerk met het hier geladen model chatten, als ze de toegangssleutel hebben. macOS vraagt mogelijk één keer of MonstarX Studio inkomende verbindingen mag accepteren.',
+  'settings.shareAddress': 'Adres',
+  'settings.shareKey': 'Toegangssleutel',
+  'settings.shareNewKey': 'Nieuwe sleutel',
+  'settings.shareKeyHint':
+    'Voer het adres en de sleutel in op de andere computer, in MonstarX Studio of in elke app die de OpenAI-API gebruikt. Met een nieuwe sleutel hebben computers met de oude sleutel geen toegang meer.',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Geïnstalleerd en beheerd door de app.',
   'settings.engineCustom': 'Je eigen omgeving: {path}',
@@ -253,6 +382,12 @@ export const nl: Messages = {
   'settings.engineUseBuiltIn': 'Gebruik ingebouwde engine',
   'settings.engineUseOwnPython': 'Gebruik eigen Python',
   'settings.engineChooseAnotherPython': 'Kies een andere Python',
+  'settings.modelsFolder': 'Modellenmap',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Gedownloade modellen worden opgeslagen in {folder}.',
+  'settings.greeting': 'Zeg hallo als een model is geladen',
+  'settings.greetingHint':
+    'Het model begroet je zodra het klaar is met laden. Zo warmt het ook op, waardoor je eerste bericht snel een antwoord krijgt.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': 'Uit zolang de app vanuit de broncode draait.',
   'settings.updatesLatest': 'Je hebt de nieuwste versie.',
@@ -410,6 +545,47 @@ export const nl: Messages = {
   'updates.error.installFailed.hint':
     'Je kunt de nieuwe versie in plaats daarvan downloaden van GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'De download is onderbroken.',
+  'library.error.network.hint':
+    'Controleer je internetverbinding en klik daarna op ‘Probeer opnieuw’. De download gaat verder waar hij was gebleven.',
+  'library.error.damaged.message': 'Een gedownload bestand was beschadigd.',
+  'library.error.damaged.hint': 'Klik op ‘Probeer opnieuw’ om het nog een keer te downloaden.',
+  'library.error.unavailable.message': 'Hugging Face biedt dit model niet meer aan.',
+  'library.error.unavailable.hint':
+    'Het is mogelijk verplaatst of privé gemaakt. Een nieuwere versie van de app neemt het misschien weer op.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Er is niet genoeg vrije ruimte.',
+  'library.error.diskFull.hint':
+    'Deze download heeft nog {size} nodig en er is {free} vrij. Maak ruimte vrij of kies een andere modellenmap en klik daarna op ‘Probeer opnieuw’.',
+  'library.error.diskFullNow.hint':
+    'De schijf is tijdens de download volgelopen. Maak ruimte vrij en klik daarna op ‘Probeer opnieuw’.',
+  'library.error.folder.message': 'Er kan niet naar de modellenmap worden geschreven.',
+  'library.error.folder.hint': 'Kies een andere modellenmap en klik daarna op ‘Probeer opnieuw’.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'Er staat al een map met deze naam in de modellenmap.',
+  'library.error.exists.hint': 'Verplaats of hernoem {folder} en klik daarna op ‘Probeer opnieuw’.',
+  'library.error.notInFolder': 'Alleen modellen in de modellenmap kunnen hier worden verwijderd.',
+  'library.error.inUse': 'Dit model is geladen. Ontlaad het voordat je het verwijdert.',
+  'library.error.busy': 'Wacht tot de downloads klaar zijn voordat je de modellenmap wijzigt.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Voer een adres in, zoals 192.168.1.20 of studio.local:8090.',
+  'network.error.unreachable':
+    'Er kwam geen antwoord van {address}. Controleer het adres en of de andere computer aanstaat, met dit netwerk is verbonden en zijn model deelt.',
+  'network.error.keyNeeded': 'Deze server heeft een toegangssleutel nodig.',
+  'network.error.keyRefused': 'De server heeft de toegangssleutel niet geaccepteerd.',
+  'network.error.notModelServer': 'Er kwam antwoord van {address}, maar het is geen modelserver.',
+  'network.error.noModels': 'Deze server heeft geen modellen om mee te chatten.',
+  'network.error.modelGone': 'De server biedt dat model niet meer aan.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} reageert niet meer.',
+  'network.error.lostHint':
+    'Controleer of de andere computer aanstaat en met dit netwerk is verbonden, en probeer het opnieuw.',
+  'network.error.shareFailed': 'Delen kon niet worden gestart op poort {port}.',
+  'network.error.shareFailedHint':
+    'Mogelijk gebruikt een andere app die poort. Stop die app en zet delen daarna uit en weer aan.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Die map is niet in deze app gekozen.',
 
@@ -422,6 +598,8 @@ export const nl: Messages = {
   'dialog.chooseModel.button': 'Kies model',
   'dialog.chooseAdapter.title': 'Kies een adaptermap',
   'dialog.chooseAdapter.button': 'Kies adapter',
+  'dialog.chooseModelsFolder.title': 'Kies waar gedownloade modellen worden opgeslagen',
+  'dialog.chooseModelsFolder.button': 'Gebruik deze map',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -67,6 +67,8 @@ export const ru: Messages = {
   'topBar.showModelSettings': 'Показать настройки модели',
   'topBar.hideModelSettings': 'Скрыть настройки модели',
   'topBar.modelReady': '{model} · Готова · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Готова · на {host}',
   'topBar.modelLoading': 'Загружается {model}',
   'topBar.modelFailed': 'Не удалось загрузить {model}',
   'topBar.noModel': 'Модель не загружена',
@@ -74,6 +76,9 @@ export const ru: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Можно начинать',
   'conversation.emptyBody': 'Модель {model} загружена и работает полностью на этом компьютере.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    'Модель {model} работает на компьютере {host}. Ваши сообщения передаются на него по сети.',
   'conversation.emptyBodyWithAdapter':
     'Модель {model} с адаптером {adapter} загружена и работает полностью на этом компьютере.',
   'conversation.scrollToLatest': 'Перейти к последнему сообщению',
@@ -121,16 +126,125 @@ export const ru: Messages = {
   'composer.thinkingChoiceOff': 'Выкл.',
   'composer.contextHint':
     'Использовано токенов: {used} из {limit}. Когда чат перестаёт помещаться в контекст, самые старые сообщения отбрасываются.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Прикреплённые файлы занимают около {count} токенов.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Прикрепить файлы',
+  'composer.dropFiles': 'Отпустите файлы, чтобы прикрепить их',
+  'composer.removeFile': 'Убрать {name}',
+  'composer.readingFile': 'Чтение…',
+  'composer.dismissProblems': 'Закрыть',
+  'composer.imagesNotRead':
+    'Эта модель не может читать изображения. Уберите их, чтобы отправить сообщение.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Около {count} токенов',
+  'attachment.viewImage': 'Открыть {name}',
+  'attachment.viewText': 'Показать текст, прочитанный из файла {name}',
+  'attachment.textNote': 'Это текст, который модель читает из файла.',
+  'attachment.problem.unsupported':
+    'Файл {name} нельзя прикрепить. Можно прикреплять текстовые файлы и файлы с кодом, PDF, файлы Word, Excel, PowerPoint и OpenDocument, а также изображения.',
+  'attachment.problem.convertFirst':
+    'Файл {name} в старом формате или в формате Apple. Чтобы прикрепить его, сохраните файл в PDF или в более новом формате Word, Excel или PowerPoint.',
+  'attachment.problem.imageFormat':
+    'Изображение {name} в формате, который здесь нельзя прочитать. Прикрепите вместо него PNG, JPEG, WebP или GIF.',
+  'attachment.problem.imagesUnsupported':
+    '{name} — изображение, а эта модель не может читать изображения.',
+  'attachment.problem.tooLarge': 'Файл {name} слишком большой, чтобы его прикрепить.',
+  'attachment.problem.tooLong':
+    'В файле {name} больше текста, чем модель может прочитать за один раз.',
+  'attachment.problem.noText':
+    'В файле {name} нет текста, который можно прочитать. Отсканированный документ содержит только изображения страниц.',
+  'attachment.problem.locked':
+    'Файл {name} защищён паролем. Сохраните его копию без пароля, чтобы прикрепить её.',
+  'attachment.problem.unreadable': 'Не удалось прочитать {name}. Возможно, файл повреждён.',
+  'attachment.problem.tooMany': 'К одному сообщению можно прикрепить до {count} файлов.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Поздоровайтесь и представьтесь одним коротким предложением.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Выбор модели',
   'chooser.intro':
-    'Укажите папку с моделью MLX на этом компьютере. Перед загрузкой можно добавить адаптер.',
+    'Скачайте модель из списка ниже или откройте папку с моделью MLX на этом компьютере. Перед загрузкой можно добавить адаптер.',
   'chooser.chooseFolder': 'Выбрать папку с моделью',
   'chooser.loadedNow': 'Сейчас загружена',
   'chooser.inMemory': '{size} в памяти',
   'chooser.unload': 'Выгрузить',
-  'chooser.recent': 'Недавние',
+  'chooser.connect': 'Подключиться к серверу',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'На компьютере {host}',
+  'chooser.disconnect': 'Отключиться',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Подключение к серверу',
+  'connect.intro':
+    'Общайтесь с моделью, которая работает на другом компьютере: в другом MonstarX Studio с включённым общим доступом, в LM Studio, Ollama или на любом сервере с OpenAI-совместимым API.',
+  'connect.found': 'В этой сети',
+  'connect.search': 'Искать в сети',
+  'connect.searching': 'Поиск…',
+  'connect.looking': 'Поиск серверов…',
+  'connect.nothingFound':
+    'Пока ничего не найдено. Копии MonstarX Studio с включённым общим доступом появляются здесь автоматически. Чтобы найти LM Studio и Ollama на других компьютерах, запустите поиск в сети.',
+  'connect.thisComputer': 'Этот компьютер',
+  'connect.address': 'Адрес',
+  'connect.addressPlaceholder': '192.168.1.20 или studio.local:8090',
+  'connect.key': 'Ключ доступа',
+  'connect.keyPlaceholder': 'Если у сервера он есть',
+  'connect.connect': 'Подключиться',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Серверы',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} на {host}',
+  'connect.use': 'Использовать',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-совместимый сервер',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Ваши модели',
+  'chooser.deleteModel': 'Удалить модель',
+  'chooser.confirmDelete': 'Удалить',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Скачать модель',
+  'download.button': 'Скачать',
+  'download.open': 'Открыть',
+  'download.resume': 'Возобновить',
+  'download.retry': 'Повторить',
+  'download.cancel': 'Отменить скачивание',
+  // Shown while another download runs first.
+  'download.waiting': 'Ожидание',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'осталось {time}',
+  'download.paused': 'Приостановлено на {percent}',
+  'download.showMore':
+    'Показать ещё {count}, которым нужно больше памяти, чем есть на этом компьютере',
+  'download.showLess': 'Скрыть модели, которым нужно больше памяти',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Модели скачиваются в папку {folder}.',
+  'download.changeFolder': 'Изменить',
+  'download.changeFolderBusy': 'Папку можно будет изменить, когда скачивания завершатся.',
+  'download.sourceLink': 'Открыть исходную модель на Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Показать подробности',
+  'download.hideDetails': 'Скрыть подробности',
+  'download.madeBy': 'Разработчик',
+  'download.released': 'Дата выхода',
+  'download.parameters': 'Параметры',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} активных',
+  'download.license': 'Лицензия',
+  'download.original': 'Исходная модель',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Скачивается из',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Повседневные задачи',
+  'download.strength.reasoning': 'Рассуждения',
+  'download.strength.coding': 'Программирование',
+  'download.strength.lightweight': 'Небольшая и быстрая',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Все модели',
@@ -157,9 +271,12 @@ export const ru: Messages = {
   'modelReview.adapterLayers': 'слоёв: {count}',
   'modelReview.load': 'Загрузить модель',
   'modelReview.tryAgain': 'Повторить',
+  'modelReview.engineSetup':
+    'Эта модель работает на более новой версии движка. Она установится при первой загрузке модели. Это займёт несколько минут и нужно только один раз.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Загрузка {size} в память',
+  'modelLoading.engineSetup': 'Установка версии движка, нужной этой модели',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Неизвестно',
@@ -177,6 +294,7 @@ export const ru: Messages = {
   'modelPanel.loadedIn': 'загружена за {time}',
   'modelPanel.changeModel': 'Сменить модель',
   'modelPanel.unload': 'Выгрузить',
+  'modelPanel.disconnect': 'Отключиться',
   'modelPanel.thinking': 'Размышление',
   'modelPanel.thinkingHint': 'Модель размышляет перед ответом. Медленнее, но часто лучше.',
   'modelPanel.thinkingOn': 'Вкл.',
@@ -211,6 +329,9 @@ export const ru: Messages = {
   'modelPanel.localApi': 'Локальный API',
   'modelPanel.localApiIntro':
     'Приложения, которые работают с API OpenAI, могут использовать эту модель, пока она загружена.',
+  'modelPanel.server': 'Сервер',
+  'modelPanel.serverIntro':
+    'Эта модель работает на другом компьютере. Ваши сообщения и файлы передаются на него по сети.',
   'modelPanel.apiAddress': 'Адрес',
   'modelPanel.copyApiAddress': 'Скопировать адрес',
   'modelPanel.apiModel': 'Модель',
@@ -246,6 +367,14 @@ export const ru: Messages = {
   'settings.apiPort': 'Порт локального API',
   'settings.apiPortHint':
     'Другие приложения обращаются к загруженной модели по адресу {url}. Изменение вступит в силу при следующей загрузке модели.',
+  'settings.share': 'Общий доступ в этой сети',
+  'settings.shareHint':
+    'Позволяет другим компьютерам в этой сети общаться с загруженной здесь моделью по ключу доступа. macOS может один раз спросить, разрешить ли MonstarX Studio принимать входящие подключения.',
+  'settings.shareAddress': 'Адрес',
+  'settings.shareKey': 'Ключ доступа',
+  'settings.shareNewKey': 'Новый ключ',
+  'settings.shareKeyHint':
+    'Введите адрес и ключ в MonstarX Studio на другом компьютере или в любом приложении, которое работает с API OpenAI. Новый ключ закрывает доступ всем компьютерам со старым ключом.',
   'settings.engine': 'Движок',
   'settings.engineManaged': 'Установлен и обслуживается приложением.',
   'settings.engineCustom': 'Ваше окружение: {path}',
@@ -256,6 +385,12 @@ export const ru: Messages = {
   'settings.engineUseBuiltIn': 'Вернуть встроенный движок',
   'settings.engineUseOwnPython': 'Использовать свой Python',
   'settings.engineChooseAnotherPython': 'Выбрать другой Python',
+  'settings.modelsFolder': 'Папка с моделями',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Скачанные модели сохраняются в папку {folder}.',
+  'settings.greeting': 'Здороваться при загрузке модели',
+  'settings.greetingHint':
+    'Модель здоровается с вами, как только загрузится. Заодно она прогревается, так что на ваше первое сообщение ответит быстро.',
   'settings.updates': 'Обновления',
   'settings.updatesDisabled': 'Отключены, пока приложение запущено из исходного кода.',
   'settings.updatesLatest': 'У вас последняя версия.',
@@ -407,6 +542,48 @@ export const ru: Messages = {
   'updates.error.installFailed.message': 'Не удалось установить обновление.',
   'updates.error.installFailed.hint': 'Вместо этого можно скачать новую версию с GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Скачивание прервалось.',
+  'library.error.network.hint':
+    'Проверьте подключение к интернету и нажмите «Повторить». Скачивание продолжится с того места, где прервалось.',
+  'library.error.damaged.message': 'Один из скачанных файлов повреждён.',
+  'library.error.damaged.hint': 'Нажмите «Повторить», чтобы скачать его заново.',
+  'library.error.unavailable.message': 'Эта модель больше недоступна на Hugging Face.',
+  'library.error.unavailable.hint':
+    'Возможно, её перенесли или сделали закрытой. В более новой версии приложения она может снова появиться в списке.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Недостаточно свободного места.',
+  'library.error.diskFull.hint':
+    'Для скачивания нужно ещё {size}, а свободно {free}. Освободите место или выберите другую папку с моделями, затем нажмите «Повторить».',
+  'library.error.diskFullNow.hint':
+    'Во время скачивания на диске закончилось место. Освободите место и нажмите «Повторить».',
+  'library.error.folder.message': 'Не удаётся записать файлы в папку с моделями.',
+  'library.error.folder.hint': 'Выберите другую папку с моделями, затем нажмите «Повторить».',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'В папке с моделями уже есть папка с таким именем.',
+  'library.error.exists.hint':
+    'Переместите или переименуйте папку {folder}, затем нажмите «Повторить».',
+  'library.error.notInFolder': 'Здесь можно удалять только модели из папки с моделями.',
+  'library.error.inUse': 'Эта модель загружена. Выгрузите её, прежде чем удалять.',
+  'library.error.busy': 'Дождитесь окончания скачиваний, прежде чем менять папку с моделями.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Введите адрес, например 192.168.1.20 или studio.local:8090.',
+  'network.error.unreachable':
+    'По адресу {address} нет ответа. Проверьте адрес и убедитесь, что другой компьютер работает, подключён к этой сети и на нём включён общий доступ.',
+  'network.error.keyNeeded': 'Этому серверу нужен ключ доступа.',
+  'network.error.keyRefused': 'Сервер не принял ключ доступа.',
+  'network.error.notModelServer': 'По адресу {address} что-то ответило, но это не сервер моделей.',
+  'network.error.noModels': 'На этом сервере нет моделей для чата.',
+  'network.error.modelGone': 'Эта модель больше недоступна на сервере.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': 'Компьютер {host} перестал отвечать.',
+  'network.error.lostHint':
+    'Убедитесь, что другой компьютер работает и подключён к этой сети, и повторите попытку.',
+  'network.error.shareFailed': 'Не удалось включить общий доступ на порту {port}.',
+  'network.error.shareFailedHint':
+    'Возможно, этот порт занят другим приложением. Закройте это приложение, затем выключите и снова включите общий доступ.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Эта папка не была выбрана в этом приложении.',
 
@@ -418,6 +595,8 @@ export const ru: Messages = {
   'dialog.chooseModel.button': 'Выбрать модель',
   'dialog.chooseAdapter.title': 'Выберите папку с адаптером',
   'dialog.chooseAdapter.button': 'Выбрать адаптер',
+  'dialog.chooseModelsFolder.title': 'Выберите, куда сохранять скачанные модели',
+  'dialog.chooseModelsFolder.button': 'Использовать эту папку',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

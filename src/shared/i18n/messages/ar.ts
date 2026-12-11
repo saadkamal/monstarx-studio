@@ -66,6 +66,8 @@ export const ar: Messages = {
   'topBar.showModelSettings': 'إظهار إعدادات النموذج',
   'topBar.hideModelSettings': 'إخفاء إعدادات النموذج',
   'topBar.modelReady': '{model} · جاهز · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · جاهز · على {host}',
   'topBar.modelLoading': 'جارٍ تحميل {model}',
   'topBar.modelFailed': 'تعذّر تحميل {model}',
   'topBar.noModel': 'لا يوجد نموذج محمَّل',
@@ -73,6 +75,8 @@ export const ar: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'جاهز متى شئت',
   'conversation.emptyBody': 'النموذج {model} محمَّل ويعمل بالكامل على هذا الكمبيوتر.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote': 'النموذج {model} يعمل على {host}. تُرسل رسائلك إليه عبر الشبكة.',
   'conversation.emptyBodyWithAdapter':
     'النموذج {model} مع المهايئ {adapter} محمَّل ويعمل بالكامل على هذا الكمبيوتر.',
   'conversation.scrollToLatest': 'الانتقال إلى أحدث رسالة',
@@ -117,15 +121,120 @@ export const ar: Messages = {
   'composer.thinkingChoiceOff': 'إيقاف',
   'composer.contextHint':
     'يُستخدم {used} من أصل {limit} من الرموز. عندما تتجاوز المحادثة السياق، تُستبعد أقدم رسائلها.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'تستهلك الملفات المرفقة نحو {count} من الرموز.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'إرفاق ملفات',
+  'composer.dropFiles': 'أفلِت الملفات لإرفاقها',
+  'composer.removeFile': 'إزالة {name}',
+  'composer.readingFile': 'جارٍ القراءة…',
+  'composer.dismissProblems': 'إغلاق',
+  'composer.imagesNotRead': 'لا يستطيع هذا النموذج قراءة الصور. أزِلها لإرسال الرسالة.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'نحو {count} من الرموز',
+  'attachment.viewImage': 'عرض {name}',
+  'attachment.viewText': 'إظهار النص المقروء من {name}',
+  'attachment.textNote': 'هذا هو النص الذي يقرؤه النموذج من الملف.',
+  'attachment.problem.unsupported':
+    'لا يمكن إرفاق {name}. يمكنك إرفاق الملفات النصية وملفات الكود، وملفات PDF، وملفات Word وExcel وPowerPoint وOpenDocument، والصور.',
+  'attachment.problem.convertFirst':
+    '{name} محفوظ بتنسيق قديم أو بتنسيق Apple. لإرفاقه، احفظه بتنسيق PDF أو كملف Word أو Excel أو PowerPoint بتنسيق أحدث.',
+  'attachment.problem.imageFormat':
+    '{name} بتنسيق صور لا يمكن قراءته هنا. أرفق صورة PNG أو JPEG أو WebP أو GIF بدلًا من ذلك.',
+  'attachment.problem.imagesUnsupported': '{name} صورة، ولا يستطيع هذا النموذج قراءة الصور.',
+  'attachment.problem.tooLarge': 'حجم {name} كبير جدًا للإرفاق.',
+  'attachment.problem.tooLong': 'يحتوي {name} على نص أطول من أن يقرأه نموذج في آنٍ واحد.',
+  'attachment.problem.noText':
+    'لا يحتوي {name} على نص يمكن قراءته. المستند الممسوح ضوئيًا لا يضم سوى صور صفحاته.',
+  'attachment.problem.locked': '{name} محمي بكلمة مرور. احفظ نسخة منه دون كلمة المرور لإرفاقها.',
+  'attachment.problem.unreadable': 'تعذّرت قراءة {name}. ربما يكون الملف تالفًا.',
+  'attachment.problem.tooMany': 'يمكن إرفاق ما يصل إلى {count} من الملفات برسالة واحدة.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'قل مرحبًا وعرِّف بنفسك في جملة واحدة قصيرة.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'اختيار نموذج',
-  'chooser.intro': 'اختر مجلد نموذج MLX على هذا الكمبيوتر. يمكنك إضافة مهايئ قبل تحميله.',
+  'chooser.intro':
+    'نزِّل نموذجًا من القائمة أدناه، أو افتح مجلد نموذج MLX على هذا الكمبيوتر. يمكنك إضافة مهايئ قبل تحميله.',
   'chooser.chooseFolder': 'اختيار مجلد النموذج',
   'chooser.loadedNow': 'المحمَّل الآن',
   'chooser.inMemory': '{size} في الذاكرة',
   'chooser.unload': 'إلغاء التحميل',
-  'chooser.recent': 'الحديثة',
+  'chooser.connect': 'الاتصال بخادم',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'على {host}',
+  'chooser.disconnect': 'قطع الاتصال',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'الاتصال بخادم',
+  'connect.intro':
+    'تحدّث مع نموذج يعمل على كمبيوتر آخر: نسخة أخرى من MonstarX Studio تشارك نموذجها، أو LM Studio، أو Ollama، أو أي خادم بواجهة API متوافقة مع OpenAI.',
+  'connect.found': 'على هذه الشبكة',
+  'connect.search': 'البحث في الشبكة',
+  'connect.searching': 'جارٍ البحث…',
+  'connect.looking': 'جارٍ البحث عن خوادم…',
+  'connect.nothingFound':
+    'لم يُعثر على شيء بعد. تظهر هنا تلقائيًا نسخ MonstarX Studio التي تشارك نموذجًا. ابحث في الشبكة للعثور على LM Studio وOllama على أجهزة كمبيوتر أخرى.',
+  'connect.thisComputer': 'هذا الكمبيوتر',
+  'connect.address': 'العنوان',
+  'connect.addressPlaceholder': '192.168.1.20 أو studio.local:8090',
+  'connect.key': 'مفتاح الوصول',
+  'connect.keyPlaceholder': 'إذا كان للخادم مفتاح',
+  'connect.connect': 'اتصال',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'الخوادم',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} على {host}',
+  'connect.use': 'استخدام',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'خادم متوافق مع OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'نماذجك',
+  'chooser.deleteModel': 'حذف النموذج',
+  'chooser.confirmDelete': 'حذف',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'تنزيل نموذج',
+  'download.button': 'تنزيل',
+  'download.open': 'فتح',
+  'download.resume': 'استئناف',
+  'download.retry': 'إعادة المحاولة',
+  'download.cancel': 'إلغاء التنزيل',
+  // Shown while another download runs first.
+  'download.waiting': 'في الانتظار',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'يتبقى {time}',
+  'download.paused': 'متوقف مؤقتًا عند {percent}',
+  'download.showMore': 'عرض النماذج التي تحتاج إلى ذاكرة أكبر مما يتوفر في هذا الكمبيوتر ({count})',
+  'download.showLess': 'إخفاء النماذج التي تحتاج إلى ذاكرة أكبر',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'تُحفظ التنزيلات في {folder}.',
+  'download.changeFolder': 'تغيير',
+  'download.changeFolderBusy': 'يمكن تغيير المجلد بعد اكتمال التنزيلات.',
+  'download.sourceLink': 'فتح النموذج الأصلي على Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'إظهار التفاصيل',
+  'download.hideDetails': 'إخفاء التفاصيل',
+  'download.madeBy': 'المطوِّر',
+  'download.released': 'تاريخ الإصدار',
+  'download.parameters': 'المعلمات',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}، منها {active} نشطة',
+  'download.license': 'الترخيص',
+  'download.original': 'النموذج الأصلي',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'مصدر التنزيل',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'للاستخدام اليومي',
+  'download.strength.reasoning': 'الاستدلال',
+  'download.strength.coding': 'البرمجة',
+  'download.strength.lightweight': 'صغير وسريع',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'كل النماذج',
@@ -152,9 +261,12 @@ export const ar: Messages = {
   'modelReview.adapterLayers': 'الطبقات: {count}',
   'modelReview.load': 'تحميل النموذج',
   'modelReview.tryAgain': 'إعادة المحاولة',
+  'modelReview.engineSetup':
+    'يعمل هذا النموذج على إصدار أحدث من المحرك. يُثبَّت هذا الإصدار عند تحميل النموذج لأول مرة، ويستغرق ذلك بضع دقائق مرة واحدة فقط.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'جارٍ تحميل {size} إلى الذاكرة',
+  'modelLoading.engineSetup': 'جارٍ تثبيت إصدار المحرك الذي يحتاجه هذا النموذج',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'غير معروف',
@@ -172,6 +284,7 @@ export const ar: Messages = {
   'modelPanel.loadedIn': 'تم التحميل في {time}',
   'modelPanel.changeModel': 'تغيير النموذج',
   'modelPanel.unload': 'إلغاء التحميل',
+  'modelPanel.disconnect': 'قطع الاتصال',
   'modelPanel.thinking': 'التفكير',
   'modelPanel.thinkingHint': 'يتيح للنموذج أن يفكّر قبل أن يجيب. أبطأ، لكنه أفضل في الغالب.',
   'modelPanel.thinkingOn': 'تشغيل',
@@ -205,6 +318,9 @@ export const ar: Messages = {
   'modelPanel.localApi': 'واجهة API المحلية',
   'modelPanel.localApiIntro':
     'يمكن للتطبيقات التي تتعامل مع واجهة OpenAI API استخدام هذا النموذج ما دام محمَّلًا.',
+  'modelPanel.server': 'الخادم',
+  'modelPanel.serverIntro':
+    'يعمل هذا النموذج على كمبيوتر آخر. تُرسل رسائلك وملفاتك إليه عبر الشبكة.',
   'modelPanel.apiAddress': 'العنوان',
   'modelPanel.copyApiAddress': 'نسخ العنوان',
   'modelPanel.apiModel': 'النموذج',
@@ -240,6 +356,14 @@ export const ar: Messages = {
   'settings.apiPort': 'منفذ واجهة API المحلية',
   'settings.apiPortHint':
     'تصل التطبيقات الأخرى إلى النموذج المحمَّل على {url}. يسري التغيير عند تحميل نموذج في المرة القادمة.',
+  'settings.share': 'المشاركة على هذه الشبكة',
+  'settings.shareHint':
+    'يتيح لأجهزة الكمبيوتر الأخرى على هذه الشبكة المحادثة مع النموذج المحمَّل هنا باستخدام مفتاح الوصول. قد يسأل macOS مرة واحدة عمّا إذا كان يُسمح لتطبيق MonstarX Studio بقبول الاتصالات الواردة.',
+  'settings.shareAddress': 'العنوان',
+  'settings.shareKey': 'مفتاح الوصول',
+  'settings.shareNewKey': 'مفتاح جديد',
+  'settings.shareKeyHint':
+    'أدخل العنوان والمفتاح في MonstarX Studio على الكمبيوتر الآخر، أو في أي تطبيق يستخدم واجهة OpenAI API. المفتاح الجديد يمنع وصول كل كمبيوتر كان لديه المفتاح القديم.',
   'settings.engine': 'المحرك',
   'settings.engineManaged': 'مثبَّت ويديره التطبيق.',
   'settings.engineCustom': 'بيئتك: {path}',
@@ -250,6 +374,12 @@ export const ar: Messages = {
   'settings.engineUseBuiltIn': 'استخدام المحرك المضمَّن',
   'settings.engineUseOwnPython': 'استخدام Python الخاص بي',
   'settings.engineChooseAnotherPython': 'اختيار Python آخر',
+  'settings.modelsFolder': 'مجلد النماذج',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'تُحفظ النماذج المنزَّلة في {folder}.',
+  'settings.greeting': 'إلقاء التحية عند تحميل نموذج',
+  'settings.greetingHint':
+    'يحيّيك النموذج عند اكتمال تحميله. ويهيّئه ذلك أيضًا، فيأتي الرد على رسالتك الأولى سريعًا.',
   'settings.updates': 'التحديثات',
   'settings.updatesDisabled': 'متوقفة ما دام التطبيق يعمل من الكود المصدري.',
   'settings.updatesLatest': 'لديك أحدث إصدار.',
@@ -389,6 +519,46 @@ export const ar: Messages = {
   'updates.error.installFailed.message': 'تعذّر تثبيت التحديث.',
   'updates.error.installFailed.hint': 'يمكنك تنزيل الإصدار الجديد من GitHub بدلًا من ذلك.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'توقف التنزيل.',
+  'library.error.network.hint':
+    'تحقق من اتصالك بالإنترنت، ثم انقر على «إعادة المحاولة». سيُستأنف التنزيل من حيث توقف.',
+  'library.error.damaged.message': 'كان أحد الملفات المنزَّلة تالفًا.',
+  'library.error.damaged.hint': 'انقر على «إعادة المحاولة» لتنزيله مرة أخرى.',
+  'library.error.unavailable.message': 'لم يعد هذا النموذج متاحًا على Hugging Face.',
+  'library.error.unavailable.hint':
+    'ربما نُقل أو أصبح خاصًا. قد يُدرجه إصدار أحدث من التطبيق مرة أخرى.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'لا توجد مساحة خالية كافية.',
+  'library.error.diskFull.hint':
+    'يحتاج هذا التنزيل إلى مساحة إضافية قدرها {size}، والمساحة الخالية {free}. حرِّر بعض المساحة أو اختر مجلد نماذج آخر، ثم انقر على «إعادة المحاولة».',
+  'library.error.diskFullNow.hint':
+    'امتلأ القرص أثناء التنزيل. حرِّر بعض المساحة، ثم انقر على «إعادة المحاولة».',
+  'library.error.folder.message': 'تتعذّر الكتابة في مجلد النماذج.',
+  'library.error.folder.hint': 'اختر مجلد نماذج آخر، ثم انقر على «إعادة المحاولة».',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'يوجد بالفعل مجلد بهذا الاسم في مجلد النماذج.',
+  'library.error.exists.hint': 'انقل {folder} أو أعد تسميته، ثم انقر على «إعادة المحاولة».',
+  'library.error.notInFolder': 'يمكن هنا حذف النماذج الموجودة في مجلد النماذج فقط.',
+  'library.error.inUse': 'هذا النموذج محمَّل. ألغِ تحميله قبل حذفه.',
+  'library.error.busy': 'انتظر حتى تكتمل التنزيلات قبل تغيير مجلد النماذج.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'أدخل عنوانًا مثل 192.168.1.20 أو studio.local:8090.',
+  'network.error.unreachable':
+    'لم يستجب أي شيء على {address}. تحقق من العنوان، ومن أن الكمبيوتر الآخر يعمل ومتصل بهذه الشبكة وأن المشاركة مفعَّلة عليه.',
+  'network.error.keyNeeded': 'يحتاج هذا الخادم إلى مفتاح وصول.',
+  'network.error.keyRefused': 'لم يقبل الخادم مفتاح الوصول.',
+  'network.error.notModelServer': 'استجاب شيء ما على {address}، لكنه ليس خادم نماذج.',
+  'network.error.noModels': 'لا يوفّر هذا الخادم أي نماذج للمحادثة.',
+  'network.error.modelGone': 'لم يعد ذلك النموذج متاحًا على الخادم.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': 'توقف {host} عن الاستجابة.',
+  'network.error.lostHint': 'تأكد من أن الكمبيوتر الآخر يعمل ومتصل بهذه الشبكة، ثم حاول مرة أخرى.',
+  'network.error.shareFailed': 'تعذّر بدء المشاركة على المنفذ {port}.',
+  'network.error.shareFailedHint':
+    'ربما يستخدم تطبيق آخر هذا المنفذ. أغلقه، ثم أوقف المشاركة وشغّلها مرة أخرى.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'لم يتم اختيار ذلك المجلد في هذا التطبيق.',
 
@@ -400,6 +570,8 @@ export const ar: Messages = {
   'dialog.chooseModel.button': 'اختيار النموذج',
   'dialog.chooseAdapter.title': 'اختيار مجلد مهايئ',
   'dialog.chooseAdapter.button': 'اختيار المهايئ',
+  'dialog.chooseModelsFolder.title': 'اختيار مكان حفظ النماذج المنزَّلة',
+  'dialog.chooseModelsFolder.button': 'استخدام هذا المجلد',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

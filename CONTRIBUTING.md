@@ -44,6 +44,7 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 | `src/preload`      | The bridge that exposes `window.studio` to the interface.                       |
 | `src/renderer`     | The interface: React components and one state store.                            |
 | `resources/engine` | Python scripts that run inside the engine's environment.                        |
+| `scripts`          | Tools for maintainers, such as the check for the download list.                 |
 | `e2e`              | End-to-end tests that drive the built app.                                      |
 | `build`            | The app icon, used when packaging.                                              |
 
@@ -76,6 +77,27 @@ Every piece of text the app shows lives in a catalogue under `src/shared/i18n/me
 `npm test` checks that every language has every entry with the same placeholders. `e2e/languages.mjs` runs the app through every language and saves screenshots to look over.
 
 Text that reaches the screen from the app core is translated there, in the language that is active when the message is made. Engine output and the `details` of an error stay as the engine wrote them.
+
+## Adding a model to the download list
+
+The models the app offers to download are listed in [`src/main/library/catalog.json`](src/main/library/catalog.json). Every entry must load in the app's engine, so adding one takes a check:
+
+1. **Pick an MLX build** on Hugging Face, usually a 4-bit one from `mlx-community`. It must be public and not gated.
+2. **Pin it.** Set `revision` to the repository's current commit, from `https://huggingface.co/api/models/<repo>` (the `sha` field). The app downloads exactly that commit, so a later change to the repository cannot reach users unchecked.
+3. **Fill in the rest:**
+   - **Identity:** a short `id`, the `name` people know it by, its `maker`, the original model as `sourceRepo`, and the original's licence.
+   - **From its files:** `architecture` (`model_type` in its `config.json`), `contextWindow` (`max_position_embeddings`, or `model_max_length`), `released` (the original's publication date) and `capabilities`. For `capabilities`, `thinking` and `tools` come from what its chat template reads; `vision` says whether the engine shows the model images, which `scripts/check-models.py` checks: its config needs a `vision_config` and the engine an image processor for its architecture.
+   - **What it is:** a `strength` (`everyday`, `reasoning`, `coding` or `lightweight`), `parameters` in billions (`active` only for a mixture-of-experts model), and a `description`. The description is one or two plain sentences in English, taken from the original model's card, with no claims the card does not make.
+   - **Engine:** set `engine` only for a model the main engine cannot run, using the `name` of an engine in [`src/main/engine/catalog.ts`](src/main/engine/catalog.ts).
+4. **Check it** with the Python of that engine. Any engine the app has installed is in `~/Library/Application Support/MonstarX Studio/engine/environments`:
+
+   ```bash
+   python -I scripts/check-models.py src/main/library/catalog.json --engine main --only <id>
+   ```
+
+   The script downloads the model's config, tokenizer and the header of each weight file, a few megabytes in all. It then builds the model in the engine with placeholder weights and has the tokenizer format a chat. It also says what `sizeBytes` should be, if the entry has it wrong.
+
+`npm test` checks that every entry is complete and names the right engine for its architecture.
 
 ## Reporting bugs
 

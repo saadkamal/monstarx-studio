@@ -1,10 +1,28 @@
 /** Short descriptions of models for the interface. */
 
 import { getLocale, t } from '@shared/i18n'
-import type { LoadTarget, ModelInfo } from '@shared/types'
+import type { LoadTarget, ModelInfo, ServerKind } from '@shared/types'
 
-/** "MLX · 4-bit", or "MLX · 4-bit, some layers 8-bit" for a mixed-precision build. */
+/** The app a server runs. The names are the apps' own, so they are not translated. */
+export function describeServerKind(kind: ServerKind): string {
+  switch (kind) {
+    case 'monstarx':
+      return 'MonstarX Studio'
+    case 'lmstudio':
+      return 'LM Studio'
+    case 'ollama':
+      return 'Ollama'
+    default:
+      return t('network.otherServer')
+  }
+}
+
+/**
+ * "MLX · 4-bit", or "MLX · 4-bit, some layers 8-bit" for a mixed-precision
+ * build, or "LM Studio · studio.local" for a model on another computer.
+ */
 export function describeModelFormat(model: ModelInfo): string {
+  if (model.remote) return `${describeServerKind(model.remote.kind)} · ${model.remote.host}`
   const format =
     model.format === 'mlx' ? 'MLX' : model.format === 'gguf' ? 'GGUF' : t('modelFormat.unknown')
   if (model.format !== 'mlx') return format

@@ -66,6 +66,8 @@ export const sw: Messages = {
   'topBar.showModelSettings': 'Onyesha mipangilio ya modeli',
   'topBar.hideModelSettings': 'Ficha mipangilio ya modeli',
   'topBar.modelReady': '{model} · Tayari · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Tayari · kwenye {host}',
   'topBar.modelLoading': 'Inapakia {model}',
   'topBar.modelFailed': '{model} haikupakiwa',
   'topBar.noModel': 'Hakuna modeli iliyopakiwa',
@@ -73,6 +75,9 @@ export const sw: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Tayari ukiwa tayari',
   'conversation.emptyBody': '{model} imepakiwa na inaendeshwa kwenye kompyuta hii pekee.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} inaendeshwa kwenye {host}. Jumbe zako hutumwa huko kupitia mtandao.',
   'conversation.emptyBodyWithAdapter':
     '{model} pamoja na {adapter} imepakiwa na inaendeshwa kwenye kompyuta hii pekee.',
   'conversation.scrollToLatest': 'Nenda kwenye ujumbe wa hivi punde',
@@ -120,16 +125,123 @@ export const sw: Messages = {
   'composer.thinkingChoiceOff': 'Zima',
   'composer.contextHint':
     'Tokeni {used} kati ya {limit} zinatumika. Gumzo likizidi muktadha, jumbe zake za zamani zaidi huachwa.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Faili zilizoambatishwa zinatumia takriban tokeni {count}.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Ambatisha faili',
+  'composer.dropFiles': 'Dondosha faili hapa ili uziambatishe',
+  'composer.removeFile': 'Ondoa {name}',
+  'composer.readingFile': 'Inasoma…',
+  'composer.dismissProblems': 'Ondoa',
+  'composer.imagesNotRead': 'Modeli hii haiwezi kusoma picha. Ziondoe ili utume ujumbe.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Takriban tokeni {count}',
+  'attachment.viewImage': 'Tazama {name}',
+  'attachment.viewText': 'Onyesha maandishi yaliyosomwa kutoka {name}',
+  'attachment.textNote': 'Haya ndiyo maandishi ambayo modeli husoma kutoka kwenye faili.',
+  'attachment.problem.unsupported':
+    '{name} haiwezi kuambatishwa. Unaweza kuambatisha faili za maandishi na msimbo, PDF, faili za Word, Excel, PowerPoint na OpenDocument, pamoja na picha.',
+  'attachment.problem.convertFirst':
+    '{name} iko katika muundo wa zamani au wa Apple. Ihifadhi kama PDF, au kama faili ya Word, Excel au PowerPoint ya muundo mpya zaidi, ili uiambatishe.',
+  'attachment.problem.imageFormat':
+    '{name} iko katika muundo wa picha usioweza kusomwa hapa. Badala yake, ambatisha PNG, JPEG, WebP au GIF.',
+  'attachment.problem.imagesUnsupported': '{name} ni picha, na modeli hii haiwezi kusoma picha.',
+  'attachment.problem.tooLarge': '{name} ni kubwa mno kuweza kuambatishwa.',
+  'attachment.problem.tooLong':
+    '{name} ina maandishi mengi zaidi ya yale ambayo modeli inaweza kusoma kwa wakati mmoja.',
+  'attachment.problem.noText':
+    '{name} haina maandishi ya kusoma. Hati iliyochanganuliwa huwa na picha za kurasa zake pekee.',
+  'attachment.problem.locked':
+    '{name} imelindwa kwa nenosiri. Hifadhi nakala isiyo na nenosiri ili uiambatishe.',
+  'attachment.problem.unreadable': '{name} haikuweza kusomwa. Huenda imeharibika.',
+  'attachment.problem.tooMany': 'Ujumbe mmoja unaweza kubeba hadi faili {count}.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Toa salamu na ujitambulishe kwa sentensi moja fupi.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Chagua modeli',
   'chooser.intro':
-    'Chagua folda ya modeli ya MLX kwenye kompyuta hii. Unaweza kuongeza adapta kabla haijapakiwa.',
+    'Pakua mojawapo ya modeli zilizo hapa chini, au fungua folda ya modeli ya MLX kwenye kompyuta hii. Unaweza kuongeza adapta kabla haijapakiwa.',
   'chooser.chooseFolder': 'Chagua folda ya modeli',
   'chooser.loadedNow': 'Imepakiwa sasa',
   'chooser.inMemory': '{size} kwenye kumbukumbu',
   'chooser.unload': 'Ondoa',
-  'chooser.recent': 'Za hivi karibuni',
+  'chooser.connect': 'Unganisha kwenye seva',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Kwenye {host}',
+  'chooser.disconnect': 'Tenganisha',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Unganisha kwenye seva',
+  'connect.intro':
+    'Piga gumzo na modeli inayoendeshwa kwenye kompyuta nyingine: MonstarX Studio nyingine inayoshiriki modeli yake, LM Studio, Ollama au seva yoyote yenye API inayooana na OpenAI.',
+  'connect.found': 'Kwenye mtandao huu',
+  'connect.search': 'Tafuta kwenye mtandao',
+  'connect.searching': 'Inatafuta…',
+  'connect.looking': 'Inaangalia…',
+  'connect.nothingFound':
+    'Bado hakuna kilichopatikana. MonstarX Studio nyingine zinazoshiriki modeli huonekana hapa zenyewe. Tafuta kwenye mtandao ili kupata LM Studio na Ollama kwenye kompyuta nyingine.',
+  'connect.thisComputer': 'Kompyuta hii',
+  'connect.address': 'Anwani',
+  'connect.addressPlaceholder': '192.168.1.20 au studio.local:8090',
+  'connect.key': 'Ufunguo wa ufikiaji',
+  'connect.keyPlaceholder': 'Ikiwa seva ina ufunguo',
+  'connect.connect': 'Unganisha',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Seva',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} kwenye {host}',
+  'connect.use': 'Tumia',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'Seva inayooana na OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Modeli zako',
+  'chooser.deleteModel': 'Futa modeli',
+  'chooser.confirmDelete': 'Futa',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Pakua modeli',
+  'download.button': 'Pakua',
+  'download.open': 'Fungua',
+  'download.resume': 'Endelea',
+  'download.retry': 'Jaribu tena',
+  'download.cancel': 'Ghairi upakuaji',
+  // Shown while another download runs first.
+  'download.waiting': 'Inasubiri',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'zimesalia {time}',
+  'download.paused': 'Imesitishwa kwenye {percent}',
+  'download.showMore':
+    'Onyesha modeli nyingine {count} zinazohitaji kumbukumbu kubwa kuliko iliyo kwenye kompyuta hii',
+  'download.showLess': 'Ficha modeli zinazohitaji kumbukumbu kubwa zaidi',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Vipakuliwa huhifadhiwa kwenye {folder}.',
+  'download.changeFolder': 'Badilisha',
+  'download.changeFolderBusy': 'Folda inaweza kubadilishwa upakuaji ukishakamilika.',
+  'download.sourceLink': 'Fungua modeli asili kwenye Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Onyesha maelezo',
+  'download.hideDetails': 'Ficha maelezo',
+  'download.madeBy': 'Imetengenezwa na',
+  'download.released': 'Ilitolewa',
+  'download.parameters': 'Vigezo',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} amilifu',
+  'download.license': 'Leseni',
+  'download.original': 'Modeli asili',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Hupakuliwa kutoka',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Matumizi ya kila siku',
+  'download.strength.reasoning': 'Mantiki',
+  'download.strength.coding': 'Kuandika msimbo',
+  'download.strength.lightweight': 'Ndogo na ya haraka',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Modeli zote',
@@ -156,9 +268,12 @@ export const sw: Messages = {
   'modelReview.adapterLayers': 'matabaka {count}',
   'modelReview.load': 'Pakia modeli',
   'modelReview.tryAgain': 'Jaribu tena',
+  'modelReview.engineSetup':
+    'Modeli hii huendeshwa na toleo jipya zaidi la injini. Toleo hilo husakinishwa mara ya kwanza modeli inapopakiwa. Hii huchukua dakika chache na hufanyika mara moja tu.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Inapakia {size} kwenye kumbukumbu',
+  'modelLoading.engineSetup': 'Inasakinisha toleo la injini ambalo modeli hii inahitaji',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Haijulikani',
@@ -176,6 +291,7 @@ export const sw: Messages = {
   'modelPanel.loadedIn': 'imepakiwa kwa {time}',
   'modelPanel.changeModel': 'Badilisha modeli',
   'modelPanel.unload': 'Ondoa',
+  'modelPanel.disconnect': 'Tenganisha',
   'modelPanel.thinking': 'Kufikiri',
   'modelPanel.thinkingHint':
     'Huruhusu modeli itafakari kabla ya kujibu. Ni polepole zaidi, lakini mara nyingi ni bora.',
@@ -210,6 +326,9 @@ export const sw: Messages = {
   'modelPanel.localApi': 'API ya ndani',
   'modelPanel.localApiIntro':
     'Programu zinazotumia API ya OpenAI zinaweza kutumia modeli hii wakati imepakiwa.',
+  'modelPanel.server': 'Seva',
+  'modelPanel.serverIntro':
+    'Modeli hii inaendeshwa kwenye kompyuta nyingine. Jumbe na faili zako hutumwa huko kupitia mtandao.',
   'modelPanel.apiAddress': 'Anwani',
   'modelPanel.copyApiAddress': 'Nakili anwani',
   'modelPanel.apiModel': 'Modeli',
@@ -245,6 +364,14 @@ export const sw: Messages = {
   'settings.apiPort': 'Poti ya API ya ndani',
   'settings.apiPortHint':
     'Programu nyingine hufikia modeli iliyopakiwa kupitia {url}. Mabadiliko huanza kutumika modeli itakapopakiwa tena.',
+  'settings.share': 'Shiriki kwenye mtandao huu',
+  'settings.shareHint':
+    'Huruhusu kompyuta nyingine kwenye mtandao huu zipige gumzo na modeli iliyopakiwa hapa, kwa kutumia ufunguo wa ufikiaji. macOS huenda ikauliza mara moja kama MonstarX Studio inaweza kukubali miunganisho inayoingia.',
+  'settings.shareAddress': 'Anwani',
+  'settings.shareKey': 'Ufunguo wa ufikiaji',
+  'settings.shareNewKey': 'Ufunguo mpya',
+  'settings.shareKeyHint':
+    'Weka anwani na ufunguo katika MonstarX Studio kwenye kompyuta nyingine, au katika programu yoyote inayotumia API ya OpenAI. Ufunguo mpya huzuia kila kompyuta iliyokuwa na ule wa zamani.',
   'settings.engine': 'Injini',
   'settings.engineManaged': 'Imesakinishwa na inasimamiwa na programu.',
   'settings.engineCustom': 'Mazingira yako: {path}',
@@ -255,6 +382,12 @@ export const sw: Messages = {
   'settings.engineUseBuiltIn': 'Tumia injini iliyojengewa ndani',
   'settings.engineUseOwnPython': 'Tumia Python yangu',
   'settings.engineChooseAnotherPython': 'Chagua Python nyingine',
+  'settings.modelsFolder': 'Folda ya kuhifadhi modeli',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Modeli zilizopakuliwa huhifadhiwa kwenye {folder}.',
+  'settings.greeting': 'Modeli ikusalimie ikishapakiwa',
+  'settings.greetingHint':
+    'Modeli hukusalimia inapomaliza kupakiwa. Hii pia huiandaa mapema, hivyo ujumbe wako wa kwanza hupata jibu haraka.',
   'settings.updates': 'Masasisho',
   'settings.updatesDisabled':
     'Yamezimwa wakati programu inaendeshwa kutoka kwenye msimbo wa chanzo.',
@@ -409,6 +542,53 @@ export const sw: Messages = {
   'updates.error.installFailed.message': 'Sasisho halikuweza kusakinishwa.',
   'updates.error.installFailed.hint': 'Badala yake, unaweza kupakua toleo jipya kutoka GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Upakuaji umesimama.',
+  'library.error.network.hint':
+    'Kagua muunganisho wako wa intaneti, kisha ubofye “Jaribu tena”. Upakuaji utaendelea pale ulipoishia.',
+  'library.error.damaged.message': 'Faili moja iliyopakuliwa imeharibika.',
+  'library.error.damaged.hint': 'Bofya “Jaribu tena” ili kuipakua upya.',
+  'library.error.unavailable.message': 'Hugging Face haitoi tena modeli hii.',
+  'library.error.unavailable.hint':
+    'Huenda imehamishwa au imefanywa kuwa ya faragha. Toleo jipya zaidi la programu huenda likaiorodhesha tena.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Hakuna nafasi ya kutosha.',
+  'library.error.diskFull.hint':
+    'Upakuaji huu unahitaji {size} zaidi, na nafasi iliyo wazi ni {free}. Ongeza nafasi iliyo wazi au chagua folda nyingine ya kuhifadhi modeli, kisha ubofye “Jaribu tena”.',
+  'library.error.diskFullNow.hint':
+    'Diski ilijaa wakati wa upakuaji. Ongeza nafasi iliyo wazi, kisha ubofye “Jaribu tena”.',
+  'library.error.folder.message': 'Haiwezekani kuandika kwenye folda ya kuhifadhi modeli.',
+  'library.error.folder.hint':
+    'Chagua folda nyingine ya kuhifadhi modeli, kisha ubofye “Jaribu tena”.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message':
+    'Tayari kuna folda yenye jina hili kwenye folda ya kuhifadhi modeli.',
+  'library.error.exists.hint':
+    'Hamisha {folder} au ubadilishe jina lake, kisha ubofye “Jaribu tena”.',
+  'library.error.notInFolder':
+    'Ni modeli zilizo kwenye folda ya kuhifadhi modeli pekee zinazoweza kufutwa hapa.',
+  'library.error.inUse': 'Modeli hii imepakiwa. Iondoe kabla ya kuifuta.',
+  'library.error.busy':
+    'Subiri hadi upakuaji ukamilike kabla ya kubadilisha folda ya kuhifadhi modeli.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Weka anwani kama 192.168.1.20 au studio.local:8090.',
+  'network.error.unreachable':
+    'Hakuna kilichojibu kwenye {address}. Kagua anwani, na uhakikishe kompyuta hiyo nyingine imewashwa, iko kwenye mtandao huu na inashiriki.',
+  'network.error.keyNeeded': 'Seva hii inahitaji ufunguo wa ufikiaji.',
+  'network.error.keyRefused': 'Seva haikukubali ufunguo wa ufikiaji.',
+  'network.error.notModelServer':
+    'Kuna kitu kilichojibu kwenye {address}, lakini si seva ya modeli.',
+  'network.error.noModels': 'Seva hii haina modeli za kupiga gumzo nazo.',
+  'network.error.modelGone': 'Seva haitoi tena modeli hiyo.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} imeacha kujibu.',
+  'network.error.lostHint':
+    'Hakikisha kompyuta hiyo nyingine imewashwa na iko kwenye mtandao huu, kisha ujaribu tena.',
+  'network.error.shareFailed': 'Imeshindwa kuanza kushiriki kwenye poti {port}.',
+  'network.error.shareFailedHint':
+    'Huenda programu nyingine inatumia poti hiyo. Ifunge, kisha uzime kushiriki na ukuwashe tena.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Folda hiyo haikuchaguliwa katika programu hii.',
 
@@ -421,6 +601,8 @@ export const sw: Messages = {
   'dialog.chooseModel.button': 'Chagua modeli',
   'dialog.chooseAdapter.title': 'Chagua folda ya adapta',
   'dialog.chooseAdapter.button': 'Chagua adapta',
+  'dialog.chooseModelsFolder.title': 'Chagua mahali pa kuhifadhi modeli zilizopakuliwa',
+  'dialog.chooseModelsFolder.button': 'Tumia folda hii',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

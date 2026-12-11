@@ -128,10 +128,33 @@ export function Spinner({ size = 14 }: { size?: number }) {
 }
 
 /** A bar that slides while work of unknown length is under way. */
-export function ProgressBar() {
+/** A thin bar: sliding while the length of a wait is unknown, filling when `value` (0 to 1) is given. */
+export function ProgressBar({ value, label }: { value?: number; label?: string } = {}) {
+  if (value === undefined) {
+    return (
+      <div
+        className="h-[3px] w-full overflow-hidden rounded-full bg-hover"
+        role="progressbar"
+        aria-label={label}
+      >
+        <div className="progress-slide h-full w-2/5 rounded-full bg-ink" />
+      </div>
+    )
+  }
+  const percent = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (
-    <div className="h-[3px] w-full overflow-hidden rounded-full bg-hover" role="progressbar">
-      <div className="progress-slide h-full w-2/5 rounded-full bg-ink" />
+    <div
+      className="h-[3px] w-full overflow-hidden rounded-full bg-hover"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+    >
+      <div
+        className="h-full rounded-full bg-ink transition-[width] duration-300 ease-out"
+        style={{ width: `${percent}%` }}
+      />
     </div>
   )
 }
@@ -408,5 +431,46 @@ export function Dialog({ title, header, footer, onClose, children }: DialogProps
         )}
       </div>
     </div>
+  )
+}
+
+/** Marks where the link goes in a translated sentence: a private-use character no translation contains. */
+const LINK_MARK = ''
+
+interface SentenceWithLinkProps {
+  /** Builds the sentence with the link's place marked by the value it is given. */
+  sentence: (mark: string) => string
+  /** The link's text. */
+  link: string
+  /** What the link points at. Clicking runs `onClick` instead of following it. */
+  href: string
+  title?: string
+  onClick: () => void
+}
+
+/**
+ * A translated sentence with one of its values as a link. The sentence is
+ * translated whole, so the link lands wherever the language puts it.
+ */
+export function SentenceWithLink({ sentence, link, href, title, onClick }: SentenceWithLinkProps) {
+  const [before = '', after = ''] = sentence(LINK_MARK).split(LINK_MARK)
+  return (
+    <>
+      {before}
+      {/* A link rather than a button, so a long path wraps with the sentence around it. */}
+      <a
+        href={href}
+        dir="ltr"
+        title={title}
+        onClick={(event) => {
+          event.preventDefault()
+          onClick()
+        }}
+        className="break-all text-soft underline decoration-edge underline-offset-2 transition-colors hover:text-ink hover:decoration-current"
+      >
+        {link}
+      </a>
+      {after}
+    </>
   )
 }

@@ -66,6 +66,8 @@ export const et: Messages = {
   'topBar.showModelSettings': 'Kuva mudeli sätted',
   'topBar.hideModelSettings': 'Peida mudeli sätted',
   'topBar.modelReady': '{model} · Valmis · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Valmis · arvutis {host}',
   'topBar.modelLoading': 'Laaditakse mudelit {model}',
   'topBar.modelFailed': 'Mudeli {model} laadimine nurjus',
   'topBar.noModel': 'Mudelit pole laaditud',
@@ -73,6 +75,9 @@ export const et: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Valmis, kui sina oled',
   'conversation.emptyBody': 'Mudel {model} on laaditud ja töötab täielikult selles arvutis.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    'Mudel {model} töötab arvutis {host}. Sinu sõnumid saadetakse sinna võrgu kaudu.',
   'conversation.emptyBodyWithAdapter':
     'Mudel {model} koos adapteriga {adapter} on laaditud ja töötab täielikult selles arvutis.',
   'conversation.scrollToLatest': 'Keri viimase sõnumini',
@@ -118,16 +123,122 @@ export const et: Messages = {
   'composer.thinkingChoiceOff': 'Väljas',
   'composer.contextHint':
     'Kasutusel on {used}/{limit} tokenit. Kui vestlus kasvab kontekstist suuremaks, jäetakse selle vanimad sõnumid välja.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Manustatud failid võtavad umbes {count} tokenit.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Manusta failid',
+  'composer.dropFiles': 'Lase failid lahti, et need manustada',
+  'composer.removeFile': 'Eemalda {name}',
+  'composer.readingFile': 'Lugemine…',
+  'composer.dismissProblems': 'Sulge',
+  'composer.imagesNotRead': 'See mudel ei suuda pilte lugeda. Sõnumi saatmiseks eemalda need.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Umbes {count} tokenit',
+  'attachment.viewImage': 'Vaata pilti {name}',
+  'attachment.viewText': 'Kuva failist {name} loetud tekst',
+  'attachment.textNote': 'See on tekst, mille mudel failist loeb.',
+  'attachment.problem.unsupported':
+    'Faili {name} ei saa manustada. Saad manustada teksti- ja koodifaile, PDF-e, Wordi, Exceli, PowerPointi ja OpenDocumenti faile ning pilte.',
+  'attachment.problem.convertFirst':
+    "Fail {name} on vanemas või Apple'i vormingus. Selle manustamiseks salvesta see PDF-ina või uuema Wordi, Exceli või PowerPointi failina.",
+  'attachment.problem.imageFormat':
+    'Fail {name} on pildivormingus, mida siin lugeda ei saa. Manusta selle asemel PNG-, JPEG-, WebP- või GIF-fail.',
+  'attachment.problem.imagesUnsupported':
+    'Fail {name} on pilt, kuid see mudel ei suuda pilte lugeda.',
+  'attachment.problem.tooLarge': 'Fail {name} on manustamiseks liiga suur.',
+  'attachment.problem.tooLong': 'Failis {name} on rohkem teksti, kui mudel suudab korraga lugeda.',
+  'attachment.problem.noText':
+    'Failis {name} pole loetavat teksti. Skannitud dokument koosneb ainult lehekülgede piltidest.',
+  'attachment.problem.locked':
+    'Fail {name} on parooliga kaitstud. Selle manustamiseks salvesta koopia ilma paroolita.',
+  'attachment.problem.unreadable': 'Faili {name} ei õnnestunud lugeda. See võib olla vigane.',
+  'attachment.problem.tooMany': 'Ühele sõnumile saab manustada kuni {count} faili.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Ütle tere ja tutvusta end ühe lühikese lausega.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Vali mudel',
   'chooser.intro':
-    'Vali selles arvutis oleva MLX-mudeli kaust. Enne laadimist saad lisada adapteri.',
+    'Laadi allolevast loendist mudel alla või ava selles arvutis oleva MLX-mudeli kaust. Enne laadimist saad lisada adapteri.',
   'chooser.chooseFolder': 'Vali mudeli kaust',
   'chooser.loadedNow': 'Praegu laaditud',
   'chooser.inMemory': '{size} mälus',
   'chooser.unload': 'Eemalda mälust',
-  'chooser.recent': 'Hiljutised',
+  'chooser.connect': 'Ühenda serveriga',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Arvutis {host}',
+  'chooser.disconnect': 'Katkesta ühendus',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Ühenda serveriga',
+  'connect.intro':
+    'Vestle mudeliga, mis töötab teises arvutis. Sobib teine MonstarX Studio, mis jagab oma mudelit, LM Studio, Ollama või mis tahes server, millel on OpenAI-ga ühilduv API.',
+  'connect.found': 'Selles võrgus',
+  'connect.search': 'Otsi võrgust',
+  'connect.searching': 'Otsimine…',
+  'connect.looking': 'Otsitakse…',
+  'connect.nothingFound':
+    'Veel pole midagi leitud. Mudelit jagavad MonstarX Studio rakendused ilmuvad siia automaatselt. LM Studio ja Ollama leidmiseks teistes arvutites otsi võrgust.',
+  'connect.thisComputer': 'See arvuti',
+  'connect.address': 'Aadress',
+  'connect.addressPlaceholder': '192.168.1.20 või studio.local:8090',
+  'connect.key': 'Juurdepääsuvõti',
+  'connect.keyPlaceholder': 'Kui serveril on võti',
+  'connect.connect': 'Ühenda',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Serverid',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} arvutis {host}',
+  'connect.use': 'Kasuta',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-ga ühilduv server',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Sinu mudelid',
+  'chooser.deleteModel': 'Kustuta mudel',
+  'chooser.confirmDelete': 'Kustuta',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Laadi mudel alla',
+  'download.button': 'Laadi alla',
+  'download.open': 'Ava',
+  'download.resume': 'Jätka',
+  'download.retry': 'Proovi uuesti',
+  'download.cancel': 'Loobu allalaadimisest',
+  // Shown while another download runs first.
+  'download.waiting': 'Ootel',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'jäänud {time}',
+  'download.paused': 'Peatatud {percent} juures',
+  'download.showMore': 'Kuva veel {count}, mis vajavad rohkem mälu, kui selles arvutis on',
+  'download.showLess': 'Peida mudelid, mis vajavad rohkem mälu',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Allalaadimised salvestatakse kausta {folder}.',
+  'download.changeFolder': 'Muuda',
+  'download.changeFolderBusy': 'Kausta saab muuta, kui allalaadimised on lõppenud.',
+  'download.sourceLink': "Ava algne mudel Hugging Face'is",
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Kuva üksikasjad',
+  'download.hideDetails': 'Peida üksikasjad',
+  'download.madeBy': 'Arendaja',
+  'download.released': 'Avaldatud',
+  'download.parameters': 'Parameetrid',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} aktiivset',
+  'download.license': 'Litsents',
+  'download.original': 'Algne mudel',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Allalaadimise allikas',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Igapäevane',
+  'download.strength.reasoning': 'Arutlemine',
+  'download.strength.coding': 'Programmeerimine',
+  'download.strength.lightweight': 'Väike ja kiire',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Kõik mudelid',
@@ -154,9 +265,12 @@ export const et: Messages = {
   'modelReview.adapterLayers': '{count} kihti',
   'modelReview.load': 'Laadi mudel',
   'modelReview.tryAgain': 'Proovi uuesti',
+  'modelReview.engineSetup':
+    'See mudel töötab uuema mootoriversiooniga, mis installitakse mudeli esimesel laadimisel. Installimine võtab mõne minuti ja toimub ainult üks kord.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Mällu laaditakse {size}',
+  'modelLoading.engineSetup': 'Installitakse mootoriversioon, mida see mudel vajab',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Tundmatu',
@@ -174,6 +288,7 @@ export const et: Messages = {
   'modelPanel.loadedIn': 'laadimisaeg {time}',
   'modelPanel.changeModel': 'Vaheta mudelit',
   'modelPanel.unload': 'Eemalda mälust',
+  'modelPanel.disconnect': 'Katkesta ühendus',
   'modelPanel.thinking': 'Mõtlemine',
   'modelPanel.thinkingHint': 'Laseb mudelil enne vastamist arutleda. Aeglasem, sageli parem.',
   'modelPanel.thinkingOn': 'Sees',
@@ -207,6 +322,9 @@ export const et: Messages = {
   'modelPanel.localApi': 'Kohalik API',
   'modelPanel.localApiIntro':
     'OpenAI API-t toetavad rakendused saavad seda mudelit kasutada, kuni see on laaditud.',
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    'See mudel töötab teises arvutis. Sinu sõnumid ja failid saadetakse sinna võrgu kaudu.',
   'modelPanel.apiAddress': 'Aadress',
   'modelPanel.copyApiAddress': 'Kopeeri aadress',
   'modelPanel.apiModel': 'Mudel',
@@ -242,6 +360,14 @@ export const et: Messages = {
   'settings.apiPort': 'Kohaliku API port',
   'settings.apiPortHint':
     'Teised rakendused pääsevad laaditud mudelile ligi aadressil {url}. Muudatus rakendub järgmisel mudeli laadimisel.',
+  'settings.share': 'Jaga selles võrgus',
+  'settings.shareHint':
+    'Laseb selle võrgu teistel arvutitel siin laaditud mudeliga vestelda, kui neil on juurdepääsuvõti. macOS võib ühe korra küsida, kas MonstarX Studio tohib sissetulevaid ühendusi vastu võtta.',
+  'settings.shareAddress': 'Aadress',
+  'settings.shareKey': 'Juurdepääsuvõti',
+  'settings.shareNewKey': 'Uus võti',
+  'settings.shareKeyHint':
+    'Sisesta aadress ja võti teise arvuti MonstarX Studio rakendusse või mis tahes rakendusse, mis kasutab OpenAI API-t. Uue võtme loomisel kaotavad kõik vana võtmega arvutid juurdepääsu.',
   'settings.engine': 'Mootor',
   'settings.engineManaged': 'Rakendus on selle installinud ja haldab seda.',
   'settings.engineCustom': 'Sinu keskkond: {path}',
@@ -252,6 +378,12 @@ export const et: Messages = {
   'settings.engineUseBuiltIn': 'Kasuta sisseehitatud mootorit',
   'settings.engineUseOwnPython': 'Kasuta oma Pythonit',
   'settings.engineChooseAnotherPython': 'Vali teine Python',
+  'settings.modelsFolder': 'Mudelite kaust',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Allalaaditud mudelid salvestatakse kausta {folder}.',
+  'settings.greeting': 'Ütle tere, kui mudel on laaditud',
+  'settings.greetingHint':
+    'Mudel tervitab sind laadimise lõppedes. See soojendab ühtlasi mudelit, nii et sinu esimene sõnum saab kiire vastuse.',
   'settings.updates': 'Värskendused',
   'settings.updatesDisabled': 'Väljas, kui rakendus töötab lähtekoodist.',
   'settings.updatesLatest': 'Sul on uusim versioon.',
@@ -404,6 +536,48 @@ export const et: Messages = {
   'updates.error.installFailed.message': 'Värskendust ei õnnestunud installida.',
   'updates.error.installFailed.hint': 'Selle asemel võid uue versiooni alla laadida GitHubist.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Allalaadimine katkes.',
+  'library.error.network.hint':
+    'Kontrolli internetiühendust ja klõpsa siis nuppu „Proovi uuesti“. Allalaadimine jätkub sealt, kus see katkes.',
+  'library.error.damaged.message': 'Üks allalaaditud fail oli vigane.',
+  'library.error.damaged.hint': 'Klõpsa nuppu „Proovi uuesti“, et fail veel kord alla laadida.',
+  'library.error.unavailable.message': 'Hugging Face ei paku seda mudelit enam.',
+  'library.error.unavailable.hint':
+    'See võib olla teisaldatud või privaatseks muudetud. Rakenduse uuemas versioonis võib see taas loendis olla.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Vaba ruumi pole piisavalt.',
+  'library.error.diskFull.hint':
+    'Allalaadimiseks on vaja veel {size} ja vaba on {free}. Vabasta ruumi või vali teine mudelite kaust ja klõpsa siis nuppu „Proovi uuesti“.',
+  'library.error.diskFullNow.hint':
+    'Ketas sai allalaadimise ajal täis. Vabasta ruumi ja klõpsa siis nuppu „Proovi uuesti“.',
+  'library.error.folder.message': 'Mudelite kausta ei saa faile kirjutada.',
+  'library.error.folder.hint': 'Vali teine mudelite kaust ja klõpsa siis nuppu „Proovi uuesti“.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'Mudelite kaustas on juba sama nimega kaust.',
+  'library.error.exists.hint':
+    'Teisalda kaust {folder} või nimeta see ümber ja klõpsa siis nuppu „Proovi uuesti“.',
+  'library.error.notInFolder': 'Siin saab kustutada ainult mudelite kaustas olevaid mudeleid.',
+  'library.error.inUse': 'See mudel on laaditud. Eemalda see mälust, enne kui selle kustutad.',
+  'library.error.busy': 'Enne mudelite kausta muutmist oota, kuni allalaadimised on lõppenud.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Sisesta aadress, näiteks 192.168.1.20 või studio.local:8090.',
+  'network.error.unreachable':
+    'Aadressilt {address} vastust ei tulnud. Kontrolli aadressi ja veendu, et teine arvuti on sisse lülitatud, selles võrgus ja jagab mudelit.',
+  'network.error.keyNeeded': 'See server nõuab juurdepääsuvõtit.',
+  'network.error.keyRefused': 'Server ei aktsepteerinud juurdepääsuvõtit.',
+  'network.error.notModelServer': 'Aadressil {address} vastas miski, kuid see ei ole mudeliserver.',
+  'network.error.noModels': 'Selles serveris pole mudeleid, millega vestelda.',
+  'network.error.modelGone': 'Server ei paku seda mudelit enam.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': 'Arvuti {host} lakkas vastamast.',
+  'network.error.lostHint':
+    'Kontrolli, kas teine arvuti on sisse lülitatud ja selles võrgus, ning proovi siis uuesti.',
+  'network.error.shareFailed': 'Jagamist ei õnnestunud pordis {port} käivitada.',
+  'network.error.shareFailedHint':
+    'Võib-olla kasutab seda porti mõni teine rakendus. Sulge see ning lülita siis jagamine välja ja uuesti sisse.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Seda kausta ei valitud selles rakenduses.',
 
@@ -415,6 +589,8 @@ export const et: Messages = {
   'dialog.chooseModel.button': 'Vali mudel',
   'dialog.chooseAdapter.title': 'Vali adapteri kaust',
   'dialog.chooseAdapter.button': 'Vali adapter',
+  'dialog.chooseModelsFolder.title': 'Vali, kuhu allalaaditud mudelid salvestada',
+  'dialog.chooseModelsFolder.button': 'Kasuta seda kausta',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

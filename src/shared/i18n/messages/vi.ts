@@ -66,6 +66,8 @@ export const vi: Messages = {
   'topBar.showModelSettings': 'Hiển thị cài đặt mô hình',
   'topBar.hideModelSettings': 'Ẩn cài đặt mô hình',
   'topBar.modelReady': '{model} · Sẵn sàng · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Sẵn sàng · trên {host}',
   'topBar.modelLoading': 'Đang nạp {model}',
   'topBar.modelFailed': 'Không nạp được {model}',
   'topBar.noModel': 'Chưa nạp mô hình nào',
@@ -73,6 +75,9 @@ export const vi: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Sẵn sàng khi bạn cần',
   'conversation.emptyBody': '{model} đã được nạp và chạy hoàn toàn trên máy tính này.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} chạy trên {host}. Tin nhắn của bạn được gửi đến đó qua mạng.',
   'conversation.emptyBodyWithAdapter':
     '{model} cùng với {adapter} đã được nạp và chạy hoàn toàn trên máy tính này.',
   'conversation.scrollToLatest': 'Cuộn đến tin nhắn mới nhất',
@@ -117,16 +122,123 @@ export const vi: Messages = {
   'composer.thinkingChoiceOff': 'Tắt',
   'composer.contextHint':
     'Đang dùng {used} trên {limit} token. Khi đoạn chat vượt quá ngữ cảnh, các tin nhắn cũ nhất sẽ bị lược bỏ.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Các tệp đính kèm chiếm khoảng {count} token.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Đính kèm tệp',
+  'composer.dropFiles': 'Thả tệp vào đây để đính kèm',
+  'composer.removeFile': 'Gỡ bỏ {name}',
+  'composer.readingFile': 'Đang đọc…',
+  'composer.dismissProblems': 'Bỏ qua',
+  'composer.imagesNotRead':
+    'Mô hình này không đọc được hình ảnh. Hãy gỡ bỏ hình ảnh để gửi tin nhắn.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Khoảng {count} token',
+  'attachment.viewImage': 'Xem {name}',
+  'attachment.viewText': 'Hiển thị văn bản đọc được từ {name}',
+  'attachment.textNote': 'Đây là văn bản mà mô hình đọc từ tệp.',
+  'attachment.problem.unsupported':
+    'Không đính kèm được {name}. Bạn có thể đính kèm tệp văn bản và tệp mã nguồn, PDF, tệp Word, Excel, PowerPoint và OpenDocument, cùng với hình ảnh.',
+  'attachment.problem.convertFirst':
+    '{name} có định dạng cũ hoặc định dạng của Apple. Để đính kèm, hãy lưu tệp dưới dạng PDF, hoặc dưới dạng tệp Word, Excel hoặc PowerPoint có định dạng mới hơn.',
+  'attachment.problem.imageFormat':
+    '{name} có định dạng hình ảnh không đọc được ở đây. Thay vào đó, hãy đính kèm ảnh PNG, JPEG, WebP hoặc GIF.',
+  'attachment.problem.imagesUnsupported':
+    '{name} là hình ảnh, nhưng mô hình này không đọc được hình ảnh.',
+  'attachment.problem.tooLarge': '{name} quá lớn để đính kèm.',
+  'attachment.problem.tooLong': '{name} có nhiều văn bản hơn mức một mô hình có thể đọc cùng lúc.',
+  'attachment.problem.noText':
+    '{name} không có văn bản nào để đọc. Tài liệu được quét chỉ chứa hình ảnh của các trang.',
+  'attachment.problem.locked':
+    '{name} được bảo vệ bằng mật khẩu. Để đính kèm, hãy lưu một bản sao không có mật khẩu.',
+  'attachment.problem.unreadable': 'Không đọc được {name}. Có thể tệp đã bị hỏng.',
+  'attachment.problem.tooMany': 'Mỗi tin nhắn có thể đính kèm tối đa {count} tệp.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Hãy chào và giới thiệu bản thân trong một câu ngắn.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Chọn mô hình',
   'chooser.intro':
-    'Chọn thư mục của một mô hình MLX trên máy tính này. Bạn có thể thêm adapter trước khi nạp.',
+    'Tải về một mô hình bên dưới, hoặc mở thư mục của một mô hình MLX trên máy tính này. Bạn có thể thêm adapter trước khi nạp.',
   'chooser.chooseFolder': 'Chọn thư mục mô hình',
   'chooser.loadedNow': 'Hiện đã nạp',
   'chooser.inMemory': '{size} trong bộ nhớ',
   'chooser.unload': 'Gỡ khỏi bộ nhớ',
-  'chooser.recent': 'Gần đây',
+  'chooser.connect': 'Kết nối với máy chủ',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Trên {host}',
+  'chooser.disconnect': 'Ngắt kết nối',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Kết nối với máy chủ',
+  'connect.intro':
+    'Trò chuyện với một mô hình chạy trên máy tính khác: một MonstarX Studio khác đang chia sẻ mô hình của mình, LM Studio, Ollama hoặc bất kỳ máy chủ nào có API tương thích với OpenAI.',
+  'connect.found': 'Trong mạng này',
+  'connect.search': 'Tìm trong mạng',
+  'connect.searching': 'Đang tìm…',
+  'connect.looking': 'Đang tìm kiếm…',
+  'connect.nothingFound':
+    'Chưa tìm thấy gì. Các bản MonstarX Studio đang chia sẻ mô hình sẽ tự xuất hiện ở đây. Hãy tìm trong mạng để phát hiện LM Studio và Ollama trên các máy tính khác.',
+  'connect.thisComputer': 'Máy tính này',
+  'connect.address': 'Địa chỉ',
+  'connect.addressPlaceholder': '192.168.1.20 hoặc studio.local:8090',
+  'connect.key': 'Khóa truy cập',
+  'connect.keyPlaceholder': 'Nếu máy chủ có khóa',
+  'connect.connect': 'Kết nối',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Máy chủ',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} trên {host}',
+  'connect.use': 'Dùng',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'Máy chủ tương thích OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Mô hình của bạn',
+  'chooser.deleteModel': 'Xóa mô hình',
+  'chooser.confirmDelete': 'Xóa',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Tải về mô hình',
+  'download.button': 'Tải về',
+  'download.open': 'Mở',
+  'download.resume': 'Tiếp tục',
+  'download.retry': 'Thử lại',
+  'download.cancel': 'Hủy tải về',
+  // Shown while another download runs first.
+  'download.waiting': 'Đang chờ',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'còn {time}',
+  'download.paused': 'Đã tạm dừng ở {percent}',
+  'download.showMore': 'Hiển thị thêm {count} mô hình cần nhiều bộ nhớ hơn mức máy tính này có',
+  'download.showLess': 'Ẩn các mô hình cần nhiều bộ nhớ hơn',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Các bản tải về được lưu trong {folder}.',
+  'download.changeFolder': 'Thay đổi',
+  'download.changeFolderBusy': 'Có thể đổi thư mục sau khi các bản tải về hoàn tất.',
+  'download.sourceLink': 'Mở mô hình gốc trên Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Hiển thị chi tiết',
+  'download.hideDetails': 'Ẩn chi tiết',
+  'download.madeBy': 'Nhà phát triển',
+  'download.released': 'Ngày phát hành',
+  'download.parameters': 'Tham số',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} hoạt động',
+  'download.license': 'Giấy phép',
+  'download.original': 'Mô hình gốc',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Tải về từ',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Dùng hằng ngày',
+  'download.strength.reasoning': 'Suy luận',
+  'download.strength.coding': 'Lập trình',
+  'download.strength.lightweight': 'Nhỏ và nhanh',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Tất cả mô hình',
@@ -153,9 +265,12 @@ export const vi: Messages = {
   'modelReview.adapterLayers': '{count} lớp',
   'modelReview.load': 'Nạp mô hình',
   'modelReview.tryAgain': 'Thử lại',
+  'modelReview.engineSetup':
+    'Mô hình này chạy trên một phiên bản engine mới hơn. Phiên bản đó sẽ được cài đặt vào lần đầu nạp mô hình, việc này mất vài phút và chỉ diễn ra một lần.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Đang nạp {size} vào bộ nhớ',
+  'modelLoading.engineSetup': 'Đang cài đặt phiên bản engine mà mô hình này cần',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Không rõ',
@@ -173,6 +288,7 @@ export const vi: Messages = {
   'modelPanel.loadedIn': 'nạp trong {time}',
   'modelPanel.changeModel': 'Đổi mô hình',
   'modelPanel.unload': 'Gỡ khỏi bộ nhớ',
+  'modelPanel.disconnect': 'Ngắt kết nối',
   'modelPanel.thinking': 'Suy nghĩ',
   'modelPanel.thinkingHint':
     'Cho phép mô hình suy luận trước khi trả lời. Chậm hơn, nhưng thường tốt hơn.',
@@ -207,6 +323,9 @@ export const vi: Messages = {
   'modelPanel.localApi': 'API cục bộ',
   'modelPanel.localApiIntro':
     'Các ứng dụng dùng API OpenAI có thể sử dụng mô hình này chừng nào mô hình còn được nạp.',
+  'modelPanel.server': 'Máy chủ',
+  'modelPanel.serverIntro':
+    'Mô hình này chạy trên một máy tính khác. Tin nhắn và tệp của bạn được gửi đến đó qua mạng.',
   'modelPanel.apiAddress': 'Địa chỉ',
   'modelPanel.copyApiAddress': 'Sao chép địa chỉ',
   'modelPanel.apiModel': 'Mô hình',
@@ -242,6 +361,14 @@ export const vi: Messages = {
   'settings.apiPort': 'Cổng API cục bộ',
   'settings.apiPortHint':
     'Các ứng dụng khác truy cập mô hình đã nạp tại {url}. Thay đổi sẽ có hiệu lực vào lần nạp mô hình tiếp theo.',
+  'settings.share': 'Chia sẻ trong mạng này',
+  'settings.shareHint':
+    'Cho phép các máy tính khác trong mạng này trò chuyện với mô hình đã nạp ở đây, bằng khóa truy cập. macOS có thể hỏi một lần xem MonstarX Studio có được chấp nhận kết nối đến hay không.',
+  'settings.shareAddress': 'Địa chỉ',
+  'settings.shareKey': 'Khóa truy cập',
+  'settings.shareNewKey': 'Tạo khóa mới',
+  'settings.shareKeyHint':
+    'Hãy nhập địa chỉ và khóa này vào MonstarX Studio trên máy tính kia, hoặc vào bất kỳ ứng dụng nào dùng API OpenAI. Khóa mới sẽ chặn mọi máy tính đang dùng khóa cũ.',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Do ứng dụng cài đặt và quản lý.',
   'settings.engineCustom': 'Môi trường của bạn: {path}',
@@ -252,6 +379,12 @@ export const vi: Messages = {
   'settings.engineUseBuiltIn': 'Dùng engine tích hợp sẵn',
   'settings.engineUseOwnPython': 'Dùng Python của tôi',
   'settings.engineChooseAnotherPython': 'Chọn Python khác',
+  'settings.modelsFolder': 'Thư mục lưu mô hình',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Các mô hình tải về được lưu trong {folder}.',
+  'settings.greeting': 'Mô hình chào bạn khi nạp xong',
+  'settings.greetingHint':
+    'Mô hình chào bạn ngay khi nạp xong. Việc này cũng giúp mô hình khởi động trước, nên tin nhắn đầu tiên của bạn sẽ được trả lời nhanh.',
   'settings.updates': 'Cập nhật',
   'settings.updatesDisabled': 'Tắt khi ứng dụng chạy từ mã nguồn.',
   'settings.updatesLatest': 'Bạn đang dùng phiên bản mới nhất.',
@@ -406,6 +539,47 @@ export const vi: Messages = {
   'updates.error.installFailed.message': 'Không cài đặt được bản cập nhật.',
   'updates.error.installFailed.hint': 'Thay vào đó, bạn có thể tải về phiên bản mới từ GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Quá trình tải về đã dừng.',
+  'library.error.network.hint':
+    'Hãy kiểm tra kết nối internet, rồi bấm “Thử lại”. Quá trình tải về sẽ tiếp tục từ chỗ đã dừng.',
+  'library.error.damaged.message': 'Một tệp tải về bị hỏng.',
+  'library.error.damaged.hint': 'Bấm “Thử lại” để tải về lại tệp đó.',
+  'library.error.unavailable.message': 'Hugging Face không còn cung cấp mô hình này.',
+  'library.error.unavailable.hint':
+    'Có thể mô hình đã bị chuyển đi hoặc được đặt ở chế độ riêng tư. Phiên bản mới hơn của ứng dụng có thể sẽ liệt kê lại mô hình này.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Không đủ dung lượng trống.',
+  'library.error.diskFull.hint':
+    'Bản tải về này cần thêm {size}, trong khi dung lượng trống chỉ còn {free}. Hãy giải phóng dung lượng hoặc chọn thư mục lưu mô hình khác, rồi bấm “Thử lại”.',
+  'library.error.diskFullNow.hint':
+    'Ổ đĩa đã đầy trong lúc tải về. Hãy giải phóng dung lượng, rồi bấm “Thử lại”.',
+  'library.error.folder.message': 'Không ghi được vào thư mục lưu mô hình.',
+  'library.error.folder.hint': 'Hãy chọn thư mục lưu mô hình khác, rồi bấm “Thử lại”.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'Thư mục lưu mô hình đã có một thư mục trùng tên.',
+  'library.error.exists.hint': 'Hãy di chuyển hoặc đổi tên {folder}, rồi bấm “Thử lại”.',
+  'library.error.notInFolder': 'Chỉ có thể xóa ở đây những mô hình nằm trong thư mục lưu mô hình.',
+  'library.error.inUse': 'Mô hình này đã được nạp. Hãy gỡ mô hình khỏi bộ nhớ trước khi xóa.',
+  'library.error.busy': 'Hãy đợi các bản tải về hoàn tất rồi mới đổi thư mục lưu mô hình.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Hãy nhập một địa chỉ, ví dụ 192.168.1.20 hoặc studio.local:8090.',
+  'network.error.unreachable':
+    'Không có phản hồi từ {address}. Hãy kiểm tra địa chỉ, và đảm bảo máy tính kia đang bật, đã kết nối vào mạng này và đang chia sẻ.',
+  'network.error.keyNeeded': 'Máy chủ này cần khóa truy cập.',
+  'network.error.keyRefused': 'Máy chủ không chấp nhận khóa truy cập.',
+  'network.error.notModelServer': '{address} có phản hồi, nhưng đó không phải là máy chủ mô hình.',
+  'network.error.noModels': 'Máy chủ này không có mô hình nào để trò chuyện.',
+  'network.error.modelGone': 'Máy chủ không còn cung cấp mô hình đó.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} đã ngừng phản hồi.',
+  'network.error.lostHint':
+    'Hãy kiểm tra xem máy tính kia đã bật và đã kết nối vào mạng này chưa, rồi thử lại.',
+  'network.error.shareFailed': 'Không thể bắt đầu chia sẻ trên cổng {port}.',
+  'network.error.shareFailedHint':
+    'Có thể một ứng dụng khác đang dùng cổng đó. Hãy thoát ứng dụng đó, rồi tắt chia sẻ và bật lại.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Thư mục đó không được chọn trong ứng dụng này.',
 
@@ -417,6 +591,8 @@ export const vi: Messages = {
   'dialog.chooseModel.button': 'Chọn mô hình',
   'dialog.chooseAdapter.title': 'Chọn thư mục adapter',
   'dialog.chooseAdapter.button': 'Chọn adapter',
+  'dialog.chooseModelsFolder.title': 'Chọn nơi lưu các mô hình tải về',
+  'dialog.chooseModelsFolder.button': 'Dùng thư mục này',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -66,6 +66,8 @@ export const mt: Messages = {
   'topBar.showModelSettings': 'Uri s-settings tal-mudell',
   'topBar.hideModelSettings': 'Aħbi s-settings tal-mudell',
   'topBar.modelReady': '{model} · Lest · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Lest · fuq {host}',
   'topBar.modelLoading': 'Qed jitgħabba {model}',
   'topBar.modelFailed': '{model} ma tgħabbiex',
   'topBar.noModel': 'L-ebda mudell mgħobbi',
@@ -73,6 +75,9 @@ export const mt: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Lest meta trid',
   'conversation.emptyBody': '{model} huwa mgħobbi u jaħdem għalkollox fuq dan il-kompjuter.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} jaħdem fuq {host}. Il-messaġġi tiegħek jintbagħtu hemmhekk permezz tan-netwerk.',
   'conversation.emptyBodyWithAdapter':
     "{model} flimkien ma' {adapter} huwa mgħobbi u jaħdem għalkollox fuq dan il-kompjuter.",
   'conversation.scrollToLatest': 'Mur għall-aħħar messaġġ',
@@ -118,16 +123,123 @@ export const mt: Messages = {
   'composer.thinkingChoiceOff': 'Mitfi',
   'composer.contextHint':
     '{used} minn {limit} token qed jintużaw. Meta chat taqbeż il-kuntest, l-eqdem messaġġi tagħha jitħallew barra.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Il-fajls mehmużin jieħdu madwar {count} token.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Ehmeż fajls',
+  'composer.dropFiles': 'Itlaq il-fajls biex jiġu mehmużin',
+  'composer.removeFile': 'Neħħi {name}',
+  'composer.readingFile': 'Qed jinqara…',
+  'composer.dismissProblems': 'Agħlaq',
+  'composer.imagesNotRead':
+    'Dan il-mudell ma jistax jaqra stampi. Neħħihom biex tibgħat il-messaġġ.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Madwar {count} token',
+  'attachment.viewImage': 'Ara {name}',
+  'attachment.viewText': 'Uri t-test li nqara minn {name}',
+  'attachment.textNote': 'Dan huwa t-test li l-mudell jaqra mill-fajl.',
+  'attachment.problem.unsupported':
+    "{name} ma jistax jiġi mehmuż. Tista' tehmeż fajls ta' test u ta' kodiċi, PDFs, fajls Word, Excel, PowerPoint u OpenDocument, u stampi.",
+  'attachment.problem.convertFirst':
+    "{name} huwa f'format eqdem jew f'format ta' Apple. Biex tehmżu, aħżnu bħala PDF, jew bħala fajl Word, Excel jew PowerPoint aktar ġdid.",
+  'attachment.problem.imageFormat':
+    "{name} huwa f'format ta' stampa li ma jistax jinqara hawn. Minflok, ehmeż PNG, JPEG, WebP jew GIF.",
+  'attachment.problem.imagesUnsupported':
+    '{name} hija stampa, u dan il-mudell ma jistax jaqra stampi.',
+  'attachment.problem.tooLarge': '{name} huwa kbir wisq biex jiġi mehmuż.',
+  'attachment.problem.tooLong': "{name} fih aktar test milli mudell jista' jaqra f'daqqa.",
+  'attachment.problem.noText':
+    "{name} ma fih l-ebda test li jista' jinqara. Dokument skenjat fih biss stampi tal-paġni tiegħu.",
+  'attachment.problem.locked':
+    "{name} huwa protett b'password. Biex jiġi mehmuż, aħżen kopja tiegħu mingħajr il-password.",
+  'attachment.problem.unreadable': "{name} ma setax jinqara. Jista' jkun bil-ħsara.",
+  'attachment.problem.tooMany': "Messaġġ jista' jkollu sa {count} fajls.",
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': "Sellem u introduċi ruħek f'sentenza waħda qasira.",
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Agħżel mudell',
   'chooser.intro':
-    "Agħżel il-folder ta' mudell MLX fuq dan il-kompjuter. Tista' żżid adapter qabel ma jitgħabba.",
+    "Niżżel mudell minn hawn taħt, jew iftaħ il-folder ta' mudell MLX fuq dan il-kompjuter. Tista' żżid adapter qabel ma jitgħabba.",
   'chooser.chooseFolder': 'Agħżel il-folder tal-mudell',
   'chooser.loadedNow': 'Mgħobbi bħalissa',
   'chooser.inMemory': '{size} fil-memorja',
   'chooser.unload': 'Ħott',
-  'chooser.recent': 'Riċenti',
+  'chooser.connect': "Ikkonnettja ma' server",
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Fuq {host}',
+  'chooser.disconnect': 'Skonnettja',
+
+  // Connecting to a model on another computer.
+  'connect.title': "Ikkonnettja ma' server",
+  'connect.intro':
+    "Agħmel chat ma' mudell li jaħdem fuq kompjuter ieħor: MonstarX Studio ieħor li jaqsam il-mudell tiegħu, LM Studio, Ollama jew kwalunkwe server b'API kompatibbli ma' OpenAI.",
+  'connect.found': 'Fuq dan in-netwerk',
+  'connect.search': 'Fittex fin-netwerk',
+  'connect.searching': 'Qed ifittex…',
+  'connect.looking': 'Qed infittxu…',
+  'connect.nothingFound':
+    "Għadu ma nstab xejn. Kopji ta' MonstarX Studio li jaqsmu mudell jidhru hawn awtomatikament. Fittex fin-netwerk biex issib LM Studio u Ollama fuq kompjuters oħra.",
+  'connect.thisComputer': 'Dan il-kompjuter',
+  'connect.address': 'Indirizz',
+  'connect.addressPlaceholder': '192.168.1.20 jew studio.local:8090',
+  'connect.key': 'Ċavetta tal-aċċess',
+  'connect.keyPlaceholder': 'Jekk is-server għandu waħda',
+  'connect.connect': 'Ikkonnettja',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Servers',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} fuq {host}',
+  'connect.use': 'Uża',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': "Server kompatibbli ma' OpenAI",
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Il-mudelli tiegħek',
+  'chooser.deleteModel': 'Ħassar il-mudell',
+  'chooser.confirmDelete': 'Ħassar',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Niżżel mudell',
+  'download.button': 'Niżżel',
+  'download.open': 'Iftaħ',
+  'download.resume': 'Kompli',
+  'download.retry': "Erġa' pprova",
+  'download.cancel': 'Ikkanċella t-tniżżil',
+  // Shown while another download runs first.
+  'download.waiting': 'Qed jistenna',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': 'fadal {time}',
+  'download.paused': "Ippawżat f'{percent}",
+  'download.showMore': 'Uri {count} oħra li jeħtieġu aktar memorja milli għandu dan il-kompjuter',
+  'download.showLess': 'Aħbi l-mudelli li jeħtieġu aktar memorja',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': "Il-mudelli jitniżżlu f'{folder}.",
+  'download.changeFolder': 'Ibdel',
+  'download.changeFolderBusy': "Il-folder jista' jinbidel ladarba jispiċċa t-tniżżil.",
+  'download.sourceLink': 'Iftaħ il-mudell oriġinali fuq Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Uri d-dettalji',
+  'download.hideDetails': 'Aħbi d-dettalji',
+  'download.madeBy': 'Magħmul minn',
+  'download.released': 'Ippubblikat',
+  'download.parameters': 'Parametri',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} attivi',
+  'download.license': 'Liċenzja',
+  'download.original': 'Mudell oriġinali',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Jitniżżel minn',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Għal kuljum',
+  'download.strength.reasoning': 'Raġunament',
+  'download.strength.coding': 'Programmar',
+  'download.strength.lightweight': 'Żgħir u veloċi',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Il-mudelli kollha',
@@ -154,9 +266,12 @@ export const mt: Messages = {
   'modelReview.adapterLayers': 'saffi: {count}',
   'modelReview.load': 'Għabbi l-mudell',
   'modelReview.tryAgain': "Erġa' pprova",
+  'modelReview.engineSetup':
+    'Dan il-mudell jaħdem fuq verżjoni aktar ġdida tal-magna. Tiġi installata l-ewwel darba li jitgħabba l-mudell. Dan jieħu ftit minuti u jsir darba biss.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Qed jgħabbi {size} fil-memorja',
+  'modelLoading.engineSetup': 'Qed tiġi installata l-verżjoni tal-magna li jeħtieġ dan il-mudell',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Mhux magħruf',
@@ -174,6 +289,7 @@ export const mt: Messages = {
   'modelPanel.loadedIn': "mgħobbi f'{time}",
   'modelPanel.changeModel': 'Ibdel il-mudell',
   'modelPanel.unload': 'Ħott',
+  'modelPanel.disconnect': 'Skonnettja',
   'modelPanel.thinking': 'Ħsib',
   'modelPanel.thinkingHint':
     'Iħalli lill-mudell jirraġuna qabel iwieġeb. Aktar bil-mod, spiss aħjar.',
@@ -208,6 +324,9 @@ export const mt: Messages = {
   'modelPanel.localApi': 'API lokali',
   'modelPanel.localApiIntro':
     "L-apps li jużaw l-API ta' OpenAI jistgħu jużaw dan il-mudell sakemm ikun mgħobbi.",
+  'modelPanel.server': 'Server',
+  'modelPanel.serverIntro':
+    'Dan il-mudell jaħdem fuq kompjuter ieħor. Il-messaġġi u l-fajls tiegħek jintbagħtu hemmhekk permezz tan-netwerk.',
   'modelPanel.apiAddress': 'Indirizz',
   'modelPanel.copyApiAddress': 'Ikkopja l-indirizz',
   'modelPanel.apiModel': 'Mudell',
@@ -243,6 +362,14 @@ export const mt: Messages = {
   'settings.apiPort': 'Port tal-API lokali',
   'settings.apiPortHint':
     'Apps oħra jaċċessaw mudell mgħobbi fuq {url}. Bidla tidħol fis-seħħ id-darba li jmiss li jitgħabba mudell.',
+  'settings.share': 'Aqsam fuq dan in-netwerk',
+  'settings.shareHint':
+    "Iħalli lil kompjuters oħra fuq dan in-netwerk jagħmlu chat mal-mudell mgħobbi hawn, jekk ikollhom iċ-ċavetta tal-aċċess. macOS jista' jistaqsi darba jekk MonstarX Studio jistax jaċċetta konnessjonijiet deħlin.",
+  'settings.shareAddress': 'Indirizz',
+  'settings.shareKey': 'Ċavetta tal-aċċess',
+  'settings.shareNewKey': 'Ċavetta ġdida',
+  'settings.shareKeyHint':
+    "Daħħal l-indirizz u ċ-ċavetta f'MonstarX Studio fuq il-kompjuter l-ieħor, jew f'kwalunkwe app li tuża l-API ta' OpenAI. Ċavetta ġdida tagħlaq barra kull kompjuter li kellu l-qadima.",
   'settings.engine': 'Magna',
   'settings.engineManaged': 'Installata u ġestita mill-app.',
   'settings.engineCustom': 'L-ambjent tiegħek: {path}',
@@ -253,6 +380,12 @@ export const mt: Messages = {
   'settings.engineUseBuiltIn': 'Uża l-magna integrata',
   'settings.engineUseOwnPython': 'Uża l-Python tiegħi',
   'settings.engineChooseAnotherPython': 'Agħżel Python ieħor',
+  'settings.modelsFolder': 'Folder tal-mudelli',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': "Il-mudelli mniżżla jinħażnu f'{folder}.",
+  'settings.greeting': 'Sellem meta jitgħabba mudell',
+  'settings.greetingHint':
+    'Il-mudell isellimlek hekk kif jispiċċa jitgħabba. Dan isaħħnu wkoll, biex l-ewwel messaġġ tiegħek jieħu tweġiba malajr.',
   'settings.updates': 'Aġġornamenti',
   'settings.updatesDisabled': 'Mitfija waqt li l-app qed taħdem mill-kodiċi sors.',
   'settings.updatesLatest': 'Għandek l-aħħar verżjoni.',
@@ -406,6 +539,50 @@ export const mt: Messages = {
   'updates.error.installFailed.message': 'L-aġġornament ma setax jiġi installat.',
   'updates.error.installFailed.hint': "Minflok, tista' tniżżel il-verżjoni l-ġdida minn GitHub.",
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'It-tniżżil waqaf.',
+  'library.error.network.hint':
+    "Iċċekkja l-konnessjoni tal-internet tiegħek, imbagħad ikklikkja fuq “Erġa' pprova”. It-tniżżil ikompli minn fejn waqaf.",
+  'library.error.damaged.message': 'Wieħed mill-fajls imniżżla kien bil-ħsara.',
+  'library.error.damaged.hint': "Ikklikkja fuq “Erġa' pprova” biex terġa' tniżżlu.",
+  'library.error.unavailable.message': "Hugging Face m'għadux joffri dan il-mudell.",
+  'library.error.unavailable.hint':
+    "Forsi ġie mċaqlaq jew sar privat. Verżjoni aktar ġdida tal-app tista' terġa' tinkludih fil-lista.",
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': "M'hemmx biżżejjed spazju liberu.",
+  'library.error.diskFull.hint':
+    "Dan it-tniżżil jeħtieġ {size} aktar, u hemm {free} spazju liberu. Agħmel spazju jew agħżel folder tal-mudelli ieħor, imbagħad ikklikkja fuq “Erġa' pprova”.",
+  'library.error.diskFullNow.hint':
+    "Id-disk imtela waqt it-tniżżil. Agħmel spazju, imbagħad ikklikkja fuq “Erġa' pprova”.",
+  'library.error.folder.message': 'Ma jistax jinkiteb xejn fil-folder tal-mudelli.',
+  'library.error.folder.hint':
+    "Agħżel folder tal-mudelli ieħor, imbagħad ikklikkja fuq “Erġa' pprova”.",
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': "Diġà hemm folder b'dan l-isem fil-folder tal-mudelli.",
+  'library.error.exists.hint':
+    "Ċaqlaq jew ibdel l-isem ta' {folder}, imbagħad ikklikkja fuq “Erġa' pprova”.",
+  'library.error.notInFolder':
+    "Hawn tista' tħassar biss mudelli li jinsabu fil-folder tal-mudelli.",
+  'library.error.inUse': 'Dan il-mudell huwa mgħobbi. Ħottu qabel ma tħassru.',
+  'library.error.busy': 'Stenna sakemm jispiċċa t-tniżżil qabel ma tibdel il-folder tal-mudelli.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Daħħal indirizz bħal 192.168.1.20 jew studio.local:8090.',
+  'network.error.unreachable':
+    'Xejn ma wieġeb fuq {address}. Iċċekkja l-indirizz, u li l-kompjuter l-ieħor huwa mixgħul, jinsab fuq dan in-netwerk u qed jaqsam.',
+  'network.error.keyNeeded': 'Dan is-server jeħtieġ ċavetta tal-aċċess.',
+  'network.error.keyRefused': 'Is-server ma aċċettax iċ-ċavetta tal-aċċess.',
+  'network.error.notModelServer': 'Xi ħaġa wieġbet fuq {address}, iżda mhix server tal-mudelli.',
+  'network.error.noModels': "Dan is-server m'għandux mudelli li tista' tagħmel chat magħhom.",
+  'network.error.modelGone': "Is-server m'għadux joffri dak il-mudell.",
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} ma baqax iwieġeb.',
+  'network.error.lostHint':
+    "Iċċekkja li l-kompjuter l-ieħor huwa mixgħul u jinsab fuq dan in-netwerk, imbagħad erġa' pprova.",
+  'network.error.shareFailed': 'Il-qsim ma setax jibda fuq il-port {port}.',
+  'network.error.shareFailedHint':
+    "Jista' jkun li app oħra qed tuża dak il-port. Agħlaqha, imbagħad itfi l-qsim u erġa' ixegħlu.",
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': "Dak il-folder ma ntgħażilx f'din l-app.",
 
@@ -417,6 +594,8 @@ export const mt: Messages = {
   'dialog.chooseModel.button': 'Agħżel il-mudell',
   'dialog.chooseAdapter.title': "Agħżel folder ta' adapter",
   'dialog.chooseAdapter.button': 'Agħżel l-adapter',
+  'dialog.chooseModelsFolder.title': 'Agħżel fejn jinħażnu l-mudelli mniżżla',
+  'dialog.chooseModelsFolder.button': 'Uża dan il-folder',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

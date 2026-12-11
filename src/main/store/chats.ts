@@ -5,9 +5,11 @@
 
 import { mkdir, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import { IMAGE_DATA_URL, MAX_ATTACHMENTS } from '@shared/attachments'
 import type {
   AppError,
   AssistantMessage,
+  Attachment,
   Chat,
   ChatMessage,
   ChatSummary,
@@ -96,7 +98,10 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
     content: record.content,
     createdAt: asNumber(record.createdAt) ?? 0,
   }
-  if (record.role === 'user') return { ...base, role: 'user' }
+  if (record.role === 'user') {
+    const attachments = normalizeAttachments(record.attachments)
+    return { ...base, role: 'user', ...(attachments.length > 0 ? { attachments } : {}) }
+  }
   if (record.role !== 'assistant') return null
 
   const statuses: AssistantMessage['status'][] = ['complete', 'stopped', 'failed']
@@ -113,7 +118,39 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
         : null,
     stats: normalizeStats(record.stats),
     error: normalizeError(record.error),
+    ...(record.greeting === true ? { greeting: true } : {}),
   }
+}
+
+function normalizeAttachments(raw: unknown): Attachment[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .slice(0, MAX_ATTACHMENTS)
+    .map(normalizeAttachment)
+    .filter((attachment): attachment is Attachment => attachment !== null)
+}
+
+function normalizeAttachment(raw: unknown): Attachment | null {
+  const record = asRecord(raw)
+  if (typeof record.name !== 'string') return null
+  const common = { name: record.name, sizeBytes: asNumber(record.sizeBytes) ?? 0 }
+  if (record.kind === 'document' && typeof record.text === 'string') {
+    return { ...common, kind: 'document', text: record.text }
+  }
+  if (
+    record.kind === 'image' &&
+    typeof record.dataUrl === 'string' &&
+    IMAGE_DATA_URL.test(record.dataUrl)
+  ) {
+    return {
+      ...common,
+      kind: 'image',
+      dataUrl: record.dataUrl,
+      width: asNumber(record.width) ?? 0,
+      height: asNumber(record.height) ?? 0,
+    }
+  }
+  return null
 }
 
 function normalizeStats(raw: unknown): ReplyStats | null {

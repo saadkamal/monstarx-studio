@@ -15,6 +15,7 @@ export function modelInfo(overrides: Partial<ModelInfo> = {}): ModelInfo {
     capabilities: { reasoning: null, tools: false, vision: false },
     sampling: { temperature: null, topP: null },
     memory: null,
+    needsEngineSetup: false,
     issues: [],
     ...overrides,
   }

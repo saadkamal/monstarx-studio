@@ -110,6 +110,47 @@ export const core = {
   'updates.error.installFailed.message': 'The update could not be installed.',
   'updates.error.installFailed.hint': 'You can download the new version from GitHub instead.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'The download stopped.',
+  'library.error.network.hint':
+    'Check your internet connection, then click Retry. It continues where it stopped.',
+  'library.error.damaged.message': 'A downloaded file was damaged.',
+  'library.error.damaged.hint': 'Click Retry to download it again.',
+  'library.error.unavailable.message': 'Hugging Face no longer offers this model.',
+  'library.error.unavailable.hint':
+    'It may have been moved or made private. A newer version of the app may list it again.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'There is not enough free space.',
+  'library.error.diskFull.hint':
+    'This download needs {size} more, and {free} is free. Make room or choose another models folder, then click Retry.',
+  'library.error.diskFullNow.hint':
+    'The disk filled up during the download. Make room, then click Retry.',
+  'library.error.folder.message': 'The models folder cannot be written to.',
+  'library.error.folder.hint': 'Choose another models folder, then click Retry.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'A folder with this name is already in the models folder.',
+  'library.error.exists.hint': 'Move or rename {folder}, then click Retry.',
+  'library.error.notInFolder': 'Only models in the models folder can be deleted here.',
+  'library.error.inUse': 'This model is loaded. Unload it before deleting it.',
+  'library.error.busy': 'Wait until downloads finish before changing the models folder.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Enter an address such as 192.168.1.20 or studio.local:8090.',
+  'network.error.unreachable':
+    'Nothing answered at {address}. Check the address, and that the other computer is on, on this network and sharing.',
+  'network.error.keyNeeded': 'This server needs an access key.',
+  'network.error.keyRefused': 'The server did not accept the access key.',
+  'network.error.notModelServer': 'Something answered at {address}, but it is not a model server.',
+  'network.error.noModels': 'This server has no models to chat with.',
+  'network.error.modelGone': 'The server no longer offers that model.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} stopped answering.',
+  'network.error.lostHint':
+    'Check that the other computer is on and on this network, then try again.',
+  'network.error.shareFailed': 'Sharing could not start on port {port}.',
+  'network.error.shareFailedHint':
+    'Another app may be using that port. Quit it, then turn sharing off and on again.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'That folder was not chosen in this app.',
 
@@ -122,6 +163,8 @@ export const core = {
   'dialog.chooseModel.button': 'Choose Model',
   'dialog.chooseAdapter.title': 'Choose an adapter folder',
   'dialog.chooseAdapter.button': 'Choose Adapter',
+  'dialog.chooseModelsFolder.title': 'Choose where to save downloaded models',
+  'dialog.chooseModelsFolder.button': 'Use This Folder',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

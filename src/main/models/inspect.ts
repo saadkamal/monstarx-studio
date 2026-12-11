@@ -7,9 +7,9 @@
 import { join } from 'node:path'
 import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
+import { memoryFit } from '@shared/memory'
 import type {
   Issue,
-  MemoryFit,
   MlxLayout,
   ModelCapabilities,
   ModelFormat,
@@ -29,16 +29,18 @@ import { displayName } from './name'
 import { readSafetensorsHeader } from './safetensors'
 import { detectReasoning, detectTools, templateFromTokenizerConfig } from './template'
 
-/** What inspection needs to know about this computer and its engine. */
+/** What inspection needs to know about this computer and its engines. */
 export interface Host {
   /** GPU memory a model can use, or null when unknown. */
   memoryLimitBytes: number | null
-  /** Architectures the installed engine can run, or null when no engine is installed. */
+  /** Architectures the installed engines can run, or null when no engine is installed. */
   supportedArchitectures: ReadonlySet<string> | null
+  /** Architectures whose engine version is installed the first time such a model loads. */
+  installableArchitectures?: ReadonlySet<string>
+  /** Architectures whose models the installed engines can show images, or null when unknown. */
+  imageArchitectures?: ReadonlySet<string> | null
 }
 
-/** Above this share of GPU memory a model leaves too little room for a conversation. */
-const TIGHT_FIT = 0.85
 /** A context length above this is a placeholder, not a real limit. */
 const MAX_SANE_CONTEXT = 100_000_000
 
@@ -55,6 +57,7 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
     capabilities: { reasoning: null, tools: false, vision: false },
     sampling: { temperature: null, topP: null },
     memory: null,
+    needsEngineSetup: false,
     issues: [],
   }
 
@@ -85,7 +88,7 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
   info.architecture = typeof config.model_type === 'string' ? config.model_type : null
   info.quantization = readQuantization(config.quantization)
   info.contextWindow = readContextWindow(config, textConfig)
-  info.capabilities = await readCapabilities(modelPath, config)
+  info.capabilities = await readCapabilities(modelPath, config, host)
   info.sampling = await readSampling(modelPath)
 
   const weights = await classifyWeights(safetensors, gguf)
@@ -105,13 +108,18 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
       host.supportedArchitectures &&
       !host.supportedArchitectures.has(info.architecture)
     ) {
-      info.issues.push({
-        level: 'error',
-        message: t('model.issue.unsupportedArchitecture.message', {
-          architecture: info.architecture,
-        }),
-        hint: t('model.issue.unsupportedArchitecture.hint'),
-      })
+      if (host.installableArchitectures?.has(info.architecture)) {
+        // Another engine version runs it; it is installed when the model first loads.
+        info.needsEngineSetup = true
+      } else {
+        info.issues.push({
+          level: 'error',
+          message: t('model.issue.unsupportedArchitecture.message', {
+            architecture: info.architecture,
+          }),
+          hint: t('model.issue.unsupportedArchitecture.hint'),
+        })
+      }
     }
     info.memory = memoryFit(info.sizeBytes, host.memoryLimitBytes)
     const memoryIssue = describeMemory(info.memory, info.sizeBytes)
@@ -206,14 +214,19 @@ function readContextWindow(
   config: Record<string, unknown>,
   textConfig: Record<string, unknown>,
 ): number | null {
+  // Most models name it max_position_embeddings; some, such as Inkling 2, model_max_length.
   const length =
-    asNumber(config.max_position_embeddings) ?? asNumber(textConfig.max_position_embeddings)
+    asNumber(config.max_position_embeddings) ??
+    asNumber(textConfig.max_position_embeddings) ??
+    asNumber(config.model_max_length) ??
+    asNumber(textConfig.model_max_length)
   return length !== null && length > 0 && length < MAX_SANE_CONTEXT ? length : null
 }
 
 async function readCapabilities(
   modelPath: string,
   config: Record<string, unknown>,
+  host: Host,
 ): Promise<ModelCapabilities> {
   const template =
     (await readTextFile(join(modelPath, 'chat_template.jinja'))) ??
@@ -222,23 +235,17 @@ async function readCapabilities(
   return {
     reasoning: detectReasoning(template),
     tools: detectTools(template),
-    vision: 'vision_config' in config,
+    // A model converted without its image encoder has no vision_config.
+    vision:
+      'vision_config' in config &&
+      typeof config.model_type === 'string' &&
+      (host.imageArchitectures?.has(config.model_type) ?? false),
   }
 }
 
 async function readSampling(modelPath: string): Promise<ModelInfo['sampling']> {
   const generation = asRecord(await readJsonFile(join(modelPath, 'generation_config.json')))
   return { temperature: asNumber(generation.temperature), topP: asNumber(generation.top_p) }
-}
-
-export function memoryFit(
-  sizeBytes: number,
-  limitBytes: number | null,
-): { fit: MemoryFit; limitBytes: number } | null {
-  if (limitBytes === null || limitBytes <= 0 || sizeBytes <= 0) return null
-  const share = sizeBytes / limitBytes
-  const fit: MemoryFit = share > 1 ? 'too-large' : share > TIGHT_FIT ? 'tight' : 'fits'
-  return { fit, limitBytes }
 }
 
 function describeMemory(memory: ModelInfo['memory'], sizeBytes: number): Issue | null {

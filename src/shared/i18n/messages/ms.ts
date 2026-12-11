@@ -66,6 +66,8 @@ export const ms: Messages = {
   'topBar.showModelSettings': 'Tunjukkan tetapan model',
   'topBar.hideModelSettings': 'Sembunyikan tetapan model',
   'topBar.modelReady': '{model} · Sedia · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · Sedia · pada {host}',
   'topBar.modelLoading': 'Memuatkan {model}',
   'topBar.modelFailed': '{model} gagal dimuatkan',
   'topBar.noModel': 'Tiada model dimuatkan',
@@ -73,6 +75,9 @@ export const ms: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'Sedia apabila anda bersedia',
   'conversation.emptyBody': '{model} telah dimuatkan dan berjalan sepenuhnya pada komputer ini.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} berjalan pada {host}. Mesej anda dihantar ke sana melalui rangkaian.',
   'conversation.emptyBodyWithAdapter':
     '{model} dengan {adapter} telah dimuatkan dan berjalan sepenuhnya pada komputer ini.',
   'conversation.scrollToLatest': 'Tatal ke mesej terkini',
@@ -119,16 +124,125 @@ export const ms: Messages = {
   'composer.thinkingChoiceOff': 'Mati',
   'composer.contextHint':
     '{used} daripada {limit} token digunakan. Apabila sembang melebihi konteks, mesej terlamanya tidak disertakan.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'Fail yang dilampirkan menggunakan kira-kira {count} token.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'Lampirkan fail',
+  'composer.dropFiles': 'Lepaskan fail di sini untuk melampirkannya',
+  'composer.removeFile': 'Alih keluar {name}',
+  'composer.readingFile': 'Membaca…',
+  'composer.dismissProblems': 'Ketepikan',
+  'composer.imagesNotRead':
+    'Model ini tidak dapat membaca imej. Alih keluar imej tersebut untuk menghantar mesej.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'Kira-kira {count} token',
+  'attachment.viewImage': 'Lihat {name}',
+  'attachment.viewText': 'Tunjukkan teks yang dibaca daripada {name}',
+  'attachment.textNote': 'Inilah teks yang dibaca oleh model daripada fail ini.',
+  'attachment.problem.unsupported':
+    '{name} tidak dapat dilampirkan. Anda boleh melampirkan fail teks dan kod, PDF, fail Word, Excel, PowerPoint dan OpenDocument, serta imej.',
+  'attachment.problem.convertFirst':
+    '{name} menggunakan format lama atau format Apple. Untuk melampirkannya, simpan sebagai PDF, atau sebagai fail Word, Excel atau PowerPoint dalam format yang lebih baharu.',
+  'attachment.problem.imageFormat':
+    '{name} menggunakan format imej yang tidak dapat dibaca di sini. Sebaliknya, lampirkan PNG, JPEG, WebP atau GIF.',
+  'attachment.problem.imagesUnsupported':
+    '{name} ialah imej, sedangkan model ini tidak dapat membaca imej.',
+  'attachment.problem.tooLarge': '{name} terlalu besar untuk dilampirkan.',
+  'attachment.problem.tooLong':
+    '{name} mengandungi lebih banyak teks daripada yang boleh dibaca oleh model pada satu masa.',
+  'attachment.problem.noText':
+    '{name} tiada teks untuk dibaca. Dokumen yang diimbas hanya mengandungi imej halamannya.',
+  'attachment.problem.locked':
+    '{name} dilindungi oleh kata laluan. Simpan salinan tanpa kata laluan untuk melampirkannya.',
+  'attachment.problem.unreadable': '{name} tidak dapat dibaca. Fail itu mungkin rosak.',
+  'attachment.problem.tooMany': 'Satu mesej boleh mengandungi sehingga {count} fail.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'Ucapkan helo dan perkenalkan diri anda dalam satu ayat ringkas.',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'Pilih model',
   'chooser.intro':
-    'Pilih folder model MLX pada komputer ini. Anda boleh menambah penyesuai sebelum model dimuatkan.',
+    'Muat turun salah satu model di bawah, atau buka folder model MLX pada komputer ini. Anda boleh menambah penyesuai sebelum model dimuatkan.',
   'chooser.chooseFolder': 'Pilih folder model',
   'chooser.loadedNow': 'Dimuatkan sekarang',
   'chooser.inMemory': '{size} dalam memori',
   'chooser.unload': 'Nyahmuat',
-  'chooser.recent': 'Terbaharu',
+  'chooser.connect': 'Sambung ke pelayan',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': 'Pada {host}',
+  'chooser.disconnect': 'Putuskan sambungan',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'Sambung ke pelayan',
+  'connect.intro':
+    'Anda boleh bersembang dengan model yang berjalan pada komputer lain: MonstarX Studio lain yang berkongsi modelnya, LM Studio, Ollama atau mana-mana pelayan dengan API yang serasi dengan OpenAI.',
+  'connect.found': 'Dalam rangkaian ini',
+  'connect.search': 'Cari dalam rangkaian',
+  'connect.searching': 'Mencari…',
+  'connect.looking': 'Sedang mencari…',
+  'connect.nothingFound':
+    'Belum ada apa-apa ditemui. MonstarX Studio lain yang berkongsi model akan muncul di sini secara automatik. Cari dalam rangkaian untuk menemui LM Studio dan Ollama pada komputer lain.',
+  'connect.thisComputer': 'Komputer ini',
+  'connect.address': 'Alamat',
+  'connect.addressPlaceholder': '192.168.1.20 atau studio.local:8090',
+  'connect.key': 'Kunci akses',
+  'connect.keyPlaceholder': 'Jika pelayan mempunyainya',
+  'connect.connect': 'Sambung',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'Pelayan',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{server} pada {host}',
+  'connect.use': 'Gunakan',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'Pelayan yang serasi dengan OpenAI',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'Model anda',
+  'chooser.deleteModel': 'Padam model',
+  'chooser.confirmDelete': 'Padam',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'Muat turun model',
+  'download.button': 'Muat turun',
+  'download.open': 'Buka',
+  'download.resume': 'Sambung semula',
+  'download.retry': 'Cuba lagi',
+  'download.cancel': 'Batalkan muat turun',
+  // Shown while another download runs first.
+  'download.waiting': 'Menunggu',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} lagi',
+  'download.paused': 'Dijeda pada {percent}',
+  'download.showMore':
+    'Tunjukkan {count} model lain yang memerlukan lebih banyak memori daripada yang ada pada komputer ini',
+  'download.showLess': 'Sembunyikan model yang memerlukan lebih banyak memori',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'Muat turun disimpan dalam {folder}.',
+  'download.changeFolder': 'Tukar',
+  'download.changeFolderBusy': 'Folder boleh ditukar selepas muat turun selesai.',
+  'download.sourceLink': 'Buka model asal di Hugging Face',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'Tunjukkan butiran',
+  'download.hideDetails': 'Sembunyikan butiran',
+  'download.madeBy': 'Dibuat oleh',
+  'download.released': 'Dikeluarkan',
+  'download.parameters': 'Parameter',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} aktif',
+  'download.license': 'Lesen',
+  'download.original': 'Model asal',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'Dimuat turun dari',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'Kegunaan harian',
+  'download.strength.reasoning': 'Penaakulan',
+  'download.strength.coding': 'Pengekodan',
+  'download.strength.lightweight': 'Kecil dan pantas',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'Semua model',
@@ -155,9 +269,12 @@ export const ms: Messages = {
   'modelReview.adapterLayers': '{count} lapisan',
   'modelReview.load': 'Muatkan model',
   'modelReview.tryAgain': 'Cuba lagi',
+  'modelReview.engineSetup':
+    'Model ini berjalan pada versi enjin yang lebih baharu. Versi itu dipasang kali pertama model dimuatkan. Ini mengambil masa beberapa minit dan berlaku sekali sahaja.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': 'Memuatkan {size} ke dalam memori',
+  'modelLoading.engineSetup': 'Memasang versi enjin yang diperlukan oleh model ini',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'Tidak diketahui',
@@ -175,6 +292,7 @@ export const ms: Messages = {
   'modelPanel.loadedIn': 'dimuatkan dalam {time}',
   'modelPanel.changeModel': 'Tukar model',
   'modelPanel.unload': 'Nyahmuat',
+  'modelPanel.disconnect': 'Putuskan sambungan',
   'modelPanel.thinking': 'Berfikir',
   'modelPanel.thinkingHint':
     'Membolehkan model menaakul sebelum menjawab. Lebih perlahan, selalunya lebih baik.',
@@ -210,6 +328,9 @@ export const ms: Messages = {
   'modelPanel.localApi': 'API setempat',
   'modelPanel.localApiIntro':
     'Aplikasi yang menggunakan API OpenAI boleh menggunakan model ini selagi ia dimuatkan.',
+  'modelPanel.server': 'Pelayan',
+  'modelPanel.serverIntro':
+    'Model ini berjalan pada komputer lain. Mesej dan fail anda dihantar ke sana melalui rangkaian.',
   'modelPanel.apiAddress': 'Alamat',
   'modelPanel.copyApiAddress': 'Salin alamat',
   'modelPanel.apiModel': 'Model',
@@ -245,6 +366,14 @@ export const ms: Messages = {
   'settings.apiPort': 'Port API setempat',
   'settings.apiPortHint':
     'Aplikasi lain mencapai model yang dimuatkan di {url}. Perubahan berkuat kuasa apabila model dimuatkan pada kali seterusnya.',
+  'settings.share': 'Kongsi dalam rangkaian ini',
+  'settings.shareHint':
+    'Membolehkan komputer lain dalam rangkaian ini bersembang dengan model yang dimuatkan di sini, menggunakan kunci akses. macOS mungkin bertanya sekali sama ada MonstarX Studio boleh menerima sambungan masuk.',
+  'settings.shareAddress': 'Alamat',
+  'settings.shareKey': 'Kunci akses',
+  'settings.shareNewKey': 'Kunci baharu',
+  'settings.shareKeyHint':
+    'Masukkan alamat dan kunci ini dalam MonstarX Studio pada komputer lain, atau dalam mana-mana aplikasi yang menggunakan API OpenAI. Kunci baharu akan menyekat setiap komputer yang mempunyai kunci lama.',
   'settings.engine': 'Enjin',
   'settings.engineManaged': 'Dipasang dan diurus oleh aplikasi.',
   'settings.engineCustom': 'Persekitaran anda: {path}',
@@ -255,6 +384,12 @@ export const ms: Messages = {
   'settings.engineUseBuiltIn': 'Gunakan enjin terbina dalam',
   'settings.engineUseOwnPython': 'Gunakan Python sendiri',
   'settings.engineChooseAnotherPython': 'Pilih Python lain',
+  'settings.modelsFolder': 'Folder simpanan model',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'Model yang dimuat turun disimpan dalam {folder}.',
+  'settings.greeting': 'Model menyapa selepas dimuatkan',
+  'settings.greetingHint':
+    'Model menyapa anda sebaik sahaja selesai dimuatkan. Ini sekali gus menjadi pemanasan bagi model, jadi mesej pertama anda mendapat jawapan dengan pantas.',
   'settings.updates': 'Kemas kini',
   'settings.updatesDisabled': 'Dimatikan semasa aplikasi dijalankan daripada kod sumber.',
   'settings.updatesLatest': 'Anda mempunyai versi terkini.',
@@ -409,6 +544,47 @@ export const ms: Messages = {
   'updates.error.installFailed.hint':
     'Sebagai ganti, anda boleh memuat turun versi baharu dari GitHub.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'Muat turun terhenti.',
+  'library.error.network.hint':
+    'Semak sambungan internet anda, kemudian klik “Cuba lagi”. Muat turun akan bersambung dari tempat ia terhenti.',
+  'library.error.damaged.message': 'Satu fail yang dimuat turun telah rosak.',
+  'library.error.damaged.hint': 'Klik “Cuba lagi” untuk memuat turunnya semula.',
+  'library.error.unavailable.message': 'Hugging Face tidak lagi menawarkan model ini.',
+  'library.error.unavailable.hint':
+    'Model ini mungkin telah dialihkan atau dijadikan peribadi. Versi aplikasi yang lebih baharu mungkin menyenaraikannya semula.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'Ruang kosong tidak mencukupi.',
+  'library.error.diskFull.hint':
+    'Muat turun ini memerlukan {size} lagi, dan ruang kosong yang ada hanya {free}. Kosongkan ruang atau pilih folder simpanan model lain, kemudian klik “Cuba lagi”.',
+  'library.error.diskFullNow.hint':
+    'Cakera menjadi penuh semasa muat turun. Kosongkan ruang, kemudian klik “Cuba lagi”.',
+  'library.error.folder.message': 'Tidak dapat menulis ke dalam folder simpanan model.',
+  'library.error.folder.hint': 'Pilih folder simpanan model lain, kemudian klik “Cuba lagi”.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'Folder dengan nama ini sudah ada dalam folder simpanan model.',
+  'library.error.exists.hint': 'Alihkan atau namakan semula {folder}, kemudian klik “Cuba lagi”.',
+  'library.error.notInFolder': 'Hanya model dalam folder simpanan model boleh dipadam di sini.',
+  'library.error.inUse': 'Model ini telah dimuatkan. Nyahmuat model ini sebelum memadamnya.',
+  'library.error.busy': 'Tunggu sehingga muat turun selesai sebelum menukar folder simpanan model.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'Masukkan alamat seperti 192.168.1.20 atau studio.local:8090.',
+  'network.error.unreachable':
+    'Tiada respons daripada {address}. Semak alamat itu, dan pastikan komputer lain itu dihidupkan, disambungkan ke rangkaian ini dan sedang berkongsi.',
+  'network.error.keyNeeded': 'Pelayan ini memerlukan kunci akses.',
+  'network.error.keyRefused': 'Pelayan tidak menerima kunci akses itu.',
+  'network.error.notModelServer': '{address} memberi respons, tetapi ia bukan pelayan model.',
+  'network.error.noModels': 'Pelayan ini tiada model untuk diajak bersembang.',
+  'network.error.modelGone': 'Pelayan tidak lagi menawarkan model itu.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} berhenti memberi respons.',
+  'network.error.lostHint':
+    'Pastikan komputer lain itu dihidupkan dan disambungkan ke rangkaian ini, kemudian cuba lagi.',
+  'network.error.shareFailed': 'Tidak dapat mula berkongsi pada port {port}.',
+  'network.error.shareFailedHint':
+    'Aplikasi lain mungkin sedang menggunakan port itu. Tutup aplikasi itu, kemudian matikan perkongsian dan hidupkan semula.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'Folder itu tidak dipilih dalam aplikasi ini.',
 
@@ -420,6 +596,8 @@ export const ms: Messages = {
   'dialog.chooseModel.button': 'Pilih Model',
   'dialog.chooseAdapter.title': 'Pilih folder penyesuai',
   'dialog.chooseAdapter.button': 'Pilih Penyesuai',
+  'dialog.chooseModelsFolder.title': 'Pilih tempat untuk menyimpan model yang dimuat turun',
+  'dialog.chooseModelsFolder.button': 'Gunakan Folder Ini',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

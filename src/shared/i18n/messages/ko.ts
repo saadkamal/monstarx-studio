@@ -66,6 +66,8 @@ export const ko: Messages = {
   'topBar.showModelSettings': '모델 설정 보기',
   'topBar.hideModelSettings': '모델 설정 가리기',
   'topBar.modelReady': '{model} · 준비됨 · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · 준비됨 · {host}에서 실행 중',
   'topBar.modelLoading': '{model} 로드 중',
   'topBar.modelFailed': '{model} 로드 실패',
   'topBar.noModel': '로드된 모델 없음',
@@ -73,6 +75,9 @@ export const ko: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': '언제든 시작하세요',
   'conversation.emptyBody': '{model} 모델이 로드되었으며, 전부 이 컴퓨터에서 실행됩니다.',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote':
+    '{model} 모델은 {host}에서 실행됩니다. 메시지는 네트워크를 통해 그 컴퓨터로 전송됩니다.',
   'conversation.emptyBodyWithAdapter':
     '{model} 모델이 {adapter} 어댑터와 함께 로드되었으며, 전부 이 컴퓨터에서 실행됩니다.',
   'conversation.scrollToLatest': '최신 메시지로 스크롤',
@@ -117,16 +122,124 @@ export const ko: Messages = {
   'composer.thinkingChoiceOff': '끔',
   'composer.contextHint':
     '{limit} 토큰 중 {used} 토큰 사용 중. 채팅이 컨텍스트를 넘어서면 가장 오래된 메시지부터 제외됩니다.',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': '첨부 파일이 약 {count} 토큰을 사용합니다.',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': '파일 첨부',
+  'composer.dropFiles': '파일을 놓아 첨부하세요',
+  'composer.removeFile': '{name} 제거',
+  'composer.readingFile': '읽는 중…',
+  'composer.dismissProblems': '닫기',
+  'composer.imagesNotRead':
+    '이 모델은 이미지를 읽을 수 없습니다. 메시지를 보내려면 이미지를 제거하세요.',
+  // {count} is short, such as "12k".
+  'attachment.tokens': '약 {count} 토큰',
+  'attachment.viewImage': '{name} 보기',
+  'attachment.viewText': '{name}에서 읽은 텍스트 보기',
+  'attachment.textNote': '모델이 이 파일에서 읽는 텍스트입니다.',
+  'attachment.problem.unsupported':
+    '{name} 파일은 첨부할 수 없습니다. 텍스트 및 코드 파일, PDF, Word, Excel, PowerPoint, OpenDocument 파일과 이미지를 첨부할 수 있습니다.',
+  'attachment.problem.convertFirst':
+    '{name} 파일은 이전 형식이거나 Apple 형식입니다. 첨부하려면 PDF 또는 새 형식의 Word, Excel, PowerPoint 파일로 저장하세요.',
+  'attachment.problem.imageFormat':
+    '{name} 파일은 여기에서 읽을 수 없는 이미지 형식입니다. 대신 PNG, JPEG, WebP 또는 GIF 이미지를 첨부하세요.',
+  'attachment.problem.imagesUnsupported':
+    '{name} 파일은 이미지이며, 이 모델은 이미지를 읽을 수 없습니다.',
+  'attachment.problem.tooLarge': '{name} 파일은 너무 커서 첨부할 수 없습니다.',
+  'attachment.problem.tooLong':
+    '{name} 파일의 텍스트가 모델이 한 번에 읽을 수 있는 양보다 많습니다.',
+  'attachment.problem.noText':
+    '{name} 파일에는 읽을 텍스트가 없습니다. 스캔한 문서에는 페이지 이미지만 들어 있습니다.',
+  'attachment.problem.locked':
+    '{name} 파일은 암호로 보호되어 있습니다. 첨부하려면 암호 없이 사본을 저장하세요.',
+  'attachment.problem.unreadable': '{name} 파일을 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.',
+  'attachment.problem.tooMany': '메시지 하나에 최대 {count}개의 파일을 첨부할 수 있습니다.',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': '인사하고 짧은 한 문장으로 자기소개해 주세요.',
 
   // Choosing a model: picking a folder.
   'chooser.title': '모델 선택',
   'chooser.intro':
-    '이 컴퓨터에 있는 MLX 모델의 폴더를 선택하세요. 로드하기 전에 어댑터를 추가할 수 있습니다.',
+    '아래에서 모델을 다운로드하거나 이 컴퓨터에 있는 MLX 모델의 폴더를 여세요. 로드하기 전에 어댑터를 추가할 수 있습니다.',
   'chooser.chooseFolder': '모델 폴더 선택',
   'chooser.loadedNow': '현재 로드됨',
   'chooser.inMemory': '메모리 {size} 사용 중',
   'chooser.unload': '언로드',
-  'chooser.recent': '최근 사용',
+  'chooser.connect': '서버에 연결',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': '{host}에서 실행 중',
+  'chooser.disconnect': '연결 해제',
+
+  // Connecting to a model on another computer.
+  'connect.title': '서버에 연결',
+  'connect.intro':
+    '다른 컴퓨터에서 실행되는 모델과 채팅할 수 있습니다. 모델을 공유하는 다른 MonstarX Studio, LM Studio, Ollama 또는 OpenAI 호환 API를 제공하는 모든 서버에 연결할 수 있습니다.',
+  'connect.found': '이 네트워크의 서버',
+  'connect.search': '네트워크 검색',
+  'connect.searching': '검색 중…',
+  'connect.looking': '찾는 중…',
+  'connect.nothingFound':
+    '아직 찾은 서버가 없습니다. 모델을 공유하는 MonstarX Studio는 여기에 자동으로 표시됩니다. 다른 컴퓨터의 LM Studio와 Ollama를 찾으려면 네트워크를 검색하세요.',
+  'connect.thisComputer': '이 컴퓨터',
+  'connect.address': '주소',
+  'connect.addressPlaceholder': '192.168.1.20 또는 studio.local:8090',
+  'connect.key': '액세스 키',
+  'connect.keyPlaceholder': '서버에 키가 있는 경우',
+  'connect.connect': '연결',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': '서버 목록',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{host}의 {server}',
+  'connect.use': '사용',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI 호환 서버',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': '내 모델',
+  'chooser.deleteModel': '모델 삭제',
+  'chooser.confirmDelete': '삭제',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': '모델 다운로드',
+  'download.button': '다운로드',
+  'download.open': '열기',
+  'download.resume': '재개',
+  'download.retry': '다시 시도',
+  'download.cancel': '다운로드 취소',
+  // Shown while another download runs first.
+  'download.waiting': '대기 중',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/초',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} 남음',
+  'download.paused': '{percent}에서 일시 중지됨',
+  'download.showMore': '이 컴퓨터의 메모리를 초과하는 모델 {count}개 더 보기',
+  'download.showLess': '메모리를 초과하는 모델 가리기',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': '다운로드한 모델은 {folder}에 저장됩니다.',
+  'download.changeFolder': '변경',
+  'download.changeFolderBusy': '다운로드가 끝나면 저장 위치를 변경할 수 있습니다.',
+  'download.sourceLink': 'Hugging Face에서 원본 모델 열기',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': '세부사항 보기',
+  'download.hideDetails': '세부사항 가리기',
+  'download.madeBy': '개발사',
+  'download.released': '출시일',
+  'download.parameters': '파라미터 수',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, 활성 {active}',
+  'download.license': '라이선스',
+  'download.original': '원본 모델',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': '다운로드 출처',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': '범용',
+  'download.strength.reasoning': '추론',
+  'download.strength.coding': '코딩',
+  'download.strength.lightweight': '가볍고 빠름',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': '모든 모델',
@@ -153,9 +266,12 @@ export const ko: Messages = {
   'modelReview.adapterLayers': '레이어 {count}개',
   'modelReview.load': '모델 로드',
   'modelReview.tryAgain': '다시 시도',
+  'modelReview.engineSetup':
+    '이 모델은 새 버전의 엔진에서 실행됩니다. 새 버전은 모델을 처음 로드할 때 설치되며, 몇 분 정도 걸리고 한 번만 진행됩니다.',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '메모리에 {size} 로드 중',
+  'modelLoading.engineSetup': '이 모델에 필요한 엔진 버전 설치 중',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': '알 수 없음',
@@ -173,6 +289,7 @@ export const ko: Messages = {
   'modelPanel.loadedIn': '로드 시간 {time}',
   'modelPanel.changeModel': '모델 변경',
   'modelPanel.unload': '언로드',
+  'modelPanel.disconnect': '연결 해제',
   'modelPanel.thinking': '생각',
   'modelPanel.thinkingHint':
     '모델이 답변하기 전에 추론하게 합니다. 더 느리지만 결과가 더 좋은 경우가 많습니다.',
@@ -207,6 +324,9 @@ export const ko: Messages = {
   'modelPanel.localApi': '로컬 API',
   'modelPanel.localApiIntro':
     '이 모델이 로드되어 있는 동안 OpenAI API를 지원하는 앱에서 사용할 수 있습니다.',
+  'modelPanel.server': '서버',
+  'modelPanel.serverIntro':
+    '이 모델은 다른 컴퓨터에서 실행됩니다. 메시지와 파일은 네트워크를 통해 그 컴퓨터로 전송됩니다.',
   'modelPanel.apiAddress': '주소',
   'modelPanel.copyApiAddress': '주소 복사',
   'modelPanel.apiModel': '모델',
@@ -242,6 +362,14 @@ export const ko: Messages = {
   'settings.apiPort': '로컬 API 포트',
   'settings.apiPortHint':
     '다른 앱은 {url}에서 로드된 모델에 접근할 수 있습니다. 변경 사항은 다음에 모델을 로드할 때 적용됩니다.',
+  'settings.share': '이 네트워크에서 공유',
+  'settings.shareHint':
+    '이 네트워크의 다른 컴퓨터가 액세스 키를 사용해 이 컴퓨터에 로드된 모델과 채팅할 수 있게 합니다. macOS에서 MonstarX Studio의 수신 연결을 허용할지 한 번 물어볼 수 있습니다.',
+  'settings.shareAddress': '주소',
+  'settings.shareKey': '액세스 키',
+  'settings.shareNewKey': '새 키 생성',
+  'settings.shareKeyHint':
+    '상대 컴퓨터의 MonstarX Studio 또는 OpenAI API를 사용하는 앱에 이 주소와 키를 입력하세요. 새 키를 생성하면 이전 키를 사용하던 모든 컴퓨터의 접근이 차단됩니다.',
   'settings.engine': '엔진',
   'settings.engineManaged': '앱이 설치하고 관리합니다.',
   'settings.engineCustom': '사용자 환경: {path}',
@@ -252,6 +380,12 @@ export const ko: Messages = {
   'settings.engineUseBuiltIn': '내장 엔진 사용',
   'settings.engineUseOwnPython': '내 Python 사용',
   'settings.engineChooseAnotherPython': '다른 Python 선택',
+  'settings.modelsFolder': '모델 저장 위치',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': '다운로드한 모델은 {folder}에 저장됩니다.',
+  'settings.greeting': '모델 로드 시 인사하기',
+  'settings.greetingHint':
+    '모델이 로드를 마치면서 인사를 건넵니다. 이때 워밍업도 함께 되므로 첫 메시지에도 빠르게 답변합니다.',
   'settings.updates': '업데이트',
   'settings.updatesDisabled': '앱을 소스에서 실행하는 동안에는 꺼져 있습니다.',
   'settings.updatesLatest': '최신 버전을 사용 중입니다.',
@@ -399,6 +533,48 @@ export const ko: Messages = {
   'updates.error.installFailed.message': '업데이트를 설치할 수 없습니다.',
   'updates.error.installFailed.hint': '대신 GitHub에서 새 버전을 다운로드할 수 있습니다.',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': '다운로드가 중단되었습니다.',
+  'library.error.network.hint':
+    '인터넷 연결을 확인한 다음 ‘다시 시도’를 클릭하세요. 중단된 지점부터 이어서 다운로드합니다.',
+  'library.error.damaged.message': '다운로드한 파일이 손상되었습니다.',
+  'library.error.damaged.hint': '‘다시 시도’를 클릭하여 파일을 새로 다운로드하세요.',
+  'library.error.unavailable.message': 'Hugging Face에서 더 이상 이 모델을 제공하지 않습니다.',
+  'library.error.unavailable.hint':
+    '모델이 이동되었거나 비공개로 전환되었을 수 있습니다. 새 버전의 앱에서는 다시 목록에 표시될 수 있습니다.',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': '여유 공간이 부족합니다.',
+  'library.error.diskFull.hint':
+    '이 다운로드에는 {size}가 더 필요하지만 여유 공간은 {free}입니다. 공간을 확보하거나 다른 저장 위치를 선택한 다음 ‘다시 시도’를 클릭하세요.',
+  'library.error.diskFullNow.hint':
+    '다운로드 중에 디스크가 가득 찼습니다. 공간을 확보한 다음 ‘다시 시도’를 클릭하세요.',
+  'library.error.folder.message': '모델 저장 위치에 쓸 수 없습니다.',
+  'library.error.folder.hint': '다른 저장 위치를 선택한 다음 ‘다시 시도’를 클릭하세요.',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': '모델 저장 위치에 같은 이름의 폴더가 이미 있습니다.',
+  'library.error.exists.hint':
+    '{folder} 폴더를 이동하거나 이름을 변경한 다음 ‘다시 시도’를 클릭하세요.',
+  'library.error.notInFolder': '여기에서는 모델 저장 위치에 있는 모델만 삭제할 수 있습니다.',
+  'library.error.inUse': '이 모델은 로드되어 있습니다. 삭제하기 전에 언로드하세요.',
+  'library.error.busy': '다운로드가 끝날 때까지 기다린 다음 모델 저장 위치를 변경하세요.',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': '192.168.1.20 또는 studio.local:8090 형식의 주소를 입력하세요.',
+  'network.error.unreachable':
+    '{address}에서 응답이 없습니다. 주소가 올바른지, 그리고 상대 컴퓨터가 켜져 있고 이 네트워크에 연결되어 있으며 모델을 공유 중인지 확인하세요.',
+  'network.error.keyNeeded': '이 서버에는 액세스 키가 필요합니다.',
+  'network.error.keyRefused': '서버가 액세스 키를 수락하지 않았습니다.',
+  'network.error.notModelServer': '{address}에서 응답했지만 모델 서버가 아닙니다.',
+  'network.error.noModels': '이 서버에는 채팅할 수 있는 모델이 없습니다.',
+  'network.error.modelGone': '서버에서 더 이상 해당 모델을 제공하지 않습니다.',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host}에서 더 이상 응답하지 않습니다.',
+  'network.error.lostHint':
+    '상대 컴퓨터가 켜져 있고 이 네트워크에 연결되어 있는지 확인한 다음 다시 시도하세요.',
+  'network.error.shareFailed': '{port}번 포트에서 공유를 시작할 수 없습니다.',
+  'network.error.shareFailedHint':
+    '다른 앱이 해당 포트를 사용 중일 수 있습니다. 그 앱을 종료한 다음 공유를 껐다가 다시 켜세요.',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': '이 앱에서 선택한 폴더가 아닙니다.',
 
@@ -410,6 +586,8 @@ export const ko: Messages = {
   'dialog.chooseModel.button': '모델 선택',
   'dialog.chooseAdapter.title': '어댑터 폴더 선택',
   'dialog.chooseAdapter.button': '어댑터 선택',
+  'dialog.chooseModelsFolder.title': '다운로드한 모델을 저장할 위치 선택',
+  'dialog.chooseModelsFolder.button': '이 폴더 사용',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

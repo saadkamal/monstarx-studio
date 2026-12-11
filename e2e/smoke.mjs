@@ -9,11 +9,16 @@
  * MXS_E2E_ADAPTER is optional. MXS_E2E_APP tests a packaged build instead of
  * out/: set it to the executable inside the .app. The app runs against a
  * temporary data folder, so real settings and chats are never touched.
+ *
+ * The download list is tested against a stand-in for Hugging Face, started
+ * here, that serves the same small model; downloads go to the temporary folder.
  */
 
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron as electron } from 'playwright'
@@ -45,12 +50,169 @@ function enginesFor(dataFolder) {
   }
 }
 
+/** A PDF with one line of text on each page, written out by hand. */
+function testPdf(pages) {
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>']
+  const kids = pages.map((_, index) => `${3 + index * 2} 0 R`).join(' ')
+  objects.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`)
+  const font = 3 + pages.length * 2
+  for (const text of pages) {
+    const page = objects.length + 1
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${page + 1} 0 R /Resources << /Font << /F1 ${font} 0 R >> >> >>`,
+    )
+    const stream = `BT /F1 18 Tf 72 720 Td (${text}) Tj ET`
+    objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`)
+  }
+  objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
+  let pdf = '%PDF-1.4\n'
+  const offsets = objects.map((body, index) => {
+    const offset = pdf.length
+    pdf += `${index + 1} 0 obj\n${body}\nendobj\n`
+    return offset
+  })
+  const table = offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')
+  const start = pdf.length
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${table}`
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`
+  return pdf
+}
+
+/**
+ * A stand-in for a model server on another computer, with an access key: an
+ * OpenAI-compatible API and nothing else, as llama.cpp's server is.
+ */
+async function standInRemote(key, reply) {
+  const requests = []
+  const server = createServer((request, response) => {
+    let body = ''
+    request.on('data', (chunk) => {
+      body += chunk
+    })
+    request.on('end', () => {
+      if (request.headers.authorization !== `Bearer ${key}`) {
+        response.writeHead(401, { 'content-type': 'application/json' })
+        response.end('{"error":"An access key is needed."}')
+        return
+      }
+      if (request.method === 'GET' && request.url === '/v1/models') {
+        response.writeHead(200, { 'content-type': 'application/json' })
+        response.end(JSON.stringify({ data: [{ id: 'remote-model', object: 'model' }] }))
+        return
+      }
+      if (request.method === 'POST' && request.url === '/v1/chat/completions') {
+        requests.push(JSON.parse(body))
+        response.writeHead(200, { 'content-type': 'text/event-stream' })
+        for (const word of reply.split(' ')) {
+          const delta = { choices: [{ delta: { content: `${word} ` } }] }
+          response.write(`data: ${JSON.stringify(delta)}\n\n`)
+        }
+        const usage = { choices: [], usage: { prompt_tokens: 12, completion_tokens: 6 } }
+        response.write(`data: ${JSON.stringify(usage)}\n\ndata: [DONE]\n\n`)
+        response.end()
+        return
+      }
+      response.writeHead(404)
+      response.end()
+    })
+  })
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  return { port: server.address().port, requests, close: () => server.close() }
+}
+
+/** A one-pixel PNG. */
+const TEST_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+/**
+ * A stand-in for Hugging Face that serves one model folder as a repository:
+ * its file list with checksums, and its files, continuing from a byte range.
+ */
+async function standInHub(folder, repo, revision) {
+  const files = new Map()
+  for (const name of await readdir(folder)) {
+    if ((await stat(join(folder, name))).isFile())
+      files.set(name, await readFile(join(folder, name)))
+  }
+  const tree = [...files].map(([path, content]) => ({
+    type: 'file',
+    path,
+    size: content.length,
+    oid: createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex'),
+    ...(path.endsWith('.safetensors')
+      ? { lfs: { oid: createHash('sha256').update(content).digest('hex'), size: content.length } }
+      : {}),
+  }))
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', 'http://hub')
+    if (url.pathname === `/api/models/${repo}/tree/${revision}`) {
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify(tree))
+      return
+    }
+    const prefix = `/${repo}/resolve/${revision}/`
+    const content = url.pathname.startsWith(prefix)
+      ? files.get(decodeURIComponent(url.pathname.slice(prefix.length)))
+      : undefined
+    if (!content) {
+      response.writeHead(404).end()
+      return
+    }
+    const start = Number(/bytes=(\d+)-/.exec(request.headers.range ?? '')?.[1] ?? 0)
+    response.writeHead(start > 0 ? 206 : 200, { 'content-length': content.length - start })
+    response.end(content.subarray(start))
+  })
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  // The files the app downloads, as src/main/library/hub.ts picks them.
+  const wanted = [...files].filter(([path]) =>
+    /^([^/]+\.(json|txt|jsonl|jinja|tiktoken)|model[^/]*\.safetensors|tokenizer\.model|tiktoken\.model)$/.test(
+      path,
+    ),
+  )
+  return {
+    url: `http://127.0.0.1:${server.address().port}`,
+    sizeBytes: wanted.reduce((total, [, content]) => total + content.length, 0),
+    close: () => server.close(),
+  }
+}
+
 const dataFolder = await mkdtemp(join(tmpdir(), 'monstarx-studio-e2e-'))
 await mkdir(shots, { recursive: true })
+
+const hubRepo = 'test-org/test-model-4bit'
+const hubRevision = '0123456789abcdef0123456789abcdef01234567'
+const hub = await standInHub(model, hubRepo, hubRevision)
+const catalogFile = join(dataFolder, 'catalog.json')
+await writeFile(
+  catalogFile,
+  JSON.stringify({
+    models: [
+      {
+        id: 'test-model',
+        name: 'Test model 4-bit',
+        maker: 'Test',
+        repo: hubRepo,
+        revision: hubRevision,
+        sourceRepo: 'test-org/test-model',
+        license: 'MIT',
+        sizeBytes: hub.sizeBytes,
+        architecture: 'qwen3',
+        strength: 'lightweight',
+        description: 'A small model for testing the app.',
+        parameters: { total: 0.6, active: null },
+        contextWindow: 40_960,
+        capabilities: { thinking: true, vision: false, tools: true },
+        released: '2025-04-29',
+      },
+    ],
+  }),
+)
+
 await writeFile(
   join(dataFolder, 'settings.json'),
   JSON.stringify({
     customPython: python,
+    modelsFolder: join(dataFolder, 'models'),
     apiPort: 18_471,
     theme: colorScheme,
     language: 'en',
@@ -71,7 +233,12 @@ await writeFile(
 const packagedApp = process.env.MXS_E2E_APP
 const app = await electron.launch({
   ...(packagedApp ? { executablePath: packagedApp, args: [] } : { args: [root] }),
-  env: { ...process.env, MONSTARX_STUDIO_DATA: dataFolder },
+  env: {
+    ...process.env,
+    MONSTARX_STUDIO_DATA: dataFolder,
+    MONSTARX_STUDIO_HUB: hub.url,
+    MONSTARX_STUDIO_CATALOG: catalogFile,
+  },
   // Playwright emulates a colour scheme of its own, which would override the app's setting.
   colorScheme,
 })
@@ -123,7 +290,35 @@ try {
   await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 120_000 })
   await shot(page, 'choose-model')
 
-  console.log('2. A model folder is inspected')
+  console.log('2. A model downloads from the list, and opens')
+  const list = page.locator('section', { hasText: 'Download a model' })
+  await list.getByText('Test model 4-bit', { exact: true }).waitFor()
+  await list.getByRole('button', { name: 'Download', exact: true }).click()
+  const open = list.getByRole('button', { name: 'Open', exact: true })
+  await expectVisible(open)
+  await shot(page, 'downloaded')
+  // The models folder is a link that opens it. Finder is replaced, so no window opens.
+  await app.evaluate(({ shell }) => {
+    globalThis.openedPaths = []
+    shell.openPath = async (path) => {
+      globalThis.openedPaths.push(path)
+      return ''
+    }
+  })
+  await list.getByTitle('Show in folder').click()
+  let opened = []
+  for (let tries = 0; tries < 50 && opened.length === 0; tries += 1) {
+    await page.waitForTimeout(100)
+    opened = await app.evaluate(() => globalThis.openedPaths)
+  }
+  assert.deepEqual(opened, [join(dataFolder, 'models')], 'the link should open the models folder')
+  await open.click()
+  await page.getByRole('heading', { name: 'test-model-4bit' }).waitFor()
+  await page.getByRole('button', { name: 'Load model' }).waitFor()
+  await page.getByRole('button', { name: 'All models' }).click()
+  await page.locator('section', { hasText: 'Your models' }).getByText('Test model 4-bit').waitFor()
+
+  console.log('3. A model folder is inspected')
   await pick(model)
   await page.getByRole('button', { name: 'Choose model folder' }).click()
   await page.getByRole('button', { name: 'Load model' }).waitFor()
@@ -137,13 +332,19 @@ try {
     await shot(page, 'model-card-with-adapter')
   }
 
-  console.log('3. The model loads')
+  console.log('4. The model loads, and says hello in the empty chat')
   await page.getByRole('button', { name: 'Load model' }).click()
   const composer = page.getByRole('textbox', { name: 'Message' })
   await expectVisible(composer, 600_000)
+  const greeting = page.locator('article').first()
+  await expectVisible(greeting.getByText('tokens/s'))
+  const hello = (await greeting.locator('.markdown').textContent()) ?? ''
+  assert.ok(hello.trim().length > 0, 'the greeting should have text')
+  // A chat with only a greeting is not saved, so the list stays empty.
+  await page.getByText('Your chats will appear here.').waitFor()
   await shot(page, 'ready')
 
-  console.log('4. A reply streams in, with thinking folded away')
+  console.log('5. A reply streams in, with thinking folded away')
   await composer.fill('In one short sentence, what is the capital of France?')
   await composer.press('Enter')
   await expectVisible(page.getByText('tokens/s').first())
@@ -159,7 +360,7 @@ try {
     await thought.first().click()
   }
 
-  console.log('5. The model panel shows settings and the local API')
+  console.log('6. The model panel shows settings and the local API')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByText('Local API').waitFor()
   const contextChoices = await page.getByLabel('Context').locator('option').allTextContents()
@@ -171,7 +372,7 @@ try {
   await page.waitForTimeout(300)
   await shot(page, 'model-panel')
 
-  console.log('6. The local API answers another app, whatever model name it sends')
+  console.log('7. The local API answers another app, whatever model name it sends')
   const address = await page.locator('dd', { hasText: 'http://127.0.0.1' }).first().textContent()
   const response = await fetch(`${address}/chat/completions`, {
     method: 'POST',
@@ -186,7 +387,7 @@ try {
   const completion = await response.json()
   assert.ok(completion.usage.completion_tokens > 0, 'the local API should generate tokens')
 
-  console.log('7. Thinking can be turned off, and a reply can be stopped')
+  console.log('8. Thinking can be turned off, and a reply can be stopped')
   const thinkingOff = page.getByRole('radio', { name: 'Off' })
   if ((await thinkingOff.count()) > 0) await thinkingOff.click()
   await page.getByRole('button', { name: 'Hide model settings' }).click()
@@ -198,7 +399,7 @@ try {
   await page.getByText('Stopped').waitFor({ timeout: 30_000 })
   await shot(page, 'stopped-reply')
 
-  console.log('8. A reply that hits the length limit can be continued')
+  console.log('9. A reply that hits the length limit can be continued')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByLabel('Reply length').selectOption('256')
   await page.getByRole('button', { name: 'Hide model settings' }).click()
@@ -228,7 +429,7 @@ try {
     'continuation keeps the earlier text',
   )
 
-  console.log('9. Thinking can be limited, and the model still answers')
+  console.log('10. Thinking can be limited, and the model still answers')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByRole('radio', { name: 'On' }).click()
   await page.getByLabel('Reply length').selectOption('1024')
@@ -257,7 +458,7 @@ try {
   await limitedReply.locator('.markdown:not(.reasoning)').scrollIntoViewIfNeeded()
   await shot(page, 'thinking-limit')
 
-  console.log('10. The chat is saved and listed')
+  console.log('11. The chat is saved and listed')
   await page
     .getByRole('button', { name: /^In one short sentence/ })
     .first()
@@ -268,7 +469,39 @@ try {
   await page.getByRole('button', { name: /^In one short sentence/ }).click()
   await page.getByText('Stopped').waitFor()
 
-  console.log('11. Settings open')
+  console.log('12. Files are attached: documents are read, and a text-only model refuses images')
+  const attached = join(dataFolder, 'attached')
+  await mkdir(attached)
+  await writeFile(join(attached, 'notes.md'), '# Notes\n\nThe secret word is PAPAYA.\n')
+  await writeFile(
+    join(attached, 'report.pdf'),
+    testPdf(['Quarterly revenue was 42 million.', 'Costs fell by 3 percent.']),
+  )
+  await writeFile(join(attached, 'photo.png'), Buffer.from(TEST_PNG, 'base64'))
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await page.getByRole('heading', { name: 'Ready when you are' }).waitFor()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles(['notes.md', 'report.pdf', 'photo.png'].map((name) => join(attached, name)))
+  await page.getByText('photo.png is an image, and this model cannot read images.').waitFor()
+  await page.locator('li', { hasText: 'report.pdf' }).getByText('PDF ·').waitFor()
+  await shot(page, 'attached-files')
+  await composer.fill('What is the secret word in notes.md? Answer with the word only.')
+  await composer.press('Enter')
+  const pdfButton = page.getByRole('button', { name: 'Show the text read from report.pdf' })
+  await pdfButton.waitFor()
+  await expectVisible(page.locator('article').last().getByText('tokens/s'), 180_000)
+  const fileAnswer =
+    (await page.locator('article .markdown:not(.reasoning)').last().textContent()) ?? ''
+  console.log(`   the model answered: ${fileAnswer.trim().slice(0, 80)}`)
+  await pdfButton.click()
+  const pdfText = page.getByRole('dialog', { name: 'report.pdf' })
+  await pdfText.getByText(/\[Page 2\]\s*Costs fell by 3 percent\./).waitFor()
+  await shot(page, 'attached-text')
+  await page.keyboard.press('Escape')
+  await pdfText.waitFor({ state: 'hidden' })
+
+  console.log('13. Settings open')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('dialog').waitFor()
   await shot(page, 'settings')
@@ -287,7 +520,35 @@ try {
   await page.keyboard.press('Escape')
   await about.waitFor({ state: 'hidden' })
 
-  console.log('12. Unloading ends the engine process')
+  console.log('14. The model can be shared on the network, with an access key')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settingsDialog = page.getByRole('dialog', { name: 'Settings' })
+  const shareSwitch = settingsDialog.getByRole('switch', { name: 'Share on this network' })
+  assert.equal(await shareSwitch.getAttribute('aria-checked'), 'false', 'sharing starts off')
+  await shareSwitch.click()
+  const keyText = settingsDialog.getByText(/^[2-9A-HJ-NP-Z]{5}(-[2-9A-HJ-NP-Z]{5}){3}$/)
+  await keyText.waitFor()
+  const shareKey = (await keyText.textContent()) ?? ''
+  await shot(page, 'sharing')
+  const shared = 'http://127.0.0.1:8090/v1'
+  assert.equal((await fetch(`${shared}/models`)).status, 401, 'sharing needs the key')
+  const sharedModels = await (
+    await fetch(`${shared}/models`, { headers: { authorization: `Bearer ${shareKey}` } })
+  ).json()
+  assert.ok(sharedModels.data[0].monstarx.name, 'the shared model describes itself')
+  const sharedReply = await fetch(`${shared}/chat/completions`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${shareKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ max_tokens: 8, messages: [{ role: 'user', content: 'Say hi.' }] }),
+  })
+  assert.equal(sharedReply.status, 200, 'another computer can chat with the shared model')
+  await shareSwitch.click()
+  await page.waitForTimeout(300)
+  await assert.rejects(fetch(`${shared}/models`), 'turning sharing off closes the port')
+  await page.keyboard.press('Escape')
+  await settingsDialog.waitFor({ state: 'hidden' })
+
+  console.log('15. Unloading ends the engine process')
   assert.equal(enginesFor(model).length, 1, 'one engine should be running')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByRole('button', { name: 'Unload' }).click()
@@ -296,8 +557,48 @@ try {
   assert.equal(enginesFor(model).length, 0, 'the engine should be gone after unloading')
   await shot(page, 'unloaded')
 
+  console.log('16. A model on another computer is connected to, with its key, and chatted with')
+  const remoteReply = 'Hello from the other computer.'
+  const remote = await standInRemote('test-key', remoteReply)
+  try {
+    // A new chat, so the model on the other computer says hello in it. With no
+    // model loaded, a new chat opens on the model chooser.
+    await page.getByRole('button', { name: 'New chat' }).click()
+    await page.getByRole('heading', { name: 'Choose a model' }).waitFor()
+    await page.getByRole('button', { name: 'Connect to a server' }).click()
+    const connect = page.getByRole('dialog', { name: 'Connect to a server' })
+    await connect.getByLabel('Address').fill(`127.0.0.1:${remote.port}`)
+    await connect.getByRole('button', { name: 'Connect', exact: true }).click()
+    await connect.getByText('This server needs an access key.').waitFor()
+    await connect.getByLabel('Access key').fill('test-key')
+    await connect.getByRole('button', { name: 'Connect', exact: true }).click()
+    await connect.getByText('remote-model').waitFor()
+    await shot(page, 'remote-models')
+    await connect.getByRole('button', { name: 'Use', exact: true }).click()
+    await connect.waitFor({ state: 'hidden' })
+    await page.getByText('remote-model · Ready · on 127.0.0.1').waitFor()
+    // The greeting goes to the other computer too.
+    await expectVisible(page.locator('article').first().getByText(remoteReply.split(' ')[0]))
+    await composer.fill('Are you far away?')
+    await composer.press('Enter')
+    await page.waitForFunction(() => document.querySelectorAll('article').length >= 2)
+    await expectVisible(page.locator('article').last().getByText('tokens/s'))
+    const fromRemote = (await page.locator('article .markdown').last().textContent()) ?? ''
+    assert.equal(fromRemote.trim(), remoteReply, 'the reply comes from the other computer')
+    const lastRequest = remote.requests.at(-1)
+    assert.equal(lastRequest.model, 'remote-model')
+    assert.ok(!('context_length' in lastRequest), 'other servers get only standard fields')
+    await shot(page, 'remote-chat')
+    await page.getByRole('button', { name: 'Show model settings' }).click()
+    await page.getByRole('button', { name: 'Disconnect' }).click()
+    await page.getByText('No model loaded').waitFor()
+  } finally {
+    remote.close()
+  }
+
   console.log('\nAll steps passed. Screenshots are in e2e/shots.')
 } finally {
   await app.close()
+  hub.close()
   await rm(dataFolder, { recursive: true, force: true })
 }

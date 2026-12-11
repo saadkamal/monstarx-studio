@@ -11,7 +11,15 @@ import { type ChildProcess, spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { t } from '@shared/i18n'
 import { templateArguments, thinkingBudget } from '@shared/reasoning'
-import type { AppError, EngineState, GenerationParams, LoadTarget, LocalApi } from '@shared/types'
+import type {
+  AppError,
+  EngineState,
+  EnvironmentState,
+  GenerationParams,
+  InstallStep,
+  LoadTarget,
+  LocalApi,
+} from '@shared/types'
 import { explainCrash, explainLoadFailure } from './diagnose'
 import type { EngineRuntime } from './environment'
 import { isEngineEventLine, parseEngineEvent } from './events'
@@ -21,9 +29,17 @@ import { choosePort, LOCAL_HOST } from './ports'
 export interface EngineManagerOptions {
   /** Path of `mlx_server.py`. */
   serverScript: string
-  runtime: () => EngineRuntime | null
   preferredPort: () => number
   onState: (state: EngineState) => void
+}
+
+/** The engine a model runs on: an `EngineEnvironment`, or a stand-in in tests. */
+export interface EngineSource {
+  getRuntime(): EngineRuntime | null
+  getState(): EnvironmentState
+  /** Set for an engine that is installed the first time a model needs it. */
+  readonly installOnDemand: boolean
+  install(onState?: (state: EnvironmentState) => void): Promise<void>
 }
 
 type ReadyState = Extract<EngineState, { phase: 'ready' }>
@@ -38,6 +54,8 @@ export class EngineManager {
   private state: EngineState = { phase: 'idle' }
   /** The process behind the current state. A process that is not this one is ignored. */
   private child: ChildProcess | null = null
+  /** Counts loads and unloads, so a load that waited for an engine install knows when it was replaced. */
+  private attempt = 0
   private readonly log = new LogBuffer(LOG_LINES_KEPT)
 
   constructor(private readonly options: EngineManagerOptions) {}
@@ -51,14 +69,34 @@ export class EngineManager {
   }
 
   /**
-   * Starts loading a model, replacing any model already loaded. Progress and
-   * the outcome arrive through `onState`.
+   * Starts loading a model on `source`, replacing any model already loaded.
+   * An engine that installs on demand is installed first. Progress and the
+   * outcome arrive through `onState`.
    */
-  async load(target: LoadTarget, params: GenerationParams): Promise<void> {
+  async load(target: LoadTarget, params: GenerationParams, source: EngineSource): Promise<void> {
+    const attempt = ++this.attempt
     await this.stopProcess()
+    if (attempt !== this.attempt) return
     this.log.clear()
+    const startedAt = Date.now()
 
-    const runtime = this.options.runtime()
+    let runtime = source.getRuntime()
+    if (!runtime && source.installOnDemand) {
+      const report = (setup: { step: InstallStep; detail: string | null }) => {
+        if (attempt === this.attempt) this.setState({ phase: 'loading', target, startedAt, setup })
+      }
+      report({ step: 'tools', detail: null })
+      await source.install((state) => {
+        if (state.phase === 'installing') report({ step: state.step, detail: state.detail })
+      })
+      if (attempt !== this.attempt) return // unloaded or replaced while the engine installed
+      runtime = source.getRuntime()
+      const state = source.getState()
+      if (!runtime && state.phase === 'failed') {
+        this.fail(target, state.error)
+        return
+      }
+    }
     if (!runtime) {
       this.fail(target, {
         message: t('engine.error.notSetUp.message'),
@@ -67,7 +105,7 @@ export class EngineManager {
       return
     }
 
-    this.setState({ phase: 'loading', target, startedAt: Date.now() })
+    this.setState({ phase: 'loading', target, startedAt, setup: null })
     let api: LocalApi
     try {
       const { port, isFallback } = await choosePort(this.options.preferredPort())
@@ -82,6 +120,7 @@ export class EngineManager {
       this.fail(target, { message: t('engine.error.noFreePort') })
       return
     }
+    if (attempt !== this.attempt) return
 
     const args = serverArguments(this.options.serverScript, target, params, api)
     this.log.push(`$ ${runtime.pythonPath} ${args.join(' ')}`)
@@ -105,6 +144,7 @@ export class EngineManager {
           loadSeconds: event.seconds,
           memoryBytes: event.memoryBytes,
           contextBytesPerToken: event.contextBytesPerToken,
+          acceptsImages: event.acceptsImages,
         })
       } else if (event.event === 'load_failed') {
         engineError = event.error
@@ -135,14 +175,35 @@ export class EngineManager {
     child.once('exit', () => onGone(null))
   }
 
-  /** Ends the engine process and frees the model's memory. */
+  /**
+   * Uses a model another computer serves. Nothing runs here: a model loaded
+   * here is unloaded first, and the other computer's is ready at once.
+   */
+  async connect(target: LoadTarget, api: LocalApi, acceptsImages: boolean): Promise<void> {
+    this.attempt += 1
+    await this.stopProcess()
+    this.log.clear()
+    this.setState({
+      phase: 'ready',
+      target,
+      api,
+      loadSeconds: 0,
+      memoryBytes: null,
+      contextBytesPerToken: null,
+      acceptsImages,
+    })
+  }
+
+  /** Ends the engine process and frees the model's memory, or cancels a load. */
   async unload(): Promise<void> {
+    this.attempt += 1
     await this.stopProcess()
     this.setState({ phase: 'idle' })
   }
 
   /** Ends the engine at once. For app shutdown, where nothing can be awaited. */
   dispose(): void {
+    this.attempt += 1
     const child = this.child
     this.child = null
     child?.kill('SIGKILL')
@@ -152,7 +213,10 @@ export class EngineManager {
     child: ChildProcess,
     target: LoadTarget,
     api: LocalApi,
-    measured: Pick<ReadyState, 'loadSeconds' | 'memoryBytes' | 'contextBytesPerToken'>,
+    measured: Pick<
+      ReadyState,
+      'loadSeconds' | 'memoryBytes' | 'contextBytesPerToken' | 'acceptsImages'
+    >,
   ): Promise<void> {
     // The engine loads the model and opens its port on separate threads.
     const healthy = await waitForHealth(api, () => this.child === child)

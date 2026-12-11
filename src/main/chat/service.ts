@@ -24,6 +24,8 @@ import { createSseParser } from './sse'
 export interface ChatServiceOptions {
   engineState: () => EngineState
   emit: (event: ChatStreamEvent) => void
+  /** The access key for a server on another computer, if it has one. */
+  serverKey: (baseUrl: string) => string | null
 }
 
 /** `: keepalive 512/4096`, sent while the engine reads a long prompt. */
@@ -79,14 +81,26 @@ export class ChatService {
 
     const meter = new ReplyMeter()
     let finishReason: FinishReason | null = null
+    const { remote } = engine.target.model
     try {
-      const body = buildCompletionBody(request, engine.target.model, engine.api.modelId)
+      const body = buildCompletionBody(request, engine.target.model, engine.api.modelId, {
+        images: engine.acceptsImages,
+        extensions: !remote || remote.kind === 'monstarx',
+      })
+      const key = remote ? this.options.serverKey(remote.baseUrl) : null
       const response = await fetch(`${engine.api.baseUrl}/chat/completions`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(key ? { authorization: `Bearer ${key}` } : {}),
+        },
         body: JSON.stringify(body),
         signal,
       })
+      if (remote && (response.status === 401 || response.status === 403)) {
+        emit({ type: 'error', error: { message: t('network.error.keyRefused') } })
+        return
+      }
       if (!response.ok || !response.body) {
         emit({ type: 'error', error: await describeEngineError(response) })
         return
@@ -116,6 +130,15 @@ export class ChatService {
     } catch (error) {
       if (signal.aborted) {
         emit({ type: 'done', finishReason: null, stats: meter.stats() })
+      } else if (remote) {
+        emit({
+          type: 'error',
+          error: {
+            message: t('network.error.lost', { host: remote.host }),
+            hint: t('network.error.lostHint'),
+            details: error instanceof Error ? error.message : String(error),
+          },
+        })
       } else {
         emit({
           type: 'error',

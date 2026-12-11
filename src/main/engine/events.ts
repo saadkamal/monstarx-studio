@@ -15,6 +15,7 @@ export type EngineEvent =
       seconds: number
       memoryBytes: number | null
       contextBytesPerToken: number | null
+      acceptsImages: boolean
     }
   | { event: 'load_failed'; error: string }
   | { event: 'port_in_use' }
@@ -37,6 +38,7 @@ export function parseEngineEvent(line: string): EngineEvent | null {
         seconds: asNumber(payload.seconds) ?? 0,
         memoryBytes: asNumber(payload.active_memory),
         contextBytesPerToken: asNumber(payload.context_bytes_per_token),
+        acceptsImages: payload.images === true,
       }
     case 'load_failed':
       return { event: 'load_failed', error: String(payload.error ?? 'Unknown error') }

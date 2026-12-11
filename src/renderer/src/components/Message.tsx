@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import { ChevronRight, Pencil, RefreshCw } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { continueReply, editMessage, regenerateReply, useStudio } from '../state/store'
+import { MessageAttachments } from './Attachments'
 import { Markdown } from './Markdown'
 import { Button, CopyButton, ErrorNote, IconButton } from './ui'
 
@@ -30,29 +31,53 @@ export function Message({ message, isLast, canAsk }: MessageProps) {
 
 function UserBubble({ message, canAsk }: { message: UserMessage; canAsk: boolean }) {
   const [editing, setEditing] = useState(false)
-  if (editing) return <MessageEditor message={message} onClose={() => setEditing(false)} />
   return (
-    <div className="group/message relative flex animate-fade-in flex-col items-end">
-      <div
-        // A message is read in the direction of its own language, whatever the app's.
-        dir="auto"
-        className="selectable max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] bg-surface px-4 py-2.5 text-[15px] leading-[1.55]"
-      >
-        {message.content}
-      </div>
+    <div className="group/message relative flex animate-fade-in flex-col items-end gap-2">
+      {message.attachments && <MessageAttachments attachments={message.attachments} />}
+      {editing ? (
+        <MessageEditor message={message} onClose={() => setEditing(false)} />
+      ) : (
+        <UserText message={message} canAsk={canAsk} onEdit={() => setEditing(true)} />
+      )}
+    </div>
+  )
+}
+
+function UserText({
+  message,
+  canAsk,
+  onEdit,
+}: {
+  message: UserMessage
+  canAsk: boolean
+  onEdit: () => void
+}) {
+  return (
+    <>
+      {message.content !== '' && (
+        <div
+          // A message is read in the direction of its own language, whatever the app's.
+          dir="auto"
+          className="selectable max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] bg-surface px-4 py-2.5 text-[15px] leading-[1.55]"
+        >
+          {message.content}
+        </div>
+      )}
       <div className="absolute top-full end-0 flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/message:opacity-100">
-        <CopyButton text={message.content} />
-        <IconButton label={t('message.edit')} disabled={!canAsk} onClick={() => setEditing(true)}>
+        {message.content !== '' && <CopyButton text={message.content} />}
+        <IconButton label={t('message.edit')} disabled={!canAsk} onClick={onEdit}>
           <Pencil size={14} />
         </IconButton>
       </div>
-    </div>
+    </>
   )
 }
 
 function MessageEditor({ message, onClose }: { message: UserMessage; onClose: () => void }) {
   const [text, setText] = useState(message.content)
   const field = useRef<HTMLTextAreaElement>(null)
+  // A message with files can be sent again without words.
+  const canSend = text.trim() !== '' || (message.attachments?.length ?? 0) > 0
 
   useEffect(() => {
     const element = field.current
@@ -62,7 +87,7 @@ function MessageEditor({ message, onClose }: { message: UserMessage; onClose: ()
   }, [])
 
   const submit = () => {
-    if (!text.trim()) return
+    if (!canSend) return
     onClose()
     void editMessage(message.id, text)
   }
@@ -77,7 +102,7 @@ function MessageEditor({ message, onClose }: { message: UserMessage; onClose: ()
   }
 
   return (
-    <div className="rounded-2xl border border-edge bg-surface p-3 transition-colors focus-within:border-faint">
+    <div className="w-full rounded-2xl border border-edge bg-surface p-3 transition-colors focus-within:border-faint">
       <textarea
         ref={field}
         dir="auto"
@@ -91,7 +116,7 @@ function MessageEditor({ message, onClose }: { message: UserMessage; onClose: ()
         <Button variant="ghost" onClick={onClose}>
           {t('common.cancel')}
         </Button>
-        <Button variant="primary" disabled={!text.trim()} onClick={submit}>
+        <Button variant="primary" disabled={!canSend} onClick={submit}>
           {t('message.sendEdit')}
         </Button>
       </div>
@@ -111,6 +136,13 @@ function AssistantReply({
   )
   const live = message.status === 'streaming' && stream !== null
   const waiting = live && message.content === '' && message.reasoning === ''
+  // Continuing a reply is this app's own; other servers on the network cannot.
+  const canContinue = useStudio(
+    (state) =>
+      state.engine.phase !== 'ready' ||
+      !state.engine.target.model.remote ||
+      state.engine.target.model.remote.kind === 'monstarx',
+  )
 
   return (
     <article className="group/message animate-fade-in">
@@ -128,16 +160,20 @@ function AssistantReply({
       )}
       {!live && (
         <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-faint">
-          {isLast && message.finishReason === 'length' && message.content !== '' && (
-            <Button className="me-1" disabled={!canAsk} onClick={() => void continueReply()}>
-              {t('message.continue')}
-            </Button>
-          )}
+          {isLast &&
+            canContinue &&
+            !message.greeting &&
+            message.finishReason === 'length' &&
+            message.content !== '' && (
+              <Button className="me-1" disabled={!canAsk} onClick={() => void continueReply()}>
+                {t('message.continue')}
+              </Button>
+            )}
           <ReplyNote message={message} />
           {message.stats && <SpeedLine stats={message.stats} />}
           <div className="flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/message:opacity-100">
             {message.content !== '' && <CopyButton text={message.content} />}
-            {isLast && (
+            {isLast && !message.greeting && (
               <IconButton
                 label={t('message.retry')}
                 disabled={!canAsk}

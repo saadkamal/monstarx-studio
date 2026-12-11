@@ -1,8 +1,10 @@
 /** Pure helpers for chats; everything here is testable without a window. */
 
+import { messageContent } from '@shared/attachments'
 import { t } from '@shared/i18n'
 import type {
   AssistantMessage,
+  Attachment,
   Chat,
   ChatMessage,
   ChatRequest,
@@ -29,8 +31,18 @@ export function createChat(firstMessage: string, now: number): Chat {
   }
 }
 
-export function createUserMessage(content: string, now: number): UserMessage {
-  return { id: crypto.randomUUID(), role: 'user', content, createdAt: now }
+export function createUserMessage(
+  content: string,
+  now: number,
+  attachments: Attachment[] = [],
+): UserMessage {
+  return {
+    id: crypto.randomUUID(),
+    role: 'user',
+    content,
+    createdAt: now,
+    ...(attachments.length > 0 ? { attachments } : {}),
+  }
 }
 
 export function createAssistantMessage(now: number): AssistantMessage {
@@ -50,18 +62,30 @@ export function createAssistantMessage(now: number): AssistantMessage {
 
 /**
  * The history a model is shown. Replies that produced no answer are left out,
- * and so is thinking: models are trained to see only their past answers.
+ * and so is thinking: models are trained to see only their past answers. A
+ * greeting is left out too: many chat templates refuse a conversation that
+ * starts with the model. Attached files go with their messages; images only
+ * to a model that reads them.
  */
-export function toRequestMessages(messages: ChatMessage[]): ChatRequest['messages'] {
+export function toRequestMessages(
+  messages: ChatMessage[],
+  images: boolean,
+): ChatRequest['messages'] {
   return messages
-    .filter((message) => message.role === 'user' || message.content.trim() !== '')
-    .map(({ role, content }) => ({ role, content }))
+    .filter((message) =>
+      message.role === 'user' ? true : !message.greeting && message.content.trim() !== '',
+    )
+    .map((message) =>
+      message.role === 'user'
+        ? { role: 'user', content: messageContent(message, images) }
+        : { role: 'assistant', content: message.content },
+    )
 }
 
 /** Tokens the conversation occupied after the latest reply the engine measured. */
 export function tokensInContext(messages: ChatMessage[]): number | null {
   for (const message of messages.toReversed()) {
-    if (message.role === 'assistant' && message.stats?.promptTokens != null) {
+    if (message.role === 'assistant' && !message.greeting && message.stats?.promptTokens != null) {
       return message.stats.promptTokens + message.stats.replyTokens
     }
   }

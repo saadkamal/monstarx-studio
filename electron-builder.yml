@@ -34,6 +34,12 @@ mac:
   # credentials are available; see docs/releasing.md. Without them the build
   # is unsigned.
   hardenedRuntime: true
+  # Network mode: macOS asks once before the app reaches other computers on
+  # the network, with this text, and lets it browse for its own Bonjour service.
+  extendInfo:
+    NSLocalNetworkUsageDescription: MonstarX Studio connects to models on other computers on this network, and shares the model loaded here when you turn sharing on.
+    NSBonjourServices:
+      - _monstarx._tcp
   # MLX needs Apple silicon, so only that build is made.
   target:
     - target: dmg

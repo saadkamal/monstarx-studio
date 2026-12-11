@@ -65,6 +65,8 @@ export const hi: Messages = {
   'topBar.showModelSettings': 'मॉडल सेटिंग्ज़ दिखाएँ',
   'topBar.hideModelSettings': 'मॉडल सेटिंग्ज़ छिपाएँ',
   'topBar.modelReady': '{model} · तैयार · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · तैयार · {host} पर',
   'topBar.modelLoading': '{model} लोड हो रहा है',
   'topBar.modelFailed': '{model} लोड नहीं हुआ',
   'topBar.noModel': 'कोई मॉडल लोड नहीं है',
@@ -72,6 +74,8 @@ export const hi: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': 'जब आप तैयार हों, शुरू करें',
   'conversation.emptyBody': '{model} लोड हो चुका है और पूरी तरह इसी कंप्यूटर पर चलता है।',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote': '{model}, {host} पर चलता है। आपके संदेश नेटवर्क के ज़रिए वहाँ भेजे जाते हैं।',
   'conversation.emptyBodyWithAdapter':
     '{model}, {adapter} के साथ लोड हो चुका है और पूरी तरह इसी कंप्यूटर पर चलता है।',
   'conversation.scrollToLatest': 'सबसे नए संदेश पर जाएँ',
@@ -116,15 +120,121 @@ export const hi: Messages = {
   'composer.thinkingChoiceOff': 'बंद',
   'composer.contextHint':
     '{limit} में से {used} टोकन इस्तेमाल में हैं। जब चैट कॉन्टेक्स्ट से बड़ी हो जाती है, तो उसके सबसे पुराने संदेश छोड़ दिए जाते हैं।',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': 'अटैच की गई फ़ाइलें लगभग {count} टोकन लेती हैं।',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': 'फ़ाइलें अटैच करें',
+  'composer.dropFiles': 'अटैच करने के लिए फ़ाइलें यहाँ छोड़ें',
+  'composer.removeFile': '{name} हटाएँ',
+  'composer.readingFile': 'पढ़ी जा रही है…',
+  'composer.dismissProblems': 'बंद करें',
+  'composer.imagesNotRead': 'यह मॉडल इमेज नहीं पढ़ सकता। संदेश भेजने के लिए उन्हें हटाएँ।',
+  // {count} is short, such as "12k".
+  'attachment.tokens': 'लगभग {count} टोकन',
+  'attachment.viewImage': '{name} देखें',
+  'attachment.viewText': '{name} से पढ़ा गया टेक्स्ट दिखाएँ',
+  'attachment.textNote': 'यह वह टेक्स्ट है जो मॉडल फ़ाइल से पढ़ता है।',
+  'attachment.problem.unsupported':
+    '{name} अटैच नहीं की जा सकती। आप टेक्स्ट और कोड फ़ाइलें, PDF, Word, Excel, PowerPoint और OpenDocument फ़ाइलें, और इमेज अटैच कर सकते हैं।',
+  'attachment.problem.convertFirst':
+    '{name} पुराने या Apple फ़ॉर्मैट में है। अटैच करने के लिए इसे PDF के रूप में, या Word, Excel या PowerPoint के नए फ़ॉर्मैट में सेव करें।',
+  'attachment.problem.imageFormat':
+    '{name} ऐसे इमेज फ़ॉर्मैट में है जिसे यहाँ पढ़ा नहीं जा सकता। इसके बजाय PNG, JPEG, WebP या GIF अटैच करें।',
+  'attachment.problem.imagesUnsupported': '{name} एक इमेज है, और यह मॉडल इमेज नहीं पढ़ सकता।',
+  'attachment.problem.tooLarge': '{name} अटैच करने के लिए बहुत बड़ी है।',
+  'attachment.problem.tooLong': '{name} में उससे ज़्यादा टेक्स्ट है जितना कोई मॉडल एक बार में पढ़ सकता है।',
+  'attachment.problem.noText':
+    '{name} में पढ़ने लायक़ कोई टेक्स्ट नहीं है। स्कैन किए गए दस्तावेज़ में केवल उसके पेजों की तस्वीरें होती हैं।',
+  'attachment.problem.locked':
+    '{name} पासवर्ड से सुरक्षित है। अटैच करने के लिए इसकी एक कॉपी बिना पासवर्ड के सेव करें।',
+  'attachment.problem.unreadable': '{name} पढ़ी नहीं जा सकी। हो सकता है फ़ाइल ख़राब हो।',
+  'attachment.problem.tooMany': 'एक संदेश में अधिकतम {count} फ़ाइलें अटैच की जा सकती हैं।',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': 'नमस्ते कहें और एक छोटे वाक्य में अपना परिचय दें।',
 
   // Choosing a model: picking a folder.
   'chooser.title': 'मॉडल चुनें',
-  'chooser.intro': 'इस कंप्यूटर पर मौजूद किसी MLX मॉडल का फ़ोल्डर चुनें। लोड होने से पहले आप अडैप्टर जोड़ सकते हैं।',
+  'chooser.intro':
+    'नीचे से कोई मॉडल डाउनलोड करें, या इस कंप्यूटर पर मौजूद किसी MLX मॉडल का फ़ोल्डर खोलें। लोड होने से पहले आप अडैप्टर जोड़ सकते हैं।',
   'chooser.chooseFolder': 'मॉडल फ़ोल्डर चुनें',
   'chooser.loadedNow': 'अभी लोड है',
   'chooser.inMemory': 'मेमोरी में {size}',
   'chooser.unload': 'अनलोड करें',
-  'chooser.recent': 'हालिया',
+  'chooser.connect': 'सर्वर से कनेक्ट करें',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': '{host} पर',
+  'chooser.disconnect': 'डिस्कनेक्ट करें',
+
+  // Connecting to a model on another computer.
+  'connect.title': 'सर्वर से कनेक्ट करें',
+  'connect.intro':
+    'किसी दूसरे कंप्यूटर पर चल रहे मॉडल से चैट करें: अपना मॉडल शेयर करने वाला कोई दूसरा MonstarX Studio, LM Studio, Ollama या OpenAI-संगत API वाला कोई भी सर्वर।',
+  'connect.found': 'इस नेटवर्क पर',
+  'connect.search': 'नेटवर्क में खोजें',
+  'connect.searching': 'खोजा जा रहा है…',
+  'connect.looking': 'सर्वर खोजे जा रहे हैं…',
+  'connect.nothingFound':
+    'अभी तक कुछ नहीं मिला। मॉडल शेयर करने वाले MonstarX Studio यहाँ अपने-आप दिखते हैं। दूसरे कंप्यूटरों पर LM Studio और Ollama ढूँढ़ने के लिए नेटवर्क में खोजें।',
+  'connect.thisComputer': 'यह कंप्यूटर',
+  'connect.address': 'पता',
+  'connect.addressPlaceholder': '192.168.1.20 या studio.local:8090',
+  'connect.key': 'ऐक्सेस कुंजी',
+  'connect.keyPlaceholder': 'अगर सर्वर पर कुंजी सेट हो',
+  'connect.connect': 'कनेक्ट करें',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': 'सर्वर',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{host} पर {server}',
+  'connect.use': 'इस्तेमाल करें',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI-संगत सर्वर',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': 'आपके मॉडल',
+  'chooser.deleteModel': 'मॉडल डिलीट करें',
+  'chooser.confirmDelete': 'डिलीट करें',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': 'मॉडल डाउनलोड करें',
+  'download.button': 'डाउनलोड करें',
+  'download.open': 'खोलें',
+  'download.resume': 'जारी रखें',
+  'download.retry': 'दोबारा कोशिश करें',
+  'download.cancel': 'डाउनलोड रद्द करें',
+  // Shown while another download runs first.
+  'download.waiting': 'इंतज़ार में',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/s',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '{time} बाक़ी',
+  'download.paused': '{percent} पर रोका गया',
+  'download.showMore': '{count} और मॉडल दिखाएँ, जिन्हें इस कंप्यूटर में मौजूद मेमोरी से ज़्यादा चाहिए',
+  'download.showLess': 'जिन मॉडलों को ज़्यादा मेमोरी चाहिए, उन्हें छिपाएँ',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': 'डाउनलोड {folder} में सेव होते हैं।',
+  'download.changeFolder': 'बदलें',
+  'download.changeFolderBusy': 'डाउनलोड पूरे होने के बाद फ़ोल्डर बदला जा सकता है।',
+  'download.sourceLink': 'Hugging Face पर मूल मॉडल खोलें',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': 'विवरण दिखाएँ',
+  'download.hideDetails': 'विवरण छिपाएँ',
+  'download.madeBy': 'निर्माता',
+  'download.released': 'रिलीज़ की तारीख़',
+  'download.parameters': 'पैरामीटर',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}, {active} सक्रिय',
+  'download.license': 'लाइसेंस',
+  'download.original': 'मूल मॉडल',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': 'डाउनलोड का सोर्स',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': 'रोज़मर्रा के काम',
+  'download.strength.reasoning': 'तर्क',
+  'download.strength.coding': 'कोडिंग',
+  'download.strength.lightweight': 'छोटा और तेज़',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': 'सभी मॉडल',
@@ -151,9 +261,12 @@ export const hi: Messages = {
   'modelReview.adapterLayers': '{count} लेयर',
   'modelReview.load': 'मॉडल लोड करें',
   'modelReview.tryAgain': 'दोबारा कोशिश करें',
+  'modelReview.engineSetup':
+    'यह मॉडल इंजन के नए संस्करण पर चलता है। यह संस्करण मॉडल के पहली बार लोड होने पर इंस्टॉल होता है। इसमें कुछ मिनट लगते हैं और यह एक ही बार होता है।',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '{size} मेमोरी में लोड हो रहा है',
+  'modelLoading.engineSetup': 'इस मॉडल के लिए ज़रूरी इंजन संस्करण इंस्टॉल हो रहा है',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': 'अज्ञात',
@@ -171,6 +284,7 @@ export const hi: Messages = {
   'modelPanel.loadedIn': '{time} में लोड हुआ',
   'modelPanel.changeModel': 'मॉडल बदलें',
   'modelPanel.unload': 'अनलोड करें',
+  'modelPanel.disconnect': 'डिस्कनेक्ट करें',
   'modelPanel.thinking': 'सोच-विचार',
   'modelPanel.thinkingHint': 'मॉडल को जवाब देने से पहले सोचने देता है। धीमा, पर अक्सर बेहतर।',
   'modelPanel.thinkingOn': 'चालू',
@@ -206,6 +320,9 @@ export const hi: Messages = {
   'modelPanel.localApi': 'लोकल API',
   'modelPanel.localApiIntro':
     'जब तक यह मॉडल लोड है, OpenAI API के साथ काम करने वाले ऐप इसका इस्तेमाल कर सकते हैं।',
+  'modelPanel.server': 'सर्वर',
+  'modelPanel.serverIntro':
+    'यह मॉडल किसी दूसरे कंप्यूटर पर चलता है। आपके संदेश और फ़ाइलें नेटवर्क के ज़रिए वहाँ भेजे जाते हैं।',
   'modelPanel.apiAddress': 'पता',
   'modelPanel.copyApiAddress': 'पता कॉपी करें',
   'modelPanel.apiModel': 'मॉडल',
@@ -240,6 +357,14 @@ export const hi: Messages = {
   'settings.apiPort': 'लोकल API पोर्ट',
   'settings.apiPortHint':
     'अन्य ऐप लोड किए गए मॉडल तक {url} पर पहुँचते हैं। बदलाव अगली बार मॉडल लोड होने पर लागू होगा।',
+  'settings.share': 'इस नेटवर्क पर शेयर करें',
+  'settings.shareHint':
+    'इस नेटवर्क के दूसरे कंप्यूटरों को ऐक्सेस कुंजी के साथ यहाँ लोड किए गए मॉडल से चैट करने देता है। macOS एक बार पूछ सकता है कि क्या MonstarX Studio आने वाले कनेक्शन स्वीकार कर सकता है।',
+  'settings.shareAddress': 'पता',
+  'settings.shareKey': 'ऐक्सेस कुंजी',
+  'settings.shareNewKey': 'नई कुंजी',
+  'settings.shareKeyHint':
+    'दूसरे कंप्यूटर पर MonstarX Studio में, या OpenAI API इस्तेमाल करने वाले किसी भी ऐप में, यह पता और कुंजी दर्ज करें। नई कुंजी बनाने पर पुरानी कुंजी वाले सभी कंप्यूटरों का ऐक्सेस बंद हो जाता है।',
   'settings.engine': 'इंजन',
   'settings.engineManaged': 'ऐप ने इंस्टॉल किया है और वही इसे संभालता है।',
   'settings.engineCustom': 'आपका एनवायरनमेंट: {path}',
@@ -250,6 +375,12 @@ export const hi: Messages = {
   'settings.engineUseBuiltIn': 'बिल्ट-इन इंजन इस्तेमाल करें',
   'settings.engineUseOwnPython': 'मेरा अपना Python इस्तेमाल करें',
   'settings.engineChooseAnotherPython': 'कोई दूसरा Python चुनें',
+  'settings.modelsFolder': 'मॉडलों का फ़ोल्डर',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': 'डाउनलोड किए गए मॉडल {folder} में सेव होते हैं।',
+  'settings.greeting': 'मॉडल लोड होने पर नमस्ते कहें',
+  'settings.greetingHint':
+    'मॉडल लोड होते ही आपको नमस्ते कहता है। इससे उसका वॉर्म-अप भी हो जाता है, इसलिए आपके पहले संदेश का जवाब जल्दी मिलता है।',
   'settings.updates': 'अपडेट',
   'settings.updatesDisabled': 'ऐप के सोर्स से चलने पर बंद रहते हैं।',
   'settings.updatesLatest': 'आपके पास नवीनतम संस्करण है।',
@@ -386,6 +517,47 @@ export const hi: Messages = {
   'updates.error.installFailed.message': 'अपडेट इंस्टॉल नहीं हो सका।',
   'updates.error.installFailed.hint': 'इसके बजाय आप नया संस्करण GitHub से डाउनलोड कर सकते हैं।',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': 'डाउनलोड रुक गया।',
+  'library.error.network.hint':
+    'अपना इंटरनेट कनेक्शन जाँचें, फिर “दोबारा कोशिश करें” पर क्लिक करें। डाउनलोड वहीं से जारी रहेगा जहाँ रुका था।',
+  'library.error.damaged.message': 'डाउनलोड की गई एक फ़ाइल ख़राब थी।',
+  'library.error.damaged.hint': 'इसे फिर से डाउनलोड करने के लिए “दोबारा कोशिश करें” पर क्लिक करें।',
+  'library.error.unavailable.message': 'Hugging Face पर यह मॉडल अब उपलब्ध नहीं है।',
+  'library.error.unavailable.hint':
+    'हो सकता है इसे कहीं और ले जाया गया हो या निजी बना दिया गया हो। ऐप के नए संस्करण में यह फिर से दिख सकता है।',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': 'पर्याप्त ख़ाली जगह नहीं है।',
+  'library.error.diskFull.hint':
+    'इस डाउनलोड को {size} और चाहिए, और {free} ख़ाली है। जगह बनाएँ या मॉडलों का कोई दूसरा फ़ोल्डर चुनें, फिर “दोबारा कोशिश करें” पर क्लिक करें।',
+  'library.error.diskFullNow.hint':
+    'डाउनलोड के दौरान डिस्क भर गई। जगह बनाएँ, फिर “दोबारा कोशिश करें” पर क्लिक करें।',
+  'library.error.folder.message': 'मॉडलों के फ़ोल्डर में फ़ाइलें सेव नहीं हो सकतीं।',
+  'library.error.folder.hint': 'मॉडलों का कोई दूसरा फ़ोल्डर चुनें, फिर “दोबारा कोशिश करें” पर क्लिक करें।',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': 'मॉडलों के फ़ोल्डर में इस नाम का फ़ोल्डर पहले से मौजूद है।',
+  'library.error.exists.hint':
+    '{folder} को कहीं और ले जाएँ या उसका नाम बदलें, फिर “दोबारा कोशिश करें” पर क्लिक करें।',
+  'library.error.notInFolder': 'यहाँ केवल मॉडलों के फ़ोल्डर में मौजूद मॉडल डिलीट किए जा सकते हैं।',
+  'library.error.inUse': 'यह मॉडल लोड है। डिलीट करने से पहले इसे अनलोड करें।',
+  'library.error.busy': 'मॉडलों का फ़ोल्डर बदलने से पहले डाउनलोड पूरे होने तक इंतज़ार करें।',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': 'कोई पता दर्ज करें, जैसे 192.168.1.20 या studio.local:8090।',
+  'network.error.unreachable':
+    '{address} से कोई जवाब नहीं मिला। पता जाँचें, और यह भी कि दूसरा कंप्यूटर चालू है, इसी नेटवर्क पर है और शेयर कर रहा है।',
+  'network.error.keyNeeded': 'इस सर्वर को ऐक्सेस कुंजी चाहिए।',
+  'network.error.keyRefused': 'सर्वर ने ऐक्सेस कुंजी स्वीकार नहीं की।',
+  'network.error.notModelServer': '{address} से जवाब तो मिला, पर वह मॉडल सर्वर नहीं है।',
+  'network.error.noModels': 'इस सर्वर पर चैट के लिए कोई मॉडल नहीं है।',
+  'network.error.modelGone': 'सर्वर पर अब वह मॉडल उपलब्ध नहीं है।',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} ने जवाब देना बंद कर दिया।',
+  'network.error.lostHint': 'जाँचें कि दूसरा कंप्यूटर चालू है और इसी नेटवर्क पर है, फिर दोबारा कोशिश करें।',
+  'network.error.shareFailed': 'पोर्ट {port} पर शेयरिंग शुरू नहीं हो सकी।',
+  'network.error.shareFailedHint':
+    'हो सकता है कोई दूसरा ऐप उस पोर्ट का इस्तेमाल कर रहा हो। उसे बंद करें, फिर शेयरिंग बंद करके दोबारा चालू करें।',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': 'वह फ़ोल्डर इस ऐप में नहीं चुना गया था।',
 
@@ -397,6 +569,8 @@ export const hi: Messages = {
   'dialog.chooseModel.button': 'मॉडल चुनें',
   'dialog.chooseAdapter.title': 'अडैप्टर फ़ोल्डर चुनें',
   'dialog.chooseAdapter.button': 'अडैप्टर चुनें',
+  'dialog.chooseModelsFolder.title': 'डाउनलोड किए गए मॉडल सेव करने की जगह चुनें',
+  'dialog.chooseModelsFolder.button': 'यह फ़ोल्डर इस्तेमाल करें',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -3,7 +3,8 @@
     python -I probe.py
 
 The app reads the line to learn the engine version, the architectures it has
-code for and how much GPU memory MLX recommends using.
+code for, which of those it can show images to, and how much GPU memory MLX
+recommends using.
 """
 
 import json
@@ -39,6 +40,14 @@ try:
     except Exception:
         pass
     out["model_types"] = sorted(model_types)
+    try:
+        from mlx_lm.processors import PROCESSORS
+        from mlx_lm.utils import model_package
+
+        # A model reads images when its code comes with an image processor.
+        out["image_model_types"] = sorted(t for t in model_types if model_package({"model_type": t}) in PROCESSORS)
+    except Exception:  # noqa: BLE001 - an engine without processors reads text only
+        out["image_model_types"] = []
     out["ok"] = True
 except Exception as e:  # noqa: BLE001 - any failure means the engine is unusable
     out["error"] = f"{type(e).__name__}: {e}"

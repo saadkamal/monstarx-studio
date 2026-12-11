@@ -52,8 +52,11 @@ function EmptyPanel() {
 
 function LoadedPanel({ engine }: { engine: ReadyEngine }) {
   const { model, adapter } = engine.target
+  const { remote } = model
   const params = useParams(model)
   const change = (patch: Partial<GenerationParams>) => updateParams(model, patch)
+  // Another MonstarX Studio takes the same settings; other servers keep their own context size.
+  const setsContext = !remote || remote.kind === 'monstarx'
 
   return (
     <div className="flex flex-col gap-6 p-4 pt-3">
@@ -68,18 +71,21 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
           </p>
         )}
         <p className="mt-1 text-soft tabular-nums">
-          {[
-            describeModelFormat(model),
-            formatBytes(model.sizeBytes),
-            t('modelPanel.loadedIn', { time: formatSeconds(engine.loadSeconds) }),
-          ].join(' · ')}
+          {(remote
+            ? [describeModelFormat(model)]
+            : [
+                describeModelFormat(model),
+                formatBytes(model.sizeBytes),
+                t('modelPanel.loadedIn', { time: formatSeconds(engine.loadSeconds) }),
+              ]
+          ).join(' · ')}
         </p>
         <div className="mt-3 flex gap-2">
           <Button className="flex-1" onClick={() => setModelViewOpen(true)}>
             {t('modelPanel.changeModel')}
           </Button>
           <Button className="flex-1" onClick={() => void unloadModel()}>
-            {t('modelPanel.unload')}
+            {remote ? t('modelPanel.disconnect') : t('modelPanel.unload')}
           </Button>
         </div>
       </section>
@@ -90,11 +96,13 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
         onChange={(reasoning) => change({ reasoning })}
       />
 
-      <ContextField
-        engine={engine}
-        contextLength={params.contextLength}
-        onChange={(contextLength) => change({ contextLength })}
-      />
+      {setsContext && (
+        <ContextField
+          engine={engine}
+          contextLength={params.contextLength}
+          onChange={(contextLength) => change({ contextLength })}
+        />
+      )}
 
       <Field label={t('modelPanel.replyLength')} hint={t('modelPanel.replyLengthHint')}>
         {(id) => (
@@ -173,9 +181,38 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
         </div>
       </Disclosure>
 
-      <LocalApi engine={engine} />
-      <EngineLog />
+      {remote ? (
+        <RemoteServer engine={engine} />
+      ) : (
+        <>
+          <LocalApi engine={engine} />
+          <EngineLog />
+        </>
+      )}
     </div>
+  )
+}
+
+/** Where a model on another computer is reached. */
+function RemoteServer({ engine }: { engine: ReadyEngine }) {
+  const { api } = engine
+  return (
+    <section>
+      <h3 className="font-medium">{t('modelPanel.server')}</h3>
+      <p className="mt-0.5 text-soft">{t('modelPanel.serverIntro')}</p>
+      <div className="mt-3 flex flex-col gap-2">
+        <CopyRow
+          label={t('modelPanel.apiAddress')}
+          copyLabel={t('modelPanel.copyApiAddress')}
+          value={api.baseUrl}
+        />
+        <CopyRow
+          label={t('modelPanel.apiModel')}
+          copyLabel={t('modelPanel.copyApiModel')}
+          value={api.modelId}
+        />
+      </div>
+    </section>
   )
 }
 

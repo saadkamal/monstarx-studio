@@ -1,8 +1,9 @@
 import { join } from 'node:path'
+import { memoryFit } from '@shared/memory'
 import { describe, expect, it } from 'vitest'
 import { safetensors, temporaryFolder, tensorMap, writeFiles } from '../testing'
 import { compareAdapter, inspectAdapter, layerSize } from './adapter'
-import { type Host, inspectModel, memoryFit } from './inspect'
+import { type Host, inspectModel } from './inspect'
 import { displayName } from './name'
 import { parseHeader, readSafetensorsHeader } from './safetensors'
 import { detectReasoning, detectTools, templateFromTokenizerConfig } from './template'
@@ -132,7 +133,7 @@ describe('inspectModel', () => {
     expect(model.sizeBytes).toBeGreaterThan(0)
   })
 
-  it('recognises the mlx-vlm layout, vision and mixed precision', async () => {
+  it('recognises the mlx-vlm layout, image input and mixed precision', async () => {
     const folder = await mlxModel({
       'config.json': {
         model_type: 'qwen4_moe',
@@ -146,11 +147,16 @@ describe('inspectModel', () => {
       },
       'model.safetensors': safetensors(layer('language_model.model.layers.5.self_attn.o_proj')),
     })
-    const model = await inspectModel(folder, HOST)
+    const model = await inspectModel(folder, {
+      ...HOST,
+      imageArchitectures: new Set(['qwen4_moe']),
+    })
     expect(model.layout).toBe('mlx-vlm')
     expect(model.quantization).toEqual({ bits: 4, otherBits: [8] })
     expect(model.contextWindow).toBe(1_048_576)
     expect(model.capabilities.vision).toBe(true)
+    // An image encoder counts only when an installed engine can run it.
+    expect((await inspectModel(folder, HOST)).capabilities.vision).toBe(false)
   })
 
   it('names a Hugging Face cache snapshot after its repository', () => {
@@ -169,6 +175,15 @@ describe('inspectModel', () => {
         message: expect.stringContaining('brand_new_arch'),
       }),
     ])
+  })
+
+  it('lets an architecture through whose engine installs when the model first loads', async () => {
+    const folder = await mlxModel({ 'config.json': { model_type: 'inkling2_loop' } })
+    const host = { ...HOST, installableArchitectures: new Set(['inkling2_loop']) }
+    const model = await inspectModel(folder, host)
+    expect(model.issues).toEqual([])
+    expect(model.needsEngineSetup).toBe(true)
+    expect((await inspectModel(folder, HOST)).needsEngineSetup).toBe(false)
   })
 
   it('does not judge architectures before an engine is installed', async () => {

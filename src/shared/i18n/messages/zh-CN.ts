@@ -65,6 +65,8 @@ export const zhCN: Messages = {
   'topBar.showModelSettings': '显示模型设置',
   'topBar.hideModelSettings': '隐藏模型设置',
   'topBar.modelReady': '{model} · 就绪 · {size}',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'topBar.remoteReady': '{model} · 就绪 · 位于 {host}',
   'topBar.modelLoading': '正在加载 {model}',
   'topBar.modelFailed': '{model} 未能加载',
   'topBar.noModel': '未加载模型',
@@ -72,6 +74,8 @@ export const zhCN: Messages = {
   // The open chat, around its messages.
   'conversation.emptyTitle': '随时可以开始',
   'conversation.emptyBody': '{model} 已加载，完全在这台电脑上运行。',
+  // A model on another computer; {host} is that computer, such as "studio.local".
+  'conversation.emptyBodyRemote': '{model} 在 {host} 上运行。你的消息会通过网络发送给它。',
   'conversation.emptyBodyWithAdapter': '{model} 已搭配 {adapter} 加载，完全在这台电脑上运行。',
   'conversation.scrollToLatest': '滚动到最新消息',
   'conversation.loadingModel': '正在加载 {model}…',
@@ -114,15 +118,119 @@ export const zhCN: Messages = {
   'composer.thinkingHint': '让模型在回答前先思考',
   'composer.thinkingChoiceOff': '关闭',
   'composer.contextHint': '已使用 {used}/{limit} 个 token。对话超出上下文时，最早的消息会被略去。',
+  // Added to the context hint while files wait to be sent; {count} is short, such as "12k".
+  'composer.filesHint': '附件约占用 {count} 个 token。',
+
+  // Files attached to a message: documents, which the model reads as text, and images.
+  'composer.attach': '添加附件',
+  'composer.dropFiles': '拖放文件以添加附件',
+  'composer.removeFile': '移除 {name}',
+  'composer.readingFile': '正在读取…',
+  'composer.dismissProblems': '关闭',
+  'composer.imagesNotRead': '此模型无法读取图像。请移除图像后再发送消息。',
+  // {count} is short, such as "12k".
+  'attachment.tokens': '约 {count} 个 token',
+  'attachment.viewImage': '查看 {name}',
+  'attachment.viewText': '显示从 {name} 读取的文本',
+  'attachment.textNote': '这是模型从此文件中读取的文本。',
+  'attachment.problem.unsupported':
+    '无法添加 {name}。你可以添加文本文件、代码文件、PDF、Word、Excel、PowerPoint 和 OpenDocument 文件，以及图像。',
+  'attachment.problem.convertFirst':
+    '{name} 是旧版格式或 Apple 格式。请将其存储为 PDF 或新版 Word、Excel、PowerPoint 文件，然后再添加。',
+  'attachment.problem.imageFormat':
+    '{name} 的图像格式在此无法读取。请改为添加 PNG、JPEG、WebP 或 GIF 图像。',
+  'attachment.problem.imagesUnsupported': '{name} 是图像，而此模型无法读取图像。',
+  'attachment.problem.tooLarge': '{name} 太大，无法添加。',
+  'attachment.problem.tooLong': '{name} 中的文本超出了模型一次能读取的量。',
+  'attachment.problem.noText': '{name} 中没有可读取的文本。扫描的文档只包含页面的图像。',
+  'attachment.problem.locked': '{name} 受密码保护。请存储一份不带密码的副本，然后再添加。',
+  'attachment.problem.unreadable': '无法读取 {name}。文件可能已损坏。',
+  'attachment.problem.tooMany': '每条消息最多可附带 {count} 个文件。',
+
+  // Sent to a model, unseen, as it finishes loading; its answer is the greeting an empty chat opens with.
+  'greeting.prompt': '打个招呼，用一句简短的话介绍一下你自己。',
 
   // Choosing a model: picking a folder.
   'chooser.title': '选取模型',
-  'chooser.intro': '选取这台电脑上 MLX 模型所在的文件夹。加载前可以添加适配器。',
+  'chooser.intro':
+    '从下方下载一个模型，或打开这台电脑上 MLX 模型所在的文件夹。加载前可以添加适配器。',
   'chooser.chooseFolder': '选取模型文件夹',
   'chooser.loadedNow': '当前已加载',
   'chooser.inMemory': '占用内存 {size}',
   'chooser.unload': '卸载',
-  'chooser.recent': '最近使用',
+  'chooser.connect': '连接服务器',
+  // Under a model on another computer; {host} is that computer, such as "studio.local".
+  'chooser.onComputer': '位于 {host}',
+  'chooser.disconnect': '断开连接',
+
+  // Connecting to a model on another computer.
+  'connect.title': '连接服务器',
+  'connect.intro':
+    '与在另一台电脑上运行的模型对话：可以是共享了模型的另一个 MonstarX Studio、LM Studio、Ollama，或任何提供 OpenAI 兼容 API 的服务器。',
+  'connect.found': '此网络中的服务器',
+  'connect.search': '搜索网络',
+  'connect.searching': '正在搜索…',
+  'connect.looking': '正在查找…',
+  'connect.nothingFound':
+    '暂未找到任何服务器。共享了模型的 MonstarX Studio 会自动显示在这里。搜索网络可找到其他电脑上的 LM Studio 和 Ollama。',
+  'connect.thisComputer': '这台电脑',
+  'connect.address': '地址',
+  'connect.addressPlaceholder': '192.168.1.20 或 studio.local:8090',
+  'connect.key': '访问密钥',
+  'connect.keyPlaceholder': '如果服务器设有密钥',
+  'connect.connect': '连接',
+  // Goes back from a server's models to the list of servers.
+  'connect.back': '服务器列表',
+  // {server} is the app, such as "LM Studio"; {host} is the computer, such as "studio.local".
+  'connect.modelsOn': '{host} 上的 {server}',
+  'connect.use': '使用',
+  // A server that answers the OpenAI API without saying which app it is.
+  'network.otherServer': 'OpenAI 兼容服务器',
+  // Models downloaded or opened before; one click opens a model again.
+  'chooser.yourModels': '你的模型',
+  'chooser.deleteModel': '删除模型',
+  'chooser.confirmDelete': '删除',
+
+  // Choosing a model: the list of models to download from Hugging Face.
+  'download.title': '下载模型',
+  'download.button': '下载',
+  'download.open': '打开',
+  'download.resume': '继续',
+  'download.retry': '重试',
+  'download.cancel': '取消下载',
+  // Shown while another download runs first.
+  'download.waiting': '等待中',
+  // {percent} is a share such as 45%; {speed} is a speed such as 52 MB/s.
+  'download.progress': '{percent} · {speed}',
+  // {size} is an amount such as 52 MB, downloaded each second.
+  'download.speed': '{size}/秒',
+  // {time} is a duration such as 4 min.
+  'download.timeLeft': '剩余 {time}',
+  'download.paused': '已暂停（{percent}）',
+  'download.showMore': '再显示 {count} 个超出这台电脑内存的模型',
+  'download.showLess': '隐藏超出内存的模型',
+  // {folder} is a path such as ~/Models.
+  'download.savedIn': '下载内容会存储在 {folder} 中。',
+  'download.changeFolder': '更改',
+  'download.changeFolderBusy': '下载完成后才能更改存储位置。',
+  'download.sourceLink': '在 Hugging Face 上打开原始模型',
+  // A model's details, shown when its row in the list is opened.
+  'download.showDetails': '显示详细信息',
+  'download.hideDetails': '隐藏详细信息',
+  'download.madeBy': '开发者',
+  'download.released': '发布日期',
+  'download.parameters': '参数量',
+  // {total} and {active} are parameter counts such as 35B and 3B, for a model that uses part of itself per token.
+  'download.parametersActive': '{total}，激活 {active}',
+  'download.license': '许可证',
+  'download.original': '原始模型',
+  // The Hugging Face repository the app downloads the files from.
+  'download.files': '下载来源',
+  // What a model is best at, shown beside its maker.
+  'download.strength.everyday': '通用',
+  'download.strength.reasoning': '推理',
+  'download.strength.coding': '编程',
+  'download.strength.lightweight': '轻量快速',
 
   // Choosing a model: reviewing what the folder holds, before it loads.
   'modelReview.back': '所有模型',
@@ -149,9 +257,12 @@ export const zhCN: Messages = {
   'modelReview.adapterLayers': '{count} 层',
   'modelReview.load': '加载模型',
   'modelReview.tryAgain': '重试',
+  'modelReview.engineSetup':
+    '此模型需在较新版本的引擎上运行。首次加载该模型时会安装这一版本，需要几分钟，且只需进行一次。',
 
   // Choosing a model: while it loads.
   'modelLoading.progress': '正在将 {size} 加载到内存',
+  'modelLoading.engineSetup': '正在安装此模型所需的引擎版本',
 
   // A model's format in a few words, shown after its name: "MLX · 4-bit".
   'modelFormat.unknown': '未知',
@@ -169,6 +280,7 @@ export const zhCN: Messages = {
   'modelPanel.loadedIn': '加载用时 {time}',
   'modelPanel.changeModel': '更换模型',
   'modelPanel.unload': '卸载',
+  'modelPanel.disconnect': '断开连接',
   'modelPanel.thinking': '思考',
   'modelPanel.thinkingHint': '让模型在回答前先推理。速度较慢，但效果通常更好。',
   'modelPanel.thinkingOn': '开启',
@@ -199,6 +311,8 @@ export const zhCN: Messages = {
   'modelPanel.reset': '还原为模型默认值',
   'modelPanel.localApi': '本地 API',
   'modelPanel.localApiIntro': '模型处于加载状态时，支持 OpenAI API 的 App 可以使用它。',
+  'modelPanel.server': '服务器',
+  'modelPanel.serverIntro': '此模型在另一台电脑上运行。你的消息和文件会通过网络发送给它。',
   'modelPanel.apiAddress': '地址',
   'modelPanel.copyApiAddress': '拷贝地址',
   'modelPanel.apiModel': '模型',
@@ -232,6 +346,14 @@ export const zhCN: Messages = {
   'settings.themeDark': '深色',
   'settings.apiPort': '本地 API 端口',
   'settings.apiPortHint': '其他 App 可通过 {url} 访问已加载的模型。更改会在下次加载模型时生效。',
+  'settings.share': '在此网络中共享',
+  'settings.shareHint':
+    '让此网络中的其他电脑凭访问密钥与这台电脑上加载的模型对话。macOS 可能会询问一次是否允许 MonstarX Studio 接受传入连接。',
+  'settings.shareAddress': '地址',
+  'settings.shareKey': '访问密钥',
+  'settings.shareNewKey': '生成新密钥',
+  'settings.shareKeyHint':
+    '在另一台电脑上的 MonstarX Studio 或任何使用 OpenAI API 的 App 中输入此地址和密钥。生成新密钥后，所有使用旧密钥的电脑都将无法再访问。',
   'settings.engine': '引擎',
   'settings.engineManaged': '由 App 安装并管理。',
   'settings.engineCustom': '你的环境：{path}',
@@ -242,6 +364,12 @@ export const zhCN: Messages = {
   'settings.engineUseBuiltIn': '使用内置引擎',
   'settings.engineUseOwnPython': '使用我自己的 Python',
   'settings.engineChooseAnotherPython': '选取其他 Python',
+  'settings.modelsFolder': '模型存储位置',
+  // {folder} is a path such as ~/Models.
+  'settings.modelsFolderHint': '下载的模型会存储在 {folder} 中。',
+  'settings.greeting': '模型加载后打招呼',
+  'settings.greetingHint':
+    '模型加载完成时会向你打招呼。这也能为它预热，让你的第一条消息很快得到回复。',
   'settings.updates': '更新',
   'settings.updatesDisabled': '从源代码运行 App 时已停用。',
   'settings.updatesLatest': '已是最新版本。',
@@ -369,6 +497,43 @@ export const zhCN: Messages = {
   'updates.error.installFailed.message': '无法安装更新。',
   'updates.error.installFailed.hint': '你可以改为从 GitHub 下载新版本。',
 
+  // Why a model download stopped. A download continues where it stopped when retried.
+  'library.error.network.message': '下载已中断。',
+  'library.error.network.hint': '请检查互联网连接，然后点按“重试”。下载会从中断处继续。',
+  'library.error.damaged.message': '有一个下载的文件已损坏。',
+  'library.error.damaged.hint': '请点按“重试”重新下载。',
+  'library.error.unavailable.message': 'Hugging Face 已不再提供此模型。',
+  'library.error.unavailable.hint': '它可能已被移动或设为私有。较新版本的 App 可能会重新列出它。',
+  // {size} is how much is left to download; {free} is the free space on the disk.
+  'library.error.diskFull.message': '可用空间不足。',
+  'library.error.diskFull.hint':
+    '此下载还需要 {size}，而可用空间为 {free}。请腾出空间或选取其他模型存储位置，然后点按“重试”。',
+  'library.error.diskFullNow.hint': '下载过程中磁盘已满。请腾出空间，然后点按“重试”。',
+  'library.error.folder.message': '无法写入模型存储位置。',
+  'library.error.folder.hint': '请选取其他模型存储位置，然后点按“重试”。',
+  // {folder} is the full path of a folder.
+  'library.error.exists.message': '模型存储位置中已有同名文件夹。',
+  'library.error.exists.hint': '请移动 {folder} 或将其重命名，然后点按“重试”。',
+  'library.error.notInFolder': '此处只能删除模型存储位置中的模型。',
+  'library.error.inUse': '此模型已加载。请先将其卸载，然后再删除。',
+  'library.error.busy': '请等待下载完成后，再更改模型存储位置。',
+
+  // Models on other computers. {address} is what was typed or found, such as "studio.local:8090".
+  'network.error.address': '请输入地址，例如 192.168.1.20 或 studio.local:8090。',
+  'network.error.unreachable':
+    '{address} 没有响应。请检查地址，并确认另一台电脑已开机、已连接到此网络，并且正在共享模型。',
+  'network.error.keyNeeded': '此服务器需要访问密钥。',
+  'network.error.keyRefused': '服务器未接受该访问密钥。',
+  'network.error.notModelServer': '{address} 有响应，但它不是模型服务器。',
+  'network.error.noModels': '此服务器没有可用于对话的模型。',
+  'network.error.modelGone': '服务器已不再提供该模型。',
+  // {host} is the other computer, such as "studio.local".
+  'network.error.lost': '{host} 已停止响应。',
+  'network.error.lostHint': '请确认另一台电脑已开机并连接到此网络，然后重试。',
+  'network.error.shareFailed': '无法在端口 {port} 上开始共享。',
+  'network.error.shareFailedHint':
+    '可能有其他 App 正在使用该端口。请退出该 App，然后关闭共享再重新打开。',
+
   // A request for a folder that did not come from a system file dialog.
   'access.error.notChosen': '该文件夹不是在此 App 中选取的。',
 
@@ -380,6 +545,8 @@ export const zhCN: Messages = {
   'dialog.chooseModel.button': '选取模型',
   'dialog.chooseAdapter.title': '选取适配器文件夹',
   'dialog.chooseAdapter.button': '选取适配器',
+  'dialog.chooseModelsFolder.title': '选取已下载模型的存储位置',
+  'dialog.chooseModelsFolder.button': '使用此文件夹',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.
