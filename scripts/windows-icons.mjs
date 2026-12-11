@@ -12,6 +12,9 @@
  * - build/appx, the tiles and logos of the Store package (MSIX) at the
  *   scales and target sizes Windows picks from. electron-builder indexes them
  *   with makepri when it builds the package.
+ * - build/store, the logos uploaded with the Store listing in Partner
+ *   Center: the 1:1 box art and the tile icon, the X on a tile that fills
+ *   the whole image.
  */
 
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -72,4 +75,20 @@ for (const size of [16, 24, 32, 48, 256]) {
   writeFileSync(join(appx, `Square44x44Logo.targetsize-${size}.png`), image)
   writeFileSync(join(appx, `Square44x44Logo.targetsize-${size}_altform-unplated.png`), image)
 }
-console.log(`${build}/icon-windows.png and ${appx}`)
+
+/** The X with the tile's colour to every edge, the X covering `fill` of the height. */
+function fullBleed(size, fill) {
+  return png(
+    size,
+    size,
+    render(size, size, (TILE_HALF * 2) / fill, (x, y) =>
+      onBar(x, y) ? [...WHITE, 1] : [...TILE, 1],
+    ),
+  )
+}
+const store = join(build, 'store')
+mkdirSync(store, { recursive: true })
+writeFileSync(join(store, 'box-art-2160.png'), fullBleed(2160, 0.9))
+writeFileSync(join(store, 'tile-300.png'), fullBleed(300, 0.9))
+
+console.log(`${build}/icon-windows.png, ${appx} and ${store}`)

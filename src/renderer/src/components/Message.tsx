@@ -1,15 +1,19 @@
 /** One message in a conversation. */
 
+import { ABOUT } from '@shared/about'
 import { formatCount, formatRate, formatSeconds } from '@shared/format'
 import { t } from '@shared/i18n'
+import { describeTarget } from '@shared/models'
+import { buildReport, reportText } from '@shared/report'
 import type { AssistantMessage, ChatMessage, ReplyStats, UserMessage } from '@shared/types'
 import clsx from 'clsx'
-import { ChevronRight, Pencil, RefreshCw } from 'lucide-react'
+import { ChevronRight, Flag, Pencil, RefreshCw } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { continueReply, editMessage, regenerateReply, useStudio } from '../state/store'
+import { createPortal } from 'react-dom'
+import { continueReply, editMessage, regenerateReply, sendReport, useStudio } from '../state/store'
 import { MessageAttachments } from './Attachments'
 import { Markdown } from './Markdown'
-import { Button, CopyButton, ErrorNote, IconButton } from './ui'
+import { Button, CopyButton, Dialog, ErrorNote, IconButton, useCopy } from './ui'
 
 interface MessageProps {
   message: ChatMessage
@@ -182,10 +186,87 @@ function AssistantReply({
                 <RefreshCw size={14} />
               </IconButton>
             )}
+            {message.content !== '' && ABOUT.supportEmail && (
+              <ReportButton reply={message.content} address={ABOUT.supportEmail} />
+            )}
           </div>
         </div>
       )}
     </article>
+  )
+}
+
+/**
+ * Reporting a reply that is harmful or offensive. The report is an email the
+ * user sends from their own email app (src/shared/report.ts).
+ */
+function ReportButton({ reply, address }: { reply: string; address: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <IconButton label={t('report.open')} onClick={() => setOpen(true)}>
+        <Flag size={14} />
+      </IconButton>
+      {/* Outside the buttons, which fade out when the pointer leaves the reply. */}
+      {open &&
+        createPortal(
+          <ReportDialog reply={reply} address={address} onClose={() => setOpen(false)} />,
+          document.body,
+        )}
+    </>
+  )
+}
+
+function ReportDialog({
+  reply,
+  address,
+  onClose,
+}: {
+  reply: string
+  address: string
+  onClose: () => void
+}) {
+  const app = useStudio((state) => state.app)
+  const model = useStudio((state) =>
+    state.engine.phase === 'idle' ? null : describeTarget(state.engine.target),
+  )
+  const [copied, copy] = useCopy()
+  const report = buildReport({
+    prompt: t('report.prompt'),
+    model,
+    version: app?.version ?? '',
+    platform: app?.platform ?? 'darwin',
+    store: app?.store ?? null,
+    reply,
+  })
+  return (
+    <Dialog
+      title={t('report.title')}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={() => copy(reportText(address, report))}>
+            {copied ? t('common.copied') : t('report.copy')}
+          </Button>
+          <span className="flex-1" />
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              sendReport(report)
+              onClose()
+            }}
+          >
+            {t('report.send')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3 px-5 py-4 text-[14px] leading-relaxed">
+        <p>{t('report.intro', { email: address })}</p>
+        <p className="text-soft">{t('report.contents')}</p>
+      </div>
+    </Dialog>
   )
 }
 

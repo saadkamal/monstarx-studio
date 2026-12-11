@@ -92,6 +92,15 @@ export const mt: Messages = {
   'message.editField': 'Editja l-messaġġ',
   'message.sendEdit': 'Ibgħat',
   'message.retry': "Erġa' pprova",
+  'report.open': 'Irrapporta din it-tweġiba',
+  'report.title': 'Irrapporta din it-tweġiba',
+  'report.intro':
+    "Jekk tweġiba tkun ta' ħsara jew offensiva, jekk jogħġbok għidilna. L-app tal-email tiegħek tiftaħ b'rapport indirizzat lil {email}, u ma jintbagħat xejn sakemm ma tibagħtux int.",
+  'report.contents':
+    'Ir-rapport fih it-tweġiba, l-isem tal-mudell u l-verżjoni tal-app. Il-messaġġ tiegħek jitħalla barra; żidu jekk jgħin.',
+  'report.prompt': "X'kien hemm ħażin f'din it-tweġiba?",
+  'report.send': 'Iftaħ l-email',
+  'report.copy': 'Ikkopja r-rapport',
   'message.waiting': 'Qed nistennew il-mudell',
   'message.reading': 'Qed jaqra l-konverżazzjoni, {processed} minn {total} token',
   'message.thinking': 'Qed jaħseb',
@@ -495,6 +504,9 @@ export const mt: Messages = {
   'about.source': 'Sors',
   'about.sourceValue': 'Sors miftuħ',
   'about.viewOnGitHub': 'Ara fuq GitHub',
+  'about.privacy': 'Privatezza',
+  'about.privacyValue': 'Ma jiġbor l-ebda data',
+  'about.privacyPolicy': 'Politika tal-privatezza',
   'about.responsibility':
     'Magħmul għall-esperimentazzjoni u għar-riċerka biss. Int responsabbli għall-mudelli li tħaddem u għal dak li tagħmel bihom.',
   'about.readDisclaimer': "Aqra ċ-ċaħda ta' responsabbiltà",
@@ -717,6 +729,10 @@ export const mt: Messages = {
   'dialog.chooseAdapter.button': 'Agħżel l-adapter',
   'dialog.chooseModelsFolder.title': 'Agħżel fejn jinħażnu l-mudelli mniżżla',
   'dialog.chooseModelsFolder.button': 'Uża dan il-folder',
+  'dialog.allowFolder.title': 'Ippermetti l-aċċess għall-folder tal-mudell',
+  'dialog.allowFolder.message':
+    "Biex l-app taqra l-bqija ta' {name}, bħall-partijiet l-oħra tiegħu jew l-encoder tal-istampi, ippermetti l-aċċess għall-folder fejn jinsab.",
+  'dialog.allowFolder.button': 'Ippermetti',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

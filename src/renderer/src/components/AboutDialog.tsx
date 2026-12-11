@@ -74,6 +74,9 @@ function About() {
         <Credit label={t('about.source')} value={t('about.sourceValue')}>
           <ExternalLink href={ABOUT.projectUrl}>{t('about.viewOnGitHub')}</ExternalLink>
         </Credit>
+        <Credit label={t('about.privacy')} value={t('about.privacyValue')}>
+          <ExternalLink href={ABOUT.privacyUrl}>{t('about.privacyPolicy')}</ExternalLink>
+        </Credit>
       </dl>
 
       <div className="mt-5 flex items-center gap-3 rounded-xl bg-surface px-4 py-3">

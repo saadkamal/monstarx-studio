@@ -89,6 +89,15 @@ export const zhCN: Messages = {
   'message.editField': '编辑消息',
   'message.sendEdit': '发送',
   'message.retry': '重试',
+  'report.open': '举报此回复',
+  'report.title': '举报此回复',
+  'report.intro':
+    '如果某条回复有害或令人反感，请告诉我们。你的邮件 App 会打开一封发往 {email} 的举报邮件；在你发送之前，不会发出任何内容。',
+  'report.contents':
+    '举报内容包括此回复、模型名称和 App 版本。你的消息未包含在内；如有帮助，可自行添加。',
+  'report.prompt': '这条回复有什么问题？',
+  'report.send': '打开邮件',
+  'report.copy': '拷贝举报内容',
   'message.waiting': '正在等待模型',
   'message.reading': '正在读取对话，{processed}/{total} 个 token',
   'message.thinking': '正在思考',
@@ -472,6 +481,9 @@ export const zhCN: Messages = {
   'about.source': '源代码',
   'about.sourceValue': '开源',
   'about.viewOnGitHub': '在 GitHub 上查看',
+  'about.privacy': '隐私',
+  'about.privacyValue': '不收集数据',
+  'about.privacyPolicy': '隐私政策',
   'about.responsibility': '仅供实验和研究使用。你须对自己运行的模型以及用它们所做的事情负责。',
   'about.readDisclaimer': '阅读免责声明',
 
@@ -661,6 +673,10 @@ export const zhCN: Messages = {
   'dialog.chooseAdapter.button': '选取适配器',
   'dialog.chooseModelsFolder.title': '选取已下载模型的存储位置',
   'dialog.chooseModelsFolder.button': '使用此文件夹',
+  'dialog.allowFolder.title': '允许访问模型所在的文件夹',
+  'dialog.allowFolder.message':
+    '如需读取 {name} 的其余内容（例如其他部分或图像编码器），请允许访问它所在的文件夹。',
+  'dialog.allowFolder.button': '允许',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

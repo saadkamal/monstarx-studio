@@ -91,6 +91,15 @@ export const da: Messages = {
   'message.editField': 'Rediger besked',
   'message.sendEdit': 'Send',
   'message.retry': 'Prøv igen',
+  'report.open': 'Rapporter dette svar',
+  'report.title': 'Rapporter dette svar',
+  'report.intro':
+    'Hvis et svar er skadeligt eller stødende, vil vi gerne høre om det. Din mailapp åbnes med en rapport til {email}, og der sendes ikke noget, før du selv sender den.',
+  'report.contents':
+    'Rapporten indeholder svaret, modellens navn og appens version. Din besked er ikke med; tilføj den, hvis det hjælper.',
+  'report.prompt': 'Hvad var der galt med dette svar?',
+  'report.send': 'Åbn mail',
+  'report.copy': 'Kopier rapport',
   'message.waiting': 'Venter på modellen',
   'message.reading': 'Læser chatten, {processed} af {total} tokens',
   'message.thinking': 'Tænker',
@@ -489,6 +498,9 @@ export const da: Messages = {
   'about.source': 'Kildekode',
   'about.sourceValue': 'Open source',
   'about.viewOnGitHub': 'Se på GitHub',
+  'about.privacy': 'Privatliv',
+  'about.privacyValue': 'Indsamler ingen data',
+  'about.privacyPolicy': 'Privatlivspolitik',
   'about.responsibility':
     'Kun beregnet til eksperimenter og forskning. Du er ansvarlig for de modeller, du kører, og for, hvad du gør med dem.',
   'about.readDisclaimer': 'Læs ansvarsfraskrivelsen',
@@ -712,6 +724,10 @@ export const da: Messages = {
   'dialog.chooseAdapter.button': 'Vælg adapter',
   'dialog.chooseModelsFolder.title': 'Vælg, hvor hentede modeller skal gemmes',
   'dialog.chooseModelsFolder.button': 'Brug denne mappe',
+  'dialog.allowFolder.title': 'Tillad adgang til modelmappen',
+  'dialog.allowFolder.message':
+    'Tillad adgang til mappen, som {name} ligger i, så appen også kan læse resten af modellen, for eksempel de øvrige dele eller billedfilen.',
+  'dialog.allowFolder.button': 'Tillad',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

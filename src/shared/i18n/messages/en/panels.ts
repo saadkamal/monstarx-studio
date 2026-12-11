@@ -351,6 +351,10 @@ export const panels = {
   'about.source': 'Source',
   'about.sourceValue': 'Open source',
   'about.viewOnGitHub': 'View on GitHub',
+  // The app sends nothing about the user to its makers; the policy says what it connects to.
+  'about.privacy': 'Privacy',
+  'about.privacyValue': 'Collects no data',
+  'about.privacyPolicy': 'Privacy policy',
   'about.responsibility':
     'Made for experiment and research only. You are responsible for the models you run and for what you do with them.',
   'about.readDisclaimer': 'Read the disclaimer',

@@ -92,6 +92,15 @@ export const et: Messages = {
   'message.editField': 'Muuda sõnumit',
   'message.sendEdit': 'Saada',
   'message.retry': 'Proovi uuesti',
+  'report.open': 'Teata sellest vastusest',
+  'report.title': 'Teata sellest vastusest',
+  'report.intro':
+    'Kui mõni vastus on kahjulik või solvav, anna meile palun teada. Sinu e-posti rakenduses avaneb raport aadressile {email} ja midagi ei saadeta enne, kui sa selle ise saadad.',
+  'report.contents':
+    'Raport sisaldab vastust, mudeli nime ja rakenduse versiooni. Sinu sõnum jäetakse välja; lisa see, kui sellest on abi.',
+  'report.prompt': 'Mis selle vastusega valesti oli?',
+  'report.send': 'Ava e-kiri',
+  'report.copy': 'Kopeeri raport',
   'message.waiting': 'Oodatakse mudelit',
   'message.reading': 'Loetakse vestlust, {processed}/{total} tokenit',
   'message.thinking': 'Mõtleb',
@@ -492,6 +501,9 @@ export const et: Messages = {
   'about.source': 'Lähtekood',
   'about.sourceValue': 'Avatud lähtekood',
   'about.viewOnGitHub': 'Vaata GitHubis',
+  'about.privacy': 'Privaatsus',
+  'about.privacyValue': 'Andmeid ei koguta',
+  'about.privacyPolicy': 'Privaatsuspoliitika',
   'about.responsibility':
     'Mõeldud ainult katsetamiseks ja teadustööks. Sina vastutad mudelite eest, mida käitad, ja selle eest, mida nendega teed.',
   'about.readDisclaimer': 'Loe lahtiütlust',
@@ -711,6 +723,10 @@ export const et: Messages = {
   'dialog.chooseAdapter.button': 'Vali adapter',
   'dialog.chooseModelsFolder.title': 'Vali, kuhu allalaaditud mudelid salvestada',
   'dialog.chooseModelsFolder.button': 'Kasuta seda kausta',
+  'dialog.allowFolder.title': 'Luba juurdepääs mudeli kaustale',
+  'dialog.allowFolder.message':
+    'Luba juurdepääs kaustale, kus fail {name} asub, et rakendus saaks lugeda ka mudeli ülejäänud faile, näiteks teisi osi või pildifaili.',
+  'dialog.allowFolder.button': 'Luba',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

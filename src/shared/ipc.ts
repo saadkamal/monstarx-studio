@@ -6,6 +6,7 @@
  * these maps, so a channel cannot be misspelled or called with the wrong data.
  */
 
+import type { Report } from './report'
 import type {
   AdapterInfo,
   AppInfo,
@@ -38,6 +39,8 @@ export interface IpcCalls {
   'app:login-item-set': (enabled: boolean) => LoginItemState
   /** Opens System Settings where a login item is allowed. */
   'app:open-login-items': () => void
+  /** Opens the user's email app with a report of a reply, to the project's address. */
+  'app:send-report': (report: Report) => void
 
   'environment:get': () => EnvironmentState
   'environment:install': () => void
@@ -135,6 +138,7 @@ export interface StudioApi {
     loginItem: Call<'app:login-item-get'>
     setLoginItem: Call<'app:login-item-set'>
     openLoginItems: Call<'app:open-login-items'>
+    sendReport: Call<'app:send-report'>
   }
   environment: {
     get: Call<'environment:get'>

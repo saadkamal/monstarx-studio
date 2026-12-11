@@ -18,6 +18,7 @@ import {
   textDirection,
 } from '@shared/i18n'
 import { reconcileParams } from '@shared/params'
+import type { Report } from '@shared/report'
 import type {
   AppError,
   AppInfo,
@@ -397,6 +398,11 @@ export async function setOpenAtLogin(enabled: boolean): Promise<void> {
 
 export function openLoginItems(): void {
   void attempt(() => studio().app.openLoginItems())
+}
+
+/** Opens the user's email app with a report of a reply. */
+export function sendReport(report: Report): void {
+  void attempt(() => studio().app.sendReport(report))
 }
 
 // --- Downloads ----------------------------------------------------------------

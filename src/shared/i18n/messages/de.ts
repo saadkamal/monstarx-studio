@@ -92,6 +92,15 @@ export const de: Messages = {
   'message.editField': 'Nachricht bearbeiten',
   'message.sendEdit': 'Senden',
   'message.retry': 'Erneut versuchen',
+  'report.open': 'Diese Antwort melden',
+  'report.title': 'Diese Antwort melden',
+  'report.intro':
+    'Wenn eine Antwort schädlich oder anstößig ist, sag uns bitte Bescheid. Deine E-Mail-App öffnet sich mit einer Meldung an {email}, und es wird nichts gesendet, bevor du sie abschickst.',
+  'report.contents':
+    'Die Meldung enthält die Antwort, den Namen des Modells und die Version der App. Deine Nachricht ist nicht dabei; füge sie hinzu, wenn es hilft.',
+  'report.prompt': 'Was war an dieser Antwort falsch?',
+  'report.send': 'E-Mail öffnen',
+  'report.copy': 'Meldung kopieren',
   'message.waiting': 'Warten auf das Modell',
   'message.reading': 'Chat wird gelesen, {processed} von {total} Token',
   'message.thinking': 'Denkt nach',
@@ -500,6 +509,9 @@ export const de: Messages = {
   'about.source': 'Quellcode',
   'about.sourceValue': 'Open Source',
   'about.viewOnGitHub': 'Auf GitHub ansehen',
+  'about.privacy': 'Datenschutz',
+  'about.privacyValue': 'Erfasst keine Daten',
+  'about.privacyPolicy': 'Datenschutzerklärung',
   'about.responsibility':
     'Ausschließlich für Experimente und Forschung bestimmt. Du bist verantwortlich für die Modelle, die du ausführst, und dafür, was du mit ihnen machst.',
   'about.readDisclaimer': 'Haftungsausschluss lesen',
@@ -739,6 +751,10 @@ export const de: Messages = {
   'dialog.chooseAdapter.button': 'Adapter auswählen',
   'dialog.chooseModelsFolder.title': 'Speicherort für heruntergeladene Modelle auswählen',
   'dialog.chooseModelsFolder.button': 'Diesen Ordner verwenden',
+  'dialog.allowFolder.title': 'Zugriff auf den Modellordner erlauben',
+  'dialog.allowFolder.message':
+    'Erlaube den Zugriff auf den Ordner, in dem {name} liegt, damit auch die übrigen Dateien des Modells gelesen werden können, etwa weitere Teile oder die Bilddatei.',
+  'dialog.allowFolder.button': 'Erlauben',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

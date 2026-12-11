@@ -1,0 +1,42 @@
+# The Mac App Store package, built on a Mac with `npm run dist:mas`. It is
+# signed with the team's Apple Distribution certificate, wrapped in an
+# installer package signed with its Mac Installer Distribution certificate,
+# and carries the Mac App Store provisioning profile, which goes in
+# build/mas.provisionprofile and stays out of the repository.
+# docs/releasing.md has the steps.
+#
+# It extends electron-builder.yml. Lists add up rather than replace each
+# other when one configuration extends another, so the package's target is
+# named on the command line (--mac mas) instead of here.
+extends: ./electron-builder.yml
+
+mas:
+  # The sandbox the Mac App Store requires, and what the app may do in it.
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
+  entitlementsLoginHelper: build/entitlements.mas.plist
+  provisioningProfile: build/mas.provisionprofile
+  # The Mac App Store checks the sandbox instead; with the hardened runtime,
+  # V8 would need entitlements of its own.
+  hardenedRuntime: false
+  extendInfo:
+    # The llama.cpp build it ships runs on macOS 13.3 and later, where the
+    # MLX engine of the other copies needs 14. (minimumSystemVersion here
+    # would not override the one in electron-builder.yml.)
+    LSMinimumSystemVersion: "13.3"
+    # The team whose app group Electron's processes share.
+    ElectronTeamID: 5X6Q328GUD
+    # The app makes no encrypted connections of its own beyond HTTPS, which
+    # is exempt, so App Store Connect asks nothing about export.
+    ITSAppUsesNonExemptEncryption: false
+  # A store app may not download programs, so this one ships llama.cpp:
+  # scripts/bundle-llama.mjs puts the Metal build in build/llama/mac-arm64.
+  # The sandbox runs code only from the app's own code folders, so
+  # llama-server goes beside the app's executable and its libraries into
+  # Frameworks.
+  extraFiles:
+    - from: build/llama/mac-arm64/MacOS
+      to: MacOS
+    - from: build/llama/mac-arm64/Frameworks
+      to: Frameworks
+  artifactName: MonstarX-Studio-${version}-mas.${ext}

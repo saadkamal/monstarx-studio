@@ -30,8 +30,10 @@ appx:
   # The Store lists the app in the languages its package declares.
   languages:
     - en-US
-  # Windows 10 1809, the oldest the Store accepts for a desktop package.
+  # Windows 10 1809, the oldest the Store accepts for a desktop package, and
+  # Windows 11 24H2, the newest it was tested on.
   minVersion: 10.0.17763.0
+  maxVersionTested: 10.0.26100.0
   # Opening at login, off until the user turns it on; electron-builder's own
   # extension would turn it on by itself.
   addAutoLaunchExtension: false

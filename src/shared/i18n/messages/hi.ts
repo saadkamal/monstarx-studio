@@ -90,6 +90,15 @@ export const hi: Messages = {
   'message.editField': 'संदेश संपादित करें',
   'message.sendEdit': 'भेजें',
   'message.retry': 'दोबारा कोशिश करें',
+  'report.open': 'इस जवाब की रिपोर्ट करें',
+  'report.title': 'इस जवाब की रिपोर्ट करें',
+  'report.intro':
+    'अगर कोई जवाब हानिकारक या आपत्तिजनक है, तो कृपया हमें बताएँ। आपके ईमेल ऐप में {email} के लिए एक रिपोर्ट खुलती है, और जब तक आप उसे ख़ुद नहीं भेजते, कुछ भी नहीं भेजा जाता।',
+  'report.contents':
+    'रिपोर्ट में जवाब, मॉडल का नाम और ऐप का संस्करण होता है। आपका संदेश इसमें शामिल नहीं होता। अगर इससे मदद मिले, तो उसे जोड़ दें।',
+  'report.prompt': 'इस जवाब में क्या ग़लत था?',
+  'report.send': 'ईमेल खोलें',
+  'report.copy': 'रिपोर्ट कॉपी करें',
   'message.waiting': 'मॉडल का इंतज़ार है',
   'message.reading': 'चैट पढ़ी जा रही है, {total} में से {processed} टोकन',
   'message.thinking': 'सोच रहा है',
@@ -485,6 +494,9 @@ export const hi: Messages = {
   'about.source': 'सोर्स',
   'about.sourceValue': 'ओपन सोर्स',
   'about.viewOnGitHub': 'GitHub पर देखें',
+  'about.privacy': 'गोपनीयता',
+  'about.privacyValue': 'कोई डेटा इकट्ठा नहीं करता',
+  'about.privacyPolicy': 'गोपनीयता नीति',
   'about.responsibility':
     'केवल प्रयोग और शोध के लिए बनाया गया है। आप जो मॉडल चलाते हैं और उनके साथ जो करते हैं, उसकी ज़िम्मेदारी आपकी है।',
   'about.readDisclaimer': 'अस्वीकरण पढ़ें',
@@ -686,6 +698,10 @@ export const hi: Messages = {
   'dialog.chooseAdapter.button': 'अडैप्टर चुनें',
   'dialog.chooseModelsFolder.title': 'डाउनलोड किए गए मॉडल सेव करने की जगह चुनें',
   'dialog.chooseModelsFolder.button': 'यह फ़ोल्डर इस्तेमाल करें',
+  'dialog.allowFolder.title': 'मॉडल के फ़ोल्डर का ऐक्सेस दें',
+  'dialog.allowFolder.message':
+    '{name} की बाक़ी फ़ाइलें, जैसे इसके दूसरे हिस्से या इमेज एनकोडर, पढ़ने के लिए उस फ़ोल्डर का ऐक्सेस दें जिसमें यह फ़ाइल है।',
+  'dialog.allowFolder.button': 'अनुमति दें',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

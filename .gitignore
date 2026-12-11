@@ -7,3 +7,5 @@ e2e/shots/
 __pycache__/
 build/vcruntime/
 build/llama/
+# The Mac App Store provisioning profile; see docs/releasing.md.
+build/*.provisionprofile

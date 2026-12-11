@@ -92,6 +92,15 @@ export const lb: Messages = {
   'message.editField': 'Noriicht beaarbechten',
   'message.sendEdit': 'Schécken',
   'message.retry': 'Nei probéieren',
+  'report.open': 'Dës Äntwert mellen',
+  'report.title': 'Dës Äntwert mellen',
+  'report.intro':
+    'Wann eng Äntwert schiedlech oder beleidegend ass, sot eis et w.e.g. Är E-Mail-App geet mat enger Meldung un {email} op, an et gëtt näischt geschéckt, bis Dir se selwer schéckt.',
+  'report.contents':
+    "D'Meldung enthält d'Äntwert, den Numm vum Modell an d'Versioun vun der App. Är Noriicht gëtt fortgelooss; setzt se derbäi, wann et hëlleft.",
+  'report.prompt': 'Wat war un dëser Äntwert net an der Rei?',
+  'report.send': 'E-Mail opmaachen',
+  'report.copy': 'Meldung kopéieren',
   'message.waiting': 'Waarden op de Modell',
   'message.reading': 'Chat gëtt gelies, {processed} vun {total} Tokens',
   'message.thinking': 'Denkt no',
@@ -496,6 +505,9 @@ export const lb: Messages = {
   'about.source': 'Quellcode',
   'about.sourceValue': 'Open Source',
   'about.viewOnGitHub': 'Op GitHub ukucken',
+  'about.privacy': 'Dateschutz',
+  'about.privacyValue': 'Sammelt keng Donnéeën',
+  'about.privacyPolicy': 'Dateschutzerklärung',
   'about.responsibility':
     "Nëmme fir Experimenter a Fuerschung geduecht. Dir sidd verantwortlech fir d'Modeller, déi Dir ausféiert, a fir dat, wat Dir mat hinne maacht.",
   'about.readDisclaimer': 'Haftungsausschloss liesen',
@@ -733,6 +745,10 @@ export const lb: Messages = {
   'dialog.chooseAdapter.button': 'Adapter auswielen',
   'dialog.chooseModelsFolder.title': 'Dossier fir erofgeluede Modeller auswielen',
   'dialog.chooseModelsFolder.button': 'Dësen Dossier benotzen',
+  'dialog.allowFolder.title': 'Zougang zum Modelldossier erlaben',
+  'dialog.allowFolder.message':
+    'Fir de Rescht vun {name} ze liesen, wéi déi aner Deeler oder de Bild-Encoder, erlaabt den Zougang zum Dossier, an deem de Fichier läit.',
+  'dialog.allowFolder.button': 'Erlaben',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

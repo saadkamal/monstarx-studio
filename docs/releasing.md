@@ -2,6 +2,8 @@
 
 A release is a version tag. Pushing the tag makes GitHub Actions build the Mac app, sign it and have Apple notarize it, build the Windows app and sign it, and upload both to one draft release. Publishing the draft is what makes installed apps update.
 
+Copies from the Mac App Store and the Microsoft Store are built and submitted separately; see [The app stores](#the-app-stores).
+
 ## How updates reach people
 
 The app looks at the project's GitHub releases when it starts and every six hours (`src/main/updates`). What happens next depends on how the running build was signed:
@@ -79,6 +81,71 @@ Then:
 3. Write the release notes and click **Publish release**.
 
 Installed apps find the new version at their next check.
+
+## The app stores
+
+MonstarX Studio is also built for the Mac App Store and the Microsoft Store. The listings, field by field, are in [store-listing.md](store-listing.md). A store copy differs from the copies on GitHub in a few ways, all of them required by the stores:
+
+- **It ships its engine.** A store app may not download programs, so `scripts/bundle-llama.mjs` puts the pinned llama.cpp build inside it: Metal on a Mac, Vulkan on Windows, which also runs on the processor when there is no graphics card. A store copy therefore runs GGUF models, the Mac App Store copy included; the MLX engine installs Python, which no store allows.
+- **Its store updates it.** It never looks for updates on GitHub, and Settings say the store keeps it up to date.
+- **On a Mac, it runs in Apple's sandbox.** It may read only its own container and what the user picks in an Open dialog, and it keeps a security-scoped bookmark of each pick so the choice holds after a restart (`src/main/sandbox.ts`). Its models folder is in its container unless the user picks another. `e2e/sandbox.mjs` runs it sandboxed to check that loading, the local API and sharing still work, and CI runs that on every push.
+- **On Windows, Windows starts it at login.** Its package declares a startup task, off until the user turns it on in Settings, under Apps › Startup; the app's Settings open that page.
+
+Both stores ask for a privacy policy ([PRIVACY.md](../PRIVACY.md)) and for a way to report what a model produced. Under each reply, **Report this reply** opens an email to the address in `ABOUT.supportEmail` (`src/shared/about.ts`). The option stays hidden until that address is set, so set it before the first submission.
+
+### Microsoft Store
+
+One-time setup:
+
+1. Open a developer account in [Partner Center](https://partner.microsoft.com/dashboard) for the company. Company accounts are free, and Microsoft verifies the company within a few days.
+2. Create the app by reserving its name. Reserve **MonstarX Studio: Local AI** and **MonstarX Studio** (see [store-listing.md](store-listing.md#name)).
+3. Under **Product management › Product identity**, copy **Package/Identity/Name** and **Package/Identity/Publisher** into `appx.identityName` and `appx.publisher` in `electron-builder.msstore.yml`, in place of the stand-ins.
+
+To build the package, on Windows:
+
+```bash
+npm run dist:msstore
+```
+
+It runs `scripts/vc-runtime.mjs` and `scripts/bundle-llama.mjs win-x64`, then builds `dist/MonstarX-Studio-<version>-x64.appx`. CI builds the same package on every push, as the `windows-store-package` artifact, after running the app end to end with the llama.cpp it ships. The package is not signed: Microsoft signs it when the submission passes.
+
+To submit, create a submission in Partner Center:
+
+- **Packages:** upload the `.appx`.
+- **Store listings:** paste the fields from [store-listing.md](store-listing.md#microsoft-store), and add the screenshots.
+- **Properties:** the category, the privacy policy URL, the support contact and the system requirements.
+- **Product declarations:** declare that the app uses generative AI.
+- **Age ratings:** fill in the questionnaire.
+- **Notes for certification:** from store-listing.md.
+
+Each new version needs a higher version number than the last submission, which `npm version` gives.
+
+### Mac App Store
+
+One-time setup, in the Apple Developer account of the team that signs the app (`5X6Q328GUD`):
+
+1. **The app record.** In [App Store Connect](https://appstoreconnect.apple.com), under Apps, add a macOS app named **MonstarX Studio: Local AI**, with the bundle ID `com.monstarx.studio` and English (U.S.) as its primary language. If the bundle ID is not offered, register it first under Certificates, Identifiers & Profiles › Identifiers, as an explicit App ID.
+2. **Two certificates.** Under Certificates, Identifiers & Profiles › Certificates, create an **Apple Distribution** certificate and a **Mac Installer Distribution** certificate, and install both in the keychain of the Mac that builds. Creating them revokes nothing.
+3. **The provisioning profile.** Under Profiles, create a **Mac App Store Connect** profile for `com.monstarx.studio` with the Apple Distribution certificate. Download it and save it as `build/mas.provisionprofile`, which git ignores.
+
+To build, on a Mac:
+
+```bash
+npm run dist:mas
+```
+
+It runs `scripts/bundle-llama.mjs mac-arm64`, then builds the app into `dist/mas-arm64`, signs it with the Apple Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Apple Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
+
+Before uploading, run the sandbox test against an unsigned build of the same code:
+
+```bash
+npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
+MXS_E2E_MODEL=/path/to/small-model.gguf node e2e/sandbox.mjs
+```
+
+Upload the `.pkg` with Apple's [Transporter](https://apps.apple.com/app/transporter/id1450874784) app. Once App Store Connect has processed it, add it to a new version of the app, fill in the listing from [store-listing.md](store-listing.md#mac-app-store) with the screenshots, App Privacy, the age rating and the notes for App Review, and submit it for review.
+
+Each upload needs a version Apple has not seen, which `npm version` gives.
 
 ## Build a signed app on your own Mac
 

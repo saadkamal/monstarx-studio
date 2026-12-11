@@ -92,6 +92,15 @@ export const vi: Messages = {
   'message.editField': 'Sửa tin nhắn',
   'message.sendEdit': 'Gửi',
   'message.retry': 'Thử lại',
+  'report.open': 'Báo cáo câu trả lời này',
+  'report.title': 'Báo cáo câu trả lời này',
+  'report.intro':
+    'Nếu câu trả lời nào có hại hoặc mang tính xúc phạm, vui lòng cho chúng tôi biết. Ứng dụng email của bạn sẽ mở ra với một báo cáo gửi đến {email}, và sẽ không có gì được gửi đi cho đến khi bạn tự gửi.',
+  'report.contents':
+    'Báo cáo gồm câu trả lời, tên mô hình và phiên bản của ứng dụng. Tin nhắn của bạn không có trong báo cáo; hãy thêm vào nếu thấy hữu ích.',
+  'report.prompt': 'Câu trả lời này có vấn đề gì?',
+  'report.send': 'Mở email',
+  'report.copy': 'Sao chép báo cáo',
   'message.waiting': 'Đang chờ mô hình',
   'message.reading': 'Đang đọc cuộc trò chuyện, {processed}/{total} token',
   'message.thinking': 'Đang suy nghĩ',
@@ -491,6 +500,9 @@ export const vi: Messages = {
   'about.source': 'Mã nguồn',
   'about.sourceValue': 'Mã nguồn mở',
   'about.viewOnGitHub': 'Xem trên GitHub',
+  'about.privacy': 'Quyền riêng tư',
+  'about.privacyValue': 'Không thu thập dữ liệu',
+  'about.privacyPolicy': 'Chính sách quyền riêng tư',
   'about.responsibility':
     'Chỉ được tạo ra cho mục đích thử nghiệm và nghiên cứu. Bạn chịu trách nhiệm về các mô hình mình chạy và về những gì mình làm với chúng.',
   'about.readDisclaimer': 'Đọc tuyên bố miễn trừ trách nhiệm',
@@ -714,6 +726,10 @@ export const vi: Messages = {
   'dialog.chooseAdapter.button': 'Chọn adapter',
   'dialog.chooseModelsFolder.title': 'Chọn nơi lưu các mô hình tải về',
   'dialog.chooseModelsFolder.button': 'Dùng thư mục này',
+  'dialog.allowFolder.title': 'Cho phép truy cập thư mục của mô hình',
+  'dialog.allowFolder.message':
+    'Để đọc phần còn lại của {name}, chẳng hạn như các phần khác hoặc bộ mã hóa hình ảnh, hãy cho phép truy cập thư mục chứa tệp này.',
+  'dialog.allowFolder.button': 'Cho phép',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

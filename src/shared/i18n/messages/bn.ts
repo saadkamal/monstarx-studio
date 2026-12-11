@@ -90,6 +90,15 @@ export const bn: Messages = {
   'message.editField': 'বার্তা সম্পাদনা করুন',
   'message.sendEdit': 'পাঠান',
   'message.retry': 'আবার চেষ্টা করুন',
+  'report.open': 'এই উত্তরটি রিপোর্ট করুন',
+  'report.title': 'এই উত্তরটি রিপোর্ট করুন',
+  'report.intro':
+    'কোনো উত্তর ক্ষতিকর বা আপত্তিকর হলে অনুগ্রহ করে আমাদের জানান। আপনার ইমেল অ্যাপে {email}-এ পাঠানোর জন্য একটি রিপোর্ট খুলবে, আর আপনি নিজে না পাঠানো পর্যন্ত কিছুই পাঠানো হবে না।',
+  'report.contents':
+    'রিপোর্টে থাকে উত্তরটি, মডেলের নাম ও অ্যাপের সংস্করণ। আপনার বার্তাটি এতে থাকে না; কাজে লাগলে সেটি যোগ করুন।',
+  'report.prompt': 'এই উত্তরে কী সমস্যা ছিল?',
+  'report.send': 'ইমেল খুলুন',
+  'report.copy': 'রিপোর্ট কপি করুন',
   'message.waiting': 'মডেলের অপেক্ষায়',
   'message.reading': 'চ্যাট পড়া হচ্ছে, {total} টোকেনের মধ্যে {processed}',
   'message.thinking': 'চিন্তা করছে',
@@ -482,6 +491,9 @@ export const bn: Messages = {
   'about.source': 'সোর্স',
   'about.sourceValue': 'ওপেন সোর্স',
   'about.viewOnGitHub': 'GitHub-এ দেখুন',
+  'about.privacy': 'গোপনীয়তা',
+  'about.privacyValue': 'কোনো ডেটা সংগ্রহ করে না',
+  'about.privacyPolicy': 'গোপনীয়তা নীতি',
   'about.responsibility':
     'শুধু পরীক্ষা-নিরীক্ষা ও গবেষণার জন্য তৈরি। আপনি যেসব মডেল চালান এবং সেগুলো দিয়ে যা করেন, তার দায় আপনার।',
   'about.readDisclaimer': 'দাবিত্যাগ পড়ুন',
@@ -692,6 +704,10 @@ export const bn: Messages = {
   'dialog.chooseAdapter.button': 'অ্যাডাপ্টার বেছে নিন',
   'dialog.chooseModelsFolder.title': 'ডাউনলোড করা মডেল কোথায় রাখা হবে তা বেছে নিন',
   'dialog.chooseModelsFolder.button': 'এই ফোল্ডার ব্যবহার করুন',
+  'dialog.allowFolder.title': 'মডেলের ফোল্ডারে অ্যাক্সেসের অনুমতি দিন',
+  'dialog.allowFolder.message':
+    '{name} যে ফোল্ডারে আছে, সেটিতে অ্যাক্সেসের অনুমতি দিন, যাতে অ্যাপটি মডেলের বাকি ফাইলগুলোও পড়তে পারে, যেমন অন্য অংশগুলো বা ছবির ফাইল।',
+  'dialog.allowFolder.button': 'অনুমতি দিন',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

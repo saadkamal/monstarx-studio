@@ -92,6 +92,15 @@ export const ko: Messages = {
   'message.editField': '메시지 편집',
   'message.sendEdit': '보내기',
   'message.retry': '다시 시도',
+  'report.open': '이 답변 신고',
+  'report.title': '이 답변 신고',
+  'report.intro':
+    '답변이 유해하거나 불쾌하다면 알려 주세요. 이메일 앱이 열리고 {email} 주소로 보낼 신고 내용이 작성되며, 직접 보내기 전에는 아무것도 전송되지 않습니다.',
+  'report.contents':
+    '신고 내용에는 답변, 모델 이름, 앱 버전이 포함됩니다. 보낸 메시지는 포함되지 않으니, 도움이 된다면 추가하세요.',
+  'report.prompt': '이 답변에 어떤 문제가 있었나요?',
+  'report.send': '이메일 앱 열기',
+  'report.copy': '신고 내용 복사',
   'message.waiting': '모델을 기다리는 중',
   'message.reading': '대화를 읽는 중, {processed}/{total} 토큰',
   'message.thinking': '생각 중',
@@ -490,6 +499,9 @@ export const ko: Messages = {
   'about.source': '소스 코드',
   'about.sourceValue': '오픈 소스',
   'about.viewOnGitHub': 'GitHub에서 보기',
+  'about.privacy': '개인정보 보호',
+  'about.privacyValue': '데이터를 수집하지 않음',
+  'about.privacyPolicy': '개인정보 처리방침',
   'about.responsibility':
     '실험 및 연구 목적으로만 제작되었습니다. 실행하는 모델과 그 모델로 하는 일에 대한 책임은 사용자에게 있습니다.',
   'about.readDisclaimer': '면책 조항 읽기',
@@ -709,6 +721,10 @@ export const ko: Messages = {
   'dialog.chooseAdapter.button': '어댑터 선택',
   'dialog.chooseModelsFolder.title': '다운로드한 모델을 저장할 위치 선택',
   'dialog.chooseModelsFolder.button': '이 폴더 사용',
+  'dialog.allowFolder.title': '모델 폴더에 대한 접근 허용',
+  'dialog.allowFolder.message':
+    '{name}의 나머지 부분(나뉜 다른 파일이나 이미지 인코더 등)을 읽으려면 이 파일이 들어 있는 폴더에 대한 접근을 허용하세요.',
+  'dialog.allowFolder.button': '허용',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

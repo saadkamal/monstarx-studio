@@ -92,6 +92,15 @@ export const it: Messages = {
   'message.editField': 'Modifica messaggio',
   'message.sendEdit': 'Invia',
   'message.retry': 'Riprova',
+  'report.open': 'Segnala questa risposta',
+  'report.title': 'Segnala questa risposta',
+  'report.intro':
+    'Se una risposta è dannosa o offensiva, faccelo sapere. Si apre la tua app di posta con una segnalazione per {email}, e non viene inviato nulla finché non la invii tu.',
+  'report.contents':
+    "La segnalazione contiene la risposta, il nome del modello e la versione dell'app. Il tuo messaggio non è incluso: aggiungilo se può essere utile.",
+  'report.prompt': 'Cosa non andava in questa risposta?',
+  'report.send': 'Apri email',
+  'report.copy': 'Copia segnalazione',
   'message.waiting': 'In attesa del modello',
   'message.reading': 'Lettura della conversazione, {processed} su {total} token',
   'message.thinking': 'Sta ragionando',
@@ -498,6 +507,9 @@ export const it: Messages = {
   'about.source': 'Codice',
   'about.sourceValue': 'Open source',
   'about.viewOnGitHub': 'Vedi su GitHub',
+  'about.privacy': 'Privacy',
+  'about.privacyValue': 'Non raccoglie dati',
+  'about.privacyPolicy': 'Informativa sulla privacy',
   'about.responsibility':
     'Destinato esclusivamente alla sperimentazione e alla ricerca. Sei responsabile dei modelli che esegui e di ciò che ne fai.',
   'about.readDisclaimer': 'Leggi il disclaimer',
@@ -730,6 +742,10 @@ export const it: Messages = {
   'dialog.chooseAdapter.button': 'Scegli adattatore',
   'dialog.chooseModelsFolder.title': 'Scegli dove salvare i modelli scaricati',
   'dialog.chooseModelsFolder.button': 'Usa questa cartella',
+  'dialog.allowFolder.title': "Consenti l'accesso alla cartella del modello",
+  'dialog.allowFolder.message':
+    "Per leggere il resto di {name}, come le altre parti o l'encoder per le immagini, consenti l'accesso alla cartella che lo contiene.",
+  'dialog.allowFolder.button': 'Consenti',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

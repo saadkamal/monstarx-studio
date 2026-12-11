@@ -1,0 +1,5 @@
+# The Mac App Store build, unsigned, for e2e/sandbox.mjs, which signs it
+# ad hoc to run it in its sandbox on any Mac.
+extends: ./electron-builder.mas.yml
+mas:
+  identity: null

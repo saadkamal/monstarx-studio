@@ -5,15 +5,19 @@
 
 import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import { userInfo } from 'node:os'
+import { basename, dirname } from 'node:path'
 import { ABOUT } from '@shared/about'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import { yourModels } from '@shared/models'
+import { reportLink } from '@shared/report'
 import type {
   AppInfo,
   EnvironmentState,
   LoadTarget,
   MenuCommand,
+  Settings,
   StartupModel,
 } from '@shared/types'
 import {
@@ -59,6 +63,7 @@ import {
 } from './network/servers'
 import { NetworkShare } from './network/share'
 import { paths } from './paths'
+import { Bookmarks } from './sandbox'
 import { ChatStore } from './store/chats'
 import { SettingsStore } from './store/settings'
 import { type TrayAction, type TrayStatus, trayItems } from './tray/items'
@@ -106,6 +111,9 @@ const GPU_INFO_TIMEOUT_MS = 8000
 
 /** How often a running app looks for a new version. */
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
+
+/** Keeps what the user picks reachable across launches in the Mac App Store's sandbox. */
+const bookmarks = new Bookmarks(paths.bookmarksFile())
 
 let mainWindow: BrowserWindow | null = null
 /** Resolves once the window's page has loaded, so a command sent to it then is not lost. */
@@ -164,10 +172,52 @@ async function graphicsCards(): Promise<GraphicsCard[]> {
 }
 
 async function pickPath(options: OpenDialogOptions): Promise<string | null> {
+  const withBookmark = { ...options, securityScopedBookmarks: process.mas === true }
   const result = mainWindow
-    ? await dialog.showOpenDialog(mainWindow, options)
-    : await dialog.showOpenDialog(options)
-  return result.canceled ? null : (result.filePaths[0] ?? null)
+    ? await dialog.showOpenDialog(mainWindow, withBookmark)
+    : await dialog.showOpenDialog(withBookmark)
+  const path = result.canceled ? null : (result.filePaths[0] ?? null)
+  if (path) await bookmarks.keep(path, result.bookmarks?.[0])
+  return path
+}
+
+/** The paths Settings remember: the models folder, and the models and adapters used before. */
+function pathsInUse(current: Settings): string[] {
+  const models: { modelPath: string; adapterPath: string | null }[] = [
+    ...current.recentModels.filter((recent) => !recent.remote),
+    ...(current.startupModel ? [current.startupModel] : []),
+  ]
+  return [
+    ...(current.modelsFolder ? [current.modelsFolder] : []),
+    ...models.flatMap((model) =>
+      model.adapterPath ? [model.modelPath, model.adapterPath] : [model.modelPath],
+    ),
+  ]
+}
+
+/**
+ * Picks a GGUF model file. In the Mac App Store's sandbox, picking a file
+ * opens the way to that file alone, so when its folder stays hidden the user
+ * is asked for the folder too: a split model's other parts and a model's
+ * image encoder sit beside it.
+ */
+async function pickGgufModel(): Promise<string | null> {
+  const file = await pickPath({
+    title: t('dialog.chooseGguf.title'),
+    buttonLabel: t('dialog.chooseModel.button'),
+    properties: ['openFile', 'showHiddenFiles'],
+    filters: [{ name: t('dialog.ggufFiles'), extensions: ['gguf'] }],
+  })
+  if (file && !(await bookmarks.seesFolderOf(file))) {
+    await pickPath({
+      title: t('dialog.allowFolder.title'),
+      message: t('dialog.allowFolder.message', { name: basename(file) }),
+      buttonLabel: t('dialog.allowFolder.button'),
+      defaultPath: dirname(file),
+      properties: ['openDirectory'],
+    })
+  }
+  return file
 }
 
 async function start(): Promise<void> {
@@ -181,6 +231,7 @@ async function start(): Promise<void> {
   })
   await settings.load()
   nativeTheme.themeSource = settings.get().theme
+  await bookmarks.open(pathsInUse(settings.get()))
   setIdentity({ version: app.getVersion(), name: null })
   void computerName().then((name) => setIdentity({ version: app.getVersion(), name }))
 
@@ -422,7 +473,10 @@ async function start(): Promise<void> {
     {
       'app:info': (): AppInfo => ({
         version: app.getVersion(),
-        homeDir: app.getPath('home'),
+        // In the Mac App Store's sandbox, the home folder Electron reports is
+        // the app's container. Paths are shown from the user's own, so a
+        // models folder in the container reads as where it really is.
+        homeDir: process.mas === true ? userInfo().homedir : app.getPath('home'),
         platform:
           process.platform === 'darwin' || process.platform === 'win32'
             ? process.platform
@@ -437,6 +491,11 @@ async function start(): Promise<void> {
       'app:login-item-get': () => loginItemState(),
       'app:login-item-set': (enabled) => setOpenAtLogin(enabled === true),
       'app:open-login-items': () => openLoginItemsSettings(),
+      'app:send-report': (raw) => {
+        const { subject, body } = asRecord(raw)
+        if (!ABOUT.supportEmail || typeof subject !== 'string' || typeof body !== 'string') return
+        void shell.openExternal(reportLink(ABOUT.supportEmail, { subject, body }))
+      },
 
       'environment:get': () => environment.getState(),
       'environment:install': () => void environment.install(),
@@ -467,20 +526,14 @@ async function start(): Promise<void> {
 
       'models:choose': async () => {
         // llama.cpp runs one GGUF file; MLX runs a model folder.
-        const folder = await pickPath(
+        const folder =
           engines.kind === 'llama'
-            ? {
-                title: t('dialog.chooseGguf.title'),
-                buttonLabel: t('dialog.chooseModel.button'),
-                properties: ['openFile', 'showHiddenFiles'],
-                filters: [{ name: t('dialog.ggufFiles'), extensions: ['gguf'] }],
-              }
-            : {
+            ? await pickGgufModel()
+            : await pickPath({
                 title: t('dialog.chooseModel.title'),
                 buttonLabel: t('dialog.chooseModel.button'),
                 properties: ['openDirectory', 'showHiddenFiles'],
-              },
-        )
+              })
         if (!folder) return null
         picked.allow(folder)
         return inspectModel(folder, engines.host())

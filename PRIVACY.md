@@ -1,0 +1,39 @@
+# Privacy policy
+
+_Last updated: 12 December 2026_
+
+MonstarX Studio runs AI models on your own computer. It is made by Saad Kamal and Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)), with the project's contributors. In this policy, "we" means them.
+
+**We collect no data about you.** The app has no account, no analytics, no advertising and no tracking. It sends nothing about you, your computer, your models or your chats to us or to anyone working with us.
+
+This policy covers every copy of the app: from GitHub, from the Mac App Store and from the Microsoft Store.
+
+## What stays on your computer
+
+Your chats, your settings, the models you download and the files you attach are stored on your computer only: in the app's own data folder and in the models folder you choose. Models run on your computer, so what you write to them and what they reply stays there, unless you use one of the network features below. Removing the app's data folder deletes it all; your models stay in the models folder until you delete them.
+
+## What the app connects to
+
+The app connects to other computers only for the following, and only when you use them.
+
+- **Hugging Face** ([huggingface.co](https://huggingface.co)), when you download a model from the list. Like any download, the request shows Hugging Face your IP address and which file you download. [Hugging Face's privacy policy](https://huggingface.co/privacy) covers what they do with it.
+- **GitHub** ([github.com](https://github.com)), to check for new versions and download them, in copies of the app downloaded from GitHub. The check sends nothing about you or your models, and you can turn it off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store and make no such check. [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) covers these requests.
+- **Programs on your computer**, through the local API. While a model is loaded, the app answers programs on this computer at `127.0.0.1`. Other computers cannot reach it.
+- **Other computers on your network**, when you turn on sharing. Computers that have the access key you give them can then use the loaded model; their requests are answered and not saved. While sharing is on, the app announces itself on your local network so those computers can find it, with your computer's name.
+- **A model on another computer**, when you connect to one. Your messages and attached files then go to that computer to be answered. If it runs MonstarX Studio, it also learns your computer's name, so its owner can see who is connected.
+
+## Reporting a reply
+
+If you report a reply, the app writes an email for you to read and edit in your own email app. It reaches us only if you send it. We use a report only to look into the problem and to answer you, and we delete it once it is dealt with.
+
+## Children
+
+The app is not meant for children under 13, and it collects nothing from anyone.
+
+## Changes
+
+If this policy changes, the new version is published here, with its date at the top.
+
+## Contact
+
+For questions about privacy, please [open an issue on GitHub](https://github.com/saadkamal/monstarx-studio/issues/new).

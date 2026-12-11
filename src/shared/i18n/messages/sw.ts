@@ -92,6 +92,15 @@ export const sw: Messages = {
   'message.editField': 'Hariri ujumbe',
   'message.sendEdit': 'Tuma',
   'message.retry': 'Jaribu tena',
+  'report.open': 'Ripoti jibu hili',
+  'report.title': 'Ripoti jibu hili',
+  'report.intro':
+    'Ikiwa jibu lina madhara au linaudhi, tafadhali tujulishe. Programu yako ya barua pepe itafunguka ikiwa na ripoti kwa {email}, na hakuna kitakachotumwa hadi uitume mwenyewe.',
+  'report.contents':
+    'Ripoti ina jibu, jina la modeli na toleo la programu. Ujumbe wako haujajumuishwa; uongeze ikiwa itasaidia.',
+  'report.prompt': 'Jibu hili lilikuwa na tatizo gani?',
+  'report.send': 'Fungua barua pepe',
+  'report.copy': 'Nakili ripoti',
   'message.waiting': 'Inasubiri modeli',
   'message.reading': 'Inasoma mazungumzo, tokeni {processed} kati ya {total}',
   'message.thinking': 'Inafikiri',
@@ -499,6 +508,9 @@ export const sw: Messages = {
   'about.source': 'Chanzo',
   'about.sourceValue': 'Chanzo huria',
   'about.viewOnGitHub': 'Tazama kwenye GitHub',
+  'about.privacy': 'Faragha',
+  'about.privacyValue': 'Haikusanyi data',
+  'about.privacyPolicy': 'Sera ya faragha',
   'about.responsibility':
     'Imetengenezwa kwa ajili ya majaribio na utafiti pekee. Unawajibika kwa modeli unazoendesha na kwa unachofanya nazo.',
   'about.readDisclaimer': 'Soma kanusho',
@@ -728,6 +740,10 @@ export const sw: Messages = {
   'dialog.chooseAdapter.button': 'Chagua adapta',
   'dialog.chooseModelsFolder.title': 'Chagua mahali pa kuhifadhi modeli zilizopakuliwa',
   'dialog.chooseModelsFolder.button': 'Tumia folda hii',
+  'dialog.allowFolder.title': 'Ruhusu ufikiaji wa folda ya modeli',
+  'dialog.allowFolder.message':
+    'Ili kusoma faili nyingine zinazohusiana na {name}, kama vile sehemu zake nyingine au sehemu inayoshughulikia picha, ruhusu ufikiaji wa folda yake.',
+  'dialog.allowFolder.button': 'Ruhusu',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

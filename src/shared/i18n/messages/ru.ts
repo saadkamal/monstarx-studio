@@ -93,6 +93,15 @@ export const ru: Messages = {
   'message.editField': 'Изменить сообщение',
   'message.sendEdit': 'Отправить',
   'message.retry': 'Повторить',
+  'report.open': 'Пожаловаться на ответ',
+  'report.title': 'Жалоба на ответ',
+  'report.intro':
+    'Если ответ вредный или оскорбительный, пожалуйста, сообщите нам. Откроется почтовое приложение с жалобой на адрес {email}. Ничего не будет отправлено, пока вы сами не отправите письмо.',
+  'report.contents':
+    'В жалобу входят ответ, название модели и версия приложения. Ваше сообщение в неё не входит — добавьте его, если это поможет.',
+  'report.prompt': 'Что было не так с этим ответом?',
+  'report.send': 'Открыть письмо',
+  'report.copy': 'Скопировать жалобу',
   'message.waiting': 'Ожидание модели',
   'message.reading': 'Чтение чата, токенов: {processed} из {total}',
   'message.thinking': 'Размышляет',
@@ -499,6 +508,9 @@ export const ru: Messages = {
   'about.source': 'Код',
   'about.sourceValue': 'Открытый исходный код',
   'about.viewOnGitHub': 'Открыть на GitHub',
+  'about.privacy': 'Конфиденциальность',
+  'about.privacyValue': 'Данные не собираются',
+  'about.privacyPolicy': 'Политика конфиденциальности',
   'about.responsibility':
     'Создано только для экспериментов и исследований. Вы несёте ответственность за модели, которые запускаете, и за то, что с ними делаете.',
   'about.readDisclaimer': 'Прочитать дисклеймер',
@@ -720,6 +732,10 @@ export const ru: Messages = {
   'dialog.chooseAdapter.button': 'Выбрать адаптер',
   'dialog.chooseModelsFolder.title': 'Выберите, куда сохранять скачанные модели',
   'dialog.chooseModelsFolder.button': 'Использовать эту папку',
+  'dialog.allowFolder.title': 'Разрешите доступ к папке модели',
+  'dialog.allowFolder.message':
+    'Разрешите доступ к папке с файлом {name}, чтобы приложение могло прочитать остальные файлы модели, например другие её части или энкодер изображений.',
+  'dialog.allowFolder.button': 'Разрешить',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

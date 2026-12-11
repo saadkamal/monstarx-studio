@@ -92,6 +92,15 @@ export const es: Messages = {
   'message.editField': 'Editar mensaje',
   'message.sendEdit': 'Enviar',
   'message.retry': 'Reintentar',
+  'report.open': 'Denunciar esta respuesta',
+  'report.title': 'Denunciar esta respuesta',
+  'report.intro':
+    'Si una respuesta es dañina u ofensiva, avísanos. Tu app de correo se abre con un informe dirigido a {email}, y no se envía nada hasta que lo envíes tú.',
+  'report.contents':
+    'El informe contiene la respuesta, el nombre del modelo y la versión de la app. Tu mensaje no se incluye; añádelo si puede ayudar.',
+  'report.prompt': '¿Qué tenía de malo esta respuesta?',
+  'report.send': 'Abrir correo',
+  'report.copy': 'Copiar informe',
   'message.waiting': 'Esperando al modelo',
   'message.reading': 'Leyendo la conversación, {processed} de {total} tokens',
   'message.thinking': 'Razonando',
@@ -494,6 +503,9 @@ export const es: Messages = {
   'about.source': 'Código',
   'about.sourceValue': 'Código abierto',
   'about.viewOnGitHub': 'Ver en GitHub',
+  'about.privacy': 'Privacidad',
+  'about.privacyValue': 'No recopila datos',
+  'about.privacyPolicy': 'Política de privacidad',
   'about.responsibility':
     'Destinado exclusivamente a la experimentación y la investigación. Eres responsable de los modelos que ejecutes y de lo que hagas con ellos.',
   'about.readDisclaimer': 'Leer el aviso legal',
@@ -722,6 +734,10 @@ export const es: Messages = {
   'dialog.chooseAdapter.button': 'Elegir adaptador',
   'dialog.chooseModelsFolder.title': 'Elige dónde guardar los modelos descargados',
   'dialog.chooseModelsFolder.button': 'Usar esta carpeta',
+  'dialog.allowFolder.title': 'Permite el acceso a la carpeta del modelo',
+  'dialog.allowFolder.message':
+    'Para que la app pueda leer el resto del modelo, como sus otras partes o su archivo de imágenes, permite el acceso a la carpeta que contiene {name}.',
+  'dialog.allowFolder.button': 'Permitir',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -92,6 +92,15 @@ export const id: Messages = {
   'message.editField': 'Edit pesan',
   'message.sendEdit': 'Kirim',
   'message.retry': 'Coba lagi',
+  'report.open': 'Laporkan balasan ini',
+  'report.title': 'Laporkan balasan ini',
+  'report.intro':
+    'Jika suatu balasan berbahaya atau menyinggung, harap beri tahu kami. Aplikasi email Anda akan terbuka dengan laporan untuk {email}, dan tidak ada yang terkirim sebelum Anda mengirimnya.',
+  'report.contents':
+    'Laporan ini berisi balasan, nama model, dan versi aplikasi. Pesan Anda tidak disertakan; tambahkan jika dirasa membantu.',
+  'report.prompt': 'Apa yang salah dengan balasan ini?',
+  'report.send': 'Buka Email',
+  'report.copy': 'Salin Laporan',
   'message.waiting': 'Menunggu model',
   'message.reading': 'Membaca percakapan, {processed} dari {total} token',
   'message.thinking': 'Sedang berpikir',
@@ -496,6 +505,9 @@ export const id: Messages = {
   'about.source': 'Kode sumber',
   'about.sourceValue': 'Sumber terbuka',
   'about.viewOnGitHub': 'Lihat di GitHub',
+  'about.privacy': 'Privasi',
+  'about.privacyValue': 'Tidak mengumpulkan data',
+  'about.privacyPolicy': 'Kebijakan privasi',
   'about.responsibility':
     'Dibuat hanya untuk eksperimen dan penelitian. Anda bertanggung jawab atas model yang Anda jalankan dan atas apa yang Anda lakukan dengannya.',
   'about.readDisclaimer': 'Baca penafian',
@@ -719,6 +731,10 @@ export const id: Messages = {
   'dialog.chooseAdapter.button': 'Pilih Adaptor',
   'dialog.chooseModelsFolder.title': 'Pilih tempat menyimpan model yang diunduh',
   'dialog.chooseModelsFolder.button': 'Gunakan Folder Ini',
+  'dialog.allowFolder.title': 'Izinkan akses ke folder model',
+  'dialog.allowFolder.message':
+    'Untuk membaca bagian lain dari {name}, seperti file pecahan lainnya atau encoder gambarnya, izinkan akses ke folder tempat file ini berada.',
+  'dialog.allowFolder.button': 'Izinkan',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

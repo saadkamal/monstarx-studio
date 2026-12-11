@@ -92,6 +92,15 @@ export const ja: Messages = {
   'message.editField': 'メッセージを編集',
   'message.sendEdit': '送信',
   'message.retry': '再試行',
+  'report.open': 'この応答を報告',
+  'report.title': 'この応答を報告',
+  'report.intro':
+    '応答が有害または不快な場合は、お知らせください。メールアプリが開いて{email}宛ての報告が作成されますが、ご自身で送信するまで何も送信されません。',
+  'report.contents':
+    '報告には、応答、モデル名、アプリのバージョンが含まれます。ご自身のメッセージは含まれないため、役立つ場合は追加してください。',
+  'report.prompt': 'この応答のどこに問題がありましたか？',
+  'report.send': 'メールアプリを開く',
+  'report.copy': '報告をコピー',
   'message.waiting': 'モデルの応答を待っています',
   'message.reading': '会話を読み取り中（{processed}/{total}トークン）',
   'message.thinking': '思考中',
@@ -495,6 +504,9 @@ export const ja: Messages = {
   'about.source': 'ソースコード',
   'about.sourceValue': 'オープンソース',
   'about.viewOnGitHub': 'GitHubで表示',
+  'about.privacy': 'プライバシー',
+  'about.privacyValue': 'データの収集なし',
+  'about.privacyPolicy': 'プライバシーポリシー',
   'about.responsibility':
     '実験および研究のみを目的として作られています。実行するモデルとその利用については、ご自身が責任を負います。',
   'about.readDisclaimer': '免責事項を読む',
@@ -726,6 +738,10 @@ export const ja: Messages = {
   'dialog.chooseAdapter.button': 'アダプタを選択',
   'dialog.chooseModelsFolder.title': 'ダウンロードしたモデルの保存先を選択',
   'dialog.chooseModelsFolder.button': 'このフォルダを使用',
+  'dialog.allowFolder.title': 'モデルのフォルダへのアクセスを許可',
+  'dialog.allowFolder.message':
+    '{name}の残りの部分（分割されたほかのファイルや画像エンコーダなど）を読み取るには、このファイルが入っているフォルダへのアクセスを許可してください。',
+  'dialog.allowFolder.button': '許可',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

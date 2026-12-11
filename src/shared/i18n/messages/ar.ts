@@ -91,6 +91,15 @@ export const ar: Messages = {
   'message.editField': 'تعديل الرسالة',
   'message.sendEdit': 'إرسال',
   'message.retry': 'إعادة المحاولة',
+  'report.open': 'الإبلاغ عن هذا الرد',
+  'report.title': 'الإبلاغ عن هذا الرد',
+  'report.intro':
+    'إذا كان أحد الردود ضارًا أو مسيئًا، فيُرجى إبلاغنا. سيُفتح تطبيق البريد الإلكتروني لديك وفيه بلاغ موجَّه إلى {email}، ولن يُرسَل أي شيء حتى ترسله بنفسك.',
+  'report.contents':
+    'يتضمن البلاغ الرد واسم النموذج وإصدار التطبيق. أما رسالتك فلا تُضمَّن فيه، ويمكنك إضافتها إن كان ذلك مفيدًا.',
+  'report.prompt': 'ما المشكلة في هذا الرد؟',
+  'report.send': 'فتح البريد الإلكتروني',
+  'report.copy': 'نسخ البلاغ',
   'message.waiting': 'في انتظار النموذج',
   'message.reading': 'جارٍ قراءة المحادثة، {processed} من أصل {total} من الرموز',
   'message.thinking': 'جارٍ التفكير',
@@ -485,6 +494,9 @@ export const ar: Messages = {
   'about.source': 'المصدر',
   'about.sourceValue': 'مفتوح المصدر',
   'about.viewOnGitHub': 'عرض على GitHub',
+  'about.privacy': 'الخصوصية',
+  'about.privacyValue': 'لا يجمع أي بيانات',
+  'about.privacyPolicy': 'سياسة الخصوصية',
   'about.responsibility':
     'مخصَّص للتجربة والبحث فقط. أنت المسؤول عن النماذج التي تشغّلها وعمّا تفعله بها.',
   'about.readDisclaimer': 'قراءة إخلاء المسؤولية',
@@ -691,6 +703,10 @@ export const ar: Messages = {
   'dialog.chooseAdapter.button': 'اختيار المهايئ',
   'dialog.chooseModelsFolder.title': 'اختيار مكان حفظ النماذج المنزَّلة',
   'dialog.chooseModelsFolder.button': 'استخدام هذا المجلد',
+  'dialog.allowFolder.title': 'السماح بالوصول إلى مجلد النموذج',
+  'dialog.allowFolder.message':
+    'ليتمكّن التطبيق من قراءة بقية ملفات النموذج، مثل أجزائه الأخرى أو ملف الصور، اسمح بالوصول إلى المجلد الذي يحتوي على {name}.',
+  'dialog.allowFolder.button': 'سماح',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

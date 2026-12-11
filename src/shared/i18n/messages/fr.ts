@@ -92,6 +92,15 @@ export const fr: Messages = {
   'message.editField': 'Modifier le message',
   'message.sendEdit': 'Envoyer',
   'message.retry': 'Réessayer',
+  'report.open': 'Signaler cette réponse',
+  'report.title': 'Signaler cette réponse',
+  'report.intro':
+    "Si une réponse est nuisible ou offensante, merci de nous le faire savoir. Votre app de messagerie s'ouvre avec un signalement adressé à {email}, et rien n'est envoyé tant que vous ne l'envoyez pas vous-même.",
+  'report.contents':
+    "Le signalement contient la réponse, le nom du modèle et la version de l'app. Votre message n'y figure pas. Ajoutez-le si cela peut aider.",
+  'report.prompt': "Qu'est-ce qui n'allait pas dans cette réponse ?",
+  'report.send': "Ouvrir l'e-mail",
+  'report.copy': 'Copier le signalement',
   'message.waiting': 'En attente du modèle',
   'message.reading': 'Lecture de la conversation, {processed} tokens sur {total}',
   'message.thinking': 'Réflexion en cours',
@@ -501,6 +510,9 @@ export const fr: Messages = {
   'about.source': 'Code source',
   'about.sourceValue': 'Open source',
   'about.viewOnGitHub': 'Voir sur GitHub',
+  'about.privacy': 'Confidentialité',
+  'about.privacyValue': 'Ne collecte aucune donnée',
+  'about.privacyPolicy': 'Politique de confidentialité',
   'about.responsibility':
     "Conçu uniquement à des fins d'expérimentation et de recherche. Vous êtes responsable des modèles que vous exécutez et de ce que vous en faites.",
   'about.readDisclaimer': "Lire l'avertissement",
@@ -737,6 +749,10 @@ export const fr: Messages = {
   'dialog.chooseAdapter.button': "Choisir l'adaptateur",
   'dialog.chooseModelsFolder.title': 'Choisissez où enregistrer les modèles téléchargés',
   'dialog.chooseModelsFolder.button': 'Utiliser ce dossier',
+  'dialog.allowFolder.title': "Autorisez l'accès au dossier du modèle",
+  'dialog.allowFolder.message':
+    "Pour que l'app puisse lire le reste du modèle, comme ses autres parties ou son fichier image, autorisez l'accès au dossier qui contient {name}.",
+  'dialog.allowFolder.button': 'Autoriser',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

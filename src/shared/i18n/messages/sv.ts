@@ -91,6 +91,15 @@ export const sv: Messages = {
   'message.editField': 'Redigera meddelande',
   'message.sendEdit': 'Skicka',
   'message.retry': 'Försök igen',
+  'report.open': 'Rapportera det här svaret',
+  'report.title': 'Rapportera det här svaret',
+  'report.intro':
+    'Om ett svar är skadligt eller stötande, berätta gärna för oss. Din e-postapp öppnas med en rapport till {email}, och inget skickas förrän du själv skickar den.',
+  'report.contents':
+    'Rapporten innehåller svaret, modellens namn och appens version. Ditt meddelande utelämnas; lägg till det om det hjälper.',
+  'report.prompt': 'Vad var fel med det här svaret?',
+  'report.send': 'Öppna e-post',
+  'report.copy': 'Kopiera rapport',
   'message.waiting': 'Väntar på modellen',
   'message.reading': 'Läser chatten, {processed} av {total} token',
   'message.thinking': 'Tänker',
@@ -492,6 +501,9 @@ export const sv: Messages = {
   'about.source': 'Källkod',
   'about.sourceValue': 'Öppen källkod',
   'about.viewOnGitHub': 'Visa på GitHub',
+  'about.privacy': 'Integritet',
+  'about.privacyValue': 'Samlar inte in data',
+  'about.privacyPolicy': 'Integritetspolicy',
   'about.responsibility':
     'Endast avsedd för experiment och forskning. Du ansvarar för de modeller du kör och för vad du gör med dem.',
   'about.readDisclaimer': 'Läs ansvarsfriskrivningen',
@@ -714,6 +726,10 @@ export const sv: Messages = {
   'dialog.chooseAdapter.button': 'Välj adapter',
   'dialog.chooseModelsFolder.title': 'Välj var hämtade modeller ska sparas',
   'dialog.chooseModelsFolder.button': 'Använd denna mapp',
+  'dialog.allowFolder.title': 'Tillåt åtkomst till modellens mapp',
+  'dialog.allowFolder.message':
+    'Tillåt åtkomst till mappen där {name} ligger, så att resten av modellen kan läsas, till exempel de andra delarna eller bildkodaren.',
+  'dialog.allowFolder.button': 'Tillåt',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

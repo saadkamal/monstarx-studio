@@ -2,7 +2,7 @@
   "name": "monstarx-studio",
   "productName": "MonstarX Studio",
   "version": "0.3.0",
-  "description": "Run a local model from a folder, with an optional adapter, behind a clean chat window and a local OpenAI-compatible API.",
+  "description": "Run AI models on your own computer: download one, chat offline and serve it to your apps through a local OpenAI-compatible API.",
   "license": "MIT",
   "author": "Saad Kamal",
   "homepage": "https://github.com/saadkamal/monstarx-studio",
@@ -20,6 +20,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
+    "dist:mas": "npm run build && node scripts/bundle-llama.mjs mac-arm64 && electron-builder --mac mas --arm64 --config electron-builder.mas.yml --publish never",
     "dist:msstore": "npm run build && node scripts/vc-runtime.mjs && node scripts/bundle-llama.mjs win-x64 && electron-builder --win appx --x64 --config electron-builder.msstore.yml --publish never"
   },
   "devDependencies": {

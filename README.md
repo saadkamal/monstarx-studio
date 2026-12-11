@@ -145,8 +145,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - Connecting to a server on another computer sends it your messages and attached files. If the server is another MonstarX Studio, it also gets this computer's name, so its owner can see who is connected. The app sends no other data, and follows no redirects.
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server` and `llama-server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
-- To find updates, the app contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings.
+- To find updates, a copy from GitHub contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store instead.
 - Models come from Hugging Face, and only when you click **Download**. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
+
+The app collects no data about you; [PRIVACY.md](PRIVACY.md) lists everything it connects to.
 
 To report a vulnerability, please open a private security advisory on GitHub instead of a public issue.
 

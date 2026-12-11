@@ -59,6 +59,7 @@ const api: StudioApi = {
     loginItem: call('app:login-item-get'),
     setLoginItem: call('app:login-item-set'),
     openLoginItems: call('app:open-login-items'),
+    sendReport: call('app:send-report'),
   },
   environment: {
     get: call('environment:get'),

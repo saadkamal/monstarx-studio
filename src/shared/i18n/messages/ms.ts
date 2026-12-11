@@ -92,6 +92,15 @@ export const ms: Messages = {
   'message.editField': 'Edit mesej',
   'message.sendEdit': 'Hantar',
   'message.retry': 'Cuba lagi',
+  'report.open': 'Laporkan balasan ini',
+  'report.title': 'Laporkan balasan ini',
+  'report.intro':
+    'Jika sesuatu balasan berbahaya atau menyinggung perasaan, sila beritahu kami. Aplikasi e-mel anda akan dibuka dengan laporan kepada {email}, dan tiada apa-apa yang dihantar sehingga anda sendiri menghantarnya.',
+  'report.contents':
+    'Laporan ini mengandungi balasan, nama model dan versi aplikasi. Mesej anda tidak disertakan; tambahkannya jika ia membantu.',
+  'report.prompt': 'Apakah yang tidak kena dengan balasan ini?',
+  'report.send': 'Buka E-mel',
+  'report.copy': 'Salin Laporan',
   'message.waiting': 'Menunggu model',
   'message.reading': 'Membaca perbualan, {processed} daripada {total} token',
   'message.thinking': 'Sedang berfikir',
@@ -501,6 +510,9 @@ export const ms: Messages = {
   'about.source': 'Kod sumber',
   'about.sourceValue': 'Sumber terbuka',
   'about.viewOnGitHub': 'Lihat di GitHub',
+  'about.privacy': 'Privasi',
+  'about.privacyValue': 'Tidak mengumpul data',
+  'about.privacyPolicy': 'Dasar privasi',
   'about.responsibility':
     'Dibuat untuk eksperimen dan penyelidikan sahaja. Anda bertanggungjawab atas model yang anda jalankan dan atas apa yang anda lakukan dengannya.',
   'about.readDisclaimer': 'Baca penafian',
@@ -723,6 +735,10 @@ export const ms: Messages = {
   'dialog.chooseAdapter.button': 'Pilih Penyesuai',
   'dialog.chooseModelsFolder.title': 'Pilih tempat untuk menyimpan model yang dimuat turun',
   'dialog.chooseModelsFolder.button': 'Gunakan Folder Ini',
+  'dialog.allowFolder.title': 'Benarkan akses ke folder model',
+  'dialog.allowFolder.message':
+    'Untuk membaca bahagian {name} yang selebihnya, seperti fail pecahannya yang lain atau pengekod imejnya, benarkan akses ke folder yang mengandungi fail ini.',
+  'dialog.allowFolder.button': 'Benarkan',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

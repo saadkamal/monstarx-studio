@@ -57,6 +57,19 @@ export const chat = {
   'message.editField': 'Edit message',
   'message.sendEdit': 'Send',
   'message.retry': 'Try again',
+  // Reporting a reply that is harmful or offensive, by email to the project. {email} is the
+  // project's address. The report is sent only when the user sends the email.
+  'report.open': 'Report this reply',
+  'report.title': 'Report this reply',
+  'report.intro':
+    'If a reply is harmful or offensive, please tell us. Your email app opens with a report to {email}, and nothing is sent until you send it.',
+  'report.contents':
+    'The report has the reply, the name of the model and the app’s version. Your message is left out; add it if it helps.',
+  // The first line of the email, above the details, for the user to answer.
+  'report.prompt': 'What was wrong with this reply?',
+  'report.send': 'Open Email',
+  // For a computer with no email app: the report goes to the clipboard, to paste anywhere.
+  'report.copy': 'Copy Report',
   'message.waiting': 'Waiting for the model',
   'message.reading': 'Reading the conversation, {processed} of {total} tokens',
   'message.thinking': 'Thinking',

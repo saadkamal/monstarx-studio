@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The Mac App Store copy's sandbox, and what the app may do in it.
+  See electron-builder.mas.yml.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.app-sandbox</key>
+  <true/>
+  <!-- Electron's processes find each other through the team's app group. -->
+  <key>com.apple.security.application-groups</key>
+  <array>
+    <string>5X6Q328GUD.com.monstarx.studio</string>
+  </array>
+  <!-- Downloading models, and models on other computers on the network. -->
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <!-- The local API, sharing a model on the network, and finding other copies there. -->
+  <key>com.apple.security.network.server</key>
+  <true/>
+  <!-- Models, adapters, attachments and the models folder the user picks. -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <!-- Keeping what the user picked reachable at the next launch (src/main/sandbox.ts). -->
+  <key>com.apple.security.files.bookmarks.app-scope</key>
+  <true/>
+</dict>
+</plist>

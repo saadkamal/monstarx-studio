@@ -213,6 +213,12 @@ export const core = {
   'dialog.chooseAdapter.button': 'Choose Adapter',
   'dialog.chooseModelsFolder.title': 'Choose where to save downloaded models',
   'dialog.chooseModelsFolder.button': 'Use This Folder',
+  // In a copy from the Mac App Store, whose sandbox lets the app read only the file the
+  // user picked. This asks for the folder that holds it. {name} is the file's name.
+  'dialog.allowFolder.title': 'Allow access to the model’s folder',
+  'dialog.allowFolder.message':
+    'To read the rest of {name}, such as its other parts or image encoder, allow access to the folder it is in.',
+  'dialog.allowFolder.button': 'Allow',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

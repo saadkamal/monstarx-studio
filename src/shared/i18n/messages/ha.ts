@@ -92,6 +92,15 @@ export const ha: Messages = {
   'message.editField': 'Gyara saƙo',
   'message.sendEdit': 'Aika',
   'message.retry': 'Sake gwadawa',
+  'report.open': 'Ba da rahoton wannan amsar',
+  'report.title': 'Ba da rahoton wannan amsar',
+  'report.intro':
+    'Idan wata amsa tana da cutarwa ko tana ɓata rai, da fatan za a sanar da mu. Manhajar imel ɗinka za ta buɗe da rahoto zuwa {email}, kuma ba za a aika komai ba sai ka aika shi da kanka.',
+  'report.contents':
+    'Rahoton yana ɗauke da amsar, sunan samfurin da kuma sigar manhajar. Ba a saka saƙonka ba; ƙara shi idan zai taimaka.',
+  'report.prompt': 'Mene ne matsalar wannan amsar?',
+  'report.send': 'Buɗe imel',
+  'report.copy': 'Kwafi rahoto',
   'message.waiting': 'Ana jiran samfurin',
   'message.reading': 'Ana karanta tattaunawar, token {processed} cikin {total}',
   'message.thinking': 'Yana tunani',
@@ -499,6 +508,9 @@ export const ha: Messages = {
   'about.source': 'Lambar tushe',
   'about.sourceValue': 'Buɗaɗɗen tushe',
   'about.viewOnGitHub': 'Duba a GitHub',
+  'about.privacy': 'Sirri',
+  'about.privacyValue': 'Ba ta tattara bayanai',
+  'about.privacyPolicy': 'Manufar sirri',
   'about.responsibility':
     'An ƙera ta ne don gwaji da bincike kawai. Alhakin samfuran da kake gudanarwa da abin da kake yi da su yana wuyanka.',
   'about.readDisclaimer': 'Karanta bayanin ƙin ɗaukar alhaki',
@@ -728,6 +740,10 @@ export const ha: Messages = {
   'dialog.chooseAdapter.button': 'Zaɓi adafta',
   'dialog.chooseModelsFolder.title': 'Zaɓi inda za a ajiye samfuran da aka sauke',
   'dialog.chooseModelsFolder.button': 'Zaɓi wannan babban fayil',
+  'dialog.allowFolder.title': 'Ba da izinin shiga babban fayil na samfurin',
+  'dialog.allowFolder.message':
+    'Don manhajar ta karanta sauran fayilolin samfurin, kamar wasu sassansa ko fayil ɗin hotuna, ba da izinin shiga babban fayil ɗin da {name} yake ciki.',
+  'dialog.allowFolder.button': 'Ba da izini',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

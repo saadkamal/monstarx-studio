@@ -37,6 +37,7 @@ The interface renders text that a model wrote, so it is treated as untrusted:
 - `src/main/validate.ts` rebuilds everything the interface sends from known fields. An image in a message must be a `data:` URL in a format the engines read: given a web address, the engine would fetch it itself.
 - Attached files are parsed in the interface, inside the sandbox, so a hostile document meets parsers that cannot reach the computer (see [Attachments](#attachments)).
 - `src/main/access.ts` keeps the list of folders the user picked in a system dialog. The interface can only ask the app core to inspect or load those.
+- `src/main/sandbox.ts` keeps those picks reachable in the Mac App Store copy, which runs in Apple's sandbox: the system lets it open what the user picked only until it quits, so each pick is saved with a security-scoped bookmark and opened again at the next launch. Picking one GGUF file opens the way to that file alone, so the app then asks for its folder too, where a split model's other parts and its image encoder are.
 - The interface cannot change the settings that run programs (`customPython`) or grant folder access (`recentModels`).
 
 ## The IPC contract
@@ -194,7 +195,7 @@ With the icon on, closing the window keeps the app running in the menu bar and t
 
 ## Starting with the computer
 
-**Open at login** is the system's setting, not the app's: a login item on a Mac, which System Settings can also change, and a startup entry on Windows. `login.ts` reads it from the system every time. Run from source, it is unavailable, because the login item would open Electron itself.
+**Open at login** is the system's setting, not the app's: a login item on a Mac, which System Settings can also change, and a startup entry on Windows. `login.ts` reads it from the system every time. Run from source, it is unavailable, because the login item would open Electron itself. A Microsoft Store copy opens at login through a startup task its package declares, which only Windows Settings turns on, so its Settings open that page instead of a switch.
 
 When the system opens the app at login, Electron can tell from the event macOS sends, and Windows gets a flag on the command line. If **Start in the menu bar** is on, the app then starts without a window and out of the Dock. That needs the icon in the menu bar, the only way back to the app, so the setting is off whenever the icon is.
 

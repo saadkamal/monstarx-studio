@@ -92,6 +92,15 @@ export const ta: Messages = {
   'message.editField': 'செய்தியைத் திருத்து',
   'message.sendEdit': 'அனுப்பு',
   'message.retry': 'மீண்டும் முயல்',
+  'report.open': 'இந்தப் பதிலைப் புகாரளி',
+  'report.title': 'இந்தப் பதிலைப் புகாரளிக்கவும்',
+  'report.intro':
+    'ஒரு பதில் தீங்கு விளைவிப்பதாகவோ புண்படுத்துவதாகவோ இருந்தால், தயவுசெய்து எங்களுக்குத் தெரியப்படுத்தவும். உங்கள் மின்னஞ்சல் செயலி, {email} முகவரிக்கான புகாருடன் திறக்கும்; நீங்களே அனுப்பும் வரை எதுவும் அனுப்பப்படாது.',
+  'report.contents':
+    'புகாரில் பதில், மாடலின் பெயர், செயலியின் பதிப்பு ஆகியவை இருக்கும். உங்கள் செய்தி சேர்க்கப்படாது; அது உதவும் என்றால் அதைச் சேர்க்கவும்.',
+  'report.prompt': 'இந்தப் பதிலில் என்ன தவறு இருந்தது?',
+  'report.send': 'மின்னஞ்சலைத் திற',
+  'report.copy': 'புகாரை நகலெடு',
   'message.waiting': 'மாடலுக்காகக் காத்திருக்கிறது',
   'message.reading': 'அரட்டை படிக்கப்படுகிறது, {total} டோக்கன்களில் {processed}',
   'message.thinking': 'சிந்திக்கிறது',
@@ -488,6 +497,9 @@ export const ta: Messages = {
   'about.source': 'மூலம்',
   'about.sourceValue': 'திறந்த மூலம்',
   'about.viewOnGitHub': 'GitHub-இல் பார்',
+  'about.privacy': 'தனியுரிமை',
+  'about.privacyValue': 'எந்தத் தரவையும் சேகரிப்பதில்லை',
+  'about.privacyPolicy': 'தனியுரிமைக் கொள்கை',
   'about.responsibility':
     'பரிசோதனைக்கும் ஆராய்ச்சிக்கும் மட்டுமே உருவாக்கப்பட்டது. நீங்கள் இயக்கும் மாடல்களுக்கும், அவற்றைக் கொண்டு நீங்கள் செய்பவற்றுக்கும் நீங்களே பொறுப்பு.',
   'about.readDisclaimer': 'பொறுப்புத் துறப்பைப் படி',
@@ -707,6 +719,10 @@ export const ta: Messages = {
   'dialog.chooseAdapter.button': 'அடாப்டரைத் தேர்ந்தெடு',
   'dialog.chooseModelsFolder.title': 'பதிவிறக்கிய மாடல்களைச் சேமிக்கும் இடத்தைத் தேர்ந்தெடுக்கவும்',
   'dialog.chooseModelsFolder.button': 'இந்தக் கோப்புறையைப் பயன்படுத்து',
+  'dialog.allowFolder.title': 'மாடலின் கோப்புறையை அணுக அனுமதிக்கவும்',
+  'dialog.allowFolder.message':
+    '{name}-இன் பிற பகுதிகள், படங்களுக்கான பகுதி போன்ற மீதமுள்ளவற்றைப் படிக்க, அது உள்ள கோப்புறையை அணுக அனுமதிக்கவும்.',
+  'dialog.allowFolder.button': 'அனுமதி',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

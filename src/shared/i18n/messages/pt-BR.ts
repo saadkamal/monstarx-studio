@@ -92,6 +92,15 @@ export const ptBR: Messages = {
   'message.editField': 'Editar mensagem',
   'message.sendEdit': 'Enviar',
   'message.retry': 'Tentar novamente',
+  'report.open': 'Denunciar esta resposta',
+  'report.title': 'Denunciar esta resposta',
+  'report.intro':
+    'Se uma resposta for nociva ou ofensiva, por favor, avise-nos. Seu app de e-mail será aberto com uma denúncia para {email}, e nada será enviado até que você a envie.',
+  'report.contents':
+    'A denúncia inclui a resposta, o nome do modelo e a versão do app. Sua mensagem fica de fora; adicione-a se ajudar.',
+  'report.prompt': 'O que havia de errado com esta resposta?',
+  'report.send': 'Abrir E-mail',
+  'report.copy': 'Copiar Denúncia',
   'message.waiting': 'Aguardando o modelo',
   'message.reading': 'Lendo a conversa, {processed} de {total} tokens',
   'message.thinking': 'Raciocinando',
@@ -498,6 +507,9 @@ export const ptBR: Messages = {
   'about.source': 'Código',
   'about.sourceValue': 'Código aberto',
   'about.viewOnGitHub': 'Ver no GitHub',
+  'about.privacy': 'Privacidade',
+  'about.privacyValue': 'Não coleta dados',
+  'about.privacyPolicy': 'Política de privacidade',
   'about.responsibility':
     'Destinado exclusivamente à experimentação e à pesquisa. Você é responsável pelos modelos que executar e pelo que fizer com eles.',
   'about.readDisclaimer': 'Ler o aviso legal',
@@ -722,6 +734,10 @@ export const ptBR: Messages = {
   'dialog.chooseAdapter.button': 'Escolher Adaptador',
   'dialog.chooseModelsFolder.title': 'Escolha onde salvar os modelos baixados',
   'dialog.chooseModelsFolder.button': 'Usar Esta Pasta',
+  'dialog.allowFolder.title': 'Permita o acesso à pasta do modelo',
+  'dialog.allowFolder.message':
+    'Para ler o restante de {name}, como as outras partes ou o codificador de imagens, permita o acesso à pasta em que ele está.',
+  'dialog.allowFolder.button': 'Permitir',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

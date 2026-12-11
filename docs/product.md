@@ -70,6 +70,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 - **Context sizes show their cost.** Each context size lists the memory a chat that long will use, and warns when it would not fit. On Windows the context is set aside as the model loads, so a longer one takes effect after a reload, which the model panel offers.
 - **Continue.** A reply that stops at its length limit carries on with one click, in the same message.
 - **Stop, edit, retry.** Stop a reply with Esc, edit a message and send it again, ask for another answer to the last one, or copy a reply.
+- **New: report a reply.** Under each reply, "Report this reply" opens an email to the project with the reply, the model's name and the app's version in it. Nothing is sent until you send it.
 - **A greeting as the model loads**, which also warms the model up, so the first answer comes quickly. It can be turned off.
 - **Chats are saved on your computer** and listed by day.
 - **Memory in use.** The model panel shows how much memory the loaded model takes. On a Mac this is the figure Activity Monitor shows, and it changes as chats grow. On Windows it is what llama.cpp set aside for the model, on the graphics card and in system memory.
@@ -104,6 +105,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 ### Privacy and security
 
 - **Your chats and files stay on your computer** unless you connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
+- **New: a privacy policy**, [PRIVACY.md](../PRIVACY.md), linked from the About window. The app collects no data; the policy lists everything it connects to.
 - **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download a model from Hugging Face when you click Download. Update checks can be turned off.
 - **The window is sandboxed.** The part of the app that shows replies and opens files has no access to the computer or the network. Replies are shown as Markdown, never as raw HTML.
 - **The app reads only folders you chose**, in a file dialog or from your list of models.
@@ -164,6 +166,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 ## Coming next
 
+- **The Mac App Store and the Microsoft Store.** Copies from the stores ship their llama.cpp engine inside them, so there is nothing to set up, and the store keeps them up to date. On a Mac, the store copy runs in Apple's sandbox and runs GGUF models.
 - **Windows on ARM:** a build for Snapdragon PCs.
 - **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral, through mlx-vlm.

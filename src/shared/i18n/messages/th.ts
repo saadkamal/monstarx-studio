@@ -90,6 +90,15 @@ export const th: Messages = {
   'message.editField': 'แก้ไขข้อความ',
   'message.sendEdit': 'ส่ง',
   'message.retry': 'ลองอีกครั้ง',
+  'report.open': 'รายงานคำตอบนี้',
+  'report.title': 'รายงานคำตอบนี้',
+  'report.intro':
+    'หากคำตอบใดเป็นอันตรายหรือไม่เหมาะสม โปรดแจ้งให้เราทราบ แอปอีเมลของคุณจะเปิดขึ้นพร้อมรายงานถึง {email} และจะไม่มีการส่งสิ่งใดจนกว่าคุณจะส่งเอง',
+  'report.contents':
+    'รายงานประกอบด้วยคำตอบ ชื่อโมเดล และเวอร์ชันของแอป โดยไม่รวมข้อความของคุณ หากข้อความนั้นช่วยได้ ให้เพิ่มเข้าไปเอง',
+  'report.prompt': 'คำตอบนี้มีปัญหาอะไร',
+  'report.send': 'เปิดอีเมล',
+  'report.copy': 'คัดลอกรายงาน',
   'message.waiting': 'กำลังรอโมเดล',
   'message.reading': 'กำลังอ่านบทสนทนา {processed} จาก {total} โทเค็น',
   'message.thinking': 'กำลังคิด',
@@ -475,6 +484,9 @@ export const th: Messages = {
   'about.source': 'ซอร์สโค้ด',
   'about.sourceValue': 'โอเพนซอร์ส',
   'about.viewOnGitHub': 'ดูบน GitHub',
+  'about.privacy': 'ความเป็นส่วนตัว',
+  'about.privacyValue': 'ไม่เก็บรวบรวมข้อมูล',
+  'about.privacyPolicy': 'นโยบายความเป็นส่วนตัว',
   'about.responsibility':
     'สร้างขึ้นเพื่อการทดลองและการวิจัยเท่านั้น คุณเป็นผู้รับผิดชอบต่อโมเดลที่คุณเรียกใช้และสิ่งที่คุณทำกับโมเดลเหล่านั้น',
   'about.readDisclaimer': 'อ่านข้อจำกัดความรับผิดชอบ',
@@ -671,6 +683,10 @@ export const th: Messages = {
   'dialog.chooseAdapter.button': 'เลือกอะแดปเตอร์',
   'dialog.chooseModelsFolder.title': 'เลือกตำแหน่งที่จะบันทึกโมเดลที่ดาวน์โหลด',
   'dialog.chooseModelsFolder.button': 'ใช้โฟลเดอร์นี้',
+  'dialog.allowFolder.title': 'อนุญาตให้เข้าถึงโฟลเดอร์ของโมเดล',
+  'dialog.allowFolder.message':
+    'หากต้องการอ่านส่วนที่เหลือของ {name} เช่น ส่วนอื่นๆ หรือตัวเข้ารหัสรูปภาพ ให้อนุญาตการเข้าถึงโฟลเดอร์ที่มีไฟล์นี้อยู่',
+  'dialog.allowFolder.button': 'อนุญาต',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

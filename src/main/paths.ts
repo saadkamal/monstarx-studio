@@ -14,6 +14,8 @@ function resource(folder: string, name: string): string {
 export const paths = {
   settingsFile: () => join(app.getPath('userData'), 'settings.json'),
   chatsFolder: () => join(app.getPath('userData'), 'chats'),
+  /** What the user picked, kept reachable across launches in the Mac App Store's sandbox. */
+  bookmarksFile: () => join(app.getPath('userData'), 'bookmarks.json'),
   /** Access keys for sharing and for servers elsewhere, encrypted with the keychain. */
   accessKeysFile: () => join(app.getPath('userData'), 'access-keys.json'),
   /** Tools, Python and engine environments the app installs. */
