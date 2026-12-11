@@ -414,10 +414,15 @@ export const mt: Messages = {
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor':
     'Ma nstabet l-ebda karta grafika: il-mudelli jaħdmu fuq il-proċessur.',
+  'settings.engineProcessorChosen':
+    'Il-mudelli jaħdmu fuq il-proċessur, kif issettjat taħt Grafika hawn isfel.',
+  'settings.engineCheckAgain': 'Iċċekkja mill-ġdid',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Grafika',
   'settings.graphicsHint':
     "llama.cpp għandu verżjoni għal kull tip ta' karta grafika. “Awtomatiku” jagħżel l-aktar waħda mgħaġġla li jista' juża dan il-kompjuter. Jekk tibdel l-għażla, dik il-verżjoni titniżżel.",
+  'settings.graphicsHintShipped':
+    "“Awtomatiku” jħaddem il-mudelli fuq il-karta grafika meta jkun hemm waħda. “Il-proċessur biss” iżommhom 'il bogħod minnha.",
   'settings.graphicsAuto': 'Awtomatiku',
   'settings.graphicsCpu': 'Il-proċessur biss',
   'settings.modelsFolder': 'Folder tal-mudelli',
@@ -458,6 +463,9 @@ export const mt: Messages = {
   'settings.openAtLoginApproval':
     "Qed nistennew il-permess tiegħek. Ixgħel MonstarX Studio f'System Settings, taħt General › Login Items.",
   'settings.openLoginItems': 'Iftaħ Login Items',
+  'settings.openAtLoginInSystem':
+    "Windows jiftaħ MonstarX Studio meta tidħol, ladarba tixgħlu f'Settings, taħt Apps › Startup.",
+  'settings.openStartupApps': 'Iftaħ Startup Settings',
   'settings.startInMenuBar': 'Ibda fil-menu bar',
   'settings.startInMenuBarHint':
     'Mal-login, MonstarX Studio jiftaħ mingħajr tieqa. Iftaħ it-tieqa mill-menu bar meta jkollok bżonnha.',

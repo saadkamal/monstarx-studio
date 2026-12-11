@@ -41,8 +41,24 @@ async function archive(): Promise<string> {
   return file
 }
 
+/** A stand-in llama-server in a folder of its own, as a store build ships it. */
+async function shippedServer(folderName = 'llama'): Promise<string> {
+  const folder = join(await temporaryFolder(), folderName)
+  await mkdir(folder, { recursive: true })
+  const server = join(folder, 'llama-server.exe')
+  await writeFile(server, FAKE_SERVER)
+  await chmod(server, 0o755)
+  return server
+}
+
 async function environment(
-  options: { fails?: boolean; cards?: GraphicsCard[]; root?: string } = {},
+  options: {
+    fails?: boolean
+    cards?: GraphicsCard[]
+    root?: string
+    bundled?: string
+    choice?: 'auto' | 'cpu'
+  } = {},
 ) {
   const root = options.root ?? (await temporaryFolder())
   const source = await archive()
@@ -50,8 +66,9 @@ async function environment(
   const states: EnvironmentState[] = []
   const llama = new LlamaEnvironment({
     rootDir: root,
-    choice: () => 'auto',
+    choice: () => options.choice ?? 'auto',
     graphicsCards: async () => options.cards ?? [RECENT_NVIDIA],
+    bundled: options.bundled ? { serverPath: options.bundled, backend: 'vulkan' } : null,
     onState: (state) => states.push(state),
     platform: 'win32',
     arch: 'x64',
@@ -134,6 +151,41 @@ describe.skipIf(process.platform === 'win32')('installing llama.cpp', () => {
         message: 'The engine could not be installed.',
         details: expect.stringContaining('ENOTFOUND'),
       },
+    })
+  })
+
+  describe('shipped with the app, as in a store build', () => {
+    it('checks the build it ships with, and downloads nothing', async () => {
+      const { llama, downloads } = await environment({ bundled: await shippedServer() })
+      await llama.detect()
+      await expect.poll(() => llama.getState().phase).toBe('ready')
+      expect(llama.getState()).toMatchObject({
+        backend: 'vulkan',
+        devices: [{ name: 'AMD Radeon RX 7900 XT' }],
+      })
+      expect(downloads).toEqual([])
+      expect(llama.backends()).toEqual(['vulkan', 'cpu'])
+    })
+
+    it('remembers the check, and runs on the processor when Settings say so', async () => {
+      const server = await shippedServer()
+      const first = await environment({ bundled: server })
+      await first.llama.detect()
+      await expect.poll(() => first.llama.getState().phase).toBe('ready')
+
+      const again = await environment({ bundled: server, root: first.root, choice: 'cpu' })
+      await again.llama.detect()
+      // Ready at once, from the saved check, without running the server again.
+      expect(again.llama.getState()).toMatchObject({ phase: 'ready', backend: 'cpu', devices: [] })
+      expect(again.llama.host()).toMatchObject({ memoryIsSystem: true })
+    })
+
+    it('runs on the processor when the graphics build finds no card', async () => {
+      // The stand-in reports no card from a folder named for CUDA.
+      const { llama } = await environment({ bundled: await shippedServer('cuda-like') })
+      await llama.detect()
+      await expect.poll(() => llama.getState().phase).toBe('ready')
+      expect(llama.getState()).toMatchObject({ backend: 'cpu', devices: [] })
     })
   })
 })

@@ -418,10 +418,15 @@ export const de: Messages = {
   'settings.engineChooseAnotherPython': 'Anderes Python auswählen',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Keine Grafikkarte gefunden: Modelle laufen auf dem Prozessor.',
+  'settings.engineProcessorChosen':
+    'Modelle laufen auf dem Prozessor, wie unten unter Grafik eingestellt.',
+  'settings.engineCheckAgain': 'Erneut prüfen',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Grafik',
   'settings.graphicsHint':
     'llama.cpp gibt es für jede Art von Grafikkarte in einer eigenen Variante. „Automatisch“ wählt die schnellste, die dieser Computer nutzen kann. Bei einer Änderung wird diese Variante heruntergeladen.',
+  'settings.graphicsHintShipped':
+    '„Automatisch“ führt Modelle auf der Grafikkarte aus, wenn es eine gibt. „Nur Prozessor“ hält sie davon fern.',
   'settings.graphicsAuto': 'Automatisch',
   'settings.graphicsCpu': 'Nur Prozessor',
   'settings.modelsFolder': 'Speicherort für Modelle',
@@ -463,6 +468,9 @@ export const de: Messages = {
   'settings.openAtLoginApproval':
     'Warten auf deine Erlaubnis. Aktiviere MonstarX Studio in den Systemeinstellungen unter Allgemein › Anmeldeobjekte.',
   'settings.openLoginItems': 'Anmeldeobjekte öffnen',
+  'settings.openAtLoginInSystem':
+    'Windows startet MonstarX Studio bei der Anmeldung, sobald du es in den Einstellungen unter Apps › Autostart aktivierst.',
+  'settings.openStartupApps': 'Autostart-Einstellungen öffnen',
   'settings.startInMenuBar': 'In der Menüleiste starten',
   'settings.startInMenuBarHint':
     'Bei der Anmeldung startet MonstarX Studio ohne Fenster. Öffne das Fenster über die Menüleiste, wenn du es brauchst.',

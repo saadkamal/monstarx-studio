@@ -411,10 +411,14 @@ export const vi: Messages = {
   'settings.engineChooseAnotherPython': 'Chọn Python khác',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Không tìm thấy card đồ họa: mô hình chạy trên CPU.',
+  'settings.engineProcessorChosen': 'Mô hình chạy trên CPU, theo thiết lập Đồ họa bên dưới.',
+  'settings.engineCheckAgain': 'Kiểm tra lại',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Đồ họa',
   'settings.graphicsHint':
     'llama.cpp có phiên bản riêng cho từng loại card đồ họa. “Tự động” sẽ chọn phiên bản nhanh nhất mà máy tính này dùng được. Khi thay đổi, phiên bản đó sẽ được tải về.',
+  'settings.graphicsHintShipped':
+    '“Tự động” chạy mô hình trên card đồ họa nếu có. “Chỉ dùng CPU” không dùng card đồ họa.',
   'settings.graphicsAuto': 'Tự động',
   'settings.graphicsCpu': 'Chỉ dùng CPU',
   'settings.modelsFolder': 'Thư mục lưu mô hình',
@@ -455,6 +459,9 @@ export const vi: Messages = {
   'settings.openAtLoginApproval':
     'Đang chờ bạn cho phép. Hãy bật MonstarX Studio trong Cài đặt hệ thống, tại Cài đặt chung › Mục đăng nhập.',
   'settings.openLoginItems': 'Mở Mục đăng nhập',
+  'settings.openAtLoginInSystem':
+    'Windows sẽ mở MonstarX Studio khi bạn đăng nhập, sau khi bạn bật trong Cài đặt, tại Ứng dụng › Khởi động.',
+  'settings.openStartupApps': 'Mở cài đặt Khởi động',
   'settings.startInMenuBar': 'Khởi động trong thanh menu',
   'settings.startInMenuBarHint':
     'Khi đăng nhập, MonstarX Studio mở mà không hiện cửa sổ. Hãy mở cửa sổ từ thanh menu khi bạn cần.',

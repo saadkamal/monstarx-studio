@@ -409,10 +409,15 @@ export const da: Messages = {
   'settings.engineChooseAnotherPython': 'Vælg en anden Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Intet grafikkort fundet: modeller kører på processoren.',
+  'settings.engineProcessorChosen':
+    'Modeller kører på processoren, som Grafik er indstillet nedenfor.',
+  'settings.engineCheckAgain': 'Tjek igen',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Grafik',
   'settings.graphicsHint':
     'llama.cpp findes i en udgave til hver type grafikkort. Automatisk vælger den hurtigste, som denne computer kan bruge. En ændring henter den valgte udgave.',
+  'settings.graphicsHintShipped':
+    'Automatisk kører modeller på grafikkortet, når der er et. Kun processor holder dem væk fra det.',
   'settings.graphicsAuto': 'Automatisk',
   'settings.graphicsCpu': 'Kun processor',
   'settings.modelsFolder': 'Mappe til modeller',
@@ -452,6 +457,9 @@ export const da: Messages = {
   'settings.openAtLoginApproval':
     'Venter på din tilladelse. Slå MonstarX Studio til i Systemindstillinger under Generelt › Loginemner.',
   'settings.openLoginItems': 'Åbn Loginemner',
+  'settings.openAtLoginInSystem':
+    'Windows starter MonstarX Studio, når du logger på, når du har slået det til i Indstillinger under Apps › Start.',
+  'settings.openStartupApps': 'Åbn Start-indstillinger',
   'settings.startInMenuBar': 'Start på menulinjen',
   'settings.startInMenuBarHint':
     'Ved login starter MonstarX Studio uden et vindue. Åbn vinduet fra menulinjen, når du har brug for det.',

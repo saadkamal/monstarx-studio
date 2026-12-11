@@ -16,6 +16,16 @@ const OPENED_AT_LOGIN = '--opened-at-login'
 /** The login item's pane of System Settings, on macOS 13 and later. */
 const LOGIN_ITEMS_PANE = 'x-apple.systempreferences:com.apple.LoginItems-Settings.extension'
 
+/** Windows Settings › Apps › Startup, where a Microsoft Store copy's startup task is turned on. */
+const STARTUP_APPS_PAGE = 'ms-settings:startupapps'
+
+/**
+ * A Microsoft Store copy opens at login through the startup task its package
+ * declares (build/appx-extensions.xml). Only Windows Settings turns that on;
+ * the registry entry other copies use would be kept inside the package.
+ */
+const storeCopy = process.windowsStore === true
+
 /**
  * Whether opening at login can be set from this copy of the app. Run from
  * source, the item would open Electron itself rather than the app.
@@ -30,17 +40,24 @@ function itemOptions(): { args?: string[] } {
 }
 
 export function loginItemState(): LoginItemState {
-  if (!available()) return { available: false, enabled: false, needsApproval: false }
+  if (storeCopy) {
+    return { available: false, enabled: false, needsApproval: false, inSystemSettings: true }
+  }
+  if (!available()) {
+    return { available: false, enabled: false, needsApproval: false, inSystemSettings: false }
+  }
   const item = app.getLoginItemSettings(itemOptions())
   return {
     available: true,
     enabled: item.openAtLogin,
     needsApproval: process.platform === 'darwin' && item.status === 'requires-approval',
+    inSystemSettings: false,
   }
 }
 
 export function setOpenAtLogin(enabled: boolean): LoginItemState {
-  if (available()) app.setLoginItemSettings({ openAtLogin: enabled, ...itemOptions() })
+  if (available() && !storeCopy)
+    app.setLoginItemSettings({ openAtLogin: enabled, ...itemOptions() })
   return loginItemState()
 }
 
@@ -52,7 +69,8 @@ export function wasOpenedAtLogin(): boolean {
   return process.argv.includes(OPENED_AT_LOGIN)
 }
 
-/** Opens the place in System Settings where a login item is allowed. */
+/** Opens the place in the system's settings where a login item is allowed or turned on. */
 export function openLoginItemsSettings(): void {
   if (process.platform === 'darwin') void shell.openExternal(LOGIN_ITEMS_PANE)
+  else if (storeCopy) void shell.openExternal(STARTUP_APPS_PAGE)
 }

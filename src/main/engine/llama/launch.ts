@@ -32,6 +32,11 @@ export interface LlamaRuntime {
   backend: LlamaBackend
   /** An empty folder that stands in for llama.cpp's own settings folder. */
   settingsFolder: string
+  /**
+   * Keep the model off the graphics card: the processor alone runs it, as
+   * Settings can ask of a graphics build that ships with the app.
+   */
+  processorOnly?: boolean
 }
 
 /** How often the launcher asks llama-server whether the model has loaded. */
@@ -74,6 +79,7 @@ class LlamaRun implements EngineProcess {
     const apiKey = randomBytes(24).toString('base64url')
     await mkdir(this.runtime.settingsFolder, { recursive: true }).catch(() => {})
     const args = llamaArguments(context.target, context.params, port, context.api.modelId)
+    if (this.runtime.processorOnly) args.push('--device', 'none')
     context.onLine(`$ ${[this.runtime.serverPath, ...args].map(quoted).join(' ')}`)
     const child = spawn(this.runtime.serverPath, args, {
       env: { ...engineEnvironment(this.runtime.settingsFolder), LLAMA_API_KEY: apiKey },

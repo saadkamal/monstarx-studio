@@ -396,10 +396,13 @@ export const zhCN: Messages = {
   'settings.engineChooseAnotherPython': '选取其他 Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': '未找到显卡：模型在 CPU 上运行。',
+  'settings.engineProcessorChosen': '根据下方“显卡”中的设置，模型在 CPU 上运行。',
+  'settings.engineCheckAgain': '重新检查',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': '显卡',
   'settings.graphicsHint':
     'llama.cpp 为每种显卡都提供了对应的版本。“自动”会选取这台电脑可用的最快版本。更改后会下载相应版本。',
+  'settings.graphicsHintShipped': '“自动”会在有显卡时用显卡运行模型。“仅 CPU”则不使用显卡。',
   'settings.graphicsAuto': '自动',
   'settings.graphicsCpu': '仅 CPU',
   'settings.modelsFolder': '模型存储位置',
@@ -438,6 +441,9 @@ export const zhCN: Messages = {
   'settings.openAtLoginApproval':
     '正在等待你的许可。请在“系统设置”的“通用” › “登录项”中开启 MonstarX Studio。',
   'settings.openLoginItems': '打开“登录项”',
+  'settings.openAtLoginInSystem':
+    '在“设置”的“应用” › “启动”中开启后，Windows 会在你登录时启动 MonstarX Studio。',
+  'settings.openStartupApps': '打开“启动”设置',
   'settings.startInMenuBar': '在菜单栏中启动',
   'settings.startInMenuBarHint':
     '登录时，MonstarX Studio 会打开，但不显示窗口。需要时，可从菜单栏打开窗口。',

@@ -416,10 +416,15 @@ export const id: Messages = {
   'settings.engineChooseAnotherPython': 'Pilih Python lain',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Kartu grafis tidak ditemukan: model berjalan di prosesor.',
+  'settings.engineProcessorChosen':
+    'Model berjalan di prosesor, sesuai pengaturan Grafis di bawah.',
+  'settings.engineCheckAgain': 'Periksa lagi',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Grafis',
   'settings.graphicsHint':
     'llama.cpp memiliki versi untuk setiap jenis kartu grafis. “Otomatis” memilih versi tercepat yang dapat dipakai komputer ini. Mengubah pilihan ini akan mengunduh versi tersebut.',
+  'settings.graphicsHintShipped':
+    '“Otomatis” menjalankan model di kartu grafis jika ada. “Hanya prosesor” menjauhkan model dari kartu grafis.',
   'settings.graphicsAuto': 'Otomatis',
   'settings.graphicsCpu': 'Hanya prosesor',
   'settings.modelsFolder': 'Folder penyimpanan model',
@@ -459,6 +464,9 @@ export const id: Messages = {
   'settings.openAtLoginApproval':
     'Menunggu izin Anda. Nyalakan MonstarX Studio di Pengaturan Sistem, pada Umum › Item Masuk.',
   'settings.openLoginItems': 'Buka Item Masuk',
+  'settings.openAtLoginInSystem':
+    'Windows membuka MonstarX Studio saat Anda masuk, setelah Anda menyalakannya di Pengaturan, pada Aplikasi › Startup.',
+  'settings.openStartupApps': 'Buka Pengaturan Startup',
   'settings.startInMenuBar': 'Mulai di bar menu',
   'settings.startInMenuBarHint':
     'Saat Anda masuk, MonstarX Studio terbuka tanpa jendela. Buka jendelanya dari bar menu bila Anda membutuhkannya.',

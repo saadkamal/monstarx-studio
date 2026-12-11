@@ -411,10 +411,15 @@ export const et: Messages = {
   'settings.engineChooseAnotherPython': 'Vali teine Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Graafikakaarti ei leitud: mudelid töötavad protsessoril.',
+  'settings.engineProcessorChosen':
+    'Mudelid töötavad protsessoril, nagu allpool jaotises Graafika määratud.',
+  'settings.engineCheckAgain': 'Kontrolli uuesti',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Graafika',
   'settings.graphicsHint':
     'llama.cpp on olemas eri variantides, iga graafikakaardi tüübi jaoks oma. „Automaatne“ valib kiireima, mida see arvuti kasutada saab. Muutmisel laaditakse valitud variant alla.',
+  'settings.graphicsHintShipped':
+    '„Automaatne“ käitab mudeleid graafikakaardil, kui see on olemas. „Ainult protsessor“ hoiab need sellest eemal.',
   'settings.graphicsAuto': 'Automaatne',
   'settings.graphicsCpu': 'Ainult protsessor',
   'settings.modelsFolder': 'Mudelite kaust',
@@ -455,6 +460,9 @@ export const et: Messages = {
   'settings.openAtLoginApproval':
     'Oodatakse sinu luba. Lülita MonstarX Studio sisse jaotises Süsteemisätted › Üldine › Sisselogimisüksused.',
   'settings.openLoginItems': 'Ava sisselogimisüksused',
+  'settings.openAtLoginInSystem':
+    'Windows käivitab MonstarX Studio sisselogimisel, kui oled selle sisse lülitanud jaotises Sätted › Rakendused › Käivitus.',
+  'settings.openStartupApps': 'Ava käivitussätted',
   'settings.startInMenuBar': 'Käivita menüüribal',
   'settings.startInMenuBarHint':
     'Sisselogimisel käivitub MonstarX Studio ilma aknata. Ava aken menüüribalt, kui seda vajad.',

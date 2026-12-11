@@ -31,19 +31,25 @@ const RESOLVE_MS = 2000
 const CONNECT_MS = 400
 const SCAN_PARALLEL = 96
 
+/**
+ * Whether to use the system's Bonjour through `dns-sd`: on a Mac, outside the
+ * Mac App Store's sandbox. Everywhere else the app's own mDNS code does it.
+ */
+const usesDnsSd = process.platform === 'darwin' && process.mas !== true
+
 /** Announces this computer's shared model, until the announcement is stopped. */
 export async function announce(name: string, port: number): Promise<Announcement | null> {
-  if (process.platform === 'darwin') {
+  if (usesDnsSd) {
     const child = spawn('dns-sd', ['-R', name, SERVICE_TYPE, 'local.', String(port), 'path=/v1'], {
       stdio: 'ignore',
     })
     return { stop: () => child.kill() }
   }
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' || process.platform === 'darwin') {
     return announceService({
       instance: name,
       service: SERVICE_TYPE,
-      host: hostname(),
+      host: hostname().replace(/\.local$/i, ''),
       port,
       txt: ['path=/v1'],
     })
@@ -78,8 +84,10 @@ export async function findServers(options: { scan: boolean }): Promise<FoundServ
 
 /** Copies of MonstarX Studio announcing a shared model, other than this one. */
 async function browseAnnounced(): Promise<FoundServer[]> {
-  if (process.platform === 'win32') {
-    const own = hostname().toLowerCase()
+  if (!usesDnsSd && (process.platform === 'win32' || process.platform === 'darwin')) {
+    const own = hostname()
+      .replace(/\.local$/i, '')
+      .toLowerCase()
     const found = await browseService(SERVICE_TYPE, BROWSE_MS)
     return found
       .filter((service) => service.host.toLowerCase() !== own)
@@ -90,7 +98,7 @@ async function browseAnnounced(): Promise<FoundServer[]> {
         local: false,
       }))
   }
-  if (process.platform !== 'darwin') return []
+  if (!usesDnsSd) return []
   const listing = await output('dns-sd', ['-B', SERVICE_TYPE, 'local.'], BROWSE_MS)
   const names = new Set<string>()
   for (const line of listing.split('\n')) {

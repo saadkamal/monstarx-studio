@@ -404,10 +404,14 @@ export const bn: Messages = {
   'settings.engineChooseAnotherPython': 'অন্য Python বেছে নিন',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'কোনো গ্রাফিক্স কার্ড পাওয়া যায়নি: মডেল প্রসেসরে চলে।',
+  'settings.engineProcessorChosen': 'নিচের গ্রাফিক্স সেটিং অনুযায়ী মডেল প্রসেসরে চলে।',
+  'settings.engineCheckAgain': 'আবার যাচাই করুন',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'গ্রাফিক্স',
   'settings.graphicsHint':
     'প্রতিটি ধরনের গ্রাফিক্স কার্ডের জন্য llama.cpp-এর আলাদা সংস্করণ আছে। “স্বয়ংক্রিয়” এই কম্পিউটারে ব্যবহারযোগ্য সবচেয়ে দ্রুতটি বেছে নেয়। পরিবর্তন করলে সেই সংস্করণটি ডাউনলোড হয়।',
+  'settings.graphicsHintShipped':
+    '“স্বয়ংক্রিয়” গ্রাফিক্স কার্ড থাকলে মডেল সেটিতে চালায়। “শুধু প্রসেসর” মডেলকে গ্রাফিক্স কার্ড থেকে দূরে রাখে।',
   'settings.graphicsAuto': 'স্বয়ংক্রিয়',
   'settings.graphicsCpu': 'শুধু প্রসেসর',
   'settings.modelsFolder': 'মডেল রাখার ফোল্ডার',
@@ -446,6 +450,9 @@ export const bn: Messages = {
   'settings.openAtLoginApproval':
     'আপনার অনুমতির অপেক্ষায়। সিস্টেম সেটিংসের জেনারেল › লগইন আইটেম অংশে MonstarX Studio চালু করুন।',
   'settings.openLoginItems': 'লগইন আইটেম খুলুন',
+  'settings.openAtLoginInSystem':
+    'সেটিংসের অ্যাপস › স্টার্টআপ অংশে চালু করলে, আপনি লগ ইন করার সময় Windows MonstarX Studio চালু করে।',
+  'settings.openStartupApps': 'স্টার্টআপ সেটিংস খুলুন',
   'settings.startInMenuBar': 'মেনু বারে চালু করুন',
   'settings.startInMenuBarHint':
     'লগইন করলে MonstarX Studio কোনো উইন্ডো ছাড়াই চালু হয়। দরকার হলে মেনু বার থেকে উইন্ডোটি খুলুন।',

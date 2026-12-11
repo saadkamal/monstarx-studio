@@ -1,0 +1,4 @@
+        <!-- Opening at login, off until the user turns it on in Windows Settings, under Apps › Startup. -->
+        <desktop:Extension Category="windows.startupTask" Executable="app\MonstarX Studio.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="MonstarXStudioAtLogin" Enabled="false" DisplayName="MonstarX Studio" />
+        </desktop:Extension>

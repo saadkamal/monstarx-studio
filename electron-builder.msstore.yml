@@ -1,0 +1,39 @@
+# The Microsoft Store package (MSIX), built on Windows beside the installer
+# from GitHub, with `npm run dist:msstore`. Microsoft signs it when it is
+# submitted; docs/releasing.md has the steps.
+#
+# It extends electron-builder.yml. Lists add up rather than replace each
+# other when one configuration extends another, so the package's target is
+# named on the command line (--win appx) instead of here, where it would join
+# the installer's.
+extends: ./electron-builder.yml
+
+win:
+  # A store app may not download programs, so this one ships llama.cpp:
+  # scripts/bundle-llama.mjs puts the Vulkan build, which also runs on the
+  # processor, and Microsoft's C++ runtime in build/llama/win-x64.
+  extraResources:
+    - from: build/llama/win-x64
+      to: llama
+
+appx:
+  # The package's identity, from Partner Center (Product management › Product
+  # identity) once the app's name is reserved there. Until then these
+  # stand-ins let the package build; the Store accepts only the real ones.
+  identityName: MonstarLab.MonstarXStudio
+  publisher: CN=00000000-0000-0000-0000-000000000000
+  displayName: MonstarX Studio
+  publisherDisplayName: Monstar Lab Pte Ltd
+  applicationId: MonstarXStudio
+  # The tiles in build/appx sit on a transparent background.
+  backgroundColor: transparent
+  # The Store lists the app in the languages its package declares.
+  languages:
+    - en-US
+  # Windows 10 1809, the oldest the Store accepts for a desktop package.
+  minVersion: 10.0.17763.0
+  # Opening at login, off until the user turns it on; electron-builder's own
+  # extension would turn it on by itself.
+  addAutoLaunchExtension: false
+  customExtensionsPath: build/appx-extensions.xml
+  artifactName: MonstarX-Studio-${version}-${arch}.${ext}

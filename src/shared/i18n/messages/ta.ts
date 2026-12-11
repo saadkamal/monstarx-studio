@@ -408,10 +408,14 @@ export const ta: Messages = {
   'settings.engineChooseAnotherPython': 'வேறு Python-ஐத் தேர்ந்தெடு',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'கிராஃபிக்ஸ் கார்டு எதுவும் கிடைக்கவில்லை: மாடல்கள் பிராசஸரில் இயங்கும்.',
+  'settings.engineProcessorChosen': 'கீழே உள்ள கிராஃபிக்ஸ் அமைப்பின்படி, மாடல்கள் பிராசஸரில் இயங்கும்.',
+  'settings.engineCheckAgain': 'மீண்டும் சரிபார்',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'கிராஃபிக்ஸ்',
   'settings.graphicsHint':
     'llama.cpp-இல் ஒவ்வொரு கிராஃபிக்ஸ் கார்டு வகைக்கும் தனிப் பதிப்பு உள்ளது. “தானியங்கி” தேர்வு, இந்தக் கணினி பயன்படுத்தக்கூடியவற்றில் மிக வேகமானதைத் தேர்ந்தெடுக்கும். மாற்றினால், அந்தப் பதிப்பு பதிவிறக்கப்படும்.',
+  'settings.graphicsHintShipped':
+    '“தானியங்கி” தேர்வு, கிராஃபிக்ஸ் கார்டு இருந்தால் மாடல்களை அதில் இயக்கும். “பிராசஸர் மட்டும்” அவற்றை அதிலிருந்து விலக்கி வைக்கும்.',
   'settings.graphicsAuto': 'தானியங்கி',
   'settings.graphicsCpu': 'பிராசஸர் மட்டும்',
   'settings.modelsFolder': 'மாடல்கள் கோப்புறை',
@@ -452,6 +456,9 @@ export const ta: Messages = {
   'settings.openAtLoginApproval':
     'உங்கள் அனுமதிக்காகக் காத்திருக்கிறது. System Settings-இல், General › Login Items என்பதன் கீழ் MonstarX Studio-ஐ ஆன் செய்யவும்.',
   'settings.openLoginItems': 'Login Items-ஐத் திற',
+  'settings.openAtLoginInSystem':
+    'Settings-இல், Apps › Startup என்பதன் கீழ் ஆன் செய்தவுடன், நீங்கள் உள்நுழையும்போது Windows MonstarX Studio-ஐத் தொடங்கும்.',
+  'settings.openStartupApps': 'Startup Settings-ஐத் திற',
   'settings.startInMenuBar': 'மெனு பட்டியில் தொடங்கு',
   'settings.startInMenuBarHint':
     'உள்நுழையும்போது MonstarX Studio சாளரம் இல்லாமல் திறக்கும். தேவைப்படும்போது மெனு பட்டியிலிருந்து சாளரத்தைத் திறக்கவும்.',

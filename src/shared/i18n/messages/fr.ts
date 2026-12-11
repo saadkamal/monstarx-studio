@@ -419,10 +419,15 @@ export const fr: Messages = {
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor':
     "Aucune carte graphique détectée : les modèles s'exécutent sur le processeur.",
+  'settings.engineProcessorChosen':
+    "Les modèles s'exécutent sur le processeur, comme réglé dans Graphiques ci-dessous.",
+  'settings.engineCheckAgain': 'Vérifier à nouveau',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Graphiques',
   'settings.graphicsHint':
     'llama.cpp existe en plusieurs variantes, une par type de carte graphique. « Automatique » choisit la plus rapide que cet ordinateur puisse utiliser. Tout changement télécharge la variante choisie.',
+  'settings.graphicsHintShipped':
+    "« Automatique » exécute les modèles sur la carte graphique s'il y en a une. « Processeur uniquement » les en tient à l'écart.",
   'settings.graphicsAuto': 'Automatique',
   'settings.graphicsCpu': 'Processeur uniquement',
   'settings.modelsFolder': 'Dossier des modèles',
@@ -464,6 +469,9 @@ export const fr: Messages = {
   'settings.openAtLoginApproval':
     'En attente de votre autorisation. Activez MonstarX Studio dans Réglages Système, sous Général › Ouverture.',
   'settings.openLoginItems': 'Ouvrir les réglages « Ouverture »',
+  'settings.openAtLoginInSystem':
+    "Windows ouvre MonstarX Studio à l'ouverture de session une fois que vous l'activez dans Paramètres, sous Applications › Démarrage.",
+  'settings.openStartupApps': 'Ouvrir les paramètres de démarrage',
   'settings.startInMenuBar': 'Démarrer dans la barre des menus',
   'settings.startInMenuBarHint':
     "À l'ouverture de session, MonstarX Studio démarre sans fenêtre. Ouvrez la fenêtre depuis la barre des menus quand vous en avez besoin.",

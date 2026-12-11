@@ -6,3 +6,4 @@ dist/
 e2e/shots/
 __pycache__/
 build/vcruntime/
+build/llama/

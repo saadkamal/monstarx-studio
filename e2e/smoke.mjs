@@ -15,6 +15,8 @@
  *   MXS_E2E_MODEL=C:\path\to\model.gguf npm run test:e2e
  *
  * MXS_E2E_ENGINE=llama runs the llama.cpp version on a Mac too.
+ * MXS_E2E_BUNDLED=/path/to/llama-server runs it as a store build does, with
+ * the llama.cpp build it ships (see scripts/bundle-llama.mjs) and no setup.
  *
  * MXS_E2E_ADAPTER is optional: an MLX adapter folder, or a GGUF LoRA file.
  * MXS_E2E_APP tests a packaged build instead of out/: set it to the
@@ -39,6 +41,8 @@ const shots = join(root, 'e2e', 'shots')
 /** llama.cpp on Windows, and on a Mac when asked for; MLX otherwise. */
 const llama = process.platform === 'win32' || process.env.MXS_E2E_ENGINE === 'llama'
 const python = llama ? null : requireEnv('MXS_E2E_PYTHON')
+/** The llama-server a store build ships, which the app then uses without setting anything up. */
+const bundled = process.env.MXS_E2E_BUNDLED ?? null
 const model = requireEnv('MXS_E2E_MODEL')
 const adapter = process.env.MXS_E2E_ADAPTER ?? null
 const colorScheme = process.env.MXS_E2E_THEME === 'dark' ? 'dark' : 'light'
@@ -292,6 +296,7 @@ const launch = (env = {}) =>
       // Lets the test read and use the menu bar icon's menu.
       MONSTARX_STUDIO_E2E: '1',
       ...(llama && process.platform === 'darwin' ? { MONSTARX_STUDIO_ENGINE: 'llama' } : {}),
+      ...(bundled ? { MONSTARX_STUDIO_BUNDLED_LLAMA: bundled } : {}),
       ...env,
     },
     // Playwright emulates a colour scheme of its own, which would override the app's setting.
@@ -382,7 +387,11 @@ try {
   await welcome.getByRole('button', { name: 'I understand' }).click()
   await welcome.waitFor({ state: 'hidden' })
 
-  if (llama) {
+  if (bundled) {
+    console.log(
+      '1. The llama.cpp build the app ships is ready at once, and the app asks for a model',
+    )
+  } else if (llama) {
     console.log('1. llama.cpp is set up for this computer, and the app asks for a model')
     const setUp = page.getByRole('button', { name: 'Set up engine' })
     await setUp.waitFor({ timeout: 120_000 })

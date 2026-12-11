@@ -32,7 +32,6 @@ import { PickedPaths } from './access'
 import { ChatService } from './chat/service'
 import { Engines } from './engine/engines'
 import type { GraphicsCard } from './engine/llama/backend'
-import { availableBackends } from './engine/llama/build'
 import { EngineManager } from './engine/manager'
 import { engineKindFor, LlamaEngines, type ModelEngines } from './engine/platform'
 import { asRecord } from './files'
@@ -85,10 +84,16 @@ const hubUrl = process.env.MONSTARX_STUDIO_HUB ?? HUGGING_FACE
 const catalogFile = process.env.MONSTARX_STUDIO_CATALOG
 
 /**
- * MLX on a Mac with Apple silicon, llama.cpp on Windows. Developers can run
- * llama.cpp on a Mac with MONSTARX_STUDIO_ENGINE=llama.
+ * MLX on a Mac with Apple silicon, llama.cpp on Windows. A copy from the Mac
+ * App Store runs the llama.cpp build it ships with: its sandbox may not
+ * install the MLX engine's Python. Developers can run llama.cpp on a Mac with
+ * MONSTARX_STUDIO_ENGINE=llama.
  */
-const engineKind = engineKindFor(process.platform, process.arch, process.env.MONSTARX_STUDIO_ENGINE)
+const engineKind = engineKindFor(
+  process.platform,
+  process.arch,
+  process.mas === true ? 'llama' : process.env.MONSTARX_STUDIO_ENGINE,
+)
 
 /**
  * A copy from the Mac App Store or the Microsoft Store. The store keeps it up
@@ -191,7 +196,8 @@ async function start(): Promise<void> {
     // The engine knows how much memory a model can use, which the download list shows.
     if (state.phase === 'ready') void library.refresh()
   }
-  const engines: ModelEngines =
+  const bundledServer = engineKind === 'llama' ? paths.bundledLlama() : null
+  const llamaEngines =
     engineKind === 'llama'
       ? new LlamaEngines({
           rootDir: paths.engineFolder(),
@@ -199,14 +205,23 @@ async function start(): Promise<void> {
           graphicsCards,
           onState: onEngineState,
           libraries: process.platform === 'win32' ? paths.windowsRuntime() : null,
+          bundled: bundledServer
+            ? {
+                serverPath: bundledServer,
+                backend: process.platform === 'darwin' ? 'metal' : 'vulkan',
+              }
+            : null,
         })
-      : new Engines({
-          rootDir: paths.engineFolder(),
-          probeScript: paths.probeScript(),
-          serverScript: paths.serverScript(),
-          customPython: () => settings.get().customPython,
-          onMainState: onEngineState,
-        })
+      : null
+  const engines: ModelEngines =
+    llamaEngines ??
+    new Engines({
+      rootDir: paths.engineFolder(),
+      probeScript: paths.probeScript(),
+      serverScript: paths.serverScript(),
+      customPython: () => settings.get().customPython,
+      onMainState: onEngineState,
+    })
   const environment = engines.main
 
   const modelsFolder = () => settings.get().modelsFolder ?? paths.defaultModelsFolder()
@@ -414,7 +429,7 @@ async function start(): Promise<void> {
             : 'linux',
         supported: engineKind !== null,
         engine: engineKind,
-        backends: engineKind === 'llama' ? availableBackends() : [],
+        backends: llamaEngines?.main.backends() ?? [],
         store,
         deviceLanguages: app.getPreferredSystemLanguages(),
       }),

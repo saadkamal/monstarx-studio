@@ -418,10 +418,15 @@ export const ha: Messages = {
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor':
     'Ba a sami katin zane ba: samfura suna aiki a kan naʼurar sarrafawa.',
+  'settings.engineProcessorChosen':
+    'Samfura suna aiki a kan naʼurar sarrafawa, kamar yadda aka saita Katin zane a ƙasa.',
+  'settings.engineCheckAgain': 'Sake dubawa',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Katin zane',
   'settings.graphicsHint':
     'llama.cpp na da siga ga kowane irin katin zane. “Atomatik” na zaɓar mafi sauri da wannan kwamfutar za ta iya amfani da ita. Idan aka canza, za a sauke sigar da aka zaɓa.',
+  'settings.graphicsHintShipped':
+    '“Atomatik” na gudanar da samfura a kan katin zane idan akwai shi. “Naʼurar sarrafawa kawai” na nisantar da su daga gare shi.',
   'settings.graphicsAuto': 'Atomatik',
   'settings.graphicsCpu': 'Naʼurar sarrafawa kawai',
   'settings.modelsFolder': 'Babban fayil na samfura',
@@ -462,6 +467,9 @@ export const ha: Messages = {
   'settings.openAtLoginApproval':
     'Ana jiran izininka. Kunna MonstarX Studio a System Settings, ƙarƙashin General › Login Items.',
   'settings.openLoginItems': 'Buɗe Login Items',
+  'settings.openAtLoginInSystem':
+    'Windows na buɗe MonstarX Studio idan ka shiga, da zarar ka kunna shi a Settings, ƙarƙashin Apps › Startup.',
+  'settings.openStartupApps': 'Buɗe Startup Settings',
   'settings.startInMenuBar': 'Fara a sandar menu',
   'settings.startInMenuBarHint':
     'Idan ka shiga kwamfuta, MonstarX Studio za ta buɗe ba tare da taga ba. Buɗe tagar daga sandar menu idan kana buƙatarta.',

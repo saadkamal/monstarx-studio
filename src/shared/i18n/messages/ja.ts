@@ -415,10 +415,15 @@ export const ja: Messages = {
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor':
     'グラフィックスカードが見つかりません。モデルはプロセッサで実行されます。',
+  'settings.engineProcessorChosen':
+    '下の「グラフィックス」の設定により、モデルはプロセッサで実行されます。',
+  'settings.engineCheckAgain': 'もう一度確認',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'グラフィックス',
   'settings.graphicsHint':
     'llama.cppには、グラフィックスカードの種類ごとにビルドがあります。「自動」では、このコンピュータで使える最も高速なビルドが選ばれます。変更すると、そのビルドがダウンロードされます。',
+  'settings.graphicsHintShipped':
+    '「自動」では、グラフィックスカードがあればモデルをそこで実行します。「プロセッサのみ」では、グラフィックスカードを使いません。',
   'settings.graphicsAuto': '自動',
   'settings.graphicsCpu': 'プロセッサのみ',
   'settings.modelsFolder': 'モデルの保存先',
@@ -458,6 +463,9 @@ export const ja: Messages = {
   'settings.openAtLoginApproval':
     '許可を待っています。システム設定の「一般」›「ログイン項目」で、MonstarX Studioをオンにしてください。',
   'settings.openLoginItems': 'ログイン項目を開く',
+  'settings.openAtLoginInSystem':
+    '設定の「アプリ」›「スタートアップ」でオンにすると、ログイン時にWindowsがMonstarX Studioを起動します。',
+  'settings.openStartupApps': 'スタートアップの設定を開く',
   'settings.startInMenuBar': 'メニューバーで起動',
   'settings.startInMenuBarHint':
     'ログイン時に、MonstarX Studioはウインドウを開かずに起動します。必要なときに、メニューバーからウインドウを開いてください。',

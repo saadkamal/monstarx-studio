@@ -416,10 +416,15 @@ export const ptBR: Messages = {
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor':
     'Nenhuma placa de vídeo encontrada: os modelos são executados no processador.',
+  'settings.engineProcessorChosen':
+    'Os modelos são executados no processador, conforme o ajuste de Placa de vídeo abaixo.',
+  'settings.engineCheckAgain': 'Verificar de novo',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Placa de vídeo',
   'settings.graphicsHint':
     'O llama.cpp tem uma versão para cada tipo de placa de vídeo. “Automático” escolhe a mais rápida que este computador consegue usar. Ao trocar, a versão escolhida é baixada.',
+  'settings.graphicsHintShipped':
+    '“Automático” executa os modelos na placa de vídeo quando há uma. “Somente processador” os mantém fora dela.',
   'settings.graphicsAuto': 'Automático',
   'settings.graphicsCpu': 'Somente processador',
   'settings.modelsFolder': 'Pasta de modelos',
@@ -461,6 +466,9 @@ export const ptBR: Messages = {
   'settings.openAtLoginApproval':
     'Aguardando sua permissão. Ative o MonstarX Studio nos Ajustes do Sistema, em Geral › Itens de Início de Sessão.',
   'settings.openLoginItems': 'Abrir Itens de Início de Sessão',
+  'settings.openAtLoginInSystem':
+    'O Windows abre o MonstarX Studio quando você entra, depois que você o ativa em Configurações, em Aplicativos › Inicialização.',
+  'settings.openStartupApps': 'Abrir configurações de Inicialização',
   'settings.startInMenuBar': 'Iniciar na barra de menus',
   'settings.startInMenuBarHint':
     'Ao iniciar a sessão, o MonstarX Studio abre sem janela. Abra a janela pela barra de menus quando precisar.',

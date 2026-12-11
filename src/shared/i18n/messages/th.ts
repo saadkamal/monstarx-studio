@@ -397,10 +397,14 @@ export const th: Messages = {
   'settings.engineChooseAnotherPython': 'เลือก Python อื่น',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'ไม่พบการ์ดกราฟิก โมเดลจึงทำงานบน CPU',
+  'settings.engineProcessorChosen': 'โมเดลทำงานบน CPU ตามที่ตั้งค่ากราฟิกไว้ด้านล่าง',
+  'settings.engineCheckAgain': 'ตรวจสอบอีกครั้ง',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'กราฟิก',
   'settings.graphicsHint':
     'llama.cpp มีเวอร์ชันแยกสำหรับการ์ดกราฟิกแต่ละประเภท “อัตโนมัติ” จะเลือกเวอร์ชันที่เร็วที่สุดที่คอมพิวเตอร์เครื่องนี้ใช้ได้ เมื่อเปลี่ยน แอปจะดาวน์โหลดเวอร์ชันนั้น',
+  'settings.graphicsHintShipped':
+    '“อัตโนมัติ” จะรันโมเดลบนการ์ดกราฟิกเมื่อมีการ์ดกราฟิก ส่วน “CPU เท่านั้น” จะไม่ใช้การ์ดกราฟิก',
   'settings.graphicsAuto': 'อัตโนมัติ',
   'settings.graphicsCpu': 'CPU เท่านั้น',
   'settings.modelsFolder': 'โฟลเดอร์เก็บโมเดล',
@@ -439,6 +443,9 @@ export const th: Messages = {
   'settings.openAtLoginApproval':
     'กำลังรอการอนุญาตจากคุณ เปิดใช้ MonstarX Studio ในการตั้งค่าระบบ ในส่วน ทั่วไป › รายการเข้าสู่ระบบ',
   'settings.openLoginItems': 'เปิดรายการเข้าสู่ระบบ',
+  'settings.openAtLoginInSystem':
+    'Windows จะเปิด MonstarX Studio เมื่อคุณเข้าสู่ระบบ หลังจากที่คุณเปิดใช้ในการตั้งค่า ในส่วน แอป › การเริ่มต้นระบบ',
+  'settings.openStartupApps': 'เปิดการตั้งค่าการเริ่มต้นระบบ',
   'settings.startInMenuBar': 'เริ่มทำงานในแถบเมนู',
   'settings.startInMenuBarHint':
     'เมื่อเข้าสู่ระบบ MonstarX Studio จะเปิดโดยไม่มีหน้าต่าง เปิดหน้าต่างได้จากแถบเมนูเมื่อต้องการ',

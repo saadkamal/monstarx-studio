@@ -412,10 +412,14 @@ export const ko: Messages = {
   'settings.engineChooseAnotherPython': '다른 Python 선택',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': '그래픽 카드를 찾지 못했습니다. 모델은 프로세서에서 실행됩니다.',
+  'settings.engineProcessorChosen': '아래 그래픽 설정에 따라 모델은 프로세서에서 실행됩니다.',
+  'settings.engineCheckAgain': '다시 확인',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': '그래픽',
   'settings.graphicsHint':
     'llama.cpp에는 그래픽 카드 종류별로 빌드가 있습니다. ‘자동’은 이 컴퓨터에서 사용할 수 있는 가장 빠른 빌드를 선택합니다. 변경하면 해당 빌드를 다운로드합니다.',
+  'settings.graphicsHintShipped':
+    '‘자동’은 그래픽 카드가 있으면 모델을 그래픽 카드에서 실행합니다. ‘프로세서만 사용’은 그래픽 카드를 사용하지 않습니다.',
   'settings.graphicsAuto': '자동',
   'settings.graphicsCpu': '프로세서만 사용',
   'settings.modelsFolder': '모델 저장 위치',
@@ -454,6 +458,9 @@ export const ko: Messages = {
   'settings.openAtLoginApproval':
     '허용을 기다리는 중입니다. 시스템 설정의 일반 › 로그인 항목에서 MonstarX Studio를 켜세요.',
   'settings.openLoginItems': '로그인 항목 열기',
+  'settings.openAtLoginInSystem':
+    '설정의 앱 › 시작 프로그램에서 켜면 로그인할 때 Windows가 MonstarX Studio를 시작합니다.',
+  'settings.openStartupApps': '시작 프로그램 설정 열기',
   'settings.startInMenuBar': '메뉴 막대에서 시작',
   'settings.startInMenuBarHint':
     '로그인할 때 MonstarX Studio가 윈도우 없이 열립니다. 필요할 때 메뉴 막대에서 윈도우를 여세요.',

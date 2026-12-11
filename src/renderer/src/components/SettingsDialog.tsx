@@ -175,13 +175,22 @@ export function SettingsDialog() {
 
       <Row
         label={t('settings.engine')}
-        hint={<EngineSummary environment={environment} home={app?.homeDir ?? ''} />}
+        hint={
+          <EngineSummary
+            environment={environment}
+            home={app?.homeDir ?? ''}
+            processorChosen={settings.llamaBackend === 'cpu'}
+          />
+        }
       >
         <EngineActions environment={environment} />
       </Row>
 
       {app?.engine === 'llama' && app.backends.length > 1 && (
-        <Row label={t('settings.graphics')} hint={t('settings.graphicsHint')}>
+        <Row
+          label={t('settings.graphics')}
+          hint={app.store ? t('settings.graphicsHintShipped') : t('settings.graphicsHint')}
+        >
           <Select
             aria-label={t('settings.graphics')}
             className="w-44"
@@ -320,7 +329,13 @@ function BackgroundRows({ settings, isMac }: { settings: Settings; isMac: boolea
         />
       </Row>
 
-      {loginItem && (
+      {loginItem?.inSystemSettings && (
+        <Row label={t('settings.openAtLogin')} hint={t('settings.openAtLoginInSystem')}>
+          <Button onClick={openLoginItems}>{t('settings.openStartupApps')}</Button>
+        </Row>
+      )}
+
+      {loginItem && !loginItem.inSystemSettings && (
         <Row
           label={t('settings.openAtLogin')}
           hint={
@@ -457,7 +472,15 @@ function backendLabel(backend: LlamaBackend): string {
   }
 }
 
-function EngineSummary({ environment, home }: { environment: EnvironmentState; home: string }) {
+function EngineSummary({
+  environment,
+  home,
+  processorChosen,
+}: {
+  environment: EnvironmentState
+  home: string
+  processorChosen: boolean
+}) {
   switch (environment.phase) {
     case 'ready':
       if (environment.engine === 'llama') {
@@ -475,7 +498,9 @@ function EngineSummary({ environment, home }: { environment: EnvironmentState; h
                         : device.name,
                     )
                     .join(', ')
-                : t('settings.engineOnProcessor')}
+                : processorChosen
+                  ? t('settings.engineProcessorChosen')
+                  : t('settings.engineOnProcessor')}
             </p>
           </>
         )
@@ -504,11 +529,17 @@ function EngineSummary({ environment, home }: { environment: EnvironmentState; h
 function EngineActions({ environment }: { environment: EnvironmentState }) {
   const { environment: api } = window.studio
   const runsLlama = useStudio((state) => state.app?.engine === 'llama')
+  // A store build ships its engine, so there is nothing to install, only to check.
+  const shipsEngine = useStudio((state) => state.app?.store != null)
   if (environment.phase === 'installing') return <Spinner />
   if (runsLlama) {
     return (
       <Button onClick={() => void api.install()}>
-        {environment.phase === 'ready' ? t('settings.engineReinstall') : t('settings.engineSetUp')}
+        {shipsEngine
+          ? t('settings.engineCheckAgain')
+          : environment.phase === 'ready'
+            ? t('settings.engineReinstall')
+            : t('settings.engineSetUp')}
       </Button>
     )
   }

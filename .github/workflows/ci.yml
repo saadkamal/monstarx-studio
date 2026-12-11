@@ -102,3 +102,38 @@ jobs:
           path: |
             dist/*.exe
             dist/latest.yml
+
+      # The Microsoft Store package ships llama.cpp instead of downloading it.
+      # The app runs with that build first, as the package would, and then
+      # the package is built, with the stand-in identity until Partner
+      # Center's is in electron-builder.msstore.yml.
+      - name: Ship llama.cpp, as the Store package does
+        run: node scripts/bundle-llama.mjs win-x64
+      - name: End-to-end test with the shipped llama.cpp
+        shell: bash
+        run: |
+          node e2e/smoke.mjs
+          mv e2e/shots e2e/shots-shipped
+        env:
+          MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
+          MXS_E2E_BUNDLED: ${{ github.workspace }}\build\llama\win-x64\llama-server.exe
+      - name: Keep those screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots-shipped
+          path: |
+            e2e/shots
+            e2e/shots-shipped
+          if-no-files-found: ignore
+      - name: Build the Store package
+        shell: bash
+        run: npx electron-builder --win appx --x64 --config electron-builder.msstore.yml --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Keep the Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-store-package
+          path: dist/*.appx
+          if-no-files-found: error

@@ -19,7 +19,8 @@
     "test:e2e": "npm run build && node e2e/smoke.mjs",
     "check": "npm run typecheck && npm run lint && npm run test",
     "dist:mac": "npm run build && electron-builder --mac",
-    "dist:win": "npm run build && electron-builder --win"
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:msstore": "npm run build && node scripts/vc-runtime.mjs && node scripts/bundle-llama.mjs win-x64 && electron-builder --win appx --x64 --config electron-builder.msstore.yml --publish never"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

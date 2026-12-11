@@ -412,10 +412,15 @@ export const sv: Messages = {
   'settings.engineChooseAnotherPython': 'Välj en annan Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Inget grafikkort hittades: modellerna körs på processorn.',
+  'settings.engineProcessorChosen':
+    'Modellerna körs på processorn, enligt inställningen Grafik nedan.',
+  'settings.engineCheckAgain': 'Kontrollera igen',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Grafik',
   'settings.graphicsHint':
     'llama.cpp har en version för varje typ av grafikkort. ”Automatiskt” väljer den snabbaste som den här datorn kan använda. Vid en ändring hämtas den versionen.',
+  'settings.graphicsHintShipped':
+    '”Automatiskt” kör modellerna på grafikkortet när det finns ett. ”Endast processor” håller dem borta från det.',
   'settings.graphicsAuto': 'Automatiskt',
   'settings.graphicsCpu': 'Endast processor',
   'settings.modelsFolder': 'Mapp för modeller',
@@ -455,6 +460,9 @@ export const sv: Messages = {
   'settings.openAtLoginApproval':
     'Väntar på ditt godkännande. Slå på MonstarX Studio i Systeminställningar, under Allmänt › Startobjekt.',
   'settings.openLoginItems': 'Öppna Startobjekt',
+  'settings.openAtLoginInSystem':
+    'Windows startar MonstarX Studio när du loggar in, när du har slagit på det i Inställningar, under Appar › Autostart.',
+  'settings.openStartupApps': 'Öppna Autostart-inställningar',
   'settings.startInMenuBar': 'Starta i menyraden',
   'settings.startInMenuBarHint':
     'Vid inloggning öppnas MonstarX Studio utan fönster. Öppna fönstret från menyraden när du behöver det.',

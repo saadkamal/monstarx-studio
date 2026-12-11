@@ -417,10 +417,15 @@ export const sw: Messages = {
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor':
     'Hakuna kadi ya michoro iliyopatikana: modeli huendeshwa kwenye prosesa.',
+  'settings.engineProcessorChosen':
+    'Modeli huendeshwa kwenye prosesa, kama ilivyowekwa kwenye Kadi ya michoro hapa chini.',
+  'settings.engineCheckAgain': 'Angalia tena',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Kadi ya michoro',
   'settings.graphicsHint':
     'llama.cpp ina toleo kwa kila aina ya kadi ya michoro. “Kiotomatiki” huchagua toleo lenye kasi zaidi ambalo kompyuta hii inaweza kutumia. Ukibadilisha, toleo hilo hupakuliwa.',
+  'settings.graphicsHintShipped':
+    '“Kiotomatiki” huendesha modeli kwenye kadi ya michoro ikiwa ipo. “Prosesa pekee” huziweka mbali nayo.',
   'settings.graphicsAuto': 'Kiotomatiki',
   'settings.graphicsCpu': 'Prosesa pekee',
   'settings.modelsFolder': 'Folda ya kuhifadhi modeli',
@@ -462,6 +467,9 @@ export const sw: Messages = {
   'settings.openAtLoginApproval':
     'Inasubiri ruhusa yako. Washa MonstarX Studio katika System Settings, chini ya General › Login Items.',
   'settings.openLoginItems': 'Fungua Login Items',
+  'settings.openAtLoginInSystem':
+    'Windows hufungua MonstarX Studio unapoingia, mara tu unapoiwasha katika Settings, chini ya Apps › Startup.',
+  'settings.openStartupApps': 'Fungua Startup Settings',
   'settings.startInMenuBar': 'Anza kwenye upau wa menyu',
   'settings.startInMenuBarHint':
     'Unapoingia, MonstarX Studio hufunguka bila dirisha. Fungua dirisha kutoka kwenye upau wa menyu unapolihitaji.',

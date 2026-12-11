@@ -1,5 +1,6 @@
 /** Where the app keeps its data and finds its bundled files. */
 
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
 
@@ -26,6 +27,20 @@ export const paths = {
    * them; packaged Windows builds carry it (scripts/vc-runtime.mjs).
    */
   windowsRuntime: () => (app.isPackaged ? join(process.resourcesPath, 'vcruntime') : null),
+  /**
+   * The llama.cpp build a store build ships with, which may not download one:
+   * its `llama-server`, beside the app's resources on Windows, and with the
+   * app's own executables on a Mac, where the sandbox runs code from there
+   * only. Null in any other build. See scripts/bundle-llama.mjs.
+   */
+  bundledLlama: (): string | null => {
+    if (!app.isPackaged) return process.env.MONSTARX_STUDIO_BUNDLED_LLAMA ?? null
+    const server =
+      process.platform === 'win32'
+        ? join(process.resourcesPath, 'llama', 'llama-server.exe')
+        : join(process.resourcesPath, '..', 'MacOS', 'llama-server')
+    return existsSync(server) ? server : null
+  },
   /** An image for the icon in the menu bar; see scripts/tray-icons.mjs. */
   trayIcon: (name: string) => resource('tray', name),
   /** The app icon as an image file. A packaged app carries its icon in the bundle instead. */

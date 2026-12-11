@@ -415,10 +415,15 @@ export const lb: Messages = {
   'settings.engineChooseAnotherPython': 'En anere Python auswielen',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': "Keng Grafikkaart fonnt: d'Modeller lafen um Prozessor.",
+  'settings.engineProcessorChosen':
+    "D'Modeller lafen um Prozessor, esou wéi ënnen ënner Grafik agestallt.",
+  'settings.engineCheckAgain': 'Nach eng Kéier kontrolléieren',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Grafik',
   'settings.graphicsHint':
     'llama.cpp huet eng Versioun fir all Zort vu Grafikkaart. „Automatesch“ wielt déi séierst, déi dëse Computer benotze kann. Bei enger Ännerung gëtt déi Versioun erofgelueden.',
+  'settings.graphicsHintShipped':
+    "„Automatesch“ leeft d'Modeller op der Grafikkaart, wann et eng gëtt. „Just de Prozessor“ hält se dovun ewech.",
   'settings.graphicsAuto': 'Automatesch',
   'settings.graphicsCpu': 'Just de Prozessor',
   'settings.modelsFolder': "Dossier fir d'Modeller",
@@ -459,6 +464,9 @@ export const lb: Messages = {
   'settings.openAtLoginApproval':
     'Waarden op Är Erlaabnes. Schalt MonstarX Studio an de Systemastellungen ënner Allgemeng › Umeldeobjeten un.',
   'settings.openLoginItems': 'Umeldeobjeten opmaachen',
+  'settings.openAtLoginInSystem':
+    'Windows start MonstarX Studio beim Umellen, soubal Dir et an den Astellungen ënner Apps › Autostart uschalt.',
+  'settings.openStartupApps': 'Autostart-Astellungen opmaachen',
   'settings.startInMenuBar': 'An der Menüleescht starten',
   'settings.startInMenuBarHint':
     "Beim Umellen geet MonstarX Studio ouni Fënster op. Maacht d'Fënster iwwer d'Menüleescht op, wann Dir se braucht.",

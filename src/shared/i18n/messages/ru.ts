@@ -418,10 +418,15 @@ export const ru: Messages = {
   'settings.engineChooseAnotherPython': 'Выбрать другой Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Видеокарта не найдена: модели работают на процессоре.',
+  'settings.engineProcessorChosen':
+    'Модели работают на процессоре, как задано ниже в разделе «Видеокарта».',
+  'settings.engineCheckAgain': 'Проверить снова',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Видеокарта',
   'settings.graphicsHint':
     'Для каждого типа видеокарт у llama.cpp есть своя сборка. «Автоматически» выбирает самую быструю из тех, что может использовать этот компьютер. При смене скачивается выбранная сборка.',
+  'settings.graphicsHintShipped':
+    '«Автоматически» запускает модели на видеокарте, если она есть. «Только процессор» не задействует её.',
   'settings.graphicsAuto': 'Автоматически',
   'settings.graphicsCpu': 'Только процессор',
   'settings.modelsFolder': 'Папка с моделями',
@@ -462,6 +467,9 @@ export const ru: Messages = {
   'settings.openAtLoginApproval':
     'Ожидание вашего разрешения. Включите MonstarX Studio в Системных настройках, в разделе «Основные» › «Объекты входа».',
   'settings.openLoginItems': 'Открыть «Объекты входа»',
+  'settings.openAtLoginInSystem':
+    'Windows запускает MonstarX Studio при входе в систему, после того как вы включите его в Параметрах, в разделе «Приложения» › «Автозагрузка».',
+  'settings.openStartupApps': 'Открыть параметры автозагрузки',
   'settings.startInMenuBar': 'Запускать в строке меню',
   'settings.startInMenuBarHint':
     'При входе в систему MonstarX Studio открывается без окна. Окно можно открыть из строки меню, когда понадобится.',

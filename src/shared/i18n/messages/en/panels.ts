@@ -264,10 +264,17 @@ export const panels = {
   'settings.engineChooseAnotherPython': 'Choose another Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'No graphics card found: models run on the processor.',
+  // The same, when Graphics below is set to the processor alone.
+  'settings.engineProcessorChosen': 'Models run on the processor, as Graphics is set below.',
+  // In a store build, which ships its engine: check again which graphics cards it can use.
+  'settings.engineCheckAgain': 'Check again',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Graphics',
   'settings.graphicsHint':
     'llama.cpp has a build for each kind of graphics card. Automatic picks the fastest one this computer can use. A change downloads that build.',
+  // The same, in a store build, which ships one build that uses the graphics card or the processor.
+  'settings.graphicsHintShipped':
+    'Automatic runs models on the graphics card when there is one. Processor only keeps them off it.',
   'settings.graphicsAuto': 'Automatic',
   'settings.graphicsCpu': 'Processor only',
   'settings.modelsFolder': 'Models folder',
@@ -310,6 +317,11 @@ export const panels = {
   'settings.openAtLoginApproval':
     'Waiting for your permission. Turn MonstarX Studio on in System Settings, under General › Login Items.',
   'settings.openLoginItems': 'Open Login Items',
+  // A Microsoft Store copy, which Windows Settings starts at login. "Apps › Startup" is the
+  // place in Windows Settings, named as Windows names it in the user's language.
+  'settings.openAtLoginInSystem':
+    'Windows starts MonstarX Studio when you log in once you turn it on in Settings, under Apps › Startup.',
+  'settings.openStartupApps': 'Open Startup Settings',
   'settings.startInMenuBar': 'Start in the menu bar',
   'settings.startInMenuBarHint':
     'At login, MonstarX Studio opens without a window. Open the window from the menu bar when you need it.',

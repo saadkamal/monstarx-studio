@@ -574,6 +574,11 @@ export interface LoginItemState {
   enabled: boolean
   /** macOS waits for the user to allow it in System Settings, under Login Items. */
   needsApproval: boolean
+  /**
+   * Only the system's settings turn it on and off, as for a Microsoft Store
+   * copy, whose startup task Windows Settings controls under Apps › Startup.
+   */
+  inSystemSettings: boolean
 }
 
 export interface AppInfo {

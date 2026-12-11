@@ -415,10 +415,15 @@ export const nl: Messages = {
   'settings.engineChooseAnotherPython': 'Kies een andere Python',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'Geen videokaart gevonden: modellen draaien op de processor.',
+  'settings.engineProcessorChosen':
+    'Modellen draaien op de processor, zoals hieronder bij Videokaart ingesteld.',
+  'settings.engineCheckAgain': 'Controleer opnieuw',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'Videokaart',
   'settings.graphicsHint':
     'llama.cpp heeft een aparte versie voor elk soort videokaart. ‘Automatisch’ kiest de snelste die deze computer kan gebruiken. Bij een wijziging wordt die versie gedownload.',
+  'settings.graphicsHintShipped':
+    '‘Automatisch’ laat modellen op de videokaart draaien als die er is. ‘Alleen processor’ houdt ze daarvan weg.',
   'settings.graphicsAuto': 'Automatisch',
   'settings.graphicsCpu': 'Alleen processor',
   'settings.modelsFolder': 'Modellenmap',
@@ -459,6 +464,9 @@ export const nl: Messages = {
   'settings.openAtLoginApproval':
     'Wachten op je toestemming. Zet MonstarX Studio aan in Systeeminstellingen, onder Algemeen › Inlogonderdelen.',
   'settings.openLoginItems': 'Open Inlogonderdelen',
+  'settings.openAtLoginInSystem':
+    'Windows start MonstarX Studio wanneer je inlogt, zodra je het aanzet in Instellingen, onder Apps › Opstarten.',
+  'settings.openStartupApps': 'Open Opstartinstellingen',
   'settings.startInMenuBar': 'Start in menubalk',
   'settings.startInMenuBarHint':
     'Bij het inloggen opent MonstarX Studio zonder venster. Open het venster vanuit de menubalk wanneer je het nodig hebt.',

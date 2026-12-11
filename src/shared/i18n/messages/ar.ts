@@ -407,10 +407,14 @@ export const ar: Messages = {
   'settings.engineChooseAnotherPython': 'اختيار Python آخر',
   // On Windows: llama.cpp found no graphics card it can use.
   'settings.engineOnProcessor': 'لم يُعثر على بطاقة رسومات: تعمل النماذج على المعالج.',
+  'settings.engineProcessorChosen': 'تعمل النماذج على المعالج، وفق إعداد «الرسومات» أدناه.',
+  'settings.engineCheckAgain': 'التحقق مجددًا',
   // Which llama.cpp build to use. CUDA, Vulkan and Metal are names and stay as they are.
   'settings.graphics': 'الرسومات',
   'settings.graphicsHint':
     'تتوفر من llama.cpp نسخة لكل نوع من بطاقات الرسومات. يختار الخيار «تلقائي» أسرع نسخة يمكن لهذا الكمبيوتر استخدامها. وعند التغيير، تُنزَّل النسخة المختارة.',
+  'settings.graphicsHintShipped':
+    'يُشغِّل الخيار «تلقائي» النماذج على بطاقة الرسومات إن وُجدت، أما «المعالج فقط» فيُبقيها بعيدة عنها.',
   'settings.graphicsAuto': 'تلقائي',
   'settings.graphicsCpu': 'المعالج فقط',
   'settings.modelsFolder': 'مجلد النماذج',
@@ -449,6 +453,9 @@ export const ar: Messages = {
   'settings.openAtLoginApproval':
     'في انتظار إذنك. فعِّل MonstarX Studio في إعدادات النظام، ضمن عام › عناصر الدخول.',
   'settings.openLoginItems': 'فتح عناصر الدخول',
+  'settings.openAtLoginInSystem':
+    'يبدأ Windows تشغيل MonstarX Studio عند تسجيل الدخول بعد تفعيله في الإعدادات، ضمن التطبيقات › بدء التشغيل.',
+  'settings.openStartupApps': 'فتح إعدادات بدء التشغيل',
   'settings.startInMenuBar': 'بدء التشغيل في شريط القوائم',
   'settings.startInMenuBarHint':
     'عند تسجيل الدخول، يُفتح MonstarX Studio دون نافذة. افتح النافذة من شريط القوائم عندما تحتاج إليها.',

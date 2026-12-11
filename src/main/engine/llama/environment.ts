@@ -8,6 +8,11 @@
  * --list-devices` says which cards the build can use. A graphics build that
  * finds none, such as CUDA with a driver too old for it, gives way to the next
  * one, down to the processor build, which runs everywhere.
+ *
+ * A store build may not download programs, so it ships one build inside the
+ * app: Vulkan on Windows, Metal on a Mac. Setup then only checks it. A graphics
+ * build also runs on the processor when there is no card, or when Settings
+ * ask for the processor alone.
  */
 
 import { copyFile, mkdir, readdir, rename, rm } from 'node:fs/promises'
@@ -30,7 +35,13 @@ import type { EngineSource } from '../manager'
 import { CommandError } from '../run'
 import supported from './architectures.json'
 import { chooseBackends, type GraphicsCard } from './backend'
-import { archiveUrl, LLAMA_BUILD, type LlamaDownload, llamaDownload } from './build'
+import {
+  archiveUrl,
+  availableBackends,
+  LLAMA_BUILD,
+  type LlamaDownload,
+  llamaDownload,
+} from './build'
 import { LlamaLauncher } from './launch'
 import { type LlamaProbe, probeLlama } from './probe'
 
@@ -49,6 +60,8 @@ export interface LlamaEnvironmentOptions {
   arch?: string
   /** The first wait before a download is tried again; each later wait doubles. */
   retryDelayMs?: number
+  /** The build that ships inside the app, in a store build: its `llama-server`, and what it runs on. */
+  bundled?: { serverPath: string; backend: LlamaBackend } | null
   /**
    * A folder of libraries llama.cpp needs beside it that its builds do not
    * include: on Windows, Microsoft's C++ runtime, which a new Windows may
@@ -96,8 +109,17 @@ export class LlamaEnvironment implements EngineSource {
           serverPath: installed.serverPath,
           backend: installed.backend,
           settingsFolder: join(this.folder, 'settings'),
+          // A shipped graphics build set to the processor, or with no card to use.
+          processorOnly: this.options.bundled != null && installed.backend === 'cpu',
         })
       : null
+  }
+
+  /** The builds Settings can choose between, best first. */
+  backends(): LlamaBackend[] {
+    const { bundled } = this.options
+    if (bundled) return bundled.backend === 'cpu' ? ['cpu'] : [bundled.backend, 'cpu']
+    return availableBackends(this.target.platform, this.target.arch)
   }
 
   /** What model inspection needs to know: GGUF, the architectures this build runs, and memory. */
@@ -133,6 +155,17 @@ export class LlamaEnvironment implements EngineSource {
     if (this.installing) return
     this.installed = null
     const marker = await readMarker(this.folder)
+    const { bundled } = this.options
+    if (bundled) {
+      // Checked before, at this version: ready at once.
+      if (marker?.id === bundledId(bundled.backend) && marker.serverPath === bundled.serverPath) {
+        this.setReady(this.withChoice(marker))
+        return
+      }
+      this.setState({ phase: 'missing' })
+      void this.install()
+      return
+    }
     if (marker?.id.startsWith(`${LLAMA_BUILD.tag}-`) && (await pathExists(marker.serverPath))) {
       this.setReady(marker)
       return
@@ -166,6 +199,10 @@ export class LlamaEnvironment implements EngineSource {
   }
 
   private async runInstall(): Promise<void> {
+    if (this.options.bundled) {
+      await this.checkBundled(this.options.bundled)
+      return
+    }
     this.setState({ phase: 'installing', step: 'engine', detail: null })
     let failure: unknown = null
     try {
@@ -243,6 +280,34 @@ export class LlamaEnvironment implements EngineSource {
     return { id: download.id, backend: download.backend, serverPath, probe }
   }
 
+  /** Checks the build that ships with the app: which graphics cards it can use. */
+  private async checkBundled(bundled: {
+    serverPath: string
+    backend: LlamaBackend
+  }): Promise<void> {
+    this.setState({ phase: 'installing', step: 'verify', detail: null })
+    try {
+      const probe = await probeLlama(bundled.serverPath)
+      const checked: Installed = {
+        id: bundledId(bundled.backend),
+        // A graphics build with no card to use runs on the processor.
+        backend: probe.devices.length > 0 ? bundled.backend : 'cpu',
+        serverPath: bundled.serverPath,
+        probe,
+      }
+      await writeJsonFile(join(this.folder, MARKER), checked)
+      this.setReady(this.withChoice(checked))
+    } catch (error) {
+      this.setState({ phase: 'failed', error: describeFailure(error) })
+    }
+  }
+
+  /** A shipped build as Settings want it used: on the processor alone, when they say so. */
+  private withChoice(checked: Installed): Installed {
+    if (this.options.choice() !== 'cpu') return checked
+    return { ...checked, backend: 'cpu', probe: { ...checked.probe, devices: [] } }
+  }
+
   /** Puts the libraries the app ships beside llama-server, where Windows looks first. */
   private async addLibraries(folder: string): Promise<void> {
     const source = this.options.libraries
@@ -300,6 +365,11 @@ export class LlamaEnvironment implements EngineSource {
     this.options.onState(state)
     this.installListener?.(state)
   }
+}
+
+/** What a shipped build's check is saved as: a new app version checks again. */
+function bundledId(backend: LlamaBackend): string {
+  return `bundled-${LLAMA_BUILD.tag}-${backend}`
 }
 
 async function readMarker(folder: string): Promise<Installed | null> {
