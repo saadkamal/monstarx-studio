@@ -33,11 +33,11 @@ Here you pick a folder, add an adapter if you have one, and chat.
 
 ## Status
 
-This is an early version. It runs on Macs with Apple silicon, through MLX. Windows support through llama.cpp is planned; see the [roadmap](#roadmap).
+This is an early version. It runs on Macs with Apple silicon and macOS 14 or later, through MLX. Windows support through llama.cpp is planned; see the [roadmap](#roadmap).
 
 ## Get started
 
-You need a Mac with Apple silicon.
+You need a Mac with Apple silicon and macOS 14 Sonoma or later.
 
 1. [Download MonstarX Studio for Mac](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg), open the `.dmg` and drag MonstarX Studio to Applications. The app is signed and notarized by Apple, so it opens without a warning and installs its own updates.
 1. Read the short notice about what the app is for and click **I understand**.

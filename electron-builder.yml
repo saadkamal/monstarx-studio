@@ -45,6 +45,10 @@ mac:
     NSLocalNetworkUsageDescription: MonstarX Studio connects to models on other computers on this network, and shares the model loaded here when you turn sharing on.
     NSBonjourServices:
       - _monstarx._tcp
+  # MLX, which runs the models, is built for macOS 14 and later. On an older
+  # macOS the engine could not be installed, so macOS says why the app will
+  # not open instead.
+  minimumSystemVersion: "14.0"
   # MLX needs Apple silicon, so only that build is made.
   target:
     - target: dmg
