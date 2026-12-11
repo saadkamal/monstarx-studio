@@ -1,7 +1,7 @@
 {
   "name": "monstarx-studio",
   "productName": "MonstarX Studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Run AI models on your own computer: download one, chat offline and serve it to your apps through a local OpenAI-compatible API.",
   "license": "MIT",
   "author": "Saad Kamal",
