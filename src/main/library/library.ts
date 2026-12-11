@@ -222,6 +222,9 @@ export class ModelLibrary {
       await mkdir(folder, { recursive: true })
       await rename(this.partialFolder(entry), target)
       await removeIfEmpty(join(folder, PARTIAL_FOLDER))
+      // The model joins the list before its download leaves it, so it never
+      // shows as neither downloading nor downloaded.
+      this.models = await findModels(folder, this.options.catalog)
       this.downloads.delete(entry.id)
       await this.refresh()
     } catch (error) {
