@@ -411,6 +411,8 @@ export const th: Messages = {
     'โมเดลจะทักทายคุณเมื่อโหลดเสร็จ ซึ่งเป็นการอุ่นเครื่องไปในตัว ข้อความแรกของคุณจึงได้คำตอบอย่างรวดเร็ว',
   'settings.updates': 'อัปเดต',
   'settings.updatesDisabled': 'ปิดอยู่ขณะที่แอปทำงานจากซอร์สโค้ด',
+  'settings.updatesAppStore': 'App Store จะอัปเดต MonstarX Studio ให้เป็นปัจจุบันอยู่เสมอ',
+  'settings.updatesMicrosoftStore': 'Microsoft Store จะอัปเดต MonstarX Studio ให้เป็นปัจจุบันอยู่เสมอ',
   'settings.updatesLatest': 'คุณใช้เวอร์ชันล่าสุดอยู่แล้ว',
   'settings.updatesNotChecked': 'ยังไม่ได้ตรวจสอบ',
   'settings.updatesChecking': 'กำลังตรวจสอบ…',

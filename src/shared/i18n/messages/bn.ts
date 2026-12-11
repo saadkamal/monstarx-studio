@@ -418,6 +418,8 @@ export const bn: Messages = {
     'লোড হওয়া শেষ হতেই মডেল আপনাকে সম্ভাষণ জানায়। এতে মডেলটির ওয়ার্ম-আপও হয়ে যায়, তাই আপনার প্রথম বার্তার উত্তর দ্রুত আসে।',
   'settings.updates': 'আপডেট',
   'settings.updatesDisabled': 'অ্যাপ সোর্স থেকে চালানো হলে বন্ধ থাকে।',
+  'settings.updatesAppStore': 'App Store MonstarX Studio-কে আপ টু ডেট রাখে।',
+  'settings.updatesMicrosoftStore': 'Microsoft Store MonstarX Studio-কে আপ টু ডেট রাখে।',
   'settings.updatesLatest': 'আপনার কাছে সর্বশেষ সংস্করণ আছে।',
   'settings.updatesNotChecked': 'এখনো যাচাই করা হয়নি।',
   'settings.updatesChecking': 'যাচাই করা হচ্ছে…',

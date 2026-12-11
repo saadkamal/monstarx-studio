@@ -410,6 +410,8 @@ export const zhCN: Messages = {
     '模型加载完成时会向你打招呼。这也能为它预热，让你的第一条消息很快得到回复。',
   'settings.updates': '更新',
   'settings.updatesDisabled': '从源代码运行 App 时已停用。',
+  'settings.updatesAppStore': 'App Store 会让 MonstarX Studio 保持最新。',
+  'settings.updatesMicrosoftStore': 'Microsoft Store 会让 MonstarX Studio 保持最新。',
   'settings.updatesLatest': '已是最新版本。',
   'settings.updatesNotChecked': '尚未检查。',
   'settings.updatesChecking': '正在检查…',

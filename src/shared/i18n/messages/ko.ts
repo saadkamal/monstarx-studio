@@ -426,6 +426,8 @@ export const ko: Messages = {
     '모델이 로드를 마치면서 인사를 건넵니다. 이때 워밍업도 함께 되므로 첫 메시지에도 빠르게 답변합니다.',
   'settings.updates': '업데이트',
   'settings.updatesDisabled': '앱을 소스에서 실행하는 동안에는 꺼져 있습니다.',
+  'settings.updatesAppStore': 'App Store에서 MonstarX Studio를 최신 상태로 유지합니다.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store에서 MonstarX Studio를 최신 상태로 유지합니다.',
   'settings.updatesLatest': '최신 버전을 사용 중입니다.',
   'settings.updatesNotChecked': '아직 확인하지 않았습니다.',
   'settings.updatesChecking': '확인 중…',

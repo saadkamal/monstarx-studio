@@ -421,6 +421,8 @@ export const ar: Messages = {
     'يحيّيك النموذج عند اكتمال تحميله. ويهيّئه ذلك أيضًا، فيأتي الرد على رسالتك الأولى سريعًا.',
   'settings.updates': 'التحديثات',
   'settings.updatesDisabled': 'متوقفة ما دام التطبيق يعمل من الكود المصدري.',
+  'settings.updatesAppStore': 'يحافظ App Store على تحديث MonstarX Studio.',
+  'settings.updatesMicrosoftStore': 'يحافظ Microsoft Store على تحديث MonstarX Studio.',
   'settings.updatesLatest': 'لديك أحدث إصدار.',
   'settings.updatesNotChecked': 'لم يتم التحقق بعد.',
   'settings.updatesChecking': 'جارٍ التحقق…',

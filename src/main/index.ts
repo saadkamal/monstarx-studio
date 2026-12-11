@@ -90,6 +90,12 @@ const catalogFile = process.env.MONSTARX_STUDIO_CATALOG
  */
 const engineKind = engineKindFor(process.platform, process.arch, process.env.MONSTARX_STUDIO_ENGINE)
 
+/**
+ * A copy from the Mac App Store or the Microsoft Store. The store keeps it up
+ * to date, so it never updates itself.
+ */
+const store = process.mas === true ? 'mac' : process.windowsStore === true ? 'windows' : null
+
 /** How long to wait for Chromium's complete report on the graphics cards. */
 const GPU_INFO_TIMEOUT_MS = 8000
 
@@ -277,7 +283,7 @@ async function start(): Promise<void> {
 
   const installsItself = await canInstallUpdates()
   const updates = new UpdateManager({
-    source: app.isPackaged ? createUpdateSource(installsItself) : null,
+    source: app.isPackaged && !store ? createUpdateSource(installsItself) : null,
     installsItself,
     openDownloadPage: () => void shell.openExternal(ABOUT.releasesUrl),
     onState: (state) => send('updates:state', state),
@@ -409,6 +415,7 @@ async function start(): Promise<void> {
         supported: engineKind !== null,
         engine: engineKind,
         backends: engineKind === 'llama' ? availableBackends() : [],
+        store,
         deviceLanguages: app.getPreferredSystemLanguages(),
       }),
       'app:quit': () => app.quit(),

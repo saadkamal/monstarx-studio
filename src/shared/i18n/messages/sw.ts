@@ -432,6 +432,8 @@ export const sw: Messages = {
   'settings.updates': 'Masasisho',
   'settings.updatesDisabled':
     'Yamezimwa wakati programu inaendeshwa kutoka kwenye msimbo wa chanzo.',
+  'settings.updatesAppStore': 'App Store huisasisha MonstarX Studio.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store huisasisha MonstarX Studio.',
   'settings.updatesLatest': 'Una toleo jipya zaidi.',
   'settings.updatesNotChecked': 'Bado hayajakaguliwa.',
   'settings.updatesChecking': 'Inakagua…',

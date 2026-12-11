@@ -27,7 +27,7 @@ async function install(root: string, spec: EngineSpec, modelTypes: string[]): Pr
   }
   await writeFiles(join(root, 'environments', spec.id), {
     'installed.json': probe,
-    'bin/python': '',
+    [process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python']: '',
   })
 }
 

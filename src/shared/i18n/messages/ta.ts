@@ -422,6 +422,9 @@ export const ta: Messages = {
     'மாடல் ஏற்றப்பட்டு முடிந்ததும் உங்களுக்கு வணக்கம் சொல்லும். இது மாடலை முன்கூட்டியே தயார்படுத்துவதால், உங்கள் முதல் செய்திக்கு விரைவாகப் பதில் கிடைக்கும்.',
   'settings.updates': 'புதுப்பிப்புகள்',
   'settings.updatesDisabled': 'செயலி மூலக் குறியீட்டிலிருந்து இயங்கும்போது ஆஃப் ஆக இருக்கும்.',
+  'settings.updatesAppStore': 'App Store, MonstarX Studio-ஐப் புதுப்பித்த நிலையில் வைத்திருக்கும்.',
+  'settings.updatesMicrosoftStore':
+    'Microsoft Store, MonstarX Studio-ஐப் புதுப்பித்த நிலையில் வைத்திருக்கும்.',
   'settings.updatesLatest': 'உங்களிடம் சமீபத்திய பதிப்பு உள்ளது.',
   'settings.updatesNotChecked': 'இன்னும் சரிபார்க்கப்படவில்லை.',
   'settings.updatesChecking': 'சரிபார்க்கிறது…',

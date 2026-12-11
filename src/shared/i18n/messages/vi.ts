@@ -425,6 +425,8 @@ export const vi: Messages = {
     'Mô hình chào bạn ngay khi nạp xong. Việc này cũng giúp mô hình khởi động trước, nên tin nhắn đầu tiên của bạn sẽ được trả lời nhanh.',
   'settings.updates': 'Cập nhật',
   'settings.updatesDisabled': 'Tắt khi ứng dụng chạy từ mã nguồn.',
+  'settings.updatesAppStore': 'App Store giữ cho MonstarX Studio luôn được cập nhật.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store giữ cho MonstarX Studio luôn được cập nhật.',
   'settings.updatesLatest': 'Bạn đang dùng phiên bản mới nhất.',
   'settings.updatesNotChecked': 'Chưa kiểm tra.',
   'settings.updatesChecking': 'Đang kiểm tra…',

@@ -428,6 +428,8 @@ export const mt: Messages = {
     'Il-mudell isellimlek hekk kif jispiċċa jitgħabba. Dan isaħħnu wkoll, biex l-ewwel messaġġ tiegħek jieħu tweġiba malajr.',
   'settings.updates': 'Aġġornamenti',
   'settings.updatesDisabled': 'Mitfija waqt li l-app qed taħdem mill-kodiċi sors.',
+  'settings.updatesAppStore': 'L-App Store iżomm lil MonstarX Studio aġġornat.',
+  'settings.updatesMicrosoftStore': 'Il-Microsoft Store iżomm lil MonstarX Studio aġġornat.',
   'settings.updatesLatest': 'Għandek l-aħħar verżjoni.',
   'settings.updatesNotChecked': 'Għadu ma sarx kontroll.',
   'settings.updatesChecking': 'Qed jiċċekkja…',

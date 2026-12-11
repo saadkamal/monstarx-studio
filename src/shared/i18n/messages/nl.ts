@@ -429,6 +429,8 @@ export const nl: Messages = {
     'Het model begroet je zodra het klaar is met laden. Zo warmt het ook op, waardoor je eerste bericht snel een antwoord krijgt.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': 'Uit zolang de app vanuit de broncode draait.',
+  'settings.updatesAppStore': 'De App Store houdt MonstarX Studio up-to-date.',
+  'settings.updatesMicrosoftStore': 'De Microsoft Store houdt MonstarX Studio up-to-date.',
   'settings.updatesLatest': 'Je hebt de nieuwste versie.',
   'settings.updatesNotChecked': 'Nog niet gezocht.',
   'settings.updatesChecking': 'Zoeken…',

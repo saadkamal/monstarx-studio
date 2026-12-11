@@ -429,6 +429,8 @@ export const lb: Messages = {
     'De Modell begréisst Iech, soubal e fäerdeg gelueden ass. Dat wiermt en och op, sou datt Är éischt Noriicht séier eng Äntwert kritt.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': "Aus, soulaang d'App aus dem Quellcode leeft.",
+  'settings.updatesAppStore': 'Den App Store hält MonstarX Studio um aktuelle Stand.',
+  'settings.updatesMicrosoftStore': 'De Microsoft Store hält MonstarX Studio um aktuelle Stand.',
   'settings.updatesLatest': 'Dir hutt déi neist Versioun.',
   'settings.updatesNotChecked': 'Nach net gesicht.',
   'settings.updatesChecking': 'Sich no Updates…',

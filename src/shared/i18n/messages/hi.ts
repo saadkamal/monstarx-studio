@@ -421,6 +421,8 @@ export const hi: Messages = {
     'मॉडल लोड होते ही आपको नमस्ते कहता है। इससे उसका वॉर्म-अप भी हो जाता है, इसलिए आपके पहले संदेश का जवाब जल्दी मिलता है।',
   'settings.updates': 'अपडेट',
   'settings.updatesDisabled': 'ऐप के सोर्स से चलने पर बंद रहते हैं।',
+  'settings.updatesAppStore': 'App Store MonstarX Studio को अपडेट रखता है।',
+  'settings.updatesMicrosoftStore': 'Microsoft Store MonstarX Studio को अपडेट रखता है।',
   'settings.updatesLatest': 'आपके पास नवीनतम संस्करण है।',
   'settings.updatesNotChecked': 'अभी तक जाँच नहीं हुई।',
   'settings.updatesChecking': 'जाँच हो रही है…',

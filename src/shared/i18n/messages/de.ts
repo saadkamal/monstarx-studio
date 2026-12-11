@@ -432,6 +432,9 @@ export const de: Messages = {
     'Das Modell begrüßt dich, sobald es geladen ist. Dabei wärmt es sich auch auf, sodass deine erste Nachricht schnell beantwortet wird.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': 'Aus, solange die App aus dem Quellcode läuft.',
+  'settings.updatesAppStore': 'Der App Store hält MonstarX Studio auf dem neuesten Stand.',
+  'settings.updatesMicrosoftStore':
+    'Der Microsoft Store hält MonstarX Studio auf dem neuesten Stand.',
   'settings.updatesLatest': 'Du hast die neueste Version.',
   'settings.updatesNotChecked': 'Noch nicht gesucht.',
   'settings.updatesChecking': 'Suche nach Updates …',

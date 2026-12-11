@@ -423,6 +423,8 @@ export const da: Messages = {
     'Modellen siger hej, så snart den er indlæst. Det varmer den også op, så din første besked får et hurtigt svar.',
   'settings.updates': 'Opdateringer',
   'settings.updatesDisabled': 'Slået fra, mens appen kører fra kildekoden.',
+  'settings.updatesAppStore': 'App Store holder MonstarX Studio opdateret.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store holder MonstarX Studio opdateret.',
   'settings.updatesLatest': 'Du har den nyeste version.',
   'settings.updatesNotChecked': 'Der er ikke søgt endnu.',
   'settings.updatesChecking': 'Søger…',

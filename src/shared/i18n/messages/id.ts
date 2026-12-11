@@ -430,6 +430,8 @@ export const id: Messages = {
     'Model menyapa Anda begitu selesai dimuat. Ini sekaligus menjadi pemanasan bagi model, sehingga pesan pertama Anda cepat dijawab.',
   'settings.updates': 'Pembaruan',
   'settings.updatesDisabled': 'Nonaktif selama aplikasi dijalankan dari kode sumber.',
+  'settings.updatesAppStore': 'App Store menjaga MonstarX Studio tetap terbaru.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store menjaga MonstarX Studio tetap terbaru.',
   'settings.updatesLatest': 'Anda sudah memakai versi terbaru.',
   'settings.updatesNotChecked': 'Belum diperiksa.',
   'settings.updatesChecking': 'Memeriksa…',

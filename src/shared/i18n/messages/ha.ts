@@ -432,6 +432,8 @@ export const ha: Messages = {
     'Samfurin zai gaishe ka da zarar an gama loda shi. Hakan kuma yana shirya shi tun da wuri, don haka saƙonka na farko zai sami amsa cikin sauri.',
   'settings.updates': 'Sabuntawa',
   'settings.updatesDisabled': 'A kashe yayin da manhajar ke aiki daga lambar tushe.',
+  'settings.updatesAppStore': 'App Store yana sabunta MonstarX Studio.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store yana sabunta MonstarX Studio.',
   'settings.updatesLatest': 'Kana da sigar baya-bayan nan.',
   'settings.updatesNotChecked': 'Ba a duba ba tukuna.',
   'settings.updatesChecking': 'Ana dubawa…',

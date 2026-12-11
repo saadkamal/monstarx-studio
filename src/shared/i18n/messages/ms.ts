@@ -432,6 +432,9 @@ export const ms: Messages = {
     'Model menyapa anda sebaik sahaja selesai dimuatkan. Ini sekali gus menjadi pemanasan bagi model, jadi mesej pertama anda mendapat jawapan dengan pantas.',
   'settings.updates': 'Kemas kini',
   'settings.updatesDisabled': 'Dimatikan semasa aplikasi dijalankan daripada kod sumber.',
+  'settings.updatesAppStore': 'App Store memastikan MonstarX Studio sentiasa dikemas kini.',
+  'settings.updatesMicrosoftStore':
+    'Microsoft Store memastikan MonstarX Studio sentiasa dikemas kini.',
   'settings.updatesLatest': 'Anda mempunyai versi terkini.',
   'settings.updatesNotChecked': 'Belum disemak.',
   'settings.updatesChecking': 'Menyemak…',

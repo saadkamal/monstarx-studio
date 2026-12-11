@@ -429,6 +429,8 @@ export const ja: Messages = {
     '読み込みが終わると、モデルが挨拶します。同時にウォームアップも済むため、最初のメッセージにもすぐに応答します。',
   'settings.updates': 'アップデート',
   'settings.updatesDisabled': 'アプリをソースから実行している間はオフになります。',
+  'settings.updatesAppStore': 'MonstarX Studio は App Store で最新の状態に保たれます。',
+  'settings.updatesMicrosoftStore': 'MonstarX Studio は Microsoft Store で最新の状態に保たれます。',
   'settings.updatesLatest': 'お使いのバージョンは最新です。',
   'settings.updatesNotChecked': 'まだ確認していません。',
   'settings.updatesChecking': '確認中…',

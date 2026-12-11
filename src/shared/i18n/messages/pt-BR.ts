@@ -430,6 +430,8 @@ export const ptBR: Messages = {
     'O modelo cumprimenta você quando termina de carregar. Isso também serve de aquecimento, então sua primeira mensagem recebe uma resposta rápida.',
   'settings.updates': 'Atualizações',
   'settings.updatesDisabled': 'Desativadas enquanto o app é executado a partir do código-fonte.',
+  'settings.updatesAppStore': 'A App Store mantém o MonstarX Studio atualizado.',
+  'settings.updatesMicrosoftStore': 'A Microsoft Store mantém o MonstarX Studio atualizado.',
   'settings.updatesLatest': 'Você tem a versão mais recente.',
   'settings.updatesNotChecked': 'Ainda não verificado.',
   'settings.updatesChecking': 'Verificando…',

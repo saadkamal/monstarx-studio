@@ -425,6 +425,8 @@ export const et: Messages = {
     'Mudel tervitab sind laadimise lõppedes. See soojendab ühtlasi mudelit, nii et sinu esimene sõnum saab kiire vastuse.',
   'settings.updates': 'Värskendused',
   'settings.updatesDisabled': 'Väljas, kui rakendus töötab lähtekoodist.',
+  'settings.updatesAppStore': 'App Store hoiab MonstarX Studio ajakohasena.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store hoiab MonstarX Studio ajakohasena.',
   'settings.updatesLatest': 'Sul on uusim versioon.',
   'settings.updatesNotChecked': 'Pole veel kontrollitud.',
   'settings.updatesChecking': 'Kontrollimine…',

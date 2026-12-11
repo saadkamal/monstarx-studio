@@ -432,6 +432,8 @@ export const ru: Messages = {
     'Модель здоровается с вами, как только загрузится. Заодно она прогревается, так что на ваше первое сообщение ответит быстро.',
   'settings.updates': 'Обновления',
   'settings.updatesDisabled': 'Отключены, пока приложение запущено из исходного кода.',
+  'settings.updatesAppStore': 'App Store обновляет MonstarX Studio автоматически.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store обновляет MonstarX Studio автоматически.',
   'settings.updatesLatest': 'У вас последняя версия.',
   'settings.updatesNotChecked': 'Ещё не проверялись.',
   'settings.updatesChecking': 'Проверка…',

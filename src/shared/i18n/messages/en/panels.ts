@@ -278,6 +278,9 @@ export const panels = {
     'The model greets you as it finishes loading. That also warms it up, so your first message gets a quick answer.',
   'settings.updates': 'Updates',
   'settings.updatesDisabled': 'Off while the app runs from source.',
+  // A copy installed from a store, which updates it. The store names are not translated.
+  'settings.updatesAppStore': 'The App Store keeps MonstarX Studio up to date.',
+  'settings.updatesMicrosoftStore': 'The Microsoft Store keeps MonstarX Studio up to date.',
   'settings.updatesLatest': 'You have the latest version.',
   'settings.updatesNotChecked': 'Not checked yet.',
   'settings.updatesChecking': 'Checking…',

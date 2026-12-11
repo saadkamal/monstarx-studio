@@ -587,6 +587,11 @@ export interface AppInfo {
   engine: EngineKind | null
   /** The llama.cpp builds there are for this computer, best first; empty where MLX runs. */
   backends: LlamaBackend[]
+  /**
+   * The store this copy came from, which keeps it up to date: the Mac App
+   * Store or the Microsoft Store. Null for a copy from GitHub, which updates itself.
+   */
+  store: 'mac' | 'windows' | null
   /** The device's languages in order of preference, as BCP 47 tags. */
   deviceLanguages: string[]
 }

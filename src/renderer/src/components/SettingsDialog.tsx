@@ -129,17 +129,22 @@ export function SettingsDialog() {
         />
       </Row>
 
-      <Row label={t('settings.updates')} hint={<UpdateSummary updates={updates} />}>
+      <Row
+        label={t('settings.updates')}
+        hint={<UpdateSummary updates={updates} store={app?.store ?? null} />}
+      >
         <UpdateAction updates={updates} />
       </Row>
 
-      <Row label={t('settings.autoUpdate')} hint={t('settings.autoUpdateHint')}>
-        <Switch
-          label={t('settings.autoUpdate')}
-          checked={settings.checkForUpdates}
-          onChange={setCheckForUpdates}
-        />
-      </Row>
+      {!app?.store && (
+        <Row label={t('settings.autoUpdate')} hint={t('settings.autoUpdateHint')}>
+          <Switch
+            label={t('settings.autoUpdate')}
+            checked={settings.checkForUpdates}
+            onChange={setCheckForUpdates}
+          />
+        </Row>
+      )}
 
       <Row
         label={t('settings.about')}
@@ -527,10 +532,24 @@ function EngineActions({ environment }: { environment: EnvironmentState }) {
   )
 }
 
-function UpdateSummary({ updates }: { updates: UpdateState }) {
+function UpdateSummary({
+  updates,
+  store,
+}: {
+  updates: UpdateState
+  store: 'mac' | 'windows' | null
+}) {
   switch (updates.phase) {
     case 'disabled':
-      return <p>{t('settings.updatesDisabled')}</p>
+      return (
+        <p>
+          {store === 'mac'
+            ? t('settings.updatesAppStore')
+            : store === 'windows'
+              ? t('settings.updatesMicrosoftStore')
+              : t('settings.updatesDisabled')}
+        </p>
+      )
     case 'idle':
       return (
         <p>{updates.checkedAt ? t('settings.updatesLatest') : t('settings.updatesNotChecked')}</p>

@@ -62,8 +62,9 @@ dmg:
   artifactName: MonstarX-Studio-mac-${arch}.${ext}
 
 win:
-  # Converted to an .ico when the installer is built.
-  icon: build/icon.png
+  # Drawn by scripts/windows-icons.mjs: the tile fills the icon, as Windows
+  # icons do. Converted to an .ico when the installer is built.
+  icon: build/icon-windows.png
   # llama.cpp, which runs the models on Windows, is downloaded by the app for
   # the computer's graphics card, so one installer serves every PC with an
   # Intel or AMD processor. A build for Windows on ARM can follow.

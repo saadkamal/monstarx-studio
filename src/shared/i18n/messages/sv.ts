@@ -426,6 +426,8 @@ export const sv: Messages = {
     'Modellen säger hej när den har laddats klart. Det värmer också upp den, så att ditt första meddelande får ett snabbt svar.',
   'settings.updates': 'Uppdateringar',
   'settings.updatesDisabled': 'Av när appen körs från källkod.',
+  'settings.updatesAppStore': 'App Store håller MonstarX Studio uppdaterat.',
+  'settings.updatesMicrosoftStore': 'Microsoft Store håller MonstarX Studio uppdaterat.',
   'settings.updatesLatest': 'Du har den senaste versionen.',
   'settings.updatesNotChecked': 'Har inte sökt än.',
   'settings.updatesChecking': 'Söker…',

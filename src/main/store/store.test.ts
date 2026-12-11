@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { generationParams, modelInfo } from '@shared/testing'
 import type { Chat, RecentModel, Settings } from '@shared/types'
 import { describe, expect, it } from 'vitest'
@@ -290,9 +290,10 @@ describe('input from the interface', () => {
 
   it('can only name folders the user picked', () => {
     const picked = new PickedPaths()
+    // Paths are compared resolved: on Windows, /models/chosen is D:\models\chosen.
     picked.allow('/models/chosen')
-    expect(picked.require('/models/chosen')).toBe('/models/chosen')
-    expect(picked.require('/models/other/../chosen')).toBe('/models/chosen')
+    expect(picked.require('/models/chosen')).toBe(resolve('/models/chosen'))
+    expect(picked.require('/models/other/../chosen')).toBe(resolve('/models/chosen'))
     expect(() => picked.require('/etc')).toThrow('not chosen')
     expect(() => picked.require(undefined)).toThrow('not chosen')
   })

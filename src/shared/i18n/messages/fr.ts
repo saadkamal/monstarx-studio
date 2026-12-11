@@ -433,6 +433,8 @@ export const fr: Messages = {
     "Le modèle vous salue dès qu'il a fini de se charger. Cela lui sert aussi d'échauffement, et votre premier message obtient ainsi une réponse rapide.",
   'settings.updates': 'Mises à jour',
   'settings.updatesDisabled': "Désactivées tant que l'app s'exécute depuis le code source.",
+  'settings.updatesAppStore': 'L’App Store tient MonstarX Studio à jour.',
+  'settings.updatesMicrosoftStore': 'Le Microsoft Store tient MonstarX Studio à jour.',
   'settings.updatesLatest': 'Vous disposez de la dernière version.',
   'settings.updatesNotChecked': 'Aucune recherche effectuée.',
   'settings.updatesChecking': 'Recherche…',
