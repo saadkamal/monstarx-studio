@@ -173,10 +173,24 @@ jobs:
         run: node scripts/bundle-llama.mjs mac-arm64
       - name: Build it, unsigned
         run: npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml --publish never
+      # Whether Bonjour sees an announcement from a process outside the
+      # sandbox on this machine, to tell the machine's network apart from
+      # the sandbox when the next step cannot be found.
+      - name: Bonjour on this machine, outside the sandbox
+        continue-on-error: true
+        run: npx vitest run src/main/network/mdns.interop.test.ts
+        env:
+          MXS_MDNS_INTEROP: "1"
       - name: Run it in its sandbox
         run: node e2e/sandbox.mjs
         env:
           MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
+      - name: What macOS said about the local network
+        if: failure()
+        run: >-
+          log show --last 15m --style compact
+          --predicate 'eventMessage CONTAINS[c] "local network" OR subsystem == "com.apple.networkextension"'
+          | tail -60
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4

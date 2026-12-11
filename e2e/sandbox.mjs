@@ -30,6 +30,8 @@ const require = createRequire(join(root, 'package.json'))
 const { _electron: electron } = require('playwright')
 const { signAsync } = require('@electron/osx-sign')
 
+const LSREGISTER =
+  '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 const BUNDLE_ID = 'com.monstarx.studio.sandboxtest'
 const TEAM_ID = '5X6Q328GUD'
 const built = join(root, 'dist', 'mas-arm64', 'MonstarX Studio.app')
@@ -48,6 +50,12 @@ try {
   await run()
   console.log('All sandbox steps passed. Screenshots are in e2e/shots.')
 } finally {
+  // macOS registered the copy when it ran; it is forgotten before it goes.
+  try {
+    execFileSync(LSREGISTER, ['-u', app])
+  } catch {
+    // Never ran, so never registered.
+  }
   rmSync(work, { recursive: true, force: true })
   // The container's own record stays: macOS protects it.
   rmSync(container, { recursive: true, force: true, maxRetries: 5 })
@@ -198,7 +206,7 @@ async function run() {
     assert.equal(shared.status, 200, 'the shared model answers with its key')
     await shared.text()
     const browsed = await browse('_monstarx._tcp', 4000)
-    assert.match(browsed, /Add .*_monstarx\._tcp\./, 'Bonjour finds the shared model')
+    assert.match(browsed, /Add .*_monstarx\._tcp\./, `Bonjour finds the shared model:\n${browsed}`)
     await shot(page, 'sandbox-sharing')
     await share.click()
   } catch (error) {
@@ -209,11 +217,18 @@ async function run() {
   }
 }
 
-/** What `dns-sd` finds of a service type in a few seconds; it never exits by itself. */
+/**
+ * What Bonjour finds of a service type in a few seconds. `dns-sd` never exits
+ * by itself, and writes to a pipe only once it finds something, so it runs
+ * under `script`, which gives it a terminal: what it prints shows up even
+ * when it finds nothing.
+ */
 function browse(service, ms) {
   return new Promise((done) => {
     let text = ''
-    const child = spawn('dns-sd', ['-B', service, 'local.'])
+    const child = spawn('script', ['-q', '/dev/null', 'dns-sd', '-B', service, 'local.'], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
     child.stdout.setEncoding('utf8').on('data', (chunk) => {
       text += chunk
     })
