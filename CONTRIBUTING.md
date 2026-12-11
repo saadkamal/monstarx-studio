@@ -35,6 +35,8 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 
 `npm run format` fixes formatting and import order.
 
+A change people will notice also goes into [docs/product.md](docs/product.md), the list of everything the app does that the website is written from. Mark what is new in the coming release as **New**, and take the mark off what was new in the release before.
+
 ## Where things live
 
 | Folder             | What is in it                                                                   |
@@ -49,7 +51,7 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 | `e2e`              | End-to-end tests that drive the built app.                                      |
 | `build`            | The app icon, used when packaging.                                              |
 
-[docs/architecture.md](docs/architecture.md) explains how the parts fit together.
+[docs/architecture.md](docs/architecture.md) explains how the parts fit together, and [docs/product.md](docs/product.md) lists everything the app does.
 
 ## How we write code
 
