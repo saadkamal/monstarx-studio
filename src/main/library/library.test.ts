@@ -6,7 +6,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
@@ -37,6 +37,8 @@ const WEIGHTS = FILES['model.safetensors'] as Buffer
 interface Behaviour {
   /** Cut the first response for this file after this many bytes. */
   cutAfter?: number
+  /** Runs once those bytes are sent, and the cut waits for it. */
+  beforeCut?: () => Promise<void>
   /** Answer range requests with the whole file. */
   ignoreRange?: boolean
   /** Send different bytes than the checksum promises. */
@@ -59,6 +61,22 @@ afterEach(() => {
     server.close()
   }
 })
+
+/** The size of a file, or 0 before it exists. */
+async function sizeOf(path: string): Promise<number> {
+  try {
+    return (await stat(path)).size
+  } catch {
+    return 0
+  }
+}
+
+/** Waits until a condition holds, for at most ten seconds. */
+async function until(condition: () => Promise<boolean>): Promise<void> {
+  for (let waited = 0; waited < 10_000 && !(await condition()); waited += 10) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+}
 
 function gitOid(content: Buffer): string {
   return createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex')
@@ -113,7 +131,9 @@ async function standInHub(): Promise<Hub_> {
       return
     }
     if (rule.cutAfter !== undefined && seen.length === 1) {
-      response.write(body.subarray(0, rule.cutAfter), () => response.destroy())
+      response.write(body.subarray(0, rule.cutAfter), () => {
+        void (rule.beforeCut?.() ?? Promise.resolve()).finally(() => response.destroy())
+      })
       return
     }
     response.end(body)
@@ -192,16 +212,20 @@ describe('downloading a model', () => {
   })
 
   it('continues a file that stopped part-way, from where it stopped', async () => {
-    const { hub, library, settled } = await setup()
-    hub.behaviour.set('model.safetensors', { cutAfter: 100_000 })
+    const { hub, folder, library, settled } = await setup()
+    const partial = join(folder, '.downloads', 'tiny-4bit', 'model.safetensors')
+    hub.behaviour.set('model.safetensors', {
+      cutAfter: 100_000,
+      // The connection drops once the first part is on disk. Dropped the moment
+      // the bytes leave, they may still be on their way to the disk, and a
+      // slow machine would start the file over, which is also correct.
+      beforeCut: () => until(async () => (await sizeOf(partial)) === 100_000),
+    })
     library.download('tiny')
     await settled()
 
     expect(library.getState().models).toHaveLength(1)
-    const requests = hub.ranges.get('model.safetensors') ?? []
-    expect(requests[0]).toBeNull()
-    expect(requests[1]).toMatch(/^bytes=\d+-$/)
-    expect(Number(/\d+/.exec(requests[1] ?? '')?.[0])).toBeGreaterThan(0)
+    expect(hub.ranges.get('model.safetensors')).toEqual([null, 'bytes=100000-'])
   })
 
   it('starts a file over when the server ignores the range it was asked for', async () => {
