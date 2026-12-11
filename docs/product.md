@@ -9,7 +9,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 | **What it is** | A free, open-source app for running AI models on your own Mac or Windows PC. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network.                                                                                                                                |
 | **Price**      | Free, with no account. MIT licence.                                                                                                                                                                                                                                                                                              |
 | **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. **New:** 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone.                                                                                                                          |
-| **Models**     | 28 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                  |
+| **Models**     | 30 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                  |
 | **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                                                                                                                                                     |
 | **Made by**    | Saad Kamal at Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)).                                                                                                                                                                                                                                                        |
 | **Download**   | Mac: [MonstarX-Studio-mac-arm64.dmg](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg). Windows: [MonstarX-Studio-win-x64.exe](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe). These links always get the newest version. |
@@ -49,7 +49,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 ### Models
 
-- **A list of 28 popular models to download** from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2. **New:** each comes as an MLX build on a Mac and a GGUF build on Windows. Each one is marked for whether it fits in this computer's memory. Models too large for it are tucked away, so the list shows what will actually run.
+- **A list of 30 popular models to download** from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2. **New:** each comes as an MLX build on a Mac and a GGUF build on Windows. Each one is marked for whether it fits in this computer's memory. Models too large for it are tucked away, so the list shows what will actually run.
 - **Model details before you download:** a description, the maker, release date, size in parameters, context length, what it can do (thinking, images, tools), download size, licence and links.
 - **Downloads you can trust.** Each model is pinned to a version that was checked to load in the app's engine. Every file is checked against the checksum Hugging Face publishes before the model is put in place. A download that stops resumes where it left off, and the app checks there is enough disk space first.
 - **One place for your models.** Models you downloaded, opened from a folder, or used with an adapter are listed together, so switching takes a click. Downloaded models can be deleted from the same list.
@@ -151,14 +151,14 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 - **A Mac with Apple silicon** (M1 or later) and **macOS 14 Sonoma or later**, which the MLX engine needs.
 - **New: or a PC with 64-bit Windows 10 or 11** and an Intel or AMD processor. A graphics card makes models much faster: an NVIDIA card from the GeForce 16 and RTX 20 series on runs on CUDA with a recent driver; other NVIDIA cards, and AMD and Intel cards, run on Vulkan. Without one, models run on the processor.
-- **Memory decides which models run.** A model needs about its download size in memory, plus room for the conversation, and macOS lets models use most, but not all, of a Mac's memory. An 8 GB Mac runs the small models in the list, such as LFM2.5 1.2B, Phi-4 mini and Gemma 4 E2B. Qwen4 35B needs a Mac with 48 GB or more. The app marks each model as fitting, tight or too large for the Mac it runs on, before you download it.
+- **Memory decides which models run.** A model needs about its download size in memory, plus room for the conversation, and macOS lets models use most, but not all, of a Mac's memory. An 8 GB Mac runs the small models in the list, such as **New:** Qwen3.5 2B and 4B, and LFM2.5 1.2B, Phi-4 mini and Gemma 4 E2B, which suit older computers too. Qwen4 35B needs a Mac with 48 GB or more. The app marks each model as fitting, tight or too large for the Mac it runs on, before you download it.
 - **On Windows, the graphics card's memory decides what runs fast.** A model that fits in it runs at full speed; a larger one runs partly on the processor, from system memory. The app marks each model as fitting, partly on the processor, or too large.
 - **Disk space** for the engine (about 520 MB on a Mac; on Windows about 40 MB, or about 660 MB to download for CUDA) and for each model you download.
 
 ## Numbers worth quoting
 
 - **2** platforms: Mac and Windows.
-- **28** models ready to download, from **13** makers, on both.
+- **30** models ready to download, from **13** makers, on both.
 - **26** languages.
 - Models from **0.7 GB** to **65.8 GB**.
 - **About 520 MB** for the engine on a Mac, and **about 40 MB** on most Windows PCs, installed once.

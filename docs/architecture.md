@@ -147,7 +147,7 @@ When a load fails, `diagnose.ts` turns the engine's output into plain words wher
 
 `src/main/library` handles the models the app downloads and the folder they live in.
 
-- **The list** is data, in `catalog.json`: 28 models from Hugging Face. Each has an MLX build for a Mac and a GGUF build for Windows, each pinned to a commit. A computer is offered the builds its engine runs.
+- **The list** is data, in `catalog.json`: 30 models from Hugging Face. Each has an MLX build for a Mac and a GGUF build for Windows, each pinned to a commit. A computer is offered the builds its engine runs.
   - Every MLX build was checked to load in its engine with `scripts/check-models.py`, which reads the model's config, tokenizer and weight headers rather than its weights.
   - A GGUF build names its files, a quantization chosen to match the MLX build, with their SHA-256 checksums, and the image encoder for a model that reads images. Its architecture must be one the pinned llama.cpp build knows, which a unit test checks.
   - `catalog.ts` reads the file strictly, and a malformed entry stops the app at start-up instead of failing later.

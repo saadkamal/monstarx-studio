@@ -16,7 +16,7 @@ Here you pick a model, add an adapter if you have one, and chat.
 
 ## What it does
 
-- **Downloads popular models.** A list of 28 models from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2, each marked for whether it fits in this computer's memory. Each comes as an MLX build on a Mac and a GGUF build on Windows. A download goes to a models folder of your choice, continues where it stopped, and checks every file against the checksum Hugging Face publishes. Each model is pinned to a version that was checked to load in the app's engine.
+- **Downloads popular models.** A list of 30 models from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2, each marked for whether it fits in this computer's memory. Each comes as an MLX build on a Mac and a GGUF build on Windows. A download goes to a models folder of your choice, continues where it stopped, and checks every file against the checksum Hugging Face publishes. Each model is pinned to a version that was checked to load in the app's engine.
 - **Keeps your models in one place.** Models you downloaded, opened or used with an adapter are listed together, so switching takes a click.
 - **Loads a model where it is.** An MLX model folder on a Mac, a GGUF file on Windows. Nothing is copied. The app reads the model and shows what it found: architecture, quantization, size, what the chat template supports and whether it fits in memory.
 - **Adds an adapter and checks that it fits.** An adapter made for another model is caught before loading. mlx-lm on its own would load it without complaint and change nothing. On Windows, adapters are LoRA adapters in GGUF form.

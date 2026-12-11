@@ -5,7 +5,7 @@ The text for the Mac App Store and the Microsoft Store, field by field, ready to
 What the store copies do differently from the copies on GitHub is in [releasing.md](releasing.md#the-app-stores). The ones that matter here:
 
 - Each ships its engine. The Mac App Store copy runs **MLX** models with the MLX engine inside it, as the Mac copy from GitHub does. The Microsoft Store copy runs **GGUF** models with the llama.cpp build inside it: Vulkan on any graphics card, or the processor.
-- Neither installs another engine, so Inkling 2, which needs an engine of its own, is not in the Mac App Store copy's list: it offers 27 models, where the other copies offer 28.
+- Neither installs another engine, so Inkling 2, which needs an engine of its own, is not in the Mac App Store copy's list: it offers 29 models, where the other copies offer 30.
 - The store updates them.
 
 ## Why these words
@@ -54,7 +54,7 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 
 > Run AI models on your own Mac, privately. Download a model, load it and chat. There's no account and no subscription, and your chats and files stay on your Mac.
 >
-> MonstarX Studio is open source. Choose from 27 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral and Phi, each checked to load in the app, and keep chatting without an internet connection once a model is downloaded.
+> MonstarX Studio is open source. Choose from 29 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral and Phi, each checked to load in the app, and keep chatting without an internet connection once a model is downloaded.
 >
 > PRIVATE BY DESIGN
 > • Models run on your Mac with MLX, Apple's engine for machine learning on Apple silicon.
@@ -130,7 +130,7 @@ The short description may name models: Microsoft searches listing text, and "qwe
 >
 > MonstarX Studio uses generative AI. Models run on your PC and can give wrong, offensive or harmful answers, so check anything important. To report a reply, point at it and choose Report this reply.
 >
-> Choose from 28 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral, Nemotron and Phi. Each is marked for whether it fits in your graphics card's and your computer's memory, and each is checked to load in the app. Downloads continue where they stopped, and every file is checked against the checksum Hugging Face publishes. You can also open GGUF model files of your own, including models split into parts and models that read images, and add a LoRA adapter, which is checked against its model before it loads.
+> Choose from 30 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral, Nemotron and Phi. Each is marked for whether it fits in your graphics card's and your computer's memory, and each is checked to load in the app. Downloads continue where they stopped, and every file is checked against the checksum Hugging Face publishes. You can also open GGUF model files of your own, including models split into parts and models that read images, and add a LoRA adapter, which is checked against its model before it loads.
 >
 > Models run on your graphics card through Vulkan, on NVIDIA, AMD and Intel cards alike, or on the processor when there is no card.
 >
@@ -143,7 +143,7 @@ The short description may name models: Microsoft searches listing text, and "qwe
 **Product features** (up to 20, 200 characters each, no bullets):
 
 1. Runs AI models on your own PC: no account, no subscription, and your chats and files stay on your computer
-2. 28 popular models to download, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral, Nemotron and Phi
+2. 30 popular models to download, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral, Nemotron and Phi
 3. Works offline once a model is downloaded
 4. Uses your graphics card through Vulkan, on NVIDIA, AMD and Intel alike, or the processor when there is none
 5. Shows which models fit in your graphics card and memory before you download them
