@@ -18,6 +18,16 @@ export const nl: Messages = {
   'welcome.englishOnly': 'De volledige disclaimer is in het Engels.',
   'welcome.accept': 'Ik begrijp het',
   'welcome.quit': 'Stop',
+  'welcomeStore.title': 'Welkom bij MonstarX Studio',
+  'welcomeStore.intro': 'Krachtige AI-modellen, gewoon op je eigen computer.',
+  'welcomeStore.pointOffline':
+    'Werkt offline. In het vliegtuig, in de trein, overal: zodra een model op je computer staat, heb je geen internetverbinding nodig.',
+  'welcomeStore.pointFree':
+    'Gratis. Geen abonnement, geen account en geen kosten per token, hoeveel je ook chat.',
+  'welcomeStore.pointPrivate': 'Privé. Je chats en bestanden blijven op je computer.',
+  'welcomeStore.pointCareful':
+    'Zoals bij elke AI kunnen modellen fouten maken, dus controleer alles wat belangrijk is. Je kunt een antwoord melden vanuit de app.',
+  'welcomeStore.start': 'Aan de slag',
 
   // The language list.
   'language.label': 'Taal',
@@ -383,6 +393,7 @@ export const nl: Messages = {
   'engineSetup.useOwnPython': 'Gebruik mijn eigen Python-omgeving',
   'engineSetup.installingTitle': 'De engine wordt geconfigureerd',
   'engineSetup.installingIntro': 'Dit duurt een paar minuten en gebeurt maar één keer.',
+  'engineSetup.installingIntroShipped': 'Dit duurt alleen de eerste keer even.',
   'engineSetup.stepTools': 'Installatieprogramma downloaden',
   'engineSetup.stepPython': 'Python installeren',
   'engineSetup.stepEngine': 'MLX-engine installeren',
@@ -414,6 +425,7 @@ export const nl: Messages = {
   'settings.shareConnected': 'Verbonden',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Geïnstalleerd en beheerd door de app.',
+  'settings.engineShipped': 'Meegeleverd met de app.',
   'settings.engineCustom': 'Je eigen omgeving: {path}',
   'settings.engineInstalling': 'Installeren…',
   'settings.engineMissing': 'Nog niet geïnstalleerd.',
@@ -511,11 +523,14 @@ export const nl: Messages = {
   'about.responsibility':
     'Uitsluitend bedoeld voor experimenten en onderzoek. Je bent zelf verantwoordelijk voor de modellen die je draait en voor wat je ermee doet.',
   'about.readDisclaimer': 'Lees de disclaimer',
+  'about.responsibilityStore':
+    'Modellen draaien op je computer en kunnen fouten maken. Jij kiest welke modellen je draait, en je bent zelf verantwoordelijk voor hoe je hun antwoorden gebruikt.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Alleen voor experimenten en onderzoek. Je bent zelf verantwoordelijk voor de modellen die je draait.',
   'disclaimerNote.link': 'Disclaimer',
+  'disclaimerNote.textStore': 'Modellen kunnen fouten maken. Controleer alles wat belangrijk is.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Kopieer code',
@@ -736,10 +751,6 @@ export const nl: Messages = {
   'dialog.chooseAdapter.button': 'Kies adapter',
   'dialog.chooseModelsFolder.title': 'Kies waar gedownloade modellen worden opgeslagen',
   'dialog.chooseModelsFolder.button': 'Gebruik deze map',
-  'dialog.allowFolder.title': 'Geef toegang tot de map van het model',
-  'dialog.allowFolder.message':
-    'Geef toegang tot de map waarin {name} staat, zodat ook de rest van het model kan worden gelezen, zoals de andere delen of de beeldencoder.',
-  'dialog.allowFolder.button': 'Sta toe',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

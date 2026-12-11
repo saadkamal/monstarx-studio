@@ -19,6 +19,17 @@ export const id: Messages = {
   'welcome.englishOnly': 'Penafian lengkap ditulis dalam bahasa Inggris.',
   'welcome.accept': 'Saya mengerti',
   'welcome.quit': 'Keluar',
+  'welcomeStore.title': 'Selamat datang di MonstarX Studio',
+  'welcomeStore.intro': 'Model AI canggih yang berjalan langsung di komputer Anda.',
+  'welcomeStore.pointOffline':
+    'Berfungsi offline. Di pesawat, di kereta, di mana saja: begitu model ada di komputer Anda, koneksi internet tidak diperlukan lagi.',
+  'welcomeStore.pointFree':
+    'Gratis. Tanpa langganan, tanpa akun, dan tanpa biaya per token, sebanyak apa pun Anda mengobrol.',
+  'welcomeStore.pointPrivate':
+    'Privasi terjaga. Obrolan dan file Anda tetap tersimpan di komputer Anda.',
+  'welcomeStore.pointCareful':
+    'Seperti AI mana pun, model dapat membuat kesalahan, jadi periksa kembali hal-hal yang penting. Anda dapat melaporkan balasan langsung dari aplikasi.',
+  'welcomeStore.start': 'Mulai',
 
   // The language list.
   'language.label': 'Bahasa',
@@ -383,6 +394,8 @@ export const id: Messages = {
   'engineSetup.installingTitle': 'Menyiapkan mesin',
   'engineSetup.installingIntro':
     'Proses ini memakan waktu beberapa menit dan hanya dilakukan sekali.',
+  'engineSetup.installingIntroShipped':
+    'Proses ini sebentar saja dan hanya dilakukan saat pertama kali.',
   'engineSetup.stepTools': 'Unduh penginstal',
   'engineSetup.stepPython': 'Instal Python',
   'engineSetup.stepEngine': 'Instal mesin MLX',
@@ -415,6 +428,7 @@ export const id: Messages = {
   'settings.shareConnected': 'Terhubung',
   'settings.engine': 'Mesin',
   'settings.engineManaged': 'Diinstal dan dikelola oleh aplikasi.',
+  'settings.engineShipped': 'Disertakan dalam aplikasi.',
   'settings.engineCustom': 'Lingkungan Anda: {path}',
   'settings.engineInstalling': 'Menginstal…',
   'settings.engineMissing': 'Belum diinstal.',
@@ -511,11 +525,15 @@ export const id: Messages = {
   'about.responsibility':
     'Dibuat hanya untuk eksperimen dan penelitian. Anda bertanggung jawab atas model yang Anda jalankan dan atas apa yang Anda lakukan dengannya.',
   'about.readDisclaimer': 'Baca penafian',
+  'about.responsibilityStore':
+    'Model berjalan di komputer Anda dan dapat membuat kesalahan. Anda yang memilih model yang Anda jalankan, dan Anda bertanggung jawab atas cara Anda menggunakan balasannya.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Hanya untuk eksperimen dan penelitian. Anda bertanggung jawab atas model yang Anda jalankan.',
   'disclaimerNote.link': 'Penafian',
+  'disclaimerNote.textStore':
+    'Model dapat membuat kesalahan. Periksa kembali hal-hal yang penting.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Salin kode',
@@ -731,10 +749,6 @@ export const id: Messages = {
   'dialog.chooseAdapter.button': 'Pilih Adaptor',
   'dialog.chooseModelsFolder.title': 'Pilih tempat menyimpan model yang diunduh',
   'dialog.chooseModelsFolder.button': 'Gunakan Folder Ini',
-  'dialog.allowFolder.title': 'Izinkan akses ke folder model',
-  'dialog.allowFolder.message':
-    'Untuk membaca bagian lain dari {name}, seperti file pecahan lainnya atau encoder gambarnya, izinkan akses ke folder tempat file ini berada.',
-  'dialog.allowFolder.button': 'Izinkan',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -223,6 +223,8 @@ export const panels = {
   'engineSetup.useOwnPython': 'Use my own Python environment',
   'engineSetup.installingTitle': 'Setting up the engine',
   'engineSetup.installingIntro': 'This takes a few minutes and happens once.',
+  // In a copy from an app store, which ships its engine and only checks it, the first time.
+  'engineSetup.installingIntroShipped': 'This takes a moment, the first time only.',
   'engineSetup.stepTools': 'Download the installer',
   'engineSetup.stepPython': 'Install Python',
   'engineSetup.stepEngine': 'Install the MLX engine',
@@ -254,6 +256,8 @@ export const panels = {
   'settings.shareConnected': 'Connected',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Installed and managed by the app.',
+  // In a copy from an app store, whose engine ships inside the app.
+  'settings.engineShipped': 'Comes with the app.',
   'settings.engineCustom': 'Your environment: {path}',
   'settings.engineInstalling': 'Installing…',
   'settings.engineMissing': 'Not installed yet.',
@@ -358,11 +362,16 @@ export const panels = {
   'about.responsibility':
     'Made for experiment and research only. You are responsible for the models you run and for what you do with them.',
   'about.readDisclaimer': 'Read the disclaimer',
+  // The same, in a copy from an app store.
+  'about.responsibilityStore':
+    'Models run on your computer and can make mistakes. You choose the models you run, and you are responsible for how you use their replies.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'For experiment and research only. You are responsible for the models you run.',
   'disclaimerNote.link': 'Disclaimer',
+  // The same line in a copy from an app store.
+  'disclaimerNote.textStore': 'Models can make mistakes. Check anything important.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Copy code',

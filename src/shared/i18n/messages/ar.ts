@@ -19,6 +19,15 @@ export const ar: Messages = {
   'welcome.englishOnly': 'إخلاء المسؤولية الكامل مكتوب بالإنجليزية.',
   'welcome.accept': 'أفهم ذلك',
   'welcome.quit': 'إنهاء',
+  'welcomeStore.title': 'مرحبًا بك في MonstarX Studio',
+  'welcomeStore.intro': 'نماذج ذكاء اصطناعي قوية، تعمل مباشرةً على الكمبيوتر الخاص بك.',
+  'welcomeStore.pointOffline':
+    'يعمل دون اتصال. في الطائرة أو القطار أو في أي مكان: بمجرد أن يكون النموذج على الكمبيوتر الخاص بك، لن تحتاج إلى اتصال بالإنترنت.',
+  'welcomeStore.pointFree': 'مجاني. لا اشتراك ولا حساب ولا رسوم حسب الاستخدام، مهما كثرت محادثاتك.',
+  'welcomeStore.pointPrivate': 'خصوصيتك محفوظة. تبقى محادثاتك وملفاتك على الكمبيوتر الخاص بك.',
+  'welcomeStore.pointCareful':
+    'كأي ذكاء اصطناعي، قد تخطئ النماذج، لذا تحقق من المعلومات المهمة. ويمكنك الإبلاغ عن أي رد من داخل التطبيق.',
+  'welcomeStore.start': 'البدء',
 
   // The language list.
   'language.label': 'اللغة',
@@ -375,6 +384,7 @@ export const ar: Messages = {
   'engineSetup.useOwnPython': 'استخدام بيئة Python الخاصة بي',
   'engineSetup.installingTitle': 'جارٍ إعداد المحرك',
   'engineSetup.installingIntro': 'يستغرق هذا بضع دقائق ويحدث مرة واحدة فقط.',
+  'engineSetup.installingIntroShipped': 'يستغرق هذا لحظات، في المرة الأولى فقط.',
   'engineSetup.stepTools': 'تنزيل المثبِّت',
   'engineSetup.stepPython': 'تثبيت Python',
   'engineSetup.stepEngine': 'تثبيت محرك MLX',
@@ -406,6 +416,7 @@ export const ar: Messages = {
   'settings.shareConnected': 'الأجهزة المتصلة',
   'settings.engine': 'المحرك',
   'settings.engineManaged': 'مثبَّت ويديره التطبيق.',
+  'settings.engineShipped': 'مضمَّن في التطبيق.',
   'settings.engineCustom': 'بيئتك: {path}',
   'settings.engineInstalling': 'جارٍ التثبيت…',
   'settings.engineMissing': 'غير مثبَّت بعد.',
@@ -500,10 +511,13 @@ export const ar: Messages = {
   'about.responsibility':
     'مخصَّص للتجربة والبحث فقط. أنت المسؤول عن النماذج التي تشغّلها وعمّا تفعله بها.',
   'about.readDisclaimer': 'قراءة إخلاء المسؤولية',
+  'about.responsibilityStore':
+    'تعمل النماذج على الكمبيوتر الخاص بك وقد تخطئ. أنت من يختار النماذج التي تشغّلها، وأنت المسؤول عن طريقة استخدامك لردودها.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'للتجربة والبحث فقط. أنت المسؤول عن النماذج التي تشغّلها.',
   'disclaimerNote.link': 'إخلاء المسؤولية',
+  'disclaimerNote.textStore': 'قد تخطئ النماذج. تحقق من المعلومات المهمة.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'نسخ الكود',
@@ -703,10 +717,6 @@ export const ar: Messages = {
   'dialog.chooseAdapter.button': 'اختيار المهايئ',
   'dialog.chooseModelsFolder.title': 'اختيار مكان حفظ النماذج المنزَّلة',
   'dialog.chooseModelsFolder.button': 'استخدام هذا المجلد',
-  'dialog.allowFolder.title': 'السماح بالوصول إلى مجلد النموذج',
-  'dialog.allowFolder.message':
-    'ليتمكّن التطبيق من قراءة بقية ملفات النموذج، مثل أجزائه الأخرى أو ملف الصور، اسمح بالوصول إلى المجلد الذي يحتوي على {name}.',
-  'dialog.allowFolder.button': 'سماح',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

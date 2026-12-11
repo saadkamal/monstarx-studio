@@ -10,10 +10,22 @@ import { Button, ErrorNote, Spinner } from './ui'
 
 /**
  * The steps in the order they run: MLX installs Python and then the engine;
- * llama.cpp is one download. Called during render, so the labels are in the
- * app's current language.
+ * llama.cpp is one download. A copy from an app store ships its engine, so
+ * it only checks it. Called during render, so the labels are in the app's
+ * current language.
  */
-function installSteps(engine: EngineKind | null): { id: InstallStep; label: string }[] {
+function installSteps(
+  engine: EngineKind | null,
+  shipsEngine: boolean,
+): { id: InstallStep; label: string }[] {
+  if (shipsEngine) {
+    return [
+      {
+        id: 'verify',
+        label: engine === 'llama' ? t('engineSetup.stepGraphics') : t('engineSetup.stepVerify'),
+      },
+    ]
+  }
   if (engine === 'llama') {
     return [
       { id: 'engine', label: t('engineSetup.stepDownload') },
@@ -46,12 +58,16 @@ export function EngineSetup() {
 function Welcome({ environment }: { environment: EnvironmentState }) {
   const failed = environment.phase === 'failed'
   const runsLlama = useStudio((state) => state.app?.engine === 'llama')
+  // A store's copy ships its engine: this screen only shows when checking it failed.
+  const shipsEngine = useStudio((state) => state.app?.store != null)
   return (
     <div className="text-center">
       <h1 className="font-semibold text-[26px] tracking-[-0.02em]">{t('engineSetup.title')}</h1>
-      <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">
-        {runsLlama ? t('engineSetup.introLlama') : t('engineSetup.intro')}
-      </p>
+      {!shipsEngine && (
+        <p className="mx-auto mt-2 max-w-sm text-[14px] text-soft">
+          {runsLlama ? t('engineSetup.introLlama') : t('engineSetup.intro')}
+        </p>
+      )}
       {failed && <ErrorNote error={environment.error} className="mt-6 text-start" />}
       <div className="mt-6 flex flex-col items-center gap-3">
         <Button
@@ -61,7 +77,7 @@ function Welcome({ environment }: { environment: EnvironmentState }) {
         >
           {failed ? t('engineSetup.tryAgain') : t('engineSetup.start')}
         </Button>
-        {!runsLlama && (
+        {!runsLlama && !shipsEngine && (
           <button
             type="button"
             className="text-soft underline decoration-edge underline-offset-4 transition-colors hover:text-ink"
@@ -78,7 +94,8 @@ function Welcome({ environment }: { environment: EnvironmentState }) {
 
 function Installing({ environment }: { environment: EnvironmentState & { phase: 'installing' } }) {
   const engine = useStudio((state) => state.app?.engine ?? null)
-  const steps = installSteps(engine)
+  const shipsEngine = useStudio((state) => state.app?.store != null)
+  const steps = installSteps(engine, shipsEngine)
   const current = steps.findIndex((step) => step.id === environment.step)
   return (
     <div>
@@ -86,9 +103,11 @@ function Installing({ environment }: { environment: EnvironmentState & { phase: 
         {t('engineSetup.installingTitle')}
       </h1>
       <p className="mt-2 text-center text-[14px] text-soft">
-        {engine === 'llama'
-          ? t('engineSetup.installingIntroLlama')
-          : t('engineSetup.installingIntro')}
+        {shipsEngine
+          ? t('engineSetup.installingIntroShipped')
+          : engine === 'llama'
+            ? t('engineSetup.installingIntroLlama')
+            : t('engineSetup.installingIntro')}
       </p>
       <ol className="mt-7 flex flex-col gap-1 rounded-2xl border border-edge bg-raised p-2">
         {steps.map((step, index) => (

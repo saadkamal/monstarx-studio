@@ -19,6 +19,16 @@ export const ptBR: Messages = {
   'welcome.englishOnly': 'O aviso legal completo está em inglês.',
   'welcome.accept': 'Entendi',
   'welcome.quit': 'Encerrar',
+  'welcomeStore.title': 'Boas-vindas ao MonstarX Studio',
+  'welcomeStore.intro': 'Modelos de IA poderosos, direto no seu computador.',
+  'welcomeStore.pointOffline':
+    'Funciona offline. No avião, no trem, em qualquer lugar: com o modelo no seu computador, você não precisa de conexão com a internet.',
+  'welcomeStore.pointFree':
+    'Gratuito. Sem assinatura, sem conta e sem cobrança por token, por mais que você converse.',
+  'welcomeStore.pointPrivate': 'Privado. Suas conversas e arquivos ficam no seu computador.',
+  'welcomeStore.pointCareful':
+    'Como qualquer IA, os modelos podem cometer erros, então verifique tudo o que for importante. Você pode denunciar uma resposta pelo próprio app.',
+  'welcomeStore.start': 'Começar',
 
   // The language list.
   'language.label': 'Idioma',
@@ -383,6 +393,7 @@ export const ptBR: Messages = {
   'engineSetup.useOwnPython': 'Usar meu próprio ambiente Python',
   'engineSetup.installingTitle': 'Configurando o motor',
   'engineSetup.installingIntro': 'Isso leva alguns minutos e só acontece uma vez.',
+  'engineSetup.installingIntroShipped': 'Isso leva um instante e só acontece na primeira vez.',
   'engineSetup.stepTools': 'Baixar o instalador',
   'engineSetup.stepPython': 'Instalar o Python',
   'engineSetup.stepEngine': 'Instalar o motor MLX',
@@ -414,6 +425,7 @@ export const ptBR: Messages = {
   'settings.shareConnected': 'Conectados',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Instalado e gerenciado pelo app.',
+  'settings.engineShipped': 'Incluído no app.',
   'settings.engineCustom': 'Seu ambiente: {path}',
   'settings.engineInstalling': 'Instalando…',
   'settings.engineMissing': 'Ainda não instalado.',
@@ -513,11 +525,14 @@ export const ptBR: Messages = {
   'about.responsibility':
     'Destinado exclusivamente à experimentação e à pesquisa. Você é responsável pelos modelos que executar e pelo que fizer com eles.',
   'about.readDisclaimer': 'Ler o aviso legal',
+  'about.responsibilityStore':
+    'Os modelos são executados no seu computador e podem cometer erros. Você escolhe os modelos que executa e é responsável pela forma como usa as respostas deles.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Apenas para experimentação e pesquisa. Você é responsável pelos modelos que executar.',
   'disclaimerNote.link': 'Aviso legal',
+  'disclaimerNote.textStore': 'Os modelos podem cometer erros. Verifique o que for importante.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Copiar código',
@@ -734,10 +749,6 @@ export const ptBR: Messages = {
   'dialog.chooseAdapter.button': 'Escolher Adaptador',
   'dialog.chooseModelsFolder.title': 'Escolha onde salvar os modelos baixados',
   'dialog.chooseModelsFolder.button': 'Usar Esta Pasta',
-  'dialog.allowFolder.title': 'Permita o acesso à pasta do modelo',
-  'dialog.allowFolder.message':
-    'Para ler o restante de {name}, como as outras partes ou o codificador de imagens, permita o acesso à pasta em que ele está.',
-  'dialog.allowFolder.button': 'Permitir',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

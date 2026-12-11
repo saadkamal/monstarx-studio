@@ -164,8 +164,11 @@ export type EnvironmentState =
     } & (
       | {
           engine: 'mlx'
-          /** The app installed the Python environment, or the user chose their own. */
-          source: 'managed' | 'custom'
+          /**
+           * The app installed the Python environment, or it ships inside the
+           * app (a Mac App Store copy), or the user chose their own.
+           */
+          source: 'managed' | 'bundled' | 'custom'
           pythonPath: string
           pythonVersion: string
         }

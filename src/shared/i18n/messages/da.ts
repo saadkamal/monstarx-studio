@@ -18,6 +18,16 @@ export const da: Messages = {
   'welcome.englishOnly': 'Den fulde ansvarsfraskrivelse er på engelsk.',
   'welcome.accept': 'Jeg forstår',
   'welcome.quit': 'Slut',
+  'welcomeStore.title': 'Velkommen til MonstarX Studio',
+  'welcomeStore.intro': 'Kraftfulde AI-modeller, der kører direkte på din computer.',
+  'welcomeStore.pointOffline':
+    'Virker offline. I flyet, i toget, overalt: når en model først ligger på din computer, behøver du ingen internetforbindelse.',
+  'welcomeStore.pointFree':
+    'Gratis. Intet abonnement, ingen konto og ingen betaling pr. token, uanset hvor meget du chatter.',
+  'welcomeStore.pointPrivate': 'Privat. Dine chats og filer bliver på din computer.',
+  'welcomeStore.pointCareful':
+    'Som al anden AI kan modeller tage fejl, så tjek vigtige oplysninger. Du kan rapportere et svar direkte i appen.',
+  'welcomeStore.start': 'Kom i gang',
 
   // The language list.
   'language.label': 'Sprog',
@@ -377,6 +387,7 @@ export const da: Messages = {
   'engineSetup.useOwnPython': 'Brug mit eget Python-miljø',
   'engineSetup.installingTitle': 'Sætter motoren op',
   'engineSetup.installingIntro': 'Det tager et par minutter og sker kun én gang.',
+  'engineSetup.installingIntroShipped': 'Det tager et øjeblik, men kun første gang.',
   'engineSetup.stepTools': 'Hent installationsprogrammet',
   'engineSetup.stepPython': 'Installer Python',
   'engineSetup.stepEngine': 'Installer MLX-motoren',
@@ -408,6 +419,7 @@ export const da: Messages = {
   'settings.shareConnected': 'Forbundet',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Installeres og administreres af appen.',
+  'settings.engineShipped': 'Følger med appen.',
   'settings.engineCustom': 'Dit miljø: {path}',
   'settings.engineInstalling': 'Installerer…',
   'settings.engineMissing': 'Ikke installeret endnu.',
@@ -504,11 +516,14 @@ export const da: Messages = {
   'about.responsibility':
     'Kun beregnet til eksperimenter og forskning. Du er ansvarlig for de modeller, du kører, og for, hvad du gør med dem.',
   'about.readDisclaimer': 'Læs ansvarsfraskrivelsen',
+  'about.responsibilityStore':
+    'Modeller kører på din computer og kan tage fejl. Du vælger de modeller, du kører, og du er ansvarlig for, hvordan du bruger deres svar.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Kun til eksperimenter og forskning. Du er ansvarlig for de modeller, du kører.',
   'disclaimerNote.link': 'Ansvarsfraskrivelse',
+  'disclaimerNote.textStore': 'Modeller kan tage fejl. Tjek vigtige oplysninger.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Kopier kode',
@@ -724,10 +739,6 @@ export const da: Messages = {
   'dialog.chooseAdapter.button': 'Vælg adapter',
   'dialog.chooseModelsFolder.title': 'Vælg, hvor hentede modeller skal gemmes',
   'dialog.chooseModelsFolder.button': 'Brug denne mappe',
-  'dialog.allowFolder.title': 'Tillad adgang til modelmappen',
-  'dialog.allowFolder.message':
-    'Tillad adgang til mappen, som {name} ligger i, så appen også kan læse resten af modellen, for eksempel de øvrige dele eller billedfilen.',
-  'dialog.allowFolder.button': 'Tillad',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

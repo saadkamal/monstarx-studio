@@ -37,7 +37,7 @@ The interface renders text that a model wrote, so it is treated as untrusted:
 - `src/main/validate.ts` rebuilds everything the interface sends from known fields. An image in a message must be a `data:` URL in a format the engines read: given a web address, the engine would fetch it itself.
 - Attached files are parsed in the interface, inside the sandbox, so a hostile document meets parsers that cannot reach the computer (see [Attachments](#attachments)).
 - `src/main/access.ts` keeps the list of folders the user picked in a system dialog. The interface can only ask the app core to inspect or load those.
-- `src/main/sandbox.ts` keeps those picks reachable in the Mac App Store copy, which runs in Apple's sandbox: the system lets it open what the user picked only until it quits, so each pick is saved with a security-scoped bookmark and opened again at the next launch. Picking one GGUF file opens the way to that file alone, so the app then asks for its folder too, where a split model's other parts and its image encoder are.
+- `src/main/sandbox.ts` keeps those picks reachable in the Mac App Store copy, which runs in Apple's sandbox: the system lets it open what the user picked only until it quits, so each pick is saved with a security-scoped bookmark and opened again at the next launch.
 - The interface cannot change the settings that run programs (`customPython`) or grant folder access (`recentModels`).
 
 ## The IPC contract

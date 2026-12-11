@@ -18,6 +18,15 @@ export const th: Messages = {
   'welcome.englishOnly': 'ข้อจำกัดความรับผิดชอบฉบับเต็มเป็นภาษาอังกฤษ',
   'welcome.accept': 'ฉันเข้าใจแล้ว',
   'welcome.quit': 'ออก',
+  'welcomeStore.title': 'ยินดีต้อนรับสู่ MonstarX Studio',
+  'welcomeStore.intro': 'โมเดล AI ทรงพลัง ทำงานบนคอมพิวเตอร์ของคุณเอง',
+  'welcomeStore.pointOffline':
+    'ใช้งานออฟไลน์ได้ ทั้งบนเครื่องบิน บนรถไฟ หรือที่ไหนก็ได้ เมื่อมีโมเดลอยู่บนคอมพิวเตอร์ของคุณแล้ว ก็ไม่ต้องเชื่อมต่ออินเทอร์เน็ตเลย',
+  'welcomeStore.pointFree': 'ฟรี ไม่มีค่าสมาชิกรายเดือน ไม่ต้องมีบัญชี และไม่มีค่าใช้จ่ายต่อโทเค็น ไม่ว่าจะแชทมากแค่ไหน',
+  'welcomeStore.pointPrivate': 'เป็นส่วนตัว แชทและไฟล์ของคุณอยู่บนคอมพิวเตอร์ของคุณเอง',
+  'welcomeStore.pointCareful':
+    'เช่นเดียวกับ AI ทั่วไป โมเดลอาจผิดพลาดได้ จึงควรตรวจสอบข้อมูลสำคัญเสมอ คุณสามารถรายงานคำตอบได้จากในแอป',
+  'welcomeStore.start': 'เริ่มต้นใช้งาน',
 
   // The language list.
   'language.label': 'ภาษา',
@@ -366,6 +375,7 @@ export const th: Messages = {
   'engineSetup.useOwnPython': 'ใช้สภาพแวดล้อม Python ของฉันเอง',
   'engineSetup.installingTitle': 'กำลังติดตั้งเอนจิน',
   'engineSetup.installingIntro': 'ใช้เวลาไม่กี่นาที และทำเพียงครั้งเดียว',
+  'engineSetup.installingIntroShipped': 'ใช้เวลาสักครู่ และทำเฉพาะครั้งแรกเท่านั้น',
   'engineSetup.stepTools': 'ดาวน์โหลดตัวติดตั้ง',
   'engineSetup.stepPython': 'ติดตั้ง Python',
   'engineSetup.stepEngine': 'ติดตั้งเอนจิน MLX',
@@ -396,6 +406,7 @@ export const th: Messages = {
   'settings.shareConnected': 'เชื่อมต่ออยู่',
   'settings.engine': 'เอนจิน',
   'settings.engineManaged': 'ติดตั้งและจัดการโดยแอป',
+  'settings.engineShipped': 'มาพร้อมกับแอป',
   'settings.engineCustom': 'สภาพแวดล้อมของคุณ: {path}',
   'settings.engineInstalling': 'กำลังติดตั้ง…',
   'settings.engineMissing': 'ยังไม่ได้ติดตั้ง',
@@ -490,10 +501,13 @@ export const th: Messages = {
   'about.responsibility':
     'สร้างขึ้นเพื่อการทดลองและการวิจัยเท่านั้น คุณเป็นผู้รับผิดชอบต่อโมเดลที่คุณเรียกใช้และสิ่งที่คุณทำกับโมเดลเหล่านั้น',
   'about.readDisclaimer': 'อ่านข้อจำกัดความรับผิดชอบ',
+  'about.responsibilityStore':
+    'โมเดลทำงานบนคอมพิวเตอร์ของคุณและอาจผิดพลาดได้ คุณเป็นผู้เลือกโมเดลที่จะเรียกใช้เอง และคุณเป็นผู้รับผิดชอบต่อวิธีที่คุณนำคำตอบของโมเดลไปใช้',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'สำหรับการทดลองและการวิจัยเท่านั้น คุณเป็นผู้รับผิดชอบต่อโมเดลที่คุณเรียกใช้',
   'disclaimerNote.link': 'ข้อจำกัดความรับผิดชอบ',
+  'disclaimerNote.textStore': 'โมเดลอาจผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญ',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'คัดลอกโค้ด',
@@ -683,10 +697,6 @@ export const th: Messages = {
   'dialog.chooseAdapter.button': 'เลือกอะแดปเตอร์',
   'dialog.chooseModelsFolder.title': 'เลือกตำแหน่งที่จะบันทึกโมเดลที่ดาวน์โหลด',
   'dialog.chooseModelsFolder.button': 'ใช้โฟลเดอร์นี้',
-  'dialog.allowFolder.title': 'อนุญาตให้เข้าถึงโฟลเดอร์ของโมเดล',
-  'dialog.allowFolder.message':
-    'หากต้องการอ่านส่วนที่เหลือของ {name} เช่น ส่วนอื่นๆ หรือตัวเข้ารหัสรูปภาพ ให้อนุญาตการเข้าถึงโฟลเดอร์ที่มีไฟล์นี้อยู่',
-  'dialog.allowFolder.button': 'อนุญาต',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

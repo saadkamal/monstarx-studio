@@ -19,6 +19,17 @@ export const sw: Messages = {
   'welcome.englishOnly': 'Kanusho kamili limeandikwa kwa Kiingereza.',
   'welcome.accept': 'Nimeelewa',
   'welcome.quit': 'Ondoka',
+  'welcomeStore.title': 'Karibu kwenye MonstarX Studio',
+  'welcomeStore.intro':
+    'Modeli za AI zenye nguvu, zinazoendeshwa moja kwa moja kwenye kompyuta yako.',
+  'welcomeStore.pointOffline':
+    'Hufanya kazi bila intaneti. Kwenye ndege, kwenye treni, popote pale: modeli ikishakuwa kwenye kompyuta yako, huhitaji muunganisho wa intaneti.',
+  'welcomeStore.pointFree':
+    'Bila malipo. Hakuna ada ya usajili, hakuna akaunti, wala gharama kwa kila tokeni, hata upige gumzo kiasi gani.',
+  'welcomeStore.pointPrivate': 'Faragha. Magumzo na faili zako hubaki kwenye kompyuta yako.',
+  'welcomeStore.pointCareful':
+    'Kama ilivyo kwa AI yoyote, modeli zinaweza kufanya makosa, kwa hiyo kagua kila jambo muhimu. Unaweza kuripoti jibu kutoka ndani ya programu.',
+  'welcomeStore.start': 'Anza',
 
   // The language list.
   'language.label': 'Lugha',
@@ -383,6 +394,7 @@ export const sw: Messages = {
   'engineSetup.useOwnPython': 'Tumia mazingira yangu ya Python',
   'engineSetup.installingTitle': 'Inaandaa injini',
   'engineSetup.installingIntro': 'Hii huchukua dakika chache na hufanyika mara moja tu.',
+  'engineSetup.installingIntroShipped': 'Hii huchukua muda mfupi, na hufanyika mara ya kwanza tu.',
   'engineSetup.stepTools': 'Pakua kisakinishi',
   'engineSetup.stepPython': 'Sakinisha Python',
   'engineSetup.stepEngine': 'Sakinisha injini ya MLX',
@@ -415,6 +427,7 @@ export const sw: Messages = {
   'settings.shareConnected': 'Zilizounganishwa',
   'settings.engine': 'Injini',
   'settings.engineManaged': 'Imesakinishwa na inasimamiwa na programu.',
+  'settings.engineShipped': 'Imejumuishwa kwenye programu.',
   'settings.engineCustom': 'Mazingira yako: {path}',
   'settings.engineInstalling': 'Inasakinisha…',
   'settings.engineMissing': 'Bado haijasakinishwa.',
@@ -514,10 +527,13 @@ export const sw: Messages = {
   'about.responsibility':
     'Imetengenezwa kwa ajili ya majaribio na utafiti pekee. Unawajibika kwa modeli unazoendesha na kwa unachofanya nazo.',
   'about.readDisclaimer': 'Soma kanusho',
+  'about.responsibilityStore':
+    'Modeli huendeshwa kwenye kompyuta yako na zinaweza kufanya makosa. Wewe ndiwe unayechagua modeli unazoendesha, na unawajibika kwa jinsi unavyotumia majibu yake.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'Kwa majaribio na utafiti pekee. Unawajibika kwa modeli unazoendesha.',
   'disclaimerNote.link': 'Kanusho',
+  'disclaimerNote.textStore': 'Modeli zinaweza kufanya makosa. Kagua kila jambo muhimu.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Nakili msimbo',
@@ -740,10 +756,6 @@ export const sw: Messages = {
   'dialog.chooseAdapter.button': 'Chagua adapta',
   'dialog.chooseModelsFolder.title': 'Chagua mahali pa kuhifadhi modeli zilizopakuliwa',
   'dialog.chooseModelsFolder.button': 'Tumia folda hii',
-  'dialog.allowFolder.title': 'Ruhusu ufikiaji wa folda ya modeli',
-  'dialog.allowFolder.message':
-    'Ili kusoma faili nyingine zinazohusiana na {name}, kama vile sehemu zake nyingine au sehemu inayoshughulikia picha, ruhusu ufikiaji wa folda yake.',
-  'dialog.allowFolder.button': 'Ruhusu',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

@@ -20,6 +20,16 @@ export const ru: Messages = {
   'welcome.englishOnly': 'Полный текст дисклеймера приведён на английском языке.',
   'welcome.accept': 'Я понимаю',
   'welcome.quit': 'Выйти',
+  'welcomeStore.title': 'Добро пожаловать в MonstarX Studio',
+  'welcomeStore.intro': 'Мощные модели ИИ — прямо на вашем компьютере.',
+  'welcomeStore.pointOffline':
+    'Работает офлайн. В самолёте, в поезде, где угодно: когда модель уже на вашем компьютере, подключение к интернету не нужно.',
+  'welcomeStore.pointFree':
+    'Бесплатно. Без подписки, без регистрации и без оплаты за токены, сколько бы вы ни общались.',
+  'welcomeStore.pointPrivate': 'Приватно. Чаты и файлы остаются на вашем компьютере.',
+  'welcomeStore.pointCareful':
+    'Модели, как и любой ИИ, могут ошибаться, поэтому проверяйте всё важное. На ответ можно пожаловаться прямо в приложении.',
+  'welcomeStore.start': 'Начать',
 
   // The language list.
   'language.label': 'Язык',
@@ -386,6 +396,7 @@ export const ru: Messages = {
   'engineSetup.useOwnPython': 'Использовать своё окружение Python',
   'engineSetup.installingTitle': 'Идёт установка движка',
   'engineSetup.installingIntro': 'Это займёт несколько минут и нужно только один раз.',
+  'engineSetup.installingIntroShipped': 'Это займёт немного времени, но только в первый раз.',
   'engineSetup.stepTools': 'Скачивание установщика',
   'engineSetup.stepPython': 'Установка Python',
   'engineSetup.stepEngine': 'Установка движка MLX',
@@ -417,6 +428,7 @@ export const ru: Messages = {
   'settings.shareConnected': 'Подключены',
   'settings.engine': 'Движок',
   'settings.engineManaged': 'Установлен и обслуживается приложением.',
+  'settings.engineShipped': 'Встроен в приложение.',
   'settings.engineCustom': 'Ваше окружение: {path}',
   'settings.engineInstalling': 'Установка…',
   'settings.engineMissing': 'Ещё не установлен.',
@@ -514,11 +526,14 @@ export const ru: Messages = {
   'about.responsibility':
     'Создано только для экспериментов и исследований. Вы несёте ответственность за модели, которые запускаете, и за то, что с ними делаете.',
   'about.readDisclaimer': 'Прочитать дисклеймер',
+  'about.responsibilityStore':
+    'Модели работают на вашем компьютере и могут ошибаться. Вы сами выбираете, какие модели запускать, и несёте ответственность за то, как используете их ответы.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Только для экспериментов и исследований. Вы несёте ответственность за модели, которые запускаете.',
   'disclaimerNote.link': 'Дисклеймер',
+  'disclaimerNote.textStore': 'Модели могут ошибаться. Проверяйте всё важное.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Скопировать код',
@@ -732,10 +747,6 @@ export const ru: Messages = {
   'dialog.chooseAdapter.button': 'Выбрать адаптер',
   'dialog.chooseModelsFolder.title': 'Выберите, куда сохранять скачанные модели',
   'dialog.chooseModelsFolder.button': 'Использовать эту папку',
-  'dialog.allowFolder.title': 'Разрешите доступ к папке модели',
-  'dialog.allowFolder.message':
-    'Разрешите доступ к папке с файлом {name}, чтобы приложение могло прочитать остальные файлы модели, например другие её части или энкодер изображений.',
-  'dialog.allowFolder.button': 'Разрешить',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

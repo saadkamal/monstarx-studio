@@ -20,7 +20,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:mas": "npm run build && node scripts/bundle-llama.mjs mac-arm64 && electron-builder --mac mas --arm64 --config electron-builder.mas.yml --publish never",
+    "dist:mas": "npm run build && node scripts/bundle-mlx.mjs && electron-builder --mac mas --arm64 --config electron-builder.mas.yml --publish never",
     "dist:msstore": "npm run build && node scripts/vc-runtime.mjs && node scripts/bundle-llama.mjs win-x64 && electron-builder --win appx --x64 --config electron-builder.msstore.yml --publish never"
   },
   "devDependencies": {

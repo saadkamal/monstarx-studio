@@ -86,7 +86,7 @@ Installed apps find the new version at their next check.
 
 MonstarX Studio is also built for the Mac App Store and the Microsoft Store. The listings, field by field, are in [store-listing.md](store-listing.md). A store copy differs from the copies on GitHub in a few ways, all of them required by the stores:
 
-- **It ships its engine.** A store app may not download programs, so `scripts/bundle-llama.mjs` puts the pinned llama.cpp build inside it: Metal on a Mac, Vulkan on Windows, which also runs on the processor when there is no graphics card. A store copy therefore runs GGUF models, the Mac App Store copy included; the MLX engine installs Python, which no store allows.
+- **It ships its engine.** A store app may not download programs, so the engine goes inside the package. The Mac App Store copy carries the pinned MLX engine with a Python of its own (`scripts/bundle-mlx.mjs`), every module compiled ahead of time, as the signed bundle is read-only. The Microsoft Store package carries the pinned llama.cpp build (`scripts/bundle-llama.mjs`): Vulkan, which also runs on the processor when there is no graphics card. Neither installs another engine, so the few models that need an engine of their own, Inkling 2 today, are left out of the Mac App Store copy's list.
 - **Its store updates it.** It never looks for updates on GitHub, and Settings say the store keeps it up to date.
 - **On a Mac, it runs in Apple's sandbox.** It may read only its own container and what the user picks in an Open dialog, and it keeps a security-scoped bookmark of each pick so the choice holds after a restart (`src/main/sandbox.ts`). Its models folder is in its container unless the user picks another. `e2e/sandbox.mjs` runs it sandboxed to check that loading, the local API and sharing still work, and CI runs that on every push.
 - **On Windows, Windows starts it at login.** Its package declares a startup task, off until the user turns it on in Settings, under Apps › Startup; the app's Settings open that page.
@@ -125,8 +125,10 @@ Each new version needs a higher version number than the last submission, which `
 One-time setup, in the Apple Developer account of the team that signs the app (`5X6Q328GUD`):
 
 1. **The app record.** In [App Store Connect](https://appstoreconnect.apple.com), under Apps, add a macOS app named **MonstarX Studio: Local AI**, with the bundle ID `com.monstarx.studio` and English (U.S.) as its primary language. If the bundle ID is not offered, register it first under Certificates, Identifiers & Profiles › Identifiers, as an explicit App ID.
-2. **Two certificates.** Under Certificates, Identifiers & Profiles › Certificates, create an **Apple Distribution** certificate and a **Mac Installer Distribution** certificate, and install both in the keychain of the Mac that builds. Creating them revokes nothing.
-3. **The provisioning profile.** Under Profiles, create a **Mac App Store Connect** profile for `com.monstarx.studio` with the Apple Distribution certificate. Download it and save it as `build/mas.provisionprofile`, which git ignores.
+2. **Two certificates.** Under Certificates, Identifiers & Profiles › Certificates, create a **Mac App Distribution** certificate and a **Mac Installer Distribution** certificate. Creating them revokes nothing. The Mac-only kind leaves the team's Apple Distribution certificates, which its other apps share, alone.
+3. **The provisioning profile.** Under Profiles, create a **Mac App Store Connect** profile for `com.monstarx.studio` with the Mac App Distribution certificate. Download it and save it as `build/mas.provisionprofile`, which git ignores.
+
+An App Store Connect API key with Admin access does all three through the API, and so did on 2026-12-12; a Developer key may not.
 
 To build, on a Mac:
 
@@ -134,13 +136,13 @@ To build, on a Mac:
 npm run dist:mas
 ```
 
-It runs `scripts/bundle-llama.mjs mac-arm64`, then builds the app into `dist/mas-arm64`, signs it with the Apple Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Apple Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
+It runs `scripts/bundle-mlx.mjs`, then builds the app into `dist/mas-arm64`, signs it with the Mac App Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Mac App Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
 
 Before uploading, run the sandbox test against an unsigned build of the same code:
 
 ```bash
 npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
-MXS_E2E_MODEL=/path/to/small-model.gguf node e2e/sandbox.mjs
+MXS_E2E_MODEL=/path/to/small-mlx-model node e2e/sandbox.mjs
 ```
 
 Upload the `.pkg` with Apple's [Transporter](https://apps.apple.com/app/transporter/id1450874784) app. Once App Store Connect has processed it, add it to a new version of the app, fill in the listing from [store-listing.md](store-listing.md#mac-app-store) with the screenshots, App Privacy, the age rating and the notes for App Review, and submit it for review.

@@ -3,7 +3,7 @@
 import { ABOUT } from '@shared/about'
 import { getLocale, t } from '@shared/i18n'
 import type { ReactNode } from 'react'
-import { DISCLAIMER_BODY } from '../lib/disclaimer'
+import { disclaimerBody } from '../lib/disclaimer'
 import { type AboutPage, openAbout, useStudio } from '../state/store'
 import { Markdown } from './Markdown'
 import { Button, Dialog, Segmented } from './ui'
@@ -45,6 +45,7 @@ function closeAbout(): void {
 
 function About() {
   const version = useStudio((state) => state.app?.version)
+  const store = useStudio((state) => state.app?.store ?? null)
   return (
     <div className="px-6 pt-6 pb-5">
       <div className="flex items-center gap-4">
@@ -81,7 +82,7 @@ function About() {
 
       <div className="mt-5 flex items-center gap-3 rounded-xl bg-surface px-4 py-3">
         <p className="min-w-0 flex-1 text-[13px] text-soft leading-snug">
-          {t('about.responsibility')}
+          {store ? t('about.responsibilityStore') : t('about.responsibility')}
         </p>
         <Button onClick={() => openAbout('disclaimer')}>{t('about.readDisclaimer')}</Button>
       </div>
@@ -90,12 +91,13 @@ function About() {
 }
 
 function Disclaimer() {
+  const store = useStudio((state) => state.app?.store ?? null)
   return (
     <div className="px-6 py-5">
       {getLocale() !== 'en' && <p className="mb-4 text-soft">{t('welcome.englishOnly')}</p>}
       {/* The legal text is in English whatever the app's language. */}
       <div lang="en" dir="ltr" className="[&_.markdown]:text-[13.5px] [&_.markdown]:leading-[1.6]">
-        <Markdown text={DISCLAIMER_BODY} />
+        <Markdown text={disclaimerBody(store)} />
       </div>
     </div>
   )
@@ -126,9 +128,10 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 
 /** A quiet line for the screens where a model is chosen, pointing at the disclaimer. */
 export function DisclaimerNote() {
+  const store = useStudio((state) => state.app?.store ?? null)
   return (
     <p className="mx-auto mt-10 max-w-sm text-center text-[12px] text-faint leading-relaxed">
-      {t('disclaimerNote.text')}{' '}
+      {store ? t('disclaimerNote.textStore') : t('disclaimerNote.text')}{' '}
       <button
         type="button"
         className="underline decoration-edge underline-offset-2 transition-colors hover:text-soft"

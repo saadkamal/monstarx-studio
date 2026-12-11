@@ -1,18 +1,14 @@
-// Puts the pinned llama.cpp build inside a store build, which may not download
-// programs. It downloads the build, checks it against its pinned checksum,
-// and lays out what llama-server needs in build/llama/<target>, where the
-// store configurations of electron-builder pick it up:
+// Puts the pinned llama.cpp build inside the Microsoft Store package, which
+// may not download programs. It downloads the build, checks it against its
+// pinned checksum, and lays out what llama-server needs in
+// build/llama/<target>, where electron-builder.msstore.yml picks it up:
 //
 //   node scripts/bundle-llama.mjs win-x64     (on Windows, after scripts/vc-runtime.mjs)
-//   node scripts/bundle-llama.mjs mac-arm64   (on a Mac)
 //
-// - win-x64: the Vulkan build, which also runs on the processor when there
-//   is no graphics card, with Microsoft's C++ runtime beside it. It goes to
-//   resources/llama in the package.
-// - mac-arm64: the Metal build. The Mac App Store's sandbox runs code only
-//   from the app's own code folders, so llama-server goes to Contents/MacOS
-//   and its libraries to Contents/Frameworks, and llama-server is told to
-//   find them there.
+// That is the Vulkan build, which also runs on the processor when there is
+// no graphics card, with Microsoft's C++ runtime beside it. It goes to
+// resources/llama in the package. (The Mac App Store copy ships the MLX
+// engine instead: scripts/bundle-mlx.mjs.)
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -22,7 +18,6 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
-  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -35,7 +30,6 @@ const pins = JSON.parse(
 )
 const TARGETS = {
   'win-x64': { platform: 'win32-x64', backend: 'vulkan', server: 'llama-server.exe' },
-  'mac-arm64': { platform: 'darwin-arm64', backend: 'metal', server: 'llama-server' },
 }
 const name = process.argv[2]
 const target = TARGETS[name]
@@ -70,8 +64,7 @@ try {
   }
   const folder = findFolder(unpacked, target.server)
   if (!folder) throw new Error(`The build has no ${target.server}.`)
-  if (name === 'win-x64') layOutWindows(folder, out)
-  else layOutMac(folder, out)
+  layOutWindows(folder, out)
   writeFileSync(
     join(out, 'BUILD.txt'),
     `llama.cpp ${pins.version} (${pins.tag}), ${target.backend}\n`,
@@ -108,35 +101,4 @@ function layOutWindows(from, to) {
   const runtime = join(root, 'build', 'vcruntime')
   if (!existsSync(runtime)) throw new Error('Run node scripts/vc-runtime.mjs first.')
   for (const file of readdirSync(runtime)) copyFileSync(join(runtime, file), join(to, file))
-}
-
-/**
- * llama-server into MacOS and its libraries into Frameworks, under the names
- * it and they ask for. The archive's version-named copies and links become
- * plain files, which is how a signed bundle wants them.
- */
-function layOutMac(from, to) {
-  const macos = join(to, 'MacOS')
-  const frameworks = join(to, 'Frameworks')
-  mkdirSync(macos, { recursive: true })
-  mkdirSync(frameworks, { recursive: true })
-  const server = join(macos, 'llama-server')
-  copyFileSync(join(from, 'llama-server'), server)
-  // The libraries llama-server and each library ask for, through @rpath. On a
-  // Mac, ggml links its backends, Metal among them, rather than loading them.
-  const wanted = new Set()
-  const queue = [server]
-  while (queue.length > 0) {
-    const binary = queue.pop()
-    const linked = execFileSync('otool', ['-L', binary], { encoding: 'utf8' })
-    for (const match of linked.matchAll(/@rpath\/([^\s]+\.dylib)/g)) {
-      const library = match[1]
-      if (wanted.has(library)) continue
-      wanted.add(library)
-      const copy = join(frameworks, library)
-      copyFileSync(realpathSync(join(from, library)), copy)
-      queue.push(copy)
-    }
-  }
-  execFileSync('install_name_tool', ['-add_rpath', '@executable_path/../Frameworks', server])
 }

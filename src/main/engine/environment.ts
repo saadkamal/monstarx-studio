@@ -5,6 +5,9 @@
  * pinned engine into the app's data folder, so nothing has to be installed
  * first and nothing outside that folder is touched. Developers can point the
  * app at an existing interpreter instead.
+ *
+ * A Mac App Store copy may not download programs, so it ships the main engine
+ * inside the app (scripts/bundle-mlx.mjs). Setup then only checks it.
  */
 
 import { rm } from 'node:fs/promises'
@@ -21,7 +24,7 @@ import { ensureUv } from './uv'
 
 export interface EngineRuntime {
   pythonPath: string
-  source: 'managed' | 'custom'
+  source: 'managed' | 'bundled' | 'custom'
   probe: EngineProbe
 }
 
@@ -40,6 +43,8 @@ export interface EnvironmentOptions {
    * rather than from the setup screen.
    */
   installOnDemand?: boolean
+  /** The Python with this engine that ships inside the app, in a Mac App Store copy. */
+  bundledPython?: string | null
 }
 
 const MLX_FORMATS: ReadonlySet<ModelFormat> = new Set(['mlx'])
@@ -91,6 +96,18 @@ export class EngineEnvironment {
   async detect(): Promise<void> {
     if (this.installing) return
     this.runtime = null
+    const bundled = this.options.bundledPython
+    if (bundled) {
+      // Checked before, at this engine version: ready at once.
+      const marker = asRecord(await readJsonFile(this.bundledMarker))
+      const probe = readProbe(marker.probe)
+      if (probe && marker.id === this.options.spec.id && marker.pythonPath === bundled) {
+        this.setReady({ pythonPath: bundled, source: 'bundled', probe })
+      } else {
+        await this.install()
+      }
+      return
+    }
     const custom = this.options.customPython()
     if (custom) {
       await this.adoptCustom(custom)
@@ -122,6 +139,10 @@ export class EngineEnvironment {
 
   private async runInstall(): Promise<void> {
     this.runtime = null
+    if (this.options.bundledPython) {
+      await this.checkBundled(this.options.bundledPython)
+      return
+    }
     const { rootDir, spec } = this.options
     const env = {
       ...process.env,
@@ -183,6 +204,25 @@ export class EngineEnvironment {
     }
   }
 
+  /** Checks the engine that ships inside the app, and saves the answer for the next start. */
+  private async checkBundled(pythonPath: string): Promise<void> {
+    this.setState({ phase: 'installing', step: 'verify', detail: null })
+    try {
+      const probe = await probeEngine(pythonPath, this.options.probeScript)
+      await writeJsonFile(this.bundledMarker, { id: this.options.spec.id, pythonPath, probe })
+      this.setReady({ pythonPath, source: 'bundled', probe })
+    } catch (error) {
+      this.setState({
+        phase: 'failed',
+        error: describeFailure(
+          t('environment.error.installFailed.message'),
+          t('environment.error.installFailed.hint'),
+          error,
+        ),
+      })
+    }
+  }
+
   /** Checks the installed engine again and saves the answer; keeps the old one if that fails. */
   private async probeAgain(saved: EngineProbe): Promise<EngineProbe> {
     try {
@@ -222,6 +262,11 @@ export class EngineEnvironment {
 
   private get markerFile(): string {
     return join(this.environmentDir, 'installed.json')
+  }
+
+  /** The saved check of the engine that ships inside the app. */
+  private get bundledMarker(): string {
+    return join(this.options.rootDir, 'bundled.json')
   }
 
   private setReady(runtime: EngineRuntime): void {

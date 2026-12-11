@@ -19,6 +19,17 @@ export const ja: Messages = {
   'welcome.englishOnly': '免責事項の全文は英語です。',
   'welcome.accept': '理解しました',
   'welcome.quit': '終了',
+  'welcomeStore.title': 'MonstarX Studioへようこそ',
+  'welcomeStore.intro': 'お使いのコンピュータで直接動く、パワフルなAIモデル。',
+  'welcomeStore.pointOffline':
+    'オフラインでも使える。飛行機でも電車でも、どこにいても。モデルがお使いのコンピュータにあれば、インターネット接続は必要ありません。',
+  'welcomeStore.pointFree':
+    '無料。サブスクリプションもアカウントも不要。どれだけチャットしても、トークンごとの料金はかかりません。',
+  'welcomeStore.pointPrivate':
+    'プライバシーも安心。チャットもファイルも、お使いのコンピュータの外に出ることはありません。',
+  'welcomeStore.pointCareful':
+    'どのAIもそうであるように、モデルも間違えることがあります。重要な情報は確認するようにしてください。気になる応答は、アプリから報告できます。',
+  'welcomeStore.start': 'はじめる',
 
   // The language list.
   'language.label': '言語',
@@ -382,6 +393,7 @@ export const ja: Messages = {
   'engineSetup.useOwnPython': '自分のPython環境を使用',
   'engineSetup.installingTitle': 'エンジンをセットアップ中',
   'engineSetup.installingIntro': '数分かかります。この作業は一度だけです。',
+  'engineSetup.installingIntroShipped': '少し時間がかかります。この作業は初回のみです。',
   'engineSetup.stepTools': 'インストーラをダウンロード',
   'engineSetup.stepPython': 'Pythonをインストール',
   'engineSetup.stepEngine': 'MLXエンジンをインストール',
@@ -413,6 +425,7 @@ export const ja: Messages = {
   'settings.shareConnected': '接続中',
   'settings.engine': 'エンジン',
   'settings.engineManaged': 'アプリがインストールして管理しています。',
+  'settings.engineShipped': 'アプリに内蔵されています。',
   'settings.engineCustom': 'お使いの環境: {path}',
   'settings.engineInstalling': 'インストール中…',
   'settings.engineMissing': 'まだインストールされていません。',
@@ -510,11 +523,15 @@ export const ja: Messages = {
   'about.responsibility':
     '実験および研究のみを目的として作られています。実行するモデルとその利用については、ご自身が責任を負います。',
   'about.readDisclaimer': '免責事項を読む',
+  'about.responsibilityStore':
+    'モデルはお使いのコンピュータ上で動作し、間違えることがあります。実行するモデルはご自身で選択し、その応答をどう使うかについてはご自身が責任を負います。',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     '実験および研究専用です。実行するモデルについては、ご自身が責任を負います。',
   'disclaimerNote.link': '免責事項',
+  'disclaimerNote.textStore':
+    'モデルは間違えることがあります。重要な情報は確認するようにしてください。',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'コードをコピー',
@@ -738,10 +755,6 @@ export const ja: Messages = {
   'dialog.chooseAdapter.button': 'アダプタを選択',
   'dialog.chooseModelsFolder.title': 'ダウンロードしたモデルの保存先を選択',
   'dialog.chooseModelsFolder.button': 'このフォルダを使用',
-  'dialog.allowFolder.title': 'モデルのフォルダへのアクセスを許可',
-  'dialog.allowFolder.message':
-    '{name}の残りの部分（分割されたほかのファイルや画像エンコーダなど）を読み取るには、このファイルが入っているフォルダへのアクセスを許可してください。',
-  'dialog.allowFolder.button': '許可',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

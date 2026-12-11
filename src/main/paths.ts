@@ -30,18 +30,24 @@ export const paths = {
    */
   windowsRuntime: () => (app.isPackaged ? join(process.resourcesPath, 'vcruntime') : null),
   /**
-   * The llama.cpp build a store build ships with, which may not download one:
-   * its `llama-server`, beside the app's resources on Windows, and with the
-   * app's own executables on a Mac, where the sandbox runs code from there
-   * only. Null in any other build. See scripts/bundle-llama.mjs.
+   * The llama.cpp build the Microsoft Store package ships with, as a store
+   * app may not download one: its `llama-server`, beside the app's
+   * resources. Null in any other build. See scripts/bundle-llama.mjs.
    */
   bundledLlama: (): string | null => {
     if (!app.isPackaged) return process.env.MONSTARX_STUDIO_BUNDLED_LLAMA ?? null
-    const server =
-      process.platform === 'win32'
-        ? join(process.resourcesPath, 'llama', 'llama-server.exe')
-        : join(process.resourcesPath, '..', 'MacOS', 'llama-server')
+    const server = join(process.resourcesPath, 'llama', 'llama-server.exe')
     return existsSync(server) ? server : null
+  },
+  /**
+   * The Python with the MLX engine that the Mac App Store copy ships with, as
+   * a store app may not download one. Null in any other build. See
+   * scripts/bundle-mlx.mjs.
+   */
+  bundledPython: (): string | null => {
+    if (!app.isPackaged) return process.env.MONSTARX_STUDIO_BUNDLED_PYTHON ?? null
+    const python = join(process.resourcesPath, 'python', 'bin', 'python3')
+    return existsSync(python) ? python : null
   },
   /** An image for the icon in the menu bar; see scripts/tray-icons.mjs. */
   trayIcon: (name: string) => resource('tray', name),

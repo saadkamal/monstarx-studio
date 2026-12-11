@@ -33,12 +33,12 @@ MXS_E2E_PYTHON=/path/to/python MXS_E2E_MODEL=/path/to/small-mlx-model npm run te
 
 Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the app installs under its data folder. `mlx-community/Qwen3-0.6B-4bit` is a good test model: it is 335 MB and supports thinking.
 
-For a change that reads or writes files, starts a process or opens a connection, also run the Mac App Store build in its sandbox, which blocks those unless the app has the right to them. It needs a small GGUF model, such as `unsloth/Qwen3-0.6B-GGUF`:
+For a change that reads or writes files, starts a process or opens a connection, also run the Mac App Store build in its sandbox, which blocks those unless the app has the right to them. It ships its own MLX engine, which `scripts/bundle-mlx.mjs` builds, and needs a small MLX model, such as `mlx-community/Qwen3-0.6B-4bit`:
 
 ```bash
-npm run build && node scripts/bundle-llama.mjs mac-arm64
+npm run build && node scripts/bundle-mlx.mjs
 npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
-MXS_E2E_MODEL=/path/to/small-model.gguf node e2e/sandbox.mjs
+MXS_E2E_MODEL=/path/to/small-mlx-model node e2e/sandbox.mjs
 ```
 
 `npm run format` fixes formatting and import order.

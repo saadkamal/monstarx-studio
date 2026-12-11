@@ -18,6 +18,16 @@ export const bn: Messages = {
   'welcome.englishOnly': 'সম্পূর্ণ দাবিত্যাগটি ইংরেজিতে লেখা।',
   'welcome.accept': 'আমি বুঝেছি',
   'welcome.quit': 'প্রস্থান করুন',
+  'welcomeStore.title': 'MonstarX Studio-তে স্বাগতম',
+  'welcomeStore.intro': 'শক্তিশালী AI মডেল, চলে সরাসরি আপনার কম্পিউটারে।',
+  'welcomeStore.pointOffline':
+    'অফলাইনেও চলে। প্লেনে, ট্রেনে, যেকোনো জায়গায়: একবার আপনার কম্পিউটারে মডেল চলে এলে আর ইন্টারনেট সংযোগ লাগে না।',
+  'welcomeStore.pointFree':
+    'বিনামূল্যে। কোনো সাবস্ক্রিপশন, অ্যাকাউন্ট বা প্রতি টোকেনের খরচ নেই, যত চ্যাটই করুন না কেন।',
+  'welcomeStore.pointPrivate': 'গোপনীয়। আপনার চ্যাট ও ফাইল আপনার কম্পিউটারেই থাকে।',
+  'welcomeStore.pointCareful':
+    'যেকোনো AI-র মতোই মডেলও ভুল করতে পারে, তাই গুরুত্বপূর্ণ তথ্য যাচাই করে নিন। আপনি অ্যাপ থেকেই যেকোনো উত্তর রিপোর্ট করতে পারেন।',
+  'welcomeStore.start': 'শুরু করুন',
 
   // The language list.
   'language.label': 'ভাষা',
@@ -372,6 +382,7 @@ export const bn: Messages = {
   'engineSetup.useOwnPython': 'আমার নিজের Python এনভায়রনমেন্ট ব্যবহার করুন',
   'engineSetup.installingTitle': 'ইঞ্জিন সেট আপ হচ্ছে',
   'engineSetup.installingIntro': 'এতে কয়েক মিনিট লাগে এবং এটি একবারই করতে হয়।',
+  'engineSetup.installingIntroShipped': 'এতে একটু সময় লাগে, তবে শুধু প্রথমবার।',
   'engineSetup.stepTools': 'ইনস্টলার ডাউনলোড',
   'engineSetup.stepPython': 'Python ইনস্টল',
   'engineSetup.stepEngine': 'MLX ইঞ্জিন ইনস্টল',
@@ -403,6 +414,7 @@ export const bn: Messages = {
   'settings.shareConnected': 'যুক্ত কম্পিউটার',
   'settings.engine': 'ইঞ্জিন',
   'settings.engineManaged': 'অ্যাপ নিজেই ইনস্টল ও পরিচালনা করে।',
+  'settings.engineShipped': 'অ্যাপের সাথেই আসে।',
   'settings.engineCustom': 'আপনার এনভায়রনমেন্ট: {path}',
   'settings.engineInstalling': 'ইনস্টল হচ্ছে…',
   'settings.engineMissing': 'এখনো ইনস্টল করা হয়নি।',
@@ -497,10 +509,13 @@ export const bn: Messages = {
   'about.responsibility':
     'শুধু পরীক্ষা-নিরীক্ষা ও গবেষণার জন্য তৈরি। আপনি যেসব মডেল চালান এবং সেগুলো দিয়ে যা করেন, তার দায় আপনার।',
   'about.readDisclaimer': 'দাবিত্যাগ পড়ুন',
+  'about.responsibilityStore':
+    'মডেলগুলো আপনার কম্পিউটারে চলে এবং ভুল করতে পারে। কোন মডেল চালাবেন তা আপনিই বেছে নেন, আর সেগুলোর উত্তর কীভাবে ব্যবহার করবেন, তার দায় আপনার।',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'শুধু পরীক্ষা-নিরীক্ষা ও গবেষণার জন্য। আপনি যেসব মডেল চালান, তার দায় আপনার।',
   'disclaimerNote.link': 'দাবিত্যাগ',
+  'disclaimerNote.textStore': 'মডেল ভুল করতে পারে। গুরুত্বপূর্ণ তথ্য যাচাই করে নিন।',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'কোড কপি করুন',
@@ -704,10 +719,6 @@ export const bn: Messages = {
   'dialog.chooseAdapter.button': 'অ্যাডাপ্টার বেছে নিন',
   'dialog.chooseModelsFolder.title': 'ডাউনলোড করা মডেল কোথায় রাখা হবে তা বেছে নিন',
   'dialog.chooseModelsFolder.button': 'এই ফোল্ডার ব্যবহার করুন',
-  'dialog.allowFolder.title': 'মডেলের ফোল্ডারে অ্যাক্সেসের অনুমতি দিন',
-  'dialog.allowFolder.message':
-    '{name} যে ফোল্ডারে আছে, সেটিতে অ্যাক্সেসের অনুমতি দিন, যাতে অ্যাপটি মডেলের বাকি ফাইলগুলোও পড়তে পারে, যেমন অন্য অংশগুলো বা ছবির ফাইল।',
-  'dialog.allowFolder.button': 'অনুমতি দিন',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

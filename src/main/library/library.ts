@@ -53,6 +53,12 @@ export interface LibraryOptions {
   folder: () => string
   /** The format this computer's engine runs: the list offers builds in it, and the folder lists models in it. */
   format: ModelFormat
+  /**
+   * The MLX engines this copy can run, by name, or null for all of them. A
+   * copy that ships its engine cannot install the others some models need,
+   * so the list leaves those models out.
+   */
+  mlxEngines?: ReadonlySet<string> | null
   /** GPU memory a model can use, and system memory it can also spill into, for showing what fits. */
   memory: () => { limitBytes: number | null; spillBytes: number }
   onState: (state: LibraryState) => void
@@ -98,7 +104,13 @@ export class ModelLibrary {
   private readonly catalog: readonly CatalogEntry[]
 
   constructor(private readonly options: LibraryOptions) {
-    this.catalog = options.catalog.filter((entry) => buildFor(entry, options.format) !== null)
+    const runs = (entry: CatalogEntry) =>
+      options.format !== 'mlx' ||
+      !options.mlxEngines ||
+      options.mlxEngines.has(entry.mlx?.engine ?? '')
+    this.catalog = options.catalog.filter(
+      (entry) => buildFor(entry, options.format) !== null && runs(entry),
+    )
   }
 
   getState(): LibraryState {

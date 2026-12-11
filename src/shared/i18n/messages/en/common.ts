@@ -19,6 +19,21 @@ export const common = {
   'welcome.accept': 'I understand',
   'welcome.quit': 'Quit',
 
+  // The same step in a copy from the Mac App Store or the Microsoft Store: a warm welcome that
+  // says what the app does for people, in a confident, friendly marketing voice. Its terms
+  // (welcome.acceptance and welcome.readDisclaimer) follow under it.
+  'welcomeStore.title': 'Welcome to MonstarX Studio',
+  'welcomeStore.intro': 'Powerful AI models, running right on your computer.',
+  'welcomeStore.pointOffline':
+    'Works offline. On a plane, on a train, anywhere: once a model is on your computer, you need no internet connection.',
+  'welcomeStore.pointFree':
+    'Free. No subscription, no account and no per-token costs, however much you chat.',
+  'welcomeStore.pointPrivate': 'Private. Your chats and files stay on your computer.',
+  'welcomeStore.pointCareful':
+    'Like any AI, models can make mistakes, so check anything important. You can report a reply from the app.',
+  // The button that accepts and opens the app.
+  'welcomeStore.start': 'Get Started',
+
   // The language list.
   'language.label': 'Language',
   'language.choose': 'Choose a language',

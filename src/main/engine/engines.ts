@@ -2,6 +2,9 @@
  * The engines on this computer: the main one, which the setup screen installs
  * and which runs nearly every model, and the others in `EXTRA_ENGINES`, each
  * installed the first time a model that needs it loads.
+ *
+ * A Mac App Store copy ships the main engine inside the app and installs
+ * nothing, so it has no others, and runs no Python but its own.
  */
 
 import type { EnvironmentState, ModelInfo } from '@shared/types'
@@ -21,6 +24,8 @@ export interface EnginesOptions {
   customPython: () => string | null
   onMainState: (state: EnvironmentState) => void
   extraEngines?: readonly EngineSpec[]
+  /** The Python with the main engine that ships inside the app, in a Mac App Store copy. */
+  bundledPython?: string | null
 }
 
 export class Engines implements ModelEngines {
@@ -29,16 +34,17 @@ export class Engines implements ModelEngines {
   readonly extras: readonly EngineEnvironment[]
 
   constructor(options: EnginesOptions) {
-    const { rootDir, probeScript, serverScript } = options
+    const { rootDir, probeScript, serverScript, bundledPython } = options
     this.main = new EngineEnvironment({
       rootDir,
       probeScript,
       serverScript,
       spec: MAIN_ENGINE,
-      customPython: options.customPython,
+      customPython: bundledPython ? () => null : options.customPython,
       onState: options.onMainState,
+      bundledPython,
     })
-    this.extras = (options.extraEngines ?? EXTRA_ENGINES).map(
+    this.extras = (bundledPython ? [] : (options.extraEngines ?? EXTRA_ENGINES)).map(
       (spec) =>
         new EngineEnvironment({
           rootDir,

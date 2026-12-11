@@ -8,8 +8,7 @@
  * none of this, and for them every method does nothing.
  */
 
-import { readdir } from 'node:fs/promises'
-import { dirname, resolve, sep } from 'node:path'
+import { resolve, sep } from 'node:path'
 import { app } from 'electron'
 import { asRecord, readJsonFile, writeJsonFile } from './files'
 
@@ -53,20 +52,6 @@ export class Bookmarks {
     if (!this.sandboxed || !bookmark) return
     this.saved.set(resolve(path), bookmark)
     await this.write()
-  }
-
-  /**
-   * Whether the app can see the other files in a picked file's folder. In
-   * the sandbox, picking one file opens the way to that file alone.
-   */
-  async seesFolderOf(file: string): Promise<boolean> {
-    if (!this.sandboxed) return true
-    try {
-      await readdir(dirname(file))
-      return true
-    } catch {
-      return false
-    }
   }
 
   private async write(): Promise<void> {

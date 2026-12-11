@@ -19,6 +19,16 @@ export const ko: Messages = {
   'welcome.englishOnly': '면책 조항 전문은 영어로 되어 있습니다.',
   'welcome.accept': '이해했습니다',
   'welcome.quit': '종료',
+  'welcomeStore.title': 'MonstarX Studio에 오신 것을 환영합니다',
+  'welcomeStore.intro': '내 컴퓨터에서 바로 실행되는 강력한 AI 모델.',
+  'welcomeStore.pointOffline':
+    '오프라인에서도 작동. 비행기에서도, 기차에서도, 어디서든 모델이 내 컴퓨터에 있으면 인터넷 연결이 필요 없습니다.',
+  'welcomeStore.pointFree':
+    '무료. 구독도, 계정도 필요 없고, 아무리 많이 채팅해도 토큰당 요금이 없습니다.',
+  'welcomeStore.pointPrivate': '개인정보 보호. 채팅과 파일이 내 컴퓨터 밖으로 나가지 않습니다.',
+  'welcomeStore.pointCareful':
+    '모든 AI가 그렇듯 모델도 실수할 수 있으니 중요한 내용은 꼭 확인하세요. 앱에서 답변을 신고할 수도 있습니다.',
+  'welcomeStore.start': '시작하기',
 
   // The language list.
   'language.label': '언어',
@@ -380,6 +390,7 @@ export const ko: Messages = {
   'engineSetup.useOwnPython': '내 Python 환경 사용',
   'engineSetup.installingTitle': '엔진 설치 중',
   'engineSetup.installingIntro': '몇 분 정도 걸리며, 한 번만 진행됩니다.',
+  'engineSetup.installingIntroShipped': '잠시 시간이 걸리며, 처음 한 번만 진행됩니다.',
   'engineSetup.stepTools': '설치 프로그램 다운로드',
   'engineSetup.stepPython': 'Python 설치',
   'engineSetup.stepEngine': 'MLX 엔진 설치',
@@ -411,6 +422,7 @@ export const ko: Messages = {
   'settings.shareConnected': '연결됨',
   'settings.engine': '엔진',
   'settings.engineManaged': '앱이 설치하고 관리합니다.',
+  'settings.engineShipped': '앱에 포함되어 있습니다.',
   'settings.engineCustom': '사용자 환경: {path}',
   'settings.engineInstalling': '설치 중…',
   'settings.engineMissing': '아직 설치되지 않았습니다.',
@@ -505,11 +517,14 @@ export const ko: Messages = {
   'about.responsibility':
     '실험 및 연구 목적으로만 제작되었습니다. 실행하는 모델과 그 모델로 하는 일에 대한 책임은 사용자에게 있습니다.',
   'about.readDisclaimer': '면책 조항 읽기',
+  'about.responsibilityStore':
+    '모델은 사용자의 컴퓨터에서 실행되며 실수할 수 있습니다. 실행할 모델은 사용자가 직접 선택하며, 모델의 답변을 어떻게 사용할지에 대한 책임은 사용자에게 있습니다.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     '실험 및 연구 전용입니다. 실행하는 모델에 대한 책임은 사용자에게 있습니다.',
   'disclaimerNote.link': '면책 조항',
+  'disclaimerNote.textStore': '모델은 실수할 수 있습니다. 중요한 내용은 꼭 확인하세요.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': '코드 복사',
@@ -721,10 +736,6 @@ export const ko: Messages = {
   'dialog.chooseAdapter.button': '어댑터 선택',
   'dialog.chooseModelsFolder.title': '다운로드한 모델을 저장할 위치 선택',
   'dialog.chooseModelsFolder.button': '이 폴더 사용',
-  'dialog.allowFolder.title': '모델 폴더에 대한 접근 허용',
-  'dialog.allowFolder.message':
-    '{name}의 나머지 부분(나뉜 다른 파일이나 이미지 인코더 등)을 읽으려면 이 파일이 들어 있는 폴더에 대한 접근을 허용하세요.',
-  'dialog.allowFolder.button': '허용',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

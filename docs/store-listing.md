@@ -4,7 +4,8 @@ The text for the Mac App Store and the Microsoft Store, field by field, ready to
 
 What the store copies do differently from the copies on GitHub is in [releasing.md](releasing.md#the-app-stores). The ones that matter here:
 
-- They run models with the llama.cpp build they ship: Metal on a Mac, Vulkan or the processor on Windows. So they run **GGUF** models. The Mac App Store copy does not run MLX models, so its listing never mentions MLX.
+- Each ships its engine. The Mac App Store copy runs **MLX** models with the MLX engine inside it, as the Mac copy from GitHub does. The Microsoft Store copy runs **GGUF** models with the llama.cpp build inside it: Vulkan on any graphics card, or the processor.
+- Neither installs another engine, so Inkling 2, which needs an engine of its own, is not in the Mac App Store copy's list: it offers 27 models, where the other copies offer 28.
 - The store updates them.
 
 ## Why these words
@@ -12,7 +13,7 @@ What the store copies do differently from the copies on GitHub is in [releasing.
 These were chosen from research done in December 2026: store search suggestions, rankings and Google Trends.
 
 - **"Local AI" is the most searched term** for this kind of app, about twice "LM Studio" worldwide. It goes in the name. After it come "local LLM", "offline AI", "private AI" and "on-device AI", which the subtitle and keywords cover.
-- **On the Mac App Store**, one app leads almost every term, with about 2,000 ratings. Everything after it has a few hundred ratings or fewer. Long-tail terms are within reach: "local llm", "llm studio", "local ai server", "gguf".
+- **On the Mac App Store**, one app leads almost every term, with about 2,000 ratings. Everything after it has a few hundred ratings or fewer. Long-tail terms are within reach: "local llm", "llm studio", "local ai server", "mlx".
 - **On the Microsoft Store**, no local AI app has more than about 50 ratings. A name that matches the search ranks with none.
 - **Developer Tools** is the primary category in both stores. New apps chart there with no ratings at all. In Productivity, they compete with the big cloud chat apps.
 
@@ -31,17 +32,17 @@ In Partner Center, reserve **MonstarX Studio** too. Microsoft's rule 10.1.1 asks
 
 ## Mac App Store
 
-| Field              | Text                                                                                                 | Limit          |
-| ------------------ | ---------------------------------------------------------------------------------------------------- | -------------- |
-| Name               | MonstarX Studio: Local AI                                                                            | 30             |
-| Subtitle           | Private offline LLM chat & API                                                                       | 30             |
-| Keywords           | `gguf,model,assistant,chatbot,server,device,run,pdf,document,open,source,privacy,reasoning,code,mac` | 100 bytes (98) |
-| Primary category   | Developer Tools (matches `LSApplicationCategoryType` in the app)                                     |                |
-| Secondary category | Productivity                                                                                         |                |
-| Support URL        | https://github.com/saadkamal/monstarx-studio/issues                                                  |                |
-| Marketing URL      | https://github.com/saadkamal/monstarx-studio                                                         |                |
-| Privacy policy URL | https://github.com/saadkamal/monstarx-studio/blob/main/PRIVACY.md                                    |                |
-| Copyright          | 2026 Monstar Lab Pte Ltd                                                                             |                |
+| Field              | Text                                                                                                | Limit          |
+| ------------------ | --------------------------------------------------------------------------------------------------- | -------------- |
+| Name               | MonstarX Studio: Local AI                                                                           | 30             |
+| Subtitle           | Private offline LLM chat & API                                                                      | 30             |
+| Keywords           | `mlx,model,assistant,chatbot,server,device,run,pdf,document,open,source,privacy,reasoning,code,mac` | 100 bytes (97) |
+| Primary category   | Developer Tools (matches `LSApplicationCategoryType` in the app)                                    |                |
+| Secondary category | Productivity                                                                                        |                |
+| Support URL        | https://github.com/saadkamal/monstarx-studio/issues                                                 |                |
+| Marketing URL      | https://github.com/saadkamal/monstarx-studio                                                        |                |
+| Privacy policy URL | https://github.com/saadkamal/monstarx-studio/blob/main/PRIVACY.md                                   |                |
+| Copyright          | 2026 Monstar Lab Pte Ltd                                                                            |                |
 
 The keywords leave out words Apple already indexes from the name, subtitle, categories and company: monstarx, studio, local, ai, private, offline, llm, chat, api, developer, tools, productivity, monstar, lab. Each word also matches in phrases with them: "device" makes "on-device ai", "open" and "source" make "open source llm", "server" makes "local ai server". "mac" can go first if a reviewer objects to it.
 
@@ -53,17 +54,17 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 
 > Run AI models on your own Mac, privately. Download a model, load it and chat. There's no account and no subscription, and your chats and files stay on your Mac.
 >
-> MonstarX Studio is open source. Choose from 28 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral and Phi, each checked to load in the app, and keep chatting without an internet connection once a model is downloaded.
+> MonstarX Studio is open source. Choose from 27 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral and Phi, each checked to load in the app, and keep chatting without an internet connection once a model is downloaded.
 >
 > PRIVATE BY DESIGN
-> • Models run on your Mac, on the graphics processor of Apple silicon.
+> • Models run on your Mac with MLX, Apple's engine for machine learning on Apple silicon.
 > • Your chats, settings and files are stored on your Mac only.
 > • No account, no analytics, no tracking.
 >
 > PICK A MODEL, THEN CHAT
 > • See which models fit in your Mac's memory before you download them.
 > • Downloads continue where they stopped, and every file is checked against the checksum Hugging Face publishes.
-> • Open GGUF model files of your own, including models split into parts and models that read images.
+> • Open MLX models of your own, from Hugging Face or of your making.
 > • Add a LoRA adapter, checked against its model before it loads.
 >
 > CHAT THE WAY YOU WORK
@@ -84,7 +85,7 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 >
 > Models can be wrong, and some give offensive or harmful replies, so check anything important. You can report a reply from inside the app.
 >
-> Requires a Mac with Apple silicon. Models need memory: 8 GB runs the smallest, and 16 GB or more runs most of the list.
+> Requires a Mac with Apple silicon and macOS 14 or later. Models need memory: 8 GB runs the smallest, and 16 GB or more runs most of the list.
 
 **What's new**, for the first version:
 
@@ -100,7 +101,7 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 >
 > To try it: open Models in the sidebar, click Download next to "LFM2.5 1.2B" (0.7 GB, the smallest), then Open, then Load model, and type a message.
 >
-> The app runs models with llama.cpp, which ships inside the app as Contents/MacOS/llama-server and its libraries in Contents/Frameworks. It runs as a child process in the app's sandbox, signed with the inherit entitlement. The app downloads no code: models are data files (weights) from Hugging Face, each pinned to a version and checked against its published checksum.
+> The app runs models with MLX, Apple's machine learning framework. Its engine, Python with the mlx and mlx-lm packages, ships inside the app in Contents/Resources/python, with every module compiled ahead of time. It runs as a child process in the app's sandbox, signed with the inherit entitlement. The app downloads no code: models are data files (weights) from Hugging Face, each pinned to a version and checked against its published checksum, and no code that comes with a model is run.
 >
 > Network: the app downloads models from huggingface.co. It also answers programs on this Mac through a local API at 127.0.0.1:8080, and, only if the user turns on sharing in Settings, other computers on the local network that have an access key; it then announces itself over Bonjour.
 >
@@ -188,16 +189,16 @@ The short description may name models: Microsoft searches listing text, and "qwe
 
 Benefits first. On the Mac: 2880 × 1800 (16:10), up to 10, with at least one in dark mode; the first ones also show in search results. On Windows: PNG at 1920 × 1080 or 3840 × 2160, up to 10, with captions in the caption field rather than on the image.
 
-| #   | Shows                                    | Caption                                                        |
-| --- | ---------------------------------------- | -------------------------------------------------------------- |
-| 1   | A chat with a reply                      | Your own AI, running on your Mac (or PC). No account.          |
-| 2   | The model list, marked for what fits     | Pick from 28 top models, and see what fits before you download |
-| 3   | Reasoning opened, in dark mode           | See how it thinks, or fold it away                             |
-| 4   | A PDF or Word file attached and answered | Ask about your files; they never leave your computer           |
-| 5   | The model panel with the local API       | A local API for your apps and tools                            |
-| 6   | Sharing, with a computer connected       | Share a model with your other computers                        |
-| 7   | The menu bar or system tray menu         | Always ready, from the moment you log in                       |
-| 8   | A GGUF model with a LoRA adapter         | Bring your own models and adapters                             |
-| 9   | The app in another language              | In 26 languages                                                |
+| #   | Shows                                    | Caption                                                     |
+| --- | ---------------------------------------- | ----------------------------------------------------------- |
+| 1   | A chat with a reply                      | Your own AI, running on your Mac (or PC). No account.       |
+| 2   | The model list, marked for what fits     | Pick from top models, and see what fits before you download |
+| 3   | Reasoning opened, in dark mode           | See how it thinks, or fold it away                          |
+| 4   | A PDF or Word file attached and answered | Ask about your files; they never leave your computer        |
+| 5   | The model panel with the local API       | A local API for your apps and tools                         |
+| 6   | Sharing, with a computer connected       | Share a model with your other computers                     |
+| 7   | The menu bar or system tray menu         | Always ready, from the moment you log in                    |
+| 8   | A model of your own with an adapter      | Bring your own models and adapters                          |
+| 9   | The app in another language              | In 26 languages                                             |
 
 Screenshots must show the store copy, with a model from the list, and nothing that suggests models with their safety removed.

@@ -19,6 +19,16 @@ export const ta: Messages = {
   'welcome.englishOnly': 'முழுப் பொறுப்புத் துறப்பு ஆங்கிலத்தில் உள்ளது.',
   'welcome.accept': 'புரிந்துகொண்டேன்',
   'welcome.quit': 'வெளியேறு',
+  'welcomeStore.title': 'MonstarX Studio-க்கு வரவேற்கிறோம்',
+  'welcomeStore.intro': 'உங்கள் கணினியிலேயே இயங்கும் சக்திவாய்ந்த AI மாடல்கள்.',
+  'welcomeStore.pointOffline':
+    'ஆஃப்லைனில் இயங்கும். விமானத்தில், ரயிலில், எங்கிருந்தாலும்: மாடல் உங்கள் கணினியில் வந்துவிட்டால், இணைய இணைப்பே தேவையில்லை.',
+  'welcomeStore.pointFree':
+    'இலவசம். சந்தா இல்லை, கணக்கு இல்லை, எவ்வளவு அரட்டையடித்தாலும் டோக்கனுக்கான கட்டணமும் இல்லை.',
+  'welcomeStore.pointPrivate': 'தனிப்பட்டது. உங்கள் அரட்டைகளும் கோப்புகளும் உங்கள் கணினியிலேயே இருக்கும்.',
+  'welcomeStore.pointCareful':
+    'எல்லா AI கருவிகளையும் போலவே, மாடல்களும் தவறு செய்யக்கூடும்; எனவே முக்கியமான எதையும் சரிபார்த்துக்கொள்ளுங்கள். செயலியிலிருந்தே ஒரு பதிலைப் புகாரளிக்கலாம்.',
+  'welcomeStore.start': 'தொடங்கு',
 
   // The language list.
   'language.label': 'மொழி',
@@ -376,6 +386,7 @@ export const ta: Messages = {
   'engineSetup.useOwnPython': 'எனது சொந்த Python என்விரான்மென்ட்டைப் பயன்படுத்து',
   'engineSetup.installingTitle': 'இன்ஜின் அமைக்கப்படுகிறது',
   'engineSetup.installingIntro': 'இதற்குச் சில நிமிடங்கள் ஆகும்; ஒருமுறை மட்டுமே நடக்கும்.',
+  'engineSetup.installingIntroShipped': 'இதற்குச் சிறிது நேரம் ஆகும்; முதல் முறை மட்டுமே.',
   'engineSetup.stepTools': 'நிறுவியைப் பதிவிறக்குதல்',
   'engineSetup.stepPython': 'Python-ஐ நிறுவுதல்',
   'engineSetup.stepEngine': 'MLX இன்ஜினை நிறுவுதல்',
@@ -407,6 +418,7 @@ export const ta: Messages = {
   'settings.shareConnected': 'இணைக்கப்பட்டவை',
   'settings.engine': 'இன்ஜின்',
   'settings.engineManaged': 'செயலியால் நிறுவப்பட்டு நிர்வகிக்கப்படுகிறது.',
+  'settings.engineShipped': 'செயலியுடனே வருகிறது.',
   'settings.engineCustom': 'உங்கள் என்விரான்மென்ட்: {path}',
   'settings.engineInstalling': 'நிறுவப்படுகிறது…',
   'settings.engineMissing': 'இன்னும் நிறுவப்படவில்லை.',
@@ -503,10 +515,13 @@ export const ta: Messages = {
   'about.responsibility':
     'பரிசோதனைக்கும் ஆராய்ச்சிக்கும் மட்டுமே உருவாக்கப்பட்டது. நீங்கள் இயக்கும் மாடல்களுக்கும், அவற்றைக் கொண்டு நீங்கள் செய்பவற்றுக்கும் நீங்களே பொறுப்பு.',
   'about.readDisclaimer': 'பொறுப்புத் துறப்பைப் படி',
+  'about.responsibilityStore':
+    'மாடல்கள் உங்கள் கணினியில் இயங்குகின்றன; அவை தவறு செய்யக்கூடும். எந்த மாடல்களை இயக்குவது என்பதை நீங்களே தேர்ந்தெடுக்கிறீர்கள்; அவற்றின் பதில்களை நீங்கள் பயன்படுத்தும் விதத்திற்கு நீங்களே பொறுப்பு.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'பரிசோதனைக்கும் ஆராய்ச்சிக்கும் மட்டுமே. நீங்கள் இயக்கும் மாடல்களுக்கு நீங்களே பொறுப்பு.',
   'disclaimerNote.link': 'பொறுப்புத் துறப்பு',
+  'disclaimerNote.textStore': 'மாடல்கள் தவறு செய்யக்கூடும். முக்கியமான எதையும் சரிபார்த்துக்கொள்ளுங்கள்.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'குறியீட்டை நகலெடு',
@@ -719,10 +734,6 @@ export const ta: Messages = {
   'dialog.chooseAdapter.button': 'அடாப்டரைத் தேர்ந்தெடு',
   'dialog.chooseModelsFolder.title': 'பதிவிறக்கிய மாடல்களைச் சேமிக்கும் இடத்தைத் தேர்ந்தெடுக்கவும்',
   'dialog.chooseModelsFolder.button': 'இந்தக் கோப்புறையைப் பயன்படுத்து',
-  'dialog.allowFolder.title': 'மாடலின் கோப்புறையை அணுக அனுமதிக்கவும்',
-  'dialog.allowFolder.message':
-    '{name}-இன் பிற பகுதிகள், படங்களுக்கான பகுதி போன்ற மீதமுள்ளவற்றைப் படிக்க, அது உள்ள கோப்புறையை அணுக அனுமதிக்கவும்.',
-  'dialog.allowFolder.button': 'அனுமதி',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

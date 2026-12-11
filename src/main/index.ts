@@ -6,7 +6,6 @@
 import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { userInfo } from 'node:os'
-import { basename, dirname } from 'node:path'
 import { ABOUT } from '@shared/about'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
@@ -34,6 +33,7 @@ import {
 } from 'electron'
 import { PickedPaths } from './access'
 import { ChatService } from './chat/service'
+import { MAIN_ENGINE } from './engine/catalog'
 import { Engines } from './engine/engines'
 import type { GraphicsCard } from './engine/llama/backend'
 import { EngineManager } from './engine/manager'
@@ -89,16 +89,10 @@ const hubUrl = process.env.MONSTARX_STUDIO_HUB ?? HUGGING_FACE
 const catalogFile = process.env.MONSTARX_STUDIO_CATALOG
 
 /**
- * MLX on a Mac with Apple silicon, llama.cpp on Windows. A copy from the Mac
- * App Store runs the llama.cpp build it ships with: its sandbox may not
- * install the MLX engine's Python. Developers can run llama.cpp on a Mac with
- * MONSTARX_STUDIO_ENGINE=llama.
+ * MLX on a Mac with Apple silicon, llama.cpp on Windows. Developers can run
+ * llama.cpp on a Mac with MONSTARX_STUDIO_ENGINE=llama.
  */
-const engineKind = engineKindFor(
-  process.platform,
-  process.arch,
-  process.mas === true ? 'llama' : process.env.MONSTARX_STUDIO_ENGINE,
-)
+const engineKind = engineKindFor(process.platform, process.arch, process.env.MONSTARX_STUDIO_ENGINE)
 
 /**
  * A copy from the Mac App Store or the Microsoft Store. The store keeps it up
@@ -195,31 +189,6 @@ function pathsInUse(current: Settings): string[] {
   ]
 }
 
-/**
- * Picks a GGUF model file. In the Mac App Store's sandbox, picking a file
- * opens the way to that file alone, so when its folder stays hidden the user
- * is asked for the folder too: a split model's other parts and a model's
- * image encoder sit beside it.
- */
-async function pickGgufModel(): Promise<string | null> {
-  const file = await pickPath({
-    title: t('dialog.chooseGguf.title'),
-    buttonLabel: t('dialog.chooseModel.button'),
-    properties: ['openFile', 'showHiddenFiles'],
-    filters: [{ name: t('dialog.ggufFiles'), extensions: ['gguf'] }],
-  })
-  if (file && !(await bookmarks.seesFolderOf(file))) {
-    await pickPath({
-      title: t('dialog.allowFolder.title'),
-      message: t('dialog.allowFolder.message', { name: basename(file) }),
-      buttonLabel: t('dialog.allowFolder.button'),
-      defaultPath: dirname(file),
-      properties: ['openDirectory'],
-    })
-  }
-  return file
-}
-
 async function start(): Promise<void> {
   // The icon in the menu bar is made first and shown last: its menu reads
   // the parts below whenever they change.
@@ -264,6 +233,8 @@ async function start(): Promise<void> {
             : null,
         })
       : null
+  // A Mac App Store copy ships its MLX engine; the others install it.
+  const bundledPython = engineKind === 'mlx' ? paths.bundledPython() : null
   const engines: ModelEngines =
     llamaEngines ??
     new Engines({
@@ -272,6 +243,7 @@ async function start(): Promise<void> {
       serverScript: paths.serverScript(),
       customPython: () => settings.get().customPython,
       onMainState: onEngineState,
+      bundledPython,
     })
   const environment = engines.main
 
@@ -281,6 +253,8 @@ async function start(): Promise<void> {
     catalog: catalogFile ? readCatalog(JSON.parse(readFileSync(catalogFile, 'utf8'))) : CATALOG,
     folder: modelsFolder,
     format: engineKind === 'llama' ? 'gguf' : 'mlx',
+    // A copy that ships its engine cannot install the others some models need.
+    mlxEngines: bundledPython ? new Set([MAIN_ENGINE.name]) : null,
     memory: () => {
       const host = engines.host()
       return { limitBytes: host.memoryLimitBytes, spillBytes: host.memorySpillBytes ?? 0 }
@@ -500,7 +474,8 @@ async function start(): Promise<void> {
       'environment:get': () => environment.getState(),
       'environment:install': () => void environment.install(),
       'environment:choose-python': async () => {
-        if (engines.kind !== 'mlx') return false
+        // A copy that ships its engine runs no other Python: its sandbox would not let it.
+        if (engines.kind !== 'mlx' || bundledPython) return false
         const python = await pickPath({
           title: t('dialog.choosePython.title'),
           message: t('dialog.choosePython.message'),
@@ -526,14 +501,20 @@ async function start(): Promise<void> {
 
       'models:choose': async () => {
         // llama.cpp runs one GGUF file; MLX runs a model folder.
-        const folder =
+        const folder = await pickPath(
           engines.kind === 'llama'
-            ? await pickGgufModel()
-            : await pickPath({
+            ? {
+                title: t('dialog.chooseGguf.title'),
+                buttonLabel: t('dialog.chooseModel.button'),
+                properties: ['openFile', 'showHiddenFiles'],
+                filters: [{ name: t('dialog.ggufFiles'), extensions: ['gguf'] }],
+              }
+            : {
                 title: t('dialog.chooseModel.title'),
                 buttonLabel: t('dialog.chooseModel.button'),
                 properties: ['openDirectory', 'showHiddenFiles'],
-              })
+              },
+        )
         if (!folder) return null
         picked.allow(folder)
         return inspectModel(folder, engines.host())

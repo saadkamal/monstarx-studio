@@ -19,6 +19,17 @@ export const ms: Messages = {
   'welcome.englishOnly': 'Penafian penuh ditulis dalam bahasa Inggeris.',
   'welcome.accept': 'Saya faham',
   'welcome.quit': 'Keluar',
+  'welcomeStore.title': 'Selamat datang ke MonstarX Studio',
+  'welcomeStore.intro': 'Model AI yang berkuasa, berjalan pada komputer anda sendiri.',
+  'welcomeStore.pointOffline':
+    'Berfungsi di luar talian. Dalam kapal terbang, dalam kereta api, di mana-mana sahaja: apabila model sudah ada pada komputer anda, sambungan internet tidak diperlukan lagi.',
+  'welcomeStore.pointFree':
+    'Percuma. Tiada langganan, tiada akaun dan tiada bayaran per token, walau sebanyak mana pun anda bersembang.',
+  'welcomeStore.pointPrivate':
+    'Privasi terpelihara. Sembang dan fail anda kekal pada komputer anda.',
+  'welcomeStore.pointCareful':
+    'Seperti mana-mana AI, model boleh membuat kesilapan, jadi semak semula perkara yang penting. Anda boleh melaporkan balasan terus daripada aplikasi.',
+  'welcomeStore.start': 'Mulakan',
 
   // The language list.
   'language.label': 'Bahasa',
@@ -385,6 +396,7 @@ export const ms: Messages = {
   'engineSetup.useOwnPython': 'Gunakan persekitaran Python sendiri',
   'engineSetup.installingTitle': 'Menyediakan enjin',
   'engineSetup.installingIntro': 'Ini mengambil masa beberapa minit dan berlaku sekali sahaja.',
+  'engineSetup.installingIntroShipped': 'Ini mengambil sedikit masa, pada kali pertama sahaja.',
   'engineSetup.stepTools': 'Muat turun pemasang',
   'engineSetup.stepPython': 'Pasang Python',
   'engineSetup.stepEngine': 'Pasang enjin MLX',
@@ -417,6 +429,7 @@ export const ms: Messages = {
   'settings.shareConnected': 'Disambungkan',
   'settings.engine': 'Enjin',
   'settings.engineManaged': 'Dipasang dan diurus oleh aplikasi.',
+  'settings.engineShipped': 'Disertakan bersama aplikasi.',
   'settings.engineCustom': 'Persekitaran anda: {path}',
   'settings.engineInstalling': 'Memasang…',
   'settings.engineMissing': 'Belum dipasang.',
@@ -516,11 +529,14 @@ export const ms: Messages = {
   'about.responsibility':
     'Dibuat untuk eksperimen dan penyelidikan sahaja. Anda bertanggungjawab atas model yang anda jalankan dan atas apa yang anda lakukan dengannya.',
   'about.readDisclaimer': 'Baca penafian',
+  'about.responsibilityStore':
+    'Model berjalan pada komputer anda dan boleh membuat kesilapan. Anda memilih model yang anda jalankan, dan anda bertanggungjawab atas cara anda menggunakan balasannya.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Untuk eksperimen dan penyelidikan sahaja. Anda bertanggungjawab atas model yang anda jalankan.',
   'disclaimerNote.link': 'Penafian',
+  'disclaimerNote.textStore': 'Model boleh membuat kesilapan. Semak semula perkara yang penting.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Salin kod',
@@ -735,10 +751,6 @@ export const ms: Messages = {
   'dialog.chooseAdapter.button': 'Pilih Penyesuai',
   'dialog.chooseModelsFolder.title': 'Pilih tempat untuk menyimpan model yang dimuat turun',
   'dialog.chooseModelsFolder.button': 'Gunakan Folder Ini',
-  'dialog.allowFolder.title': 'Benarkan akses ke folder model',
-  'dialog.allowFolder.message':
-    'Untuk membaca bahagian {name} yang selebihnya, seperti fail pecahannya yang lain atau pengekod imejnya, benarkan akses ke folder yang mengandungi fail ini.',
-  'dialog.allowFolder.button': 'Benarkan',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

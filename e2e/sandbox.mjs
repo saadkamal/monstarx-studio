@@ -8,11 +8,11 @@
  * App Store entitlements, and runs it:
  *
  *   npm run build
- *   node scripts/bundle-llama.mjs mac-arm64
+ *   node scripts/bundle-mlx.mjs
  *   npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
- *   MXS_E2E_MODEL=/path/to/small-model.gguf node e2e/sandbox.mjs
+ *   MXS_E2E_MODEL=/path/to/small-mlx-model node e2e/sandbox.mjs
  *
- * What a sandbox could break, and is checked: the shipped llama.cpp runs,
+ * What a sandbox could break, and is checked: the MLX engine it ships runs,
  * nothing outside the container can be read, a model in the container loads
  * and answers, the local API and network sharing answer, the app listens for
  * Bonjour questions, and Bonjour finds the shared model. Screenshots go to
@@ -26,7 +26,16 @@
 
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
@@ -42,7 +51,7 @@ const BUNDLE_ID = 'com.monstarx.studio.sandboxtest'
 const TEAM_ID = '5X6Q328GUD'
 const built = join(root, 'dist', 'mas-arm64', 'MonstarX Studio.app')
 const model = process.env.MXS_E2E_MODEL
-if (!model) throw new Error('Set MXS_E2E_MODEL to a small GGUF model.')
+if (!model) throw new Error('Set MXS_E2E_MODEL to the folder of a small MLX model.')
 const shots = join(root, 'e2e', 'shots')
 const localNetwork = process.env.MXS_E2E_LOCAL_NETWORK !== '0'
 const container = join(homedir(), 'Library', 'Containers', BUNDLE_ID, 'Data')
@@ -149,16 +158,18 @@ async function run() {
     assert.equal(inside.home, container, 'its home folder is its container')
     assert.equal(inside.documents, 'EPERM', 'it cannot read the user’s own folders')
 
-    step('2. The llama.cpp build it ships is ready at once')
-    await page
-      .getByRole('dialog', { name: 'Before you start' })
-      .getByRole('button', { name: 'I understand' })
-      .click({ timeout: 60_000 })
-    await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 60_000 })
+    step('2. A store copy welcomes people, and the MLX engine it ships is ready without setup')
+    const welcome = page.getByRole('dialog', { name: 'Welcome to MonstarX Studio' })
+    await welcome.getByText('Works offline.', { exact: false }).waitFor({ timeout: 60_000 })
+    await shot(page, 'sandbox-welcome')
+    await welcome.getByRole('button', { name: 'Get Started' }).click()
+    // Checking the engine it ships takes a moment, the first time only.
+    await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 120_000 })
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.waitFor()
-    await settings.getByText(/^llama\.cpp \d/).waitFor()
+    await settings.getByText(/^mlx-lm \S+ · Python 3\./).waitFor()
+    await settings.getByText('Comes with the app.').waitFor()
     // Downloads go to its container, and Settings say so, not "~/Models".
     await settings.getByText(`~/Library/Containers/${BUNDLE_ID}/Data/Models`).waitFor()
     await shot(page, 'sandbox-engine')
@@ -174,7 +185,7 @@ async function run() {
   const models = join(container, 'Models', 'test')
   mkdirSync(models, { recursive: true })
   const copied = join(models, basename(model))
-  copyFileSync(model, copied)
+  copyModel(model, copied)
   ;({ instance, page } = await launch())
   try {
     await page.getByRole('heading', { name: 'Choose a model' }).waitFor({ timeout: 60_000 })
@@ -182,7 +193,7 @@ async function run() {
     await instance.evaluate(({ dialog }, chosen) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] })
     }, copied)
-    await page.getByRole('button', { name: 'Choose GGUF file' }).click()
+    await page.getByRole('button', { name: 'Choose model folder' }).click()
     await page.getByRole('button', { name: 'Load model' }).click()
     const composer = page.getByRole('textbox', { name: 'Message' })
     await composer.waitFor({ timeout: 300_000 })
@@ -243,6 +254,17 @@ async function run() {
     throw error
   } finally {
     await quit(instance)
+  }
+}
+
+/**
+ * Copies a model folder's files as files. A Hugging Face cache keeps them as
+ * links to a folder elsewhere, which the sandbox would rightly not follow.
+ */
+function copyModel(from, to) {
+  mkdirSync(to, { recursive: true })
+  for (const name of readdirSync(from)) {
+    if (statSync(join(from, name)).isFile()) copyFileSync(join(from, name), join(to, name))
   }
 }
 

@@ -19,6 +19,18 @@ export const mt: Messages = {
   'welcome.englishOnly': "Iċ-ċaħda ta' responsabbiltà sħiħa hija bl-Ingliż.",
   'welcome.accept': 'Fhimt',
   'welcome.quit': 'Oħroġ',
+  'welcomeStore.title': "Merħba f'MonstarX Studio",
+  'welcomeStore.intro':
+    "Mudelli tal-AI b'saħħithom, li jaħdmu direttament fuq il-kompjuter tiegħek.",
+  'welcomeStore.pointOffline':
+    "Jaħdem offline. Fl-ajruplan, fuq il-vapur, kullimkien: ladarba mudell ikun fuq il-kompjuter tiegħek, m'għandekx bżonn konnessjoni tal-internet.",
+  'welcomeStore.pointFree':
+    "B'xejn. L-ebda abbonament, l-ebda kont u l-ebda ħlas għal kull token, anki jekk tagħmel chat il-ħin kollu.",
+  'welcomeStore.pointPrivate':
+    'Privat. Iċ-chats u l-fajls tiegħek jibqgħu fuq il-kompjuter tiegħek.',
+  'welcomeStore.pointCareful':
+    "Bħal kull AI, il-mudelli jistgħu jagħmlu żbalji, għalhekk iċċekkja dak kollu li huwa importanti. Tista' tirrapporta tweġiba direttament mill-app.",
+  'welcomeStore.start': 'Ibda',
 
   // The language list.
   'language.label': 'Lingwa',
@@ -381,6 +393,7 @@ export const mt: Messages = {
   'engineSetup.useOwnPython': 'Uża l-ambjent Python tiegħi',
   'engineSetup.installingTitle': 'Il-magna qed tiġi ssettjata',
   'engineSetup.installingIntro': 'Dan jieħu ftit minuti u jsir darba biss.',
+  'engineSetup.installingIntroShipped': 'Dan jieħu ftit ħin, l-ewwel darba biss.',
   'engineSetup.stepTools': 'Niżżel l-installatur',
   'engineSetup.stepPython': 'Installa Python',
   'engineSetup.stepEngine': 'Installa l-magna MLX',
@@ -412,6 +425,7 @@ export const mt: Messages = {
   'settings.shareConnected': 'Konnessi',
   'settings.engine': 'Magna',
   'settings.engineManaged': 'Installata u ġestita mill-app.',
+  'settings.engineShipped': 'Tiġi mal-app.',
   'settings.engineCustom': 'L-ambjent tiegħek: {path}',
   'settings.engineInstalling': 'Qed tiġi installata…',
   'settings.engineMissing': 'Għadha mhix installata.',
@@ -510,11 +524,15 @@ export const mt: Messages = {
   'about.responsibility':
     'Magħmul għall-esperimentazzjoni u għar-riċerka biss. Int responsabbli għall-mudelli li tħaddem u għal dak li tagħmel bihom.',
   'about.readDisclaimer': "Aqra ċ-ċaħda ta' responsabbiltà",
+  'about.responsibilityStore':
+    'Il-mudelli jaħdmu fuq il-kompjuter tiegħek u jistgħu jagħmlu żbalji. Int tagħżel il-mudelli li tħaddem, u int responsabbli għal kif tuża t-tweġibiet tagħhom.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Għall-esperimentazzjoni u għar-riċerka biss. Int responsabbli għall-mudelli li tħaddem.',
   'disclaimerNote.link': "Ċaħda ta' responsabbiltà",
+  'disclaimerNote.textStore':
+    'Il-mudelli jistgħu jagħmlu żbalji. Iċċekkja dak kollu li huwa importanti.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Ikkopja l-kodiċi',
@@ -729,10 +747,6 @@ export const mt: Messages = {
   'dialog.chooseAdapter.button': 'Agħżel l-adapter',
   'dialog.chooseModelsFolder.title': 'Agħżel fejn jinħażnu l-mudelli mniżżla',
   'dialog.chooseModelsFolder.button': 'Uża dan il-folder',
-  'dialog.allowFolder.title': 'Ippermetti l-aċċess għall-folder tal-mudell',
-  'dialog.allowFolder.message':
-    "Biex l-app taqra l-bqija ta' {name}, bħall-partijiet l-oħra tiegħu jew l-encoder tal-istampi, ippermetti l-aċċess għall-folder fejn jinsab.",
-  'dialog.allowFolder.button': 'Ippermetti',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

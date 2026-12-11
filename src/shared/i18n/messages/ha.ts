@@ -19,6 +19,16 @@ export const ha: Messages = {
   'welcome.englishOnly': 'Cikakken bayanin ƙin ɗaukar alhaki da Turanci aka rubuta shi.',
   'welcome.accept': 'Na fahimta',
   'welcome.quit': 'Fita',
+  'welcomeStore.title': 'Barka da zuwa MonstarX Studio',
+  'welcomeStore.intro': 'Samfuran AI masu ƙarfi da ke aiki kai tsaye a kan kwamfutarka.',
+  'welcomeStore.pointOffline':
+    'Tana aiki ba tare da intanet ba. A jirgin sama, a jirgin ƙasa, koʼina: da zarar kana da samfuri a kwamfutarka, ba ka buƙatar haɗin intanet.',
+  'welcomeStore.pointFree':
+    'Kyauta. Babu kuɗin wata-wata, babu asusu, kuma babu biyan kuɗi a kan kowane token, komai yawan taɗin da kake yi.',
+  'welcomeStore.pointPrivate': 'Na sirri. Taɗinka da fayilolinka suna zama a kwamfutarka.',
+  'welcomeStore.pointCareful':
+    'Kamar kowace fasahar AI, samfura na iya yin kuskure, don haka ka tabbatar da duk wani abu mai muhimmanci. Za ka iya ba da rahoton amsa daga cikin manhajar.',
+  'welcomeStore.start': 'Mu fara',
 
   // The language list.
   'language.label': 'Harshe',
@@ -384,6 +394,7 @@ export const ha: Messages = {
   'engineSetup.useOwnPython': 'Yi amfani da muhallin Python nawa',
   'engineSetup.installingTitle': 'Ana saita inji',
   'engineSetup.installingIntro': 'Wannan zai ɗauki ʼyan mintuna, kuma sau ɗaya kawai ake yi.',
+  'engineSetup.installingIntroShipped': 'Wannan zai ɗauki ɗan lokaci, a karon farko kawai.',
   'engineSetup.stepTools': 'Sauke manhajar shigarwa',
   'engineSetup.stepPython': 'Shigar da Python',
   'engineSetup.stepEngine': 'Shigar da injin MLX',
@@ -416,6 +427,7 @@ export const ha: Messages = {
   'settings.shareConnected': 'Waɗanda ke haɗe',
   'settings.engine': 'Inji',
   'settings.engineManaged': 'Manhajar ce ta shigar da shi kuma take kula da shi.',
+  'settings.engineShipped': 'Ya zo tare da manhajar.',
   'settings.engineCustom': 'Muhallinka: {path}',
   'settings.engineInstalling': 'Ana shigarwa…',
   'settings.engineMissing': 'Ba a shigar ba tukuna.',
@@ -514,11 +526,15 @@ export const ha: Messages = {
   'about.responsibility':
     'An ƙera ta ne don gwaji da bincike kawai. Alhakin samfuran da kake gudanarwa da abin da kake yi da su yana wuyanka.',
   'about.readDisclaimer': 'Karanta bayanin ƙin ɗaukar alhaki',
+  'about.responsibilityStore':
+    'Samfura suna aiki a kan kwamfutarka kuma suna iya yin kuskure. Kai ne ke zaɓar samfuran da kake gudanarwa, kuma alhakin yadda kake amfani da amsoshinsu yana wuyanka.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Don gwaji da bincike kawai. Alhakin samfuran da kake gudanarwa yana wuyanka.',
   'disclaimerNote.link': 'Ƙin ɗaukar alhaki',
+  'disclaimerNote.textStore':
+    'Samfura na iya yin kuskure. Ka tabbatar da duk wani abu mai muhimmanci.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Kwafi lamba',
@@ -740,10 +756,6 @@ export const ha: Messages = {
   'dialog.chooseAdapter.button': 'Zaɓi adafta',
   'dialog.chooseModelsFolder.title': 'Zaɓi inda za a ajiye samfuran da aka sauke',
   'dialog.chooseModelsFolder.button': 'Zaɓi wannan babban fayil',
-  'dialog.allowFolder.title': 'Ba da izinin shiga babban fayil na samfurin',
-  'dialog.allowFolder.message':
-    'Don manhajar ta karanta sauran fayilolin samfurin, kamar wasu sassansa ko fayil ɗin hotuna, ba da izinin shiga babban fayil ɗin da {name} yake ciki.',
-  'dialog.allowFolder.button': 'Ba da izini',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

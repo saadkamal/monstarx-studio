@@ -19,6 +19,16 @@ export const et: Messages = {
   'welcome.englishOnly': 'Täielik lahtiütlus on inglise keeles.',
   'welcome.accept': 'Saan aru',
   'welcome.quit': 'Välju',
+  'welcomeStore.title': 'Tere tulemast rakendusse MonstarX Studio',
+  'welcomeStore.intro': 'Võimsad tehisintellekti mudelid otse sinu arvutis.',
+  'welcomeStore.pointOffline':
+    'Töötab võrguühenduseta. Lennukis, rongis, kõikjal: kui mudel on sinu arvutis, pole internetiühendust enam vaja.',
+  'welcomeStore.pointFree':
+    'Tasuta. Pole tellimust, kontot ega tokenipõhist tasu, ükskõik kui palju sa vestled.',
+  'welcomeStore.pointPrivate': 'Privaatne. Sinu vestlused ja failid jäävad sinu arvutisse.',
+  'welcomeStore.pointCareful':
+    'Nagu igasugune tehisintellekt, võivad ka mudelid eksida, seega kontrolli kõike olulist. Vastusest saad teatada otse rakenduses.',
+  'welcomeStore.start': 'Alusta',
 
   // The language list.
   'language.label': 'Keel',
@@ -379,6 +389,7 @@ export const et: Messages = {
   'engineSetup.useOwnPython': 'Kasuta oma Pythoni keskkonda',
   'engineSetup.installingTitle': 'Mootori seadistamine',
   'engineSetup.installingIntro': 'See võtab mõne minuti ja seda tehakse ainult üks kord.',
+  'engineSetup.installingIntroShipped': 'See võtab hetke, kuid ainult esimesel korral.',
   'engineSetup.stepTools': 'Installiprogrammi allalaadimine',
   'engineSetup.stepPython': 'Pythoni installimine',
   'engineSetup.stepEngine': 'MLX-mootori installimine',
@@ -410,6 +421,7 @@ export const et: Messages = {
   'settings.shareConnected': 'Ühendatud',
   'settings.engine': 'Mootor',
   'settings.engineManaged': 'Rakendus on selle installinud ja haldab seda.',
+  'settings.engineShipped': 'Sisaldub rakenduses.',
   'settings.engineCustom': 'Sinu keskkond: {path}',
   'settings.engineInstalling': 'Installimine…',
   'settings.engineMissing': 'Pole veel installitud.',
@@ -507,11 +519,14 @@ export const et: Messages = {
   'about.responsibility':
     'Mõeldud ainult katsetamiseks ja teadustööks. Sina vastutad mudelite eest, mida käitad, ja selle eest, mida nendega teed.',
   'about.readDisclaimer': 'Loe lahtiütlust',
+  'about.responsibilityStore':
+    'Mudelid töötavad sinu arvutis ja võivad eksida. Sina valid, milliseid mudeleid käitad, ning sina vastutad selle eest, kuidas nende vastuseid kasutad.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Ainult katsetamiseks ja teadustööks. Sina vastutad mudelite eest, mida käitad.',
   'disclaimerNote.link': 'Lahtiütlus',
+  'disclaimerNote.textStore': 'Mudelid võivad eksida. Kontrolli kõike olulist.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Kopeeri kood',
@@ -723,10 +738,6 @@ export const et: Messages = {
   'dialog.chooseAdapter.button': 'Vali adapter',
   'dialog.chooseModelsFolder.title': 'Vali, kuhu allalaaditud mudelid salvestada',
   'dialog.chooseModelsFolder.button': 'Kasuta seda kausta',
-  'dialog.allowFolder.title': 'Luba juurdepääs mudeli kaustale',
-  'dialog.allowFolder.message':
-    'Luba juurdepääs kaustale, kus fail {name} asub, et rakendus saaks lugeda ka mudeli ülejäänud faile, näiteks teisi osi või pildifaili.',
-  'dialog.allowFolder.button': 'Luba',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

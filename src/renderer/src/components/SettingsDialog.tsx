@@ -513,7 +513,9 @@ function EngineSummary({
           <p className="selectable break-all">
             {environment.source === 'managed'
               ? t('settings.engineManaged')
-              : t('settings.engineCustom', { path: tildePath(environment.pythonPath, home) })}
+              : environment.source === 'bundled'
+                ? t('settings.engineShipped')
+                : t('settings.engineCustom', { path: tildePath(environment.pythonPath, home) })}
           </p>
         </>
       )
@@ -532,14 +534,13 @@ function EngineActions({ environment }: { environment: EnvironmentState }) {
   // A store build ships its engine, so there is nothing to install, only to check.
   const shipsEngine = useStudio((state) => state.app?.store != null)
   if (environment.phase === 'installing') return <Spinner />
+  if (shipsEngine) {
+    return <Button onClick={() => void api.install()}>{t('settings.engineCheckAgain')}</Button>
+  }
   if (runsLlama) {
     return (
       <Button onClick={() => void api.install()}>
-        {shipsEngine
-          ? t('settings.engineCheckAgain')
-          : environment.phase === 'ready'
-            ? t('settings.engineReinstall')
-            : t('settings.engineSetUp')}
+        {environment.phase === 'ready' ? t('settings.engineReinstall') : t('settings.engineSetUp')}
       </Button>
     )
   }

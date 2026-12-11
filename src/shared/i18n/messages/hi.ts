@@ -18,6 +18,16 @@ export const hi: Messages = {
   'welcome.englishOnly': 'पूरा अस्वीकरण अंग्रेज़ी में है।',
   'welcome.accept': 'मैंने समझ लिया',
   'welcome.quit': 'बाहर निकलें',
+  'welcomeStore.title': 'MonstarX Studio में आपका स्वागत है',
+  'welcomeStore.intro': 'शक्तिशाली AI मॉडल, जो सीधे आपके कंप्यूटर पर चलते हैं।',
+  'welcomeStore.pointOffline':
+    'ऑफ़लाइन काम करता है। हवाई जहाज़ में, ट्रेन में, कहीं भी: मॉडल एक बार आपके कंप्यूटर पर आ जाए, तो इंटरनेट कनेक्शन की ज़रूरत नहीं पड़ती।',
+  'welcomeStore.pointFree':
+    'मुफ़्त। न सब्सक्रिप्शन, न अकाउंट, और न ही प्रति-टोकन शुल्क, चाहे आप जितनी चाहें चैट करें।',
+  'welcomeStore.pointPrivate': 'निजी। आपकी चैट और फ़ाइलें आपके कंप्यूटर पर ही रहती हैं।',
+  'welcomeStore.pointCareful':
+    'किसी भी AI की तरह, मॉडल भी ग़लतियाँ कर सकते हैं, इसलिए महत्वपूर्ण बातों को ज़रूर जाँच लें। आप ऐप से ही किसी जवाब की रिपोर्ट कर सकते हैं।',
+  'welcomeStore.start': 'शुरू करें',
 
   // The language list.
   'language.label': 'भाषा',
@@ -375,6 +385,7 @@ export const hi: Messages = {
   'engineSetup.useOwnPython': 'मेरा अपना Python एनवायरनमेंट इस्तेमाल करें',
   'engineSetup.installingTitle': 'इंजन सेटअप हो रहा है',
   'engineSetup.installingIntro': 'इसमें कुछ मिनट लगते हैं और यह एक ही बार होता है।',
+  'engineSetup.installingIntroShipped': 'इसमें थोड़ा समय लगता है, सिर्फ़ पहली बार।',
   'engineSetup.stepTools': 'इंस्टॉलर डाउनलोड करना',
   'engineSetup.stepPython': 'Python इंस्टॉल करना',
   'engineSetup.stepEngine': 'MLX इंजन इंस्टॉल करना',
@@ -406,6 +417,7 @@ export const hi: Messages = {
   'settings.shareConnected': 'कनेक्ट हुए कंप्यूटर',
   'settings.engine': 'इंजन',
   'settings.engineManaged': 'ऐप ने इंस्टॉल किया है और वही इसे संभालता है।',
+  'settings.engineShipped': 'ऐप के साथ आता है।',
   'settings.engineCustom': 'आपका एनवायरनमेंट: {path}',
   'settings.engineInstalling': 'इंस्टॉल हो रहा है…',
   'settings.engineMissing': 'अभी इंस्टॉल नहीं है।',
@@ -500,10 +512,13 @@ export const hi: Messages = {
   'about.responsibility':
     'केवल प्रयोग और शोध के लिए बनाया गया है। आप जो मॉडल चलाते हैं और उनके साथ जो करते हैं, उसकी ज़िम्मेदारी आपकी है।',
   'about.readDisclaimer': 'अस्वीकरण पढ़ें',
+  'about.responsibilityStore':
+    'मॉडल आपके कंप्यूटर पर चलते हैं और ग़लतियाँ कर सकते हैं। कौन-से मॉडल चलाने हैं, यह आप चुनते हैं, और उनके जवाबों का आप कैसे इस्तेमाल करते हैं, इसकी ज़िम्मेदारी आपकी है।',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'केवल प्रयोग और शोध के लिए। आप जो मॉडल चलाते हैं, उनकी ज़िम्मेदारी आपकी है।',
   'disclaimerNote.link': 'अस्वीकरण',
+  'disclaimerNote.textStore': 'मॉडल ग़लतियाँ कर सकते हैं। महत्वपूर्ण बातों को ज़रूर जाँच लें।',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'कोड कॉपी करें',
@@ -698,10 +713,6 @@ export const hi: Messages = {
   'dialog.chooseAdapter.button': 'अडैप्टर चुनें',
   'dialog.chooseModelsFolder.title': 'डाउनलोड किए गए मॉडल सेव करने की जगह चुनें',
   'dialog.chooseModelsFolder.button': 'यह फ़ोल्डर इस्तेमाल करें',
-  'dialog.allowFolder.title': 'मॉडल के फ़ोल्डर का ऐक्सेस दें',
-  'dialog.allowFolder.message':
-    '{name} की बाक़ी फ़ाइलें, जैसे इसके दूसरे हिस्से या इमेज एनकोडर, पढ़ने के लिए उस फ़ोल्डर का ऐक्सेस दें जिसमें यह फ़ाइल है।',
-  'dialog.allowFolder.button': 'अनुमति दें',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

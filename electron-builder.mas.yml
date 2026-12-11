@@ -1,5 +1,5 @@
 # The Mac App Store package, built on a Mac with `npm run dist:mas`. It is
-# signed with the team's Apple Distribution certificate, wrapped in an
+# signed with the team's Mac App Distribution certificate, wrapped in an
 # installer package signed with its Mac Installer Distribution certificate,
 # and carries the Mac App Store provisioning profile, which goes in
 # build/mas.provisionprofile and stays out of the repository.
@@ -20,23 +20,15 @@ mas:
   # V8 would need entitlements of its own.
   hardenedRuntime: false
   extendInfo:
-    # The llama.cpp build it ships runs on macOS 13.3 and later, where the
-    # MLX engine of the other copies needs 14. (minimumSystemVersion here
-    # would not override the one in electron-builder.yml.)
-    LSMinimumSystemVersion: "13.3"
     # The team whose app group Electron's processes share.
     ElectronTeamID: 5X6Q328GUD
     # The app makes no encrypted connections of its own beyond HTTPS, which
     # is exempt, so App Store Connect asks nothing about export.
     ITSAppUsesNonExemptEncryption: false
-  # A store app may not download programs, so this one ships llama.cpp:
-  # scripts/bundle-llama.mjs puts the Metal build in build/llama/mac-arm64.
-  # The sandbox runs code only from the app's own code folders, so
-  # llama-server goes beside the app's executable and its libraries into
-  # Frameworks.
-  extraFiles:
-    - from: build/llama/mac-arm64/MacOS
-      to: MacOS
-    - from: build/llama/mac-arm64/Frameworks
-      to: Frameworks
+  # A store app may not download programs, so this one ships the MLX engine:
+  # scripts/bundle-mlx.mjs puts Python with the pinned engine in
+  # build/mlx/python, every module compiled, as the signed bundle is read-only.
+  extraResources:
+    - from: build/mlx/python
+      to: python
   artifactName: MonstarX-Studio-${version}-mas.${ext}

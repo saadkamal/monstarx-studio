@@ -18,6 +18,15 @@ export const zhCN: Messages = {
   'welcome.englishOnly': '完整免责声明为英文。',
   'welcome.accept': '我已了解',
   'welcome.quit': '退出',
+  'welcomeStore.title': '欢迎使用 MonstarX Studio',
+  'welcomeStore.intro': '强大的 AI 模型，就在你的电脑上运行。',
+  'welcomeStore.pointOffline':
+    '离线可用。无论在飞机上、火车上还是其他任何地方，只要模型已在你的电脑上，就无需联网。',
+  'welcomeStore.pointFree': '免费。无需订阅，无需注册，也不按 token 计费，想聊多少就聊多少。',
+  'welcomeStore.pointPrivate': '私密。对话和文件都留在你的电脑上。',
+  'welcomeStore.pointCareful':
+    '和所有 AI 一样，模型也可能出错，因此请核实重要信息。你可以直接在 App 中举报回复。',
+  'welcomeStore.start': '开始使用',
 
   // The language list.
   'language.label': '语言',
@@ -365,6 +374,7 @@ export const zhCN: Messages = {
   'engineSetup.useOwnPython': '使用我自己的 Python 环境',
   'engineSetup.installingTitle': '正在配置引擎',
   'engineSetup.installingIntro': '这需要几分钟，且只需进行一次。',
+  'engineSetup.installingIntroShipped': '这只需片刻，且仅在首次进行。',
   'engineSetup.stepTools': '下载安装器',
   'engineSetup.stepPython': '安装 Python',
   'engineSetup.stepEngine': '安装 MLX 引擎',
@@ -395,6 +405,7 @@ export const zhCN: Messages = {
   'settings.shareConnected': '已连接',
   'settings.engine': '引擎',
   'settings.engineManaged': '由 App 安装并管理。',
+  'settings.engineShipped': '随 App 一起提供。',
   'settings.engineCustom': '你的环境：{path}',
   'settings.engineInstalling': '正在安装…',
   'settings.engineMissing': '尚未安装。',
@@ -486,10 +497,13 @@ export const zhCN: Messages = {
   'about.privacyPolicy': '隐私政策',
   'about.responsibility': '仅供实验和研究使用。你须对自己运行的模型以及用它们所做的事情负责。',
   'about.readDisclaimer': '阅读免责声明',
+  'about.responsibilityStore':
+    '模型在你的电脑上运行，可能会出错。运行哪些模型由你自行选取，你须对如何使用它们的回复负责。',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': '仅供实验和研究使用。你须对自己运行的模型负责。',
   'disclaimerNote.link': '免责声明',
+  'disclaimerNote.textStore': '模型可能会出错。请核实重要信息。',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': '拷贝代码',
@@ -673,10 +687,6 @@ export const zhCN: Messages = {
   'dialog.chooseAdapter.button': '选取适配器',
   'dialog.chooseModelsFolder.title': '选取已下载模型的存储位置',
   'dialog.chooseModelsFolder.button': '使用此文件夹',
-  'dialog.allowFolder.title': '允许访问模型所在的文件夹',
-  'dialog.allowFolder.message':
-    '如需读取 {name} 的其余内容（例如其他部分或图像编码器），请允许访问它所在的文件夹。',
-  'dialog.allowFolder.button': '允许',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

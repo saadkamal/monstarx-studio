@@ -150,27 +150,29 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      # The same small model as the Windows test, pinned and checked.
+      # A small MLX model with thinking, pinned and checked.
       - name: Cache the test model
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/models
-          key: gguf-qwen3-0.6b-q4_k_m-50968a44
+          key: mlx-qwen3-0.6b-4bit-73e3e38d
       - name: Fetch the test model
         id: model
         run: |
-          file="$RUNNER_TEMP/models/Qwen3-0.6B-Q4_K_M.gguf"
-          mkdir -p "$(dirname "$file")"
-          if [ ! -f "$file" ]; then
-            curl -sSfL -o "$file" https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf
-          fi
-          echo "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a  $file" | shasum -a 256 --check
-          echo "path=$file" >> "$GITHUB_OUTPUT"
+          dir="$RUNNER_TEMP/models/Qwen3-0.6B-4bit"
+          mkdir -p "$dir"
+          base=https://huggingface.co/mlx-community/Qwen3-0.6B-4bit/resolve/73e3e38d981303bc594367cd910ea6eb48349da8
+          for file in config.json model.safetensors model.safetensors.index.json tokenizer.json \
+            tokenizer_config.json special_tokens_map.json added_tokens.json merges.txt vocab.json; do
+            [ -f "$dir/$file" ] || curl -sSfL -o "$dir/$file" "$base/$file"
+          done
+          echo "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2  $dir/model.safetensors" | shasum -a 256 --check
+          echo "path=$dir" >> "$GITHUB_OUTPUT"
 
-      # The Mac App Store build ships llama.cpp, and runs in Apple's sandbox.
-      # It is built unsigned here; the test signs a copy ad hoc to run it.
-      - name: Ship llama.cpp, as the Mac App Store build does
-        run: node scripts/bundle-llama.mjs mac-arm64
+      # The Mac App Store build ships the MLX engine, and runs in Apple's
+      # sandbox. It is built unsigned here; the test signs a copy ad hoc to run it.
+      - name: Ship the MLX engine, as the Mac App Store build does
+        run: node scripts/bundle-mlx.mjs
       - name: Build it, unsigned
         run: npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml --publish never
       - name: Run it in its sandbox

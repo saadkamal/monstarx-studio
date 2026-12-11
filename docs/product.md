@@ -166,7 +166,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 ## Coming next
 
-- **The Mac App Store and the Microsoft Store.** Copies from the stores ship their llama.cpp engine inside them, so there is nothing to set up, and the store keeps them up to date. On a Mac, the store copy runs in Apple's sandbox and runs GGUF models.
+- **The Mac App Store and the Microsoft Store.** Copies from the stores ship their engine inside them, so there is nothing to set up, and the store keeps them up to date: MLX in the Mac App Store copy, which runs in Apple's sandbox, and llama.cpp in the Microsoft Store copy. They welcome new users with what the app does for them: offline, free of per-token costs, and private.
 - **Windows on ARM:** a build for Snapdragon PCs.
 - **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral, through mlx-vlm.

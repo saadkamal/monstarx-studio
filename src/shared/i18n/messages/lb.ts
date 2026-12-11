@@ -19,6 +19,16 @@ export const lb: Messages = {
   'welcome.englishOnly': 'De kompletten Haftungsausschloss ass op Englesch.',
   'welcome.accept': 'Ech hu verstanen',
   'welcome.quit': 'Beennegen',
+  'welcomeStore.title': 'Wëllkomm am MonstarX Studio',
+  'welcomeStore.intro': 'Staark KI-Modeller, déi direkt op Ärem Computer lafen.',
+  'welcomeStore.pointOffline':
+    'Fonctionéiert offline. Am Fliger, am Zuch, iwwerall: soubal e Modell op Ärem Computer ass, braucht Dir keng Internetverbindung méi.',
+  'welcomeStore.pointFree':
+    'Gratis. Keen Abonnement, kee Kont a keng Käschte pro Token, egal wéi vill Dir chatt.',
+  'welcomeStore.pointPrivate': 'Privat. Är Chats a Fichiere bleiwen op Ärem Computer.',
+  'welcomeStore.pointCareful':
+    'Wéi all KI kënnen och Modeller Feeler maachen, préift dofir alles, wat wichteg ass. Dir kënnt eng Äntwert direkt aus der App mellen.',
+  'welcomeStore.start': 'Ufänken',
 
   // The language list.
   'language.label': 'Sprooch',
@@ -382,6 +392,7 @@ export const lb: Messages = {
   'engineSetup.useOwnPython': 'Meng eege Python-Ëmgéigend benotzen',
   'engineSetup.installingTitle': 'Engine gëtt ageriicht',
   'engineSetup.installingIntro': 'Dat dauert e puer Minutten a muss just eemol gemaach ginn.',
+  'engineSetup.installingIntroShipped': 'Dat dauert e Moment, mee just déi éischt Kéier.',
   'engineSetup.stepTools': 'Installatiounsprogramm eroflueden',
   'engineSetup.stepPython': 'Python installéieren',
   'engineSetup.stepEngine': 'MLX-Engine installéieren',
@@ -414,6 +425,7 @@ export const lb: Messages = {
   'settings.shareConnected': 'Verbonnen',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Vun der App installéiert a geréiert.',
+  'settings.engineShipped': 'Mat der App geliwwert.',
   'settings.engineCustom': 'Är Ëmgéigend: {path}',
   'settings.engineInstalling': 'Gëtt installéiert…',
   'settings.engineMissing': 'Nach net installéiert.',
@@ -511,11 +523,14 @@ export const lb: Messages = {
   'about.responsibility':
     "Nëmme fir Experimenter a Fuerschung geduecht. Dir sidd verantwortlech fir d'Modeller, déi Dir ausféiert, a fir dat, wat Dir mat hinne maacht.",
   'about.readDisclaimer': 'Haftungsausschloss liesen',
+  'about.responsibilityStore':
+    "D'Modeller lafen op Ärem Computer a kënne Feeler maachen. Dir wielt d'Modeller, déi Dir ausféiert, an Dir sidd verantwortlech dofir, wéi Dir hir Äntwerte benotzt.",
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     "Nëmme fir Experimenter a Fuerschung. Dir sidd fir d'Modeller verantwortlech, déi Dir ausféiert.",
   'disclaimerNote.link': 'Haftungsausschloss',
+  'disclaimerNote.textStore': 'Modeller kënne Feeler maachen. Préift alles, wat wichteg ass.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Code kopéieren',
@@ -745,10 +760,6 @@ export const lb: Messages = {
   'dialog.chooseAdapter.button': 'Adapter auswielen',
   'dialog.chooseModelsFolder.title': 'Dossier fir erofgeluede Modeller auswielen',
   'dialog.chooseModelsFolder.button': 'Dësen Dossier benotzen',
-  'dialog.allowFolder.title': 'Zougang zum Modelldossier erlaben',
-  'dialog.allowFolder.message':
-    'Fir de Rescht vun {name} ze liesen, wéi déi aner Deeler oder de Bild-Encoder, erlaabt den Zougang zum Dossier, an deem de Fichier läit.',
-  'dialog.allowFolder.button': 'Erlaben',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

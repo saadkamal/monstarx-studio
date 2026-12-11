@@ -19,6 +19,16 @@ export const vi: Messages = {
   'welcome.englishOnly': 'Toàn văn tuyên bố miễn trừ trách nhiệm được viết bằng tiếng Anh.',
   'welcome.accept': 'Tôi đã hiểu',
   'welcome.quit': 'Thoát',
+  'welcomeStore.title': 'Chào mừng bạn đến với MonstarX Studio',
+  'welcomeStore.intro': 'Các mô hình AI mạnh mẽ, chạy ngay trên máy tính của bạn.',
+  'welcomeStore.pointOffline':
+    'Hoạt động ngoại tuyến. Trên máy bay, trên tàu hỏa hay bất cứ đâu: khi đã có mô hình trên máy tính, bạn không cần kết nối internet.',
+  'welcomeStore.pointFree':
+    'Miễn phí. Không phí thuê bao, không cần tài khoản và không tính phí theo token, dù bạn trò chuyện nhiều đến đâu.',
+  'welcomeStore.pointPrivate': 'Riêng tư. Mọi đoạn chat và tệp đều ở lại trên máy tính của bạn.',
+  'welcomeStore.pointCareful':
+    'Như mọi AI khác, mô hình có thể mắc lỗi, vì vậy hãy kiểm tra lại những thông tin quan trọng. Bạn có thể báo cáo câu trả lời ngay trong ứng dụng.',
+  'welcomeStore.start': 'Bắt đầu',
 
   // The language list.
   'language.label': 'Ngôn ngữ',
@@ -379,6 +389,7 @@ export const vi: Messages = {
   'engineSetup.useOwnPython': 'Dùng môi trường Python của tôi',
   'engineSetup.installingTitle': 'Đang thiết lập engine',
   'engineSetup.installingIntro': 'Việc này mất vài phút và chỉ diễn ra một lần.',
+  'engineSetup.installingIntroShipped': 'Việc này mất một lát và chỉ diễn ra ở lần đầu.',
   'engineSetup.stepTools': 'Tải về trình cài đặt',
   'engineSetup.stepPython': 'Cài đặt Python',
   'engineSetup.stepEngine': 'Cài đặt engine MLX',
@@ -410,6 +421,7 @@ export const vi: Messages = {
   'settings.shareConnected': 'Đã kết nối',
   'settings.engine': 'Engine',
   'settings.engineManaged': 'Do ứng dụng cài đặt và quản lý.',
+  'settings.engineShipped': 'Đi kèm với ứng dụng.',
   'settings.engineCustom': 'Môi trường của bạn: {path}',
   'settings.engineInstalling': 'Đang cài đặt…',
   'settings.engineMissing': 'Chưa được cài đặt.',
@@ -506,11 +518,14 @@ export const vi: Messages = {
   'about.responsibility':
     'Chỉ được tạo ra cho mục đích thử nghiệm và nghiên cứu. Bạn chịu trách nhiệm về các mô hình mình chạy và về những gì mình làm với chúng.',
   'about.readDisclaimer': 'Đọc tuyên bố miễn trừ trách nhiệm',
+  'about.responsibilityStore':
+    'Các mô hình chạy trên máy tính của bạn và có thể mắc lỗi. Bạn tự chọn mô hình để chạy, và bạn chịu trách nhiệm về cách mình sử dụng câu trả lời của chúng.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text':
     'Chỉ dành cho thử nghiệm và nghiên cứu. Bạn chịu trách nhiệm về các mô hình mình chạy.',
   'disclaimerNote.link': 'Miễn trừ trách nhiệm',
+  'disclaimerNote.textStore': 'Mô hình có thể mắc lỗi. Hãy kiểm tra lại thông tin quan trọng.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Sao chép mã',
@@ -726,10 +741,6 @@ export const vi: Messages = {
   'dialog.chooseAdapter.button': 'Chọn adapter',
   'dialog.chooseModelsFolder.title': 'Chọn nơi lưu các mô hình tải về',
   'dialog.chooseModelsFolder.button': 'Dùng thư mục này',
-  'dialog.allowFolder.title': 'Cho phép truy cập thư mục của mô hình',
-  'dialog.allowFolder.message':
-    'Để đọc phần còn lại của {name}, chẳng hạn như các phần khác hoặc bộ mã hóa hình ảnh, hãy cho phép truy cập thư mục chứa tệp này.',
-  'dialog.allowFolder.button': 'Cho phép',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

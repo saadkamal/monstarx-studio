@@ -18,6 +18,16 @@ export const sv: Messages = {
   'welcome.englishOnly': 'Hela ansvarsfriskrivningen är på engelska.',
   'welcome.accept': 'Jag förstår',
   'welcome.quit': 'Avsluta',
+  'welcomeStore.title': 'Välkommen till MonstarX Studio',
+  'welcomeStore.intro': 'Kraftfulla AI-modeller, direkt på din dator.',
+  'welcomeStore.pointOffline':
+    'Fungerar offline. På planet, på tåget, var som helst: när en modell väl finns på din dator behöver du ingen internetanslutning.',
+  'welcomeStore.pointFree':
+    'Gratis. Ingen prenumeration, inget konto och ingen kostnad per token, hur mycket du än chattar.',
+  'welcomeStore.pointPrivate': 'Privat. Dina chattar och filer stannar på din dator.',
+  'welcomeStore.pointCareful':
+    'Precis som all AI kan modeller göra misstag, så kontrollera allt som är viktigt. Du kan rapportera ett svar direkt i appen.',
+  'welcomeStore.start': 'Kom igång',
 
   // The language list.
   'language.label': 'Språk',
@@ -380,6 +390,7 @@ export const sv: Messages = {
   'engineSetup.useOwnPython': 'Använd min egen Python-miljö',
   'engineSetup.installingTitle': 'Installerar motorn',
   'engineSetup.installingIntro': 'Det tar några minuter och görs bara en gång.',
+  'engineSetup.installingIntroShipped': 'Det tar en liten stund och görs bara första gången.',
   'engineSetup.stepTools': 'Hämta installationsprogrammet',
   'engineSetup.stepPython': 'Installera Python',
   'engineSetup.stepEngine': 'Installera MLX-motorn',
@@ -411,6 +422,7 @@ export const sv: Messages = {
   'settings.shareConnected': 'Anslutna',
   'settings.engine': 'Motor',
   'settings.engineManaged': 'Installeras och hanteras av appen.',
+  'settings.engineShipped': 'Ingår i appen.',
   'settings.engineCustom': 'Din miljö: {path}',
   'settings.engineInstalling': 'Installerar…',
   'settings.engineMissing': 'Inte installerad än.',
@@ -507,10 +519,13 @@ export const sv: Messages = {
   'about.responsibility':
     'Endast avsedd för experiment och forskning. Du ansvarar för de modeller du kör och för vad du gör med dem.',
   'about.readDisclaimer': 'Läs ansvarsfriskrivningen',
+  'about.responsibilityStore':
+    'Modeller körs på din dator och kan göra misstag. Du väljer vilka modeller du kör, och du ansvarar för hur du använder deras svar.',
 
   // The quiet line under the screens where a model is chosen.
   'disclaimerNote.text': 'Endast för experiment och forskning. Du ansvarar för de modeller du kör.',
   'disclaimerNote.link': 'Ansvarsfriskrivning',
+  'disclaimerNote.textStore': 'Modeller kan göra misstag. Kontrollera allt som är viktigt.',
 
   // Code blocks in rendered Markdown.
   'markdown.copyCode': 'Kopiera kod',
@@ -726,10 +741,6 @@ export const sv: Messages = {
   'dialog.chooseAdapter.button': 'Välj adapter',
   'dialog.chooseModelsFolder.title': 'Välj var hämtade modeller ska sparas',
   'dialog.chooseModelsFolder.button': 'Använd denna mapp',
-  'dialog.allowFolder.title': 'Tillåt åtkomst till modellens mapp',
-  'dialog.allowFolder.message':
-    'Tillåt åtkomst till mappen där {name} ligger, så att resten av modellen kan läsas, till exempel de andra delarna eller bildkodaren.',
-  'dialog.allowFolder.button': 'Tillåt',
 
   // The menu bar. Keys follow the layout on a Mac; elsewhere About, Settings,
   // Quit and Close Window sit in another menu. {app} is the app's name.

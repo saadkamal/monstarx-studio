@@ -1,25 +1,32 @@
 /**
  * The step every new user sees once, before anything else: what the app is
  * for, who is responsible for what it runs, and a button to accept that.
+ * A copy from an app store welcomes people with what the app does for them,
+ * and keeps its terms one click away.
  *
  * It cannot be dismissed. Accepting records the version of the disclaimer, so
  * a later change to the terms brings this step back.
  */
 
 import { getLocale, t } from '@shared/i18n'
-import { useState } from 'react'
-import { DISCLAIMER_BODY } from '../lib/disclaimer'
-import { acceptDisclaimer } from '../state/store'
+import { Coins, Info, Lock, Plane } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { disclaimerBody } from '../lib/disclaimer'
+import { acceptDisclaimer, useStudio } from '../state/store'
 import { Logo } from './AboutDialog'
 import { LanguagePicker } from './LanguagePicker'
 import { Markdown } from './Markdown'
 import { Button, Dialog } from './ui'
 
 export function FirstLaunch() {
+  const app = useStudio((state) => state.app)
   const [showingFullText, setShowingFullText] = useState(false)
+  // Which card to show depends on where this copy came from.
+  if (!app) return null
+  const store = app.store
   return (
     <Dialog
-      title={t('welcome.title')}
+      title={store ? t('welcomeStore.title') : t('welcome.title')}
       header={<LanguagePicker />}
       footer={
         <>
@@ -28,13 +35,15 @@ export function FirstLaunch() {
           </Button>
           <div className="flex-1" />
           <Button variant="primary" size="lg" onClick={acceptDisclaimer}>
-            {t('welcome.accept')}
+            {store ? t('welcomeStore.start') : t('welcome.accept')}
           </Button>
         </>
       }
     >
       {showingFullText ? (
-        <FullText onBack={() => setShowingFullText(false)} />
+        <FullText store={store} onBack={() => setShowingFullText(false)} />
+      ) : store ? (
+        <StoreWelcome onReadMore={() => setShowingFullText(true)} />
       ) : (
         <Summary onReadMore={() => setShowingFullText(true)} />
       )}
@@ -63,15 +72,48 @@ function Summary({ onReadMore }: { onReadMore: () => void }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-soft leading-relaxed">
-        {t('welcome.acceptance')}{' '}
-        <TextButton onClick={onReadMore}>{t('welcome.readDisclaimer')}</TextButton>
-      </p>
+      <Acceptance onReadMore={onReadMore} />
     </div>
   )
 }
 
-function FullText({ onBack }: { onBack: () => void }) {
+/** What the app does for people, for a copy from an app store. */
+function StoreWelcome({ onReadMore }: { onReadMore: () => void }) {
+  const points: { icon: ReactNode; text: string }[] = [
+    { icon: <Plane size={16} />, text: t('welcomeStore.pointOffline') },
+    { icon: <Coins size={16} />, text: t('welcomeStore.pointFree') },
+    { icon: <Lock size={16} />, text: t('welcomeStore.pointPrivate') },
+    { icon: <Info size={16} />, text: t('welcomeStore.pointCareful') },
+  ]
+  return (
+    <div className="selectable px-6 pt-6 pb-5">
+      <div className="flex items-center gap-4">
+        <Logo size={48} />
+        <p className="font-medium text-[16px] leading-snug">{t('welcomeStore.intro')}</p>
+      </div>
+      <ul className="mt-5 flex flex-col gap-3.5">
+        {points.map((point) => (
+          <li key={point.text} className="flex gap-3 text-[14px] leading-relaxed">
+            <span className="mt-[0.2em] shrink-0 text-soft">{point.icon}</span>
+            <span>{point.text}</span>
+          </li>
+        ))}
+      </ul>
+      <Acceptance onReadMore={onReadMore} />
+    </div>
+  )
+}
+
+function Acceptance({ onReadMore }: { onReadMore: () => void }) {
+  return (
+    <p className="mt-5 text-soft leading-relaxed">
+      {t('welcome.acceptance')}{' '}
+      <TextButton onClick={onReadMore}>{t('welcome.readDisclaimer')}</TextButton>
+    </p>
+  )
+}
+
+function FullText({ store, onBack }: { store: 'mac' | 'windows' | null; onBack: () => void }) {
   return (
     <div className="px-6 py-5">
       <p className="mb-4 text-soft">
@@ -80,7 +122,7 @@ function FullText({ onBack }: { onBack: () => void }) {
       </p>
       {/* The legal text is in English whatever the app's language. */}
       <div lang="en" dir="ltr" className="[&_.markdown]:text-[13.5px] [&_.markdown]:leading-[1.6]">
-        <Markdown text={DISCLAIMER_BODY} />
+        <Markdown text={disclaimerBody(store)} />
       </div>
     </div>
   )
