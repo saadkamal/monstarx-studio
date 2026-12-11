@@ -206,6 +206,7 @@ try {
     .getByRole('button', { name: /^Thought for/ })
     .last()
     .click()
+  await toTop(page)
   await capture(page, '3-reasoning-dark')
 } finally {
   // The app stays in the system tray when its window closes: end it if it lingers.
