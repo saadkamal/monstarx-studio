@@ -23,7 +23,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Ship llama.cpp, as the Store package does
-        run: node scripts/bundle-llama.mjs win-x64
+        run: |
+          node scripts/vc-runtime.mjs
+          node scripts/bundle-llama.mjs win-x64
 
       # Qwen3.5 4B from the download list: small enough for the processor,
       # good enough to show. Pinned, and checked against its checksum.
