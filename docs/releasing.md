@@ -95,11 +95,7 @@ Both stores ask for a privacy policy ([PRIVACY.md](../PRIVACY.md)) and for a way
 
 ### Microsoft Store
 
-One-time setup:
-
-1. Open a developer account in [Partner Center](https://partner.microsoft.com/dashboard) for the company. Company accounts are free, and Microsoft verifies the company within a few days.
-2. Create the app by reserving its name. Reserve **MonstarX Studio: Local AI** and **MonstarX Studio** (see [store-listing.md](store-listing.md#name)).
-3. Under **Product management › Product identity**, copy **Package/Identity/Name** and **Package/Identity/Publisher** into `appx.identityName` and `appx.publisher` in `electron-builder.msstore.yml`, in place of the stand-ins.
+The app is the product **9NPLVMKKNPCS** in the company's [Partner Center](https://partner.microsoft.com/dashboard) account, an MSIX app, with both names reserved: **MonstarX Studio: Local AI** for the listing and **MonstarX Studio** for the package (see [store-listing.md](store-listing.md#name)). Its identity, from **Product management › Product identity**, is in `electron-builder.msstore.yml`. Its Store page will be https://apps.microsoft.com/detail/9NPLVMKKNPCS.
 
 To build the package, on Windows:
 
@@ -112,7 +108,7 @@ It runs `scripts/vc-runtime.mjs` and `scripts/bundle-llama.mjs win-x64`, then bu
 To submit, create a submission in Partner Center:
 
 - **Packages:** upload the `.appx`.
-- **Store listings:** paste the fields from [store-listing.md](store-listing.md#microsoft-store), and add the screenshots.
+- **Store listings:** paste the fields from [store-listing.md](store-listing.md#microsoft-store), and add the screenshots. The **Store screenshots** workflow, run by hand from the Actions tab, takes them on Windows with a real model (`e2e/store-screenshots.mjs`) and keeps them with the run.
 - **Properties:** the category, the privacy policy URL, the support contact and the system requirements.
 - **Product declarations:** declare that the app uses generative AI.
 - **Age ratings:** fill in the questionnaire.

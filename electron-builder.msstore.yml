@@ -18,12 +18,13 @@ win:
 
 appx:
   # The package's identity, from Partner Center (Product management › Product
-  # identity) once the app's name is reserved there. Until then these
-  # stand-ins let the package build; the Store accepts only the real ones.
-  identityName: MonstarLab.MonstarXStudio
-  publisher: CN=00000000-0000-0000-0000-000000000000
+  # identity) for the product 9NPLVMKKNPCS. The display name is one of the
+  # names reserved for it there; the Store listing uses the other one,
+  # "MonstarX Studio: Local AI".
+  identityName: Monstarlab.MonstarXStudioLocalAI
+  publisher: CN=5FA4E2BA-062A-40DA-BFA2-094AD4AAF72C
   displayName: MonstarX Studio
-  publisherDisplayName: Monstar Lab Pte Ltd
+  publisherDisplayName: Monstarlab
   applicationId: MonstarXStudio
   # The tiles in build/appx sit on a transparent background.
   backgroundColor: transparent

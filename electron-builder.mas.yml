@@ -9,6 +9,8 @@
 # other when one configuration extends another, so the package's target is
 # named on the command line (--mac mas) instead of here.
 extends: ./electron-builder.yml
+# Every file readable by everyone: the store installs the app as root.
+afterPack: scripts/readable.mjs
 
 mas:
   # The sandbox the Mac App Store requires, and what the app may do in it.
@@ -31,4 +33,9 @@ mas:
   extraResources:
     - from: build/mlx/python
       to: python
+  # Of the engine's files, only code is signed: Python's executable and the
+  # .so and .dylib libraries. Its thousands of compiled modules are data that
+  # the app's own seal covers, and signing each would be slow and fragile.
+  signIgnore:
+    - "/Contents/Resources/python/(?!bin/python3)(?!.*\\.(so|dylib)$)"
   artifactName: MonstarX-Studio-${version}-mas.${ext}

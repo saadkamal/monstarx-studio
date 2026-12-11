@@ -4,6 +4,7 @@ dist/
 .DS_Store
 *.log
 e2e/shots/
+e2e/store-shots/
 __pycache__/
 build/vcruntime/
 build/llama/

@@ -105,8 +105,7 @@ jobs:
 
       # The Microsoft Store package ships llama.cpp instead of downloading it.
       # The app runs with that build first, as the package would, and then
-      # the package is built, with the stand-in identity until Partner
-      # Center's is in electron-builder.msstore.yml.
+      # the package is built, ready to submit.
       - name: Ship llama.cpp, as the Store package does
         run: node scripts/bundle-llama.mjs win-x64
       - name: End-to-end test with the shipped llama.cpp

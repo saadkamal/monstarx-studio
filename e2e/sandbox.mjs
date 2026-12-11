@@ -104,9 +104,14 @@ async function prepare() {
     type: 'development',
     preAutoEntitlements: false,
     preEmbedProvisioningProfile: false,
+    // Only code, as electron-builder.mas.yml signs it: not the engine's compiled modules.
+    ignore: (file) =>
+      /\/Contents\/Resources\/python\/(?!bin\/python3)(?!.*\.(so|dylib)$)/.test(file),
     optionsForFile: (file) => ({
       entitlements: file === app || file.includes('/Library/LoginItems/') ? main : inherit,
       hardenedRuntime: false,
+      // An ad hoc signature takes no timestamp.
+      timestamp: 'none',
     }),
   })
   rmSync(container, { recursive: true, force: true })

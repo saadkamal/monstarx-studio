@@ -1,0 +1,64 @@
+name: Store screenshots
+
+# The Microsoft Store screenshots, taken on Windows with a real model. Run it
+# from the Actions tab; the pictures are kept with the run. See
+# e2e/store-screenshots.mjs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Microsoft Store screenshots
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Ship llama.cpp, as the Store package does
+        run: node scripts/bundle-llama.mjs win-x64
+
+      # Qwen3.5 4B from the download list: small enough for the processor,
+      # good enough to show. Pinned, and checked against its checksum.
+      - name: Cache the model
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/models
+          key: gguf-qwen3.5-4b-q4_k_m-e87f1764
+      - name: Fetch the model
+        id: model
+        shell: bash
+        run: |
+          file="$(cygpath -u "$RUNNER_TEMP")/models/Qwen3.5-4B-Q4_K_M.gguf"
+          mkdir -p "$(dirname "$file")"
+          if [ ! -f "$file" ]; then
+            curl -sSfL -o "$file" https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf
+          fi
+          echo "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4  $file" | sha256sum --check
+          echo "path=$(cygpath -w "$file")" >> "$GITHUB_OUTPUT"
+
+      # The runners' screen is 1024 by 768, too small for the window at 150%.
+      - name: Use a 1920 by 1080 screen
+        shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: Take the screenshots
+        run: node e2e/store-screenshots.mjs
+        env:
+          MXS_SHOTS_MODEL: ${{ steps.model.outputs.path }}
+          MXS_SHOTS_LLAMA: ${{ github.workspace }}\build\llama\win-x64\llama-server.exe
+
+      - name: Keep them
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: microsoft-store-screenshots
+          path: e2e/store-shots
+          if-no-files-found: error
