@@ -132,7 +132,7 @@ To build, on a Mac:
 npm run dist:mas
 ```
 
-It runs `scripts/bundle-mlx.mjs`, then builds the app into `dist/mas-arm64`, signs it with the Mac App Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Mac App Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
+It runs `scripts/bundle-mlx.mjs`, then builds the app into `dist/mas-arm64`, signs it with the Mac App Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/mas-arm64/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. An afterPack step (`scripts/readable.mjs`) makes every file readable by everyone first: the store installs the app as root, and App Store Connect refuses a package with files only their owner can read (ITMS-90255). Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Mac App Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
 
 Before uploading, run the sandbox test against an unsigned build of the same code:
 
@@ -141,7 +141,7 @@ npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
 MXS_E2E_MODEL=/path/to/small-mlx-model node e2e/sandbox.mjs
 ```
 
-Upload the `.pkg` with Apple's [Transporter](https://apps.apple.com/app/transporter/id1450874784) app. Once App Store Connect has processed it, add it to a new version of the app, fill in the listing from [store-listing.md](store-listing.md#mac-app-store) with the screenshots, App Privacy, the age rating and the notes for App Review, and submit it for review.
+Upload the `.pkg` with Apple's [Transporter](https://apps.apple.com/app/transporter/id1450874784) app, or through the App Store Connect API's build uploads (`/v1/buildUploads`), which need no Xcode; version 0.4.0 went up that way. Once App Store Connect has processed it, add it to a new version of the app, fill in the listing from [store-listing.md](store-listing.md#mac-app-store) with the screenshots, App Privacy, the age rating and the notes for App Review, and submit it for review.
 
 Each upload needs a version Apple has not seen, which `npm version` gives.
 

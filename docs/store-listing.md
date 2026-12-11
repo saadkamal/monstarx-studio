@@ -187,18 +187,26 @@ The short description may name models: Microsoft searches listing text, and "qwe
 
 ## Screenshots
 
-Benefits first. On the Mac: 2880 × 1800 (16:10), up to 10, with at least one in dark mode; the first ones also show in search results. On Windows: PNG at 1920 × 1080 or 3840 × 2160, up to 10, with captions in the caption field rather than on the image.
+Benefits first: the first ones also show in search results. Each is the store copy's real window on a plain background, under a caption. Apple reads text in screenshots for search, and a caption stays legible where the store shows pictures small.
 
-| #   | Shows                                    | Caption                                                     |
-| --- | ---------------------------------------- | ----------------------------------------------------------- |
-| 1   | A chat with a reply                      | Your own AI, running on your Mac (or PC). No account.       |
-| 2   | The model list, marked for what fits     | Pick from top models, and see what fits before you download |
-| 3   | Reasoning opened, in dark mode           | See how it thinks, or fold it away                          |
-| 4   | A PDF or Word file attached and answered | Ask about your files; they never leave your computer        |
-| 5   | The model panel with the local API       | A local API for your apps and tools                         |
-| 6   | Sharing, with a computer connected       | Share a model with your other computers                     |
-| 7   | The menu bar or system tray menu         | Always ready, from the moment you log in                    |
-| 8   | A model of your own with an adapter      | Bring your own models and adapters                          |
-| 9   | The app in another language              | In 26 languages                                             |
+The first versions in both stores have four, in this order:
 
-Screenshots must show the store copy, with a model from the list, and nothing that suggests models with their safety removed.
+| #   | Shows                                            | Caption                                                                                           |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1   | A chat with a reply                              | **Local AI that works offline.** Chat with powerful AI models on your Mac (PC), even on a plane.  |
+| 2   | The download list, each model marked for its fit | **Pick a model and start chatting.** Popular open models, each marked for whether it fits.        |
+| 3   | Reasoning opened, in dark mode                   | **Follow the model’s reasoning.** Thinking models show their work, folded away until you want it. |
+| 4   | Code, beside the model panel at its local API    | **Your own local LLM server.** Your apps, scripts and coding tools can use the model you load.    |
+
+- **Mac:** 2560 × 1600, taken from the Mac App Store build running in its sandbox, as a copy with its own bundle ID.
+- **Windows:** 2560 × 1440, from the window that the **Store screenshots** workflow captures (`e2e/store-screenshots.mjs`). The caption is repeated in Partner Center's caption field for screen readers.
+
+Worth adding later:
+
+- a PDF or Word file, attached and answered;
+- sharing, with a computer connected;
+- the menu bar or system tray menu;
+- a model of your own with an adapter;
+- the app in another language.
+
+Screenshots must show the store copy, with a model from the list, and nothing that suggests models with their safety removed. They never show a price or the word "free", which Apple rejects in screenshots, so the store copy's welcome card ("Free. No subscription…") is not one of them.
