@@ -86,8 +86,6 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 >
 > Requires a Mac with Apple silicon. Models need memory: 8 GB runs the smallest, and 16 GB or more runs most of the list.
 
-The last paragraph but one mentions reporting a reply: keep it only once `supportEmail` is set in `src/shared/about.ts`, which turns that option on.
-
 **What's new**, for the first version:
 
 > The first release in the Mac App Store.
@@ -110,14 +108,14 @@ The last paragraph but one mentions reporting a reply: keep it only once `suppor
 
 ## Microsoft Store
 
-| Field                   | Text                                                                              | Limit |
-| ----------------------- | --------------------------------------------------------------------------------- | ----- |
-| Product name            | MonstarX Studio: Local AI (reserved), or MonstarX Studio                          | 256   |
-| Category                | Developer tools (no subcategory)                                                  |       |
-| Privacy policy URL      | https://github.com/saadkamal/monstarx-studio/blob/main/PRIVACY.md                 |       |
-| Website                 | https://github.com/saadkamal/monstarx-studio                                      |       |
-| Support contact         | The support email address, or https://github.com/saadkamal/monstarx-studio/issues |       |
-| Copyright and trademark | Copyright © 2026 Monstar Lab Pte Ltd                                              |       |
+| Field                   | Text                                                              | Limit |
+| ----------------------- | ----------------------------------------------------------------- | ----- |
+| Product name            | MonstarX Studio: Local AI (reserved), or MonstarX Studio          | 256   |
+| Category                | Developer tools (no subcategory)                                  |       |
+| Privacy policy URL      | https://github.com/saadkamal/monstarx-studio/blob/main/PRIVACY.md |       |
+| Website                 | https://github.com/saadkamal/monstarx-studio                      |       |
+| Support contact         | support@monstarx.com                                              |       |
+| Copyright and trademark | Copyright © 2026 Monstar Lab Pte Ltd                              |       |
 
 **Short description** (1,000; about 270 show before "More"):
 

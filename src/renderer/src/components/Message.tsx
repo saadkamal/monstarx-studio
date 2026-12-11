@@ -186,7 +186,7 @@ function AssistantReply({
                 <RefreshCw size={14} />
               </IconButton>
             )}
-            {message.content !== '' && ABOUT.supportEmail && (
+            {message.content !== '' && (
               <ReportButton reply={message.content} address={ABOUT.supportEmail} />
             )}
           </div>

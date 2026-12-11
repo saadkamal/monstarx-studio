@@ -6,11 +6,11 @@ export const ABOUT = {
   projectUrl: 'https://github.com/saadkamal/monstarx-studio',
   issuesUrl: 'https://github.com/saadkamal/monstarx-studio/issues/new',
   /**
-   * Where replies are reported, by email (src/shared/report.ts). The stores
-   * require a way to report what a model produced. Until there is an
-   * address, the app offers no report.
+   * Where people write to the project, and where replies are reported
+   * (src/shared/report.ts): the stores require a way to report what a model
+   * produced.
    */
-  supportEmail: null as string | null,
+  supportEmail: 'support@monstarx.com',
   /** The privacy policy, PRIVACY.md, which the stores require the app to link to. */
   privacyUrl: 'https://github.com/saadkamal/monstarx-studio/blob/main/PRIVACY.md',
   /** Where the latest version can be downloaded by hand. */

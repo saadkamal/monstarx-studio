@@ -493,7 +493,7 @@ async function start(): Promise<void> {
       'app:open-login-items': () => openLoginItemsSettings(),
       'app:send-report': (raw) => {
         const { subject, body } = asRecord(raw)
-        if (!ABOUT.supportEmail || typeof subject !== 'string' || typeof body !== 'string') return
+        if (typeof subject !== 'string' || typeof body !== 'string') return
         void shell.openExternal(reportLink(ABOUT.supportEmail, { subject, body }))
       },
 

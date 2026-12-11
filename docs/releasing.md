@@ -91,7 +91,7 @@ MonstarX Studio is also built for the Mac App Store and the Microsoft Store. The
 - **On a Mac, it runs in Apple's sandbox.** It may read only its own container and what the user picks in an Open dialog, and it keeps a security-scoped bookmark of each pick so the choice holds after a restart (`src/main/sandbox.ts`). Its models folder is in its container unless the user picks another. `e2e/sandbox.mjs` runs it sandboxed to check that loading, the local API and sharing still work, and CI runs that on every push.
 - **On Windows, Windows starts it at login.** Its package declares a startup task, off until the user turns it on in Settings, under Apps › Startup; the app's Settings open that page.
 
-Both stores ask for a privacy policy ([PRIVACY.md](../PRIVACY.md)) and for a way to report what a model produced. Under each reply, **Report this reply** opens an email to the address in `ABOUT.supportEmail` (`src/shared/about.ts`). The option stays hidden until that address is set, so set it before the first submission.
+Both stores ask for a privacy policy ([PRIVACY.md](../PRIVACY.md)) and for a way to report what a model produced. Under each reply, **Report this reply** opens an email to support@monstarx.com, the address in `ABOUT.supportEmail` (`src/shared/about.ts`).
 
 ### Microsoft Store
 

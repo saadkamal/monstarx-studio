@@ -36,4 +36,4 @@ If this policy changes, the new version is published here, with its date at the 
 
 ## Contact
 
-For questions about privacy, please [open an issue on GitHub](https://github.com/saadkamal/monstarx-studio/issues/new).
+For questions about privacy, write to [support@monstarx.com](mailto:support@monstarx.com), or [open an issue on GitHub](https://github.com/saadkamal/monstarx-studio/issues/new).

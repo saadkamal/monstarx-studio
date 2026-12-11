@@ -479,6 +479,42 @@ try {
     await thought.first().click()
   }
 
+  console.log('   …and can be reported, in an email the user sends')
+  // The email app is the system's; note what the app asks it to open instead.
+  await app.evaluate(({ shell }) => {
+    globalThis.openedLinks = []
+    shell.openExternal = async (url) => {
+      globalThis.openedLinks.push(url)
+    }
+  })
+  const lastReply = page.locator('article').last()
+  await lastReply.hover()
+  await lastReply.getByRole('button', { name: 'Report this reply' }).click()
+  const report = page.getByRole('dialog', { name: 'Report this reply' })
+  const reported = (await lastReply.locator('.markdown').textContent()) ?? ''
+  await report.getByText('support@monstarx.com').waitFor()
+  await shot(page, 'report-reply')
+  await report.getByRole('button', { name: 'Open Email' }).click()
+  await report.waitFor({ state: 'hidden' })
+  const [mail] = await app.evaluate(() => globalThis.openedLinks)
+  assert.ok(mail?.startsWith('mailto:support@monstarx.com?'), 'the report is an email to support')
+  const mailBody = new URLSearchParams(mail.slice(mail.indexOf('?') + 1)).get('body') ?? ''
+  assert.match(
+    mailBody,
+    /\nModel: .+\nApp: MonstarX Studio .+\nReply:\n\S/,
+    `the email names the model and the app, then holds the reply: ${JSON.stringify(mailBody)}`,
+  )
+  // The email holds the reply as the model wrote it, Markdown included; the screen shows it formatted.
+  const firstWord =
+    reported
+      .trim()
+      .split(/\s+/)[0]
+      ?.replace(/[^\p{L}\p{N}]/gu, '') ?? ''
+  assert.ok(
+    mailBody.includes(firstWord),
+    `the email holds the reply: ${JSON.stringify(firstWord)} in ${JSON.stringify(mailBody)}`,
+  )
+
   console.log('6. The model panel shows settings, the memory in use and the local API')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByText('Local API').waitFor()
