@@ -1,7 +1,7 @@
 {
   "name": "monstarx-studio",
   "productName": "MonstarX Studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run a local model from a folder, with an optional adapter, behind a clean chat window and a local OpenAI-compatible API.",
   "license": "MIT",
   "author": "Saad Kamal",
