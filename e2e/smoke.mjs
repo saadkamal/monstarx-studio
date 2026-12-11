@@ -314,8 +314,38 @@ async function watch(page) {
     if (message.type() === 'error') console.error('[renderer]', message.text())
   })
   page.on('pageerror', (error) => console.error('[renderer]', error))
-  await page.setViewportSize({ width: 1200, height: 800 })
+  if (process.platform === 'win32') {
+    // Windows draws its caption buttons over the page and tells the page where
+    // they are from the real window, so the window itself takes the size.
+    await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]?.setContentSize(1200, 800),
+    )
+  } else {
+    await page.setViewportSize({ width: 1200, height: 800 })
+  }
   return page
+}
+
+/**
+ * The whole screen, on Windows, where the system draws parts of the app the
+ * page cannot show: the caption buttons and the icon in the system tray.
+ */
+function desktopShot(name) {
+  if (process.platform !== 'win32') return
+  const path = join(shots, `${String(step).padStart(2, '0')}-${name}-desktop.png`)
+  const script = [
+    'Add-Type -AssemblyName System.Windows.Forms, System.Drawing',
+    '$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds',
+    '$image = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height',
+    '$graphics = [System.Drawing.Graphics]::FromImage($image)',
+    '$graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)',
+    `$image.Save('${path.replaceAll("'", "''")}', [System.Drawing.Imaging.ImageFormat]::Png)`,
+  ].join('; ')
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-Command', script])
+  } catch (error) {
+    console.error(`   (no screen capture: ${error.message.split('\n')[0]})`)
+  }
 }
 
 /** The menu of the icon in the menu bar, as the app builds it; empty while the app starts. */
@@ -422,6 +452,7 @@ try {
   // A chat with only a greeting is not saved, so the list stays empty.
   await page.getByText('Your chats will appear here.').waitFor()
   await shot(page, 'ready')
+  desktopShot('ready')
 
   console.log('5. A reply streams in, with thinking folded away')
   await composer.fill('In one short sentence, what is the capital of France?')
@@ -452,6 +483,7 @@ try {
   )
   await page.waitForTimeout(300)
   await shot(page, 'model-panel')
+  desktopShot('model-panel')
 
   console.log('7. The local API answers another app, whatever model name it sends')
   const address = await page.locator('dd', { hasText: 'http://127.0.0.1' }).first().textContent()
@@ -793,6 +825,7 @@ try {
   page = await watch(await fromMenuBar)
   await page.getByText(/ · Ready · /).waitFor()
   await shot(page, 'opened-from-menu-bar')
+  desktopShot('opened-from-menu-bar')
 
   console.log('\nAll steps passed. Screenshots are in e2e/shots.')
 } catch (error) {
@@ -803,5 +836,6 @@ try {
 } finally {
   await app.close()
   hub.close()
-  await rm(dataFolder, { recursive: true, force: true })
+  // Windows keeps the engine's files locked for a moment after it ends.
+  await rm(dataFolder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
 }

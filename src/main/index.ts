@@ -90,6 +90,9 @@ const catalogFile = process.env.MONSTARX_STUDIO_CATALOG
  */
 const engineKind = engineKindFor(process.platform, process.arch, process.env.MONSTARX_STUDIO_ENGINE)
 
+/** How long to wait for Chromium's complete report on the graphics cards. */
+const GPU_INFO_TIMEOUT_MS = 8000
+
 /** How often a running app looks for a new version. */
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
@@ -123,26 +126,30 @@ function trayImage(state: 'ready' | 'idle'): NativeImage {
   return image
 }
 
-/** The graphics cards the system reports, to choose a llama.cpp build by. */
+/**
+ * The graphics cards the system reports, to choose a llama.cpp build by.
+ * Chromium's complete report has the driver versions, which the CUDA build
+ * needs to know; it can take a few seconds, so the basic one stands in.
+ */
 async function graphicsCards(): Promise<GraphicsCard[]> {
-  try {
-    const info = asRecord(await app.getGPUInfo('basic'))
-    const devices = Array.isArray(info.gpuDevice) ? info.gpuDevice : []
-    return devices.flatMap((raw): GraphicsCard[] => {
-      const device = asRecord(raw)
-      const { vendorId, deviceId, driverVersion } = device
-      if (typeof vendorId !== 'number' || typeof deviceId !== 'number') return []
-      return [
-        {
-          vendorId,
-          deviceId,
-          ...(typeof driverVersion === 'string' ? { driverVersion } : {}),
-        },
-      ]
-    })
-  } catch {
-    return []
+  const report = async (kind: 'basic' | 'complete') => {
+    try {
+      return asRecord(await app.getGPUInfo(kind))
+    } catch {
+      return {}
+    }
   }
+  const complete = await Promise.race([
+    report('complete'),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), GPU_INFO_TIMEOUT_MS)),
+  ])
+  const info = complete ?? (await report('basic'))
+  const devices = Array.isArray(info.gpuDevice) ? info.gpuDevice : []
+  return devices.flatMap((raw): GraphicsCard[] => {
+    const { vendorId, deviceId, driverVersion } = asRecord(raw)
+    if (typeof vendorId !== 'number' || typeof deviceId !== 'number') return []
+    return [{ vendorId, deviceId, ...(typeof driverVersion === 'string' ? { driverVersion } : {}) }]
+  })
 }
 
 async function pickPath(options: OpenDialogOptions): Promise<string | null> {
