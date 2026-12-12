@@ -107,6 +107,10 @@ The models the app offers to download are listed in [`src/main/library/catalog.j
 
    The script downloads the model's config, tokenizer and the header of each weight file, a few megabytes in all. It then builds the model in the engine with placeholder weights and has the tokenizer format a chat. It also says what `sizeBytes` should be, if the entry has it wrong.
 
+   It then checks that the app reads the model's replies. The chat template writes a reply with known reasoning and a known answer in the model's own format, and the engine reads it as it reads a generated one, with the app's changes in `resources/engine/mlx_server.py`. The reasoning and the answer must come back apart and unchanged, with no special tokens in them, and the reply must end on a token the engine stops at. A model fails here when its reply format is one the engine does not read, as Muse Glimmer's was: its reasoning and headers would show up in its answers. The fix then goes in `mlx_server.py`, next to the other reply formats.
+
+   The **Model check** workflow runs the script for every model on the main engine whenever the list, the engines or the engine server change. Inkling 2's engine is checked by hand, with its own Python.
+
 `npm test` checks that every entry is complete, that each MLX build names the right engine for its architecture, and that each GGUF build's architecture is one the pinned llama.cpp build runs.
 
 ## Moving to a newer llama.cpp

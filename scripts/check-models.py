@@ -8,6 +8,15 @@ the tokenizer format a chat. MLX evaluates lazily, so the placeholders take
 no memory: checking a 70B model costs a few megabytes. It also checks that
 the list's `vision` flag says whether the engine can show the model images.
 
+It then checks that the app can read the model's replies. The chat template
+writes a reply with known reasoning and a known answer in the model's own
+format, which the engine then reads the way it reads a generated one: token
+by token through the detokenizer and the reply parser, with the app's
+changes from resources/engine/mlx_server.py. The reasoning and the answer must
+come back apart and unchanged, with no special tokens left in them, and the
+reply must end on a token the engine stops at. A model whose reasoning would
+show up in its answer, or whose replies would never end, fails here.
+
 Run it with the Python of the engine the models are listed for:
 
     python -I scripts/check-models.py src/main/library/catalog.json --engine main
@@ -27,6 +36,11 @@ from pathlib import Path
 
 import mlx.core as mx
 from mlx_lm import utils
+
+# The engine as the app runs it: mlx-lm with the app's changes. Importing the
+# server script changes mlx-lm and leaves the command line to this script.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "resources" / "engine"))
+import mlx_server  # noqa: E402
 
 HUB = "https://huggingface.co"
 # The files the app downloads (isWantedFile in src/main/library/hub.ts): mlx-lm's own list, top level only.
@@ -92,16 +106,135 @@ def check(entry: dict) -> str:
         architecture = config.get("model_type")
         if architecture != build["architecture"]:
             raise ValueError(f"the list says {build['architecture']}, config.json says {architecture}")
-        tokenizer = utils.load_tokenizer(root)
+        # As the engine loads it: with the model's stop tokens, then the app's reply formats.
+        tokenizer = utils.load_tokenizer(root, eos_token_ids=config.get("eos_token_id"))
+        mlx_server._add_reply_format(tokenizer)
         prompt = tokenizer.apply_chat_template(
             [{"role": "user", "content": "Hello"}], add_generation_prompt=True, tokenize=False
         )
         images = takes_images(json.loads((root / "config.json").read_text()))
         if images != entry["capabilities"]["vision"]:
             raise ValueError(f"the list says vision is {entry['capabilities']['vision']}, the engine says {images}")
+        replies = check_replies(tokenizer, thinks=entry["capabilities"]["thinking"])
         tensors = sum(len(t) for t in specs.values())
         reads = "text and images" if images else "text"
-        return f"{tensors} tensors, prompt of {len(tokenizer.encode(prompt))} tokens, reads {reads}"
+        return f"{tensors} tensors, prompt of {len(tokenizer.encode(prompt))} tokens, reads {reads}, {replies}"
+
+
+# --- replies ------------------------------------------------------------------
+
+QUESTION = {"role": "user", "content": "What is two and two?"}
+FOLLOW_UP = {"role": "user", "content": "Thank you."}
+REASONING = "Two and two make four."
+ANSWER = "The answer is four."
+# Where chat templates look for a past reply's reasoning.
+REASONING_FIELDS = ("reasoning_content", "thinking", "reasoning")
+
+
+def engine_reads(tokenizer, prompt: list[int], reply: str):
+    """What the engine makes of a reply after a prompt.
+
+    These are mlx_lm.server's steps: the state its reply parser starts in, then
+    each token through the detokenizer into the parser, until a stop token.
+    Returns the parser's content and reasoning, and whether a stop token came.
+    """
+    from mlx_lm.generate import TextStateMachine
+
+    state = "normal"
+    if tokenizer.has_thinking and tokenizer.rfind_think_start(prompt) > tokenizer.rfind_think_end(prompt):
+        state = "reasoning"
+    state = tokenizer.response_initial_state or state
+    reader = TextStateMachine.from_tokenizer(tokenizer).reader(state=state)
+    detokenizer = tokenizer.detokenizer
+    detokenizer.reset()
+    read = TextStateMachine.Delta()
+    stopped = False
+    for token in tokenizer.encode(reply, add_special_tokens=False):
+        if token in tokenizer.eos_token_ids:
+            stopped = True
+            break
+        detokenizer.add_token(token)
+        read += reader.feed(detokenizer.last_segment)
+    detokenizer.finalize()
+    read += reader.finish(detokenizer.last_segment)
+    return read, stopped
+
+
+def written_reply(tokenizer, kwargs: dict, reasoning: bool) -> tuple[list[int], str] | None:
+    """A prompt and the reply the chat template writes after it, in the model's own format.
+
+    A past reply, as the template writes it, minus the prompt for a new one,
+    is the reply the model is trained to give. Templates that keep no past
+    reasoning, or that write past replies differently, get one built from the
+    tokenizer's thinking markers instead. None when neither is possible.
+    """
+    prompt_text = tokenizer.apply_chat_template([QUESTION], add_generation_prompt=True, tokenize=False, **kwargs)
+    prompt = tokenizer.apply_chat_template([QUESTION], add_generation_prompt=True, tokenize=True, **kwargs)
+    for field in REASONING_FIELDS if reasoning else (None,):
+        message = {"role": "assistant", "content": ANSWER, **({field: REASONING} if field else {})}
+        full = tokenizer.apply_chat_template([QUESTION, message], tokenize=False, **kwargs)
+        if (not reasoning or REASONING in full) and full.startswith(prompt_text) and ANSWER in full:
+            return prompt, full[len(prompt_text) :]
+    if tokenizer.has_thinking and tokenizer.eos_token:
+        opened = tokenizer.rfind_think_start(prompt) > tokenizer.rfind_think_end(prompt)
+        thought = (
+            ("" if opened else tokenizer.think_start) + (REASONING if reasoning else "") + tokenizer.think_end + "\n\n"
+        )
+        return prompt, (thought if reasoning or opened else "") + ANSWER + tokenizer.eos_token
+    if not reasoning and tokenizer.eos_token:
+        return prompt, ANSWER + tokenizer.eos_token
+    return None
+
+
+def reply_end(tokenizer, kwargs: dict) -> str:
+    """What the template writes between a past reply and the next message's text.
+
+    Some templates end no turn with a token of its own: the next one starts with
+    a role token, such as GLM's <|user|>, which is what the model writes to stop.
+    Their last reply ends with nothing, so the end is read off a following turn.
+    """
+    message = {"role": "assistant", "content": ANSWER}
+    text = tokenizer.apply_chat_template([QUESTION, message, FOLLOW_UP], tokenize=False, **kwargs)
+    start = text.find(ANSWER) + len(ANSWER)
+    return text[start : text.find(FOLLOW_UP["content"], start)]
+
+
+def check_replies(tokenizer, thinks: bool) -> str:
+    """Checks that the engine reads the model's replies apart: reasoning, answer and their end.
+
+    `thinks` is the list's `thinking` flag: a model listed as thinking must have
+    reasoning the engine can read.
+    """
+    special = [token for token in tokenizer.all_special_tokens if len(token) > 1]
+    template = tokenizer.chat_template if isinstance(tokenizer.chat_template, str) else ""
+    cases = [("a reply with reasoning", {}, True), ("a reply", {}, False)]
+    if "enable_thinking" in template:
+        cases.append(("a reply with thinking off", {"enable_thinking": False}, False))
+    checked = []
+    for name, kwargs, reasoning in cases:
+        written = written_reply(tokenizer, kwargs, reasoning)
+        if written is None:
+            continue  # the template keeps no reasoning and the model has no thinking markers
+        prompt, reply = written
+        read, stopped = engine_reads(tokenizer, prompt, reply)
+        if not stopped and ANSWER in reply:
+            reply = reply[: reply.rfind(ANSWER) + len(ANSWER)] + reply_end(tokenizer, kwargs)
+            read, stopped = engine_reads(tokenizer, prompt, reply)
+        leaked = [token for token in special if token in read.content or token in read.reasoning]
+        if leaked:
+            raise ValueError(f"{name}: special tokens {leaked} show up in it: {read.content!r}")
+        if read.content.strip() != ANSWER:
+            raise ValueError(f"{name}: the answer comes out as {read.content!r}, not {ANSWER!r}")
+        if read.reasoning.strip() != (REASONING if reasoning else ""):
+            raise ValueError(f"{name}: the reasoning comes out as {read.reasoning!r}")
+        if not stopped:
+            raise ValueError(f"{name}: it never reaches a stop token, so replies would not end ({reply[-40:]!r})")
+        checked.append("reasoning" if reasoning else "answers")
+    if "answers" not in checked:
+        raise ValueError("no reply could be written to check")
+    if thinks and "reasoning" not in checked:
+        raise ValueError("the list says it thinks, but the engine reads no reasoning in its replies")
+    return "reads reasoning and answers apart" if "reasoning" in checked else "reads answers"
 
 
 def takes_images(config: dict) -> bool:

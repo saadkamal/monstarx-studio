@@ -1,0 +1,48 @@
+name: Model check
+
+# Checks every model in the download list against the main engine, from the
+# models' small files and weight headers alone: that it loads, that the list
+# says rightly whether it reads images, and that the app reads its replies
+# apart, reasoning from answer. See scripts/check-models.py. It runs when the
+# list, the engines or the engine server change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/main/library/catalog.json
+      - src/main/engine/catalog.ts
+      - resources/engine/**
+      - scripts/check-models.py
+      - scripts/bundle-mlx.mjs
+      - .github/workflows/model-check.yml
+  pull_request:
+    paths:
+      - src/main/library/catalog.json
+      - src/main/engine/catalog.ts
+      - resources/engine/**
+      - scripts/check-models.py
+      - scripts/bundle-mlx.mjs
+      - .github/workflows/model-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  models:
+    name: Download list, in the main engine
+    # MLX runs on Apple silicon.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The engine as the Mac App Store copy ships it: the pinned mlx-lm in a standalone Python.
+      - name: Install the main engine
+        run: node scripts/bundle-mlx.mjs
+      - name: Check the models
+        run: build/mlx/python/bin/python3 -I scripts/check-models.py src/main/library/catalog.json --engine main
