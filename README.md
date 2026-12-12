@@ -14,12 +14,27 @@ Here you pick a model, add an adapter if you have one, and chat.
 
 > **For experiment and research only.** MonstarX Studio runs whatever model you give it, including models whose safety behaviour has been removed. You are responsible for the models you run and for what you do with them. Read the [disclaimer](DISCLAIMER.md) before you use it.
 
+## Memory Saver for Qwen4 35B
+
+Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 48 GB Apple M3 Max, the **10 GB preset reduced estimated peak memory by 71%** and decoded at least 30 tokens/s on **86 of 100 fresh chats**. The **5 GB preset reduced peak memory by 85%**, with a longer wait for replies. Studio reads expert weights from SSD as Qwen needs them and uses the original 4-bit MLX weights at both settings.
+
+| Preset             | Estimated peak memory | Decode tokens/s | Median time to first token | Correct answers |
+| ------------------ | --------------------: | --------------: | -------------------------: | --------------: |
+| Off (fully loaded) |              33.55 GB |            60.3 |                     0.19 s |          88/100 |
+| 10 GB              |               9.77 GB |            38.2 |                     3.02 s |          90/100 |
+| 5 GB               |               4.99 GB |            22.2 |                     4.54 s |          87/100 |
+
+Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md)
+
+On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. The preset works for text chat and the local API. For images or an attached adapter, choose **Off**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/tag/v0.5.1)
+
+First use needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
+
 ## What it does
 
 - **Downloads popular models.** A list of 30 models from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2, each marked for whether it fits in this computer's memory. Each comes as an MLX build on a Mac and a GGUF build on Windows. A download goes to a models folder of your choice, continues where it stopped, and checks every file against the checksum Hugging Face publishes. Each model is pinned to a version that was checked to load in the app's engine.
-- **Memory Saver for Qwen4 35B-A3B on Apple silicon.** Open the 4-bit MLX model and choose a 5 GB or 10 GB memory target before loading it. Studio reads the active experts from SSD and uses the same model weights for text chat and the local API. First use needs about 19 GB of free disk space, including a 790 MB draft model download. You can switch presets in model settings and click **Reload**. To reclaim the model’s 18 GB expert cache, unload it, reopen its model card and click **Clear SSD cache**. Studio keeps the shared draft model for later use.
 - **Keeps your models in one place.** Models you downloaded, opened or used with an adapter are listed together, so switching takes a click.
-- **Loads a model where it is.** An MLX model folder on a Mac, a GGUF file on Windows. Nothing is copied. The app reads the model and shows what it found: architecture, quantization, size, what the chat template supports and whether it fits in memory.
+- **Loads a model where it is.** An MLX model folder on a Mac, a GGUF file on Windows. The model stays in its original folder. The app reads the model and shows what it found: architecture, quantization, size, what the chat template supports and whether it fits in memory.
 - **Adds an adapter and checks that it fits.** An adapter made for another model is caught before loading. mlx-lm on its own would load it without complaint and change nothing. On Windows, adapters are LoRA adapters in GGUF form.
 - **Installs its own engine.** On a Mac, the first launch downloads Python and a pinned build of [mlx-lm](https://github.com/ml-explore/mlx-lm) into the app's data folder. A model whose architecture is still in an mlx-lm pull request, such as Inkling 2, gets an engine version of its own, installed next to the main one the first time it loads. On Windows, it downloads a pinned build of [llama.cpp](https://github.com/ggml-org/llama.cpp) for the graphics card: CUDA for NVIDIA, Vulkan for AMD and Intel, or the processor build without one. Nothing else on the computer changes, and no terminal is involved.
 - **Chats, with thinking folded away.** Replies stream in with Markdown and highlighted code. A model's reasoning sits behind a "Thought for 6 s" line. Each reply shows its speed and time to first token.
@@ -157,7 +172,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server` and `llama-server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
 - To find updates, a copy from GitHub contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store instead.
-- Models come from Hugging Face, and only when you click **Download**. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
+- Studio downloads the models you choose from Hugging Face. The first Memory Saver load also downloads its companion draft model. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
 
 The app collects no data about you; [PRIVACY.md](PRIVACY.md) lists everything it connects to.
 
@@ -168,7 +183,7 @@ To report a vulnerability, please open a private security advisory on GitHub ins
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral read images too, through mlx-vlm. Today the app shows images to the models whose mlx-lm code reads them, Qwen4 and Inkling 2.
 - **Scanned documents:** PDF pages as images, for models that read them.
 - **Engine versions per model:** choose any mlx-lm release, commit or pull request for a model. Today the app picks one for the architectures that need it.
-- **Faster generation:** speculative decoding with draft models.
+- **Faster generation for more models.** Memory Saver already uses a draft model for Qwen4 35B-A3B.
 - **Windows on ARM:** a build for Snapdragon PCs. Today's installer is for Intel and AMD processors.
 - **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Local API:** an on/off switch, an origin allow-list and a list of recent requests.

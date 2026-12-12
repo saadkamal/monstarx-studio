@@ -57,10 +57,10 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 - **Open any GGUF model on Windows,** such as the ones LM Studio downloaded. Pick the file; a model split into parts opens from its first part, and a model that reads images finds its `mmproj` file beside it. The app reads the file's header and shows the architecture, quantization (such as Q4_K_M), size and what the model can do, and says before loading if the engine cannot run it.
 - **GGUF adapters.** On Windows, add a LoRA adapter in GGUF form. One made for another architecture is caught before loading.
 - **Fit on a graphics card.** On Windows, each model is marked for whether it fits in the graphics card's memory. A model larger than the card can still run, partly on the processor and more slowly, and is marked so.
-- **Open any MLX model from a folder on a Mac.** Nothing is copied. The app reads the folder and shows what it found: architecture, quantization, size, what the model's chat template supports, and whether it fits in memory. A problem, such as a PyTorch model or missing files, is explained in plain words before you load it.
+- **Open any MLX model from a folder on a Mac.** The model stays in its original folder. The app reads the folder and shows what it found: architecture, quantization, size, what the model's chat template supports, and whether it fits in memory. A problem, such as a PyTorch model or missing files, is explained in plain words before you load it.
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
-- **New in 0.5.1 – Memory Saver.** On Apple silicon, the 4-bit MLX version of Qwen4 35B-A3B can use a 5 GB or 10 GB engine memory target. Text chat and the local API read expert weights from SSD. The target model checks each proposed reply token. Setup uses about 19 GB of extra disk space, including a 790 MB download. Each model remembers its setting. Switching presets reuses the same SSD cache. The model card can clear the cache after unloading. Images and adapters use the fully loaded mode.
+- **New in 0.5.1 – Memory Saver.** On Apple silicon, the 4-bit MLX version of Qwen4 35B-A3B can use a 5 GB or 10 GB engine memory target. Text chat and the local API read expert weights from SSD. The target model checks each proposed reply token. Setup uses about 19 GB of extra disk space, including a 790 MB download. Each model remembers its setting. Switching presets reuses the same SSD cache. The model card can clear the cache after unloading. Images and adapters use the fully loaded mode. On a 48 GB Apple M3 Max, estimated peak memory fell from 33.55 GB fully loaded to 9.77 GB at 10 GB and 4.99 GB at 5 GB. The presets generated 38.2 and 22.2 tokens/s and scored 90/100 and 87/100 on the same fresh chats. [Benchmark and desktop release checks](benchmarks/qwen4-memory-saver.md)
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
 
 ### Chatting
@@ -108,7 +108,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 - **Your chats and files stay on your computer** unless you connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
 - **A privacy policy**, [PRIVACY.md](../PRIVACY.md), linked from the About window. The app collects no data; the policy lists everything it connects to.
-- **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download a model from Hugging Face when you click Download. Update checks can be turned off.
+- **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download your chosen models from Hugging Face. Memory Saver also downloads a companion draft model on first use. Update checks can be turned off.
 - **The window is sandboxed.** The part of the app that shows replies and opens files has no access to the computer or the network. Replies are shown as Markdown, never as raw HTML.
 - **The app reads only folders you chose**, in a file dialog or from your list of models.
 - **The engine is pinned:** on a Mac, its installer by version and checksum and the engine itself by exact commit; on Windows, each llama.cpp build by its checksum. On Windows the engine listens on a private port with a key only the app knows.
@@ -181,7 +181,7 @@ MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id684615597
 - **Windows on ARM:** a build for Snapdragon PCs.
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral, through mlx-vlm.
 - **Scanned documents:** PDF pages read as images, for models that read them.
-- **Faster replies:** speculative decoding with draft models.
+- **Faster replies for more models.** Memory Saver already uses a draft model with Qwen4 35B-A3B.
 - **Engine versions per model:** any mlx-lm release, commit or pull request, chosen per model.
 - **More control over the local API:** an on/off switch, a list of allowed websites and a list of recent requests.
 
