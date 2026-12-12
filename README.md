@@ -35,6 +35,16 @@ Here you pick a model, add an adapter if you have one, and chat.
 
 This is an early version. It runs on Macs with Apple silicon and macOS 14 or later, through MLX, and on 64-bit Windows 10 and 11, through llama.cpp.
 
+## Get it from the app stores
+
+<p>
+  <a href="https://apps.apple.com/app/id6846155974"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-mac-app-store/black/en-us?size=250x83" alt="Download on the Mac App Store" height="48"></a>
+  &nbsp;
+  <a href="https://apps.microsoft.com/detail/9NPLVMKKNPCS"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download from the Microsoft Store" height="48"></a>
+</p>
+
+The store copies install and update through their store, and ship their engine, so there is nothing to set up: MLX on the Mac, and llama.cpp on Windows, on any graphics card through Vulkan or on the processor. They offer the same models, apart from Inkling 2 on the Mac, which needs an engine of its own. The copies below, from GitHub, set up their engine on first launch and update themselves.
+
 ## Get started on a Mac
 
 You need a Mac with Apple silicon and macOS 14 Sonoma or later.

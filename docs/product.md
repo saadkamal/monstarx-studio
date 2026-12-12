@@ -4,16 +4,17 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 ## At a glance
 
-|                |                                                                                                                                                                                                                                                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **What it is** | A free, open-source app for running AI models on your own Mac or Windows PC. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network.                                                                                                                                |
-| **Price**      | Free, with no account. MIT licence.                                                                                                                                                                                                                                                                                              |
-| **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. **New:** 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone.                                                                                                                          |
-| **Models**     | 30 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                  |
-| **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                                                                                                                                                     |
-| **Made by**    | Saad Kamal at Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)).                                                                                                                                                                                                                                                        |
-| **Download**   | Mac: [MonstarX-Studio-mac-arm64.dmg](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg). Windows: [MonstarX-Studio-win-x64.exe](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe). These links always get the newest version. |
-| **Source**     | [github.com/saadkamal/monstarx-studio](https://github.com/saadkamal/monstarx-studio)                                                                                                                                                                                                                                             |
+|                |                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **What it is** | A free, open-source app for running AI models on your own Mac or Windows PC. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network.                                                                                                                                             |
+| **Price**      | Free, with no account. MIT licence.                                                                                                                                                                                                                                                                                                           |
+| **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. **New:** 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone.                                                                                                                                       |
+| **Models**     | 30 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                               |
+| **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                                                                                                                                                                  |
+| **Made by**    | Saad Kamal at Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)).                                                                                                                                                                                                                                                                     |
+| **App stores** | [Mac App Store](https://apps.apple.com/app/id6846155974) and [Microsoft Store](https://apps.microsoft.com/detail/9NPLVMKKNPCS), as **MonstarX Studio: Local AI**.                                                                                                                                                                             |
+| **Download**   | From GitHub: Mac: [MonstarX-Studio-mac-arm64.dmg](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg). Windows: [MonstarX-Studio-win-x64.exe](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe). These links always get the newest version. |
+| **Source**     | [github.com/saadkamal/monstarx-studio](https://github.com/saadkamal/monstarx-studio)                                                                                                                                                                                                                                                          |
 
 ## The pitch
 
@@ -118,7 +119,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 | ----------------- | ------------------------------ | -----------: | ---------------: | ----------- | :------: | :----: | :---: |
 | Qwen              | Qwen4 35B-A3B                  |      32.2 GB |          33.5 GB | Everyday    |    ✓     |   ✓    |   ✓   |
 | Thinking Machines | Inkling 2 Mini                 |      17.3 GB |          17.2 GB | Everyday    |    ✓     |   ✓    |   ✓   |
-| Meta              | Muse Glimmer 30B               |      19.4 GB |          16.8 GB | Everyday    |          |        |   ✓   |
+| Meta              | Muse Glimmer 30B               |      19.4 GB |          16.8 GB | Everyday    |    ✓     |        |   ✓   |
 | Google            | Gemma 4 31B                    |      18.4 GB |          18.3 GB | Everyday    |    ✓     |        |   ✓   |
 | Google            | Gemma 4 26B-A4B                |      15.4 GB |          16.9 GB | Everyday    |    ✓     |        |   ✓   |
 | Google            | Gemma 4 12B                    |       6.8 GB |           7.1 GB | Everyday    |    ✓     |        |   ✓   |
@@ -147,6 +148,16 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 "Images" means the app shows the model pictures today, on a Mac and on Windows. The Windows downloads are GGUF builds of the same models, mostly Q4_K_M, the counterpart of the 4-bit MLX builds. Gemma 4, Qwen3.5 and Mistral read images too, through an engine the app does not use yet.
 
+## In the app stores
+
+MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id6846155974) and the [Microsoft Store](https://apps.microsoft.com/detail/9NPLVMKKNPCS), as **MonstarX Studio: Local AI**, free and with no account.
+
+- **Nothing to set up.** The store copies ship their engine inside them: MLX in the Mac App Store copy, and llama.cpp in the Microsoft Store copy, on any graphics card through Vulkan or on the processor.
+- **The store keeps them up to date,** instead of the app updating itself.
+- **The Mac App Store copy runs in Apple's sandbox.** It reads the models folder and the folders you pick, and nothing else.
+- **The same models,** apart from Inkling 2 in the Mac App Store copy, which needs an engine of its own: 29 there, 30 everywhere else.
+- **A welcome that says what the app does for you:** offline, free of per-token costs, and private.
+
 ## Requirements
 
 - **A Mac with Apple silicon** (M1 or later) and **macOS 14 Sonoma or later**, which the MLX engine needs.
@@ -166,9 +177,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 ## Coming next
 
-- **The Mac App Store and the Microsoft Store.** Copies from the stores ship their engine inside them, so there is nothing to set up, and the store keeps them up to date: MLX in the Mac App Store copy, which runs in Apple's sandbox, and llama.cpp in the Microsoft Store copy. They welcome new users with what the app does for them: offline, free of per-token costs, and private.
 - **Windows on ARM:** a build for Snapdragon PCs.
-- **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral, through mlx-vlm.
 - **Scanned documents:** PDF pages read as images, for models that read them.
 - **Faster replies:** speculative decoding with draft models.
