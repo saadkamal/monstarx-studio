@@ -1,6 +1,6 @@
 # Product overview
 
-Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Features marked **New** first ship in the GitHub desktop release of version 0.5.0. Everything else came in earlier versions.
+Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Features marked **New** first ship in the GitHub desktop release of version 0.5.1. Everything else came in earlier versions.
 
 ## At a glance
 
@@ -60,7 +60,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 - **Open any MLX model from a folder on a Mac.** Nothing is copied. The app reads the folder and shows what it found: architecture, quantization, size, what the model's chat template supports, and whether it fits in memory. A problem, such as a PyTorch model or missing files, is explained in plain words before you load it.
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
-- **New in 0.5.0 – Memory Saver.** On Apple silicon, the 4-bit MLX version of Qwen4 35B-A3B can use a 5 GB or 10 GB engine memory target. Text chat and the local API read expert weights from SSD. The target model checks each proposed reply token. Setup uses about 19 GB of extra disk space, including a 790 MB download. Each model remembers its setting. Switching presets reuses the same SSD cache. The model card can clear the cache after unloading. Images and adapters use the fully loaded mode.
+- **New in 0.5.1 – Memory Saver.** On Apple silicon, the 4-bit MLX version of Qwen4 35B-A3B can use a 5 GB or 10 GB engine memory target. Text chat and the local API read expert weights from SSD. The target model checks each proposed reply token. Setup uses about 19 GB of extra disk space, including a 790 MB download. Each model remembers its setting. Switching presets reuses the same SSD cache. The model card can clear the cache after unloading. Images and adapters use the fully loaded mode.
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
 
 ### Chatting
