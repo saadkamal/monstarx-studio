@@ -23,7 +23,8 @@ On top of stock mlx_lm.server it:
     "continue_last_message", so a reply cut off at its length limit can go on,
     images and all, without losing the space it goes on with.
   * reads Inkling 2's replies, whose thinking and answer arrive as separate
-    messages, until the mlx-lm release that runs Inkling also reads them.
+    messages, until the mlx-lm release that runs Inkling also reads them; and
+    Muse Glimmer's, which mlx-lm reads for Muse Spark but not for Glimmer.
   * warms the model up as part of loading, so the first reply is not slow.
   * prints one-line JSON events for the app on stdout, prefixed "@@mxs ":
     starting, loading, loaded (with whether the model reads images),
@@ -246,9 +247,28 @@ _INKLING_REPLY_FORMAT = {
 }
 _INKLING_MARKERS = ("<|message_model|>", "<|content_thinking|>", "<|content_text|>", "<|end_message|>")
 
+# Muse Glimmer writes as Muse Spark does: each message of a reply has a header
+# naming who it is for, and "self" is its reasoning:
+#
+#   to=self<|message|>…<|eom|><|start|>assistant to=user<|message|>…<|eot|>
+#
+# mlx-lm reads this format for Muse Spark, whose model names it, but not for
+# Glimmer, so the headers and the reasoning would arrive as the answer. Glimmer's
+# chat template gives it away: it writes earlier reasoning back to "self".
+_MUSE_MARKERS = ("to=self<|message|>", "<|eom|>")
+
+
+def _muse_reply_format():
+    """mlx-lm's own rules for the Muse format, or None when it has none."""
+    try:
+        from mlx_lm.chat_templates.muse_spark import RESPONSE_FORMAT
+    except ImportError:
+        return None
+    return RESPONSE_FORMAT
+
 
 def _add_reply_format(tokenizer) -> None:
-    """Gives an Inkling 2 tokenizer the reply format mlx-lm does not ship for it yet."""
+    """Gives Inkling 2 and Muse Glimmer tokenizers the reply formats mlx-lm does not ship for them."""
     if not hasattr(tokenizer, "response_transitions") or tokenizer.response_transitions:
         return  # this mlx-lm reads no reply formats, or already has one for the model
     try:
@@ -257,6 +277,10 @@ def _add_reply_format(tokenizer) -> None:
         return
     if all(marker in vocab for marker in _INKLING_MARKERS):
         tokenizer._response_format = _INKLING_REPLY_FORMAT
+        return
+    template = getattr(tokenizer, "chat_template", None)
+    if isinstance(template, str) and all(marker in template for marker in _MUSE_MARKERS):
+        tokenizer._response_format = _muse_reply_format() or {}
 
 
 def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None):
@@ -374,6 +398,30 @@ def _detokenizer(self):
             if hasattr(detokenizer, "_maybe_trim_space"):  # byte-level BPE
                 detokenizer._maybe_trim_space = lambda text: text
     return detokenizer
+
+
+def _continued_state(tokenizer, prompt, state):
+    """The state a continued reply starts in, for a reply format with headers.
+
+    A new reply starts in a header, whose text is dropped, but a continued one
+    goes on inside its final message: the answer, or the reasoning when the
+    limit stopped it there. Reading that message's header tells which.
+    """
+    if state != "header":
+        return state
+    try:
+        from mlx_lm.generate import TextStateMachine
+    except ImportError:
+        return "normal"
+    text = tokenizer.decode(prompt[-4096:])  # enough to hold the final message's header
+    anchor = "<|start|>assistant"
+    start = text.rfind(anchor)
+    if start < 0:
+        return "normal"
+    reader = TextStateMachine.from_tokenizer(tokenizer).reader(state="header")
+    reader.feed(text[start + len(anchor) :])
+    inside = getattr(reader, "_state", None)
+    return inside if inside in ("normal", "reasoning") else "normal"
 
 
 def _tokenize_within_limit(self, tokenizer, request, args):
@@ -505,6 +553,8 @@ def _tokenize_for_request(self, tokenizer, request, args):
     _keep_next_space.value = False
     out = _tokenize_within_limit(self, tokenizer, request, args)
     _keep_next_space.value = bool(getattr(request, "continue_last_message", False))
+    if _keep_next_space.value and len(out) > 3:
+        out = (*out[:3], _continued_state(tokenizer, out[0], out[3]), *out[4:])
     budget = _thinking_budget(request)
     if request.request_type == "chat" and budget > 0 and tokenizer.has_thinking:
         # The prompt ends inside an open thinking block when the template opens it.

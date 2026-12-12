@@ -113,7 +113,7 @@
       },
       "contextWindow": 131072,
       "capabilities": {
-        "thinking": false,
+        "thinking": true,
         "vision": false,
         "tools": true
       },
