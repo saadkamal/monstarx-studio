@@ -334,6 +334,13 @@ export const lb: Messages = {
   'modelPanel.thinking': 'Nodenken',
   'modelPanel.thinkingHint': 'Léisst de Modell nodenken, ier en äntwert. Méi lues, dacks besser.',
   'modelPanel.thinkingOn': 'Un',
+  'memorySaver.label': 'Späicher spueren',
+  'memorySaver.hint':
+    'Den Textchat benotzt deng SSD fir RAM ze spueren. Déi éischte Kéier si 19 GB fräi Plaz néideg, dorënner en Download vu 790 MB.',
+  'memorySaver.incompatible': 'Dës Funktioun brauch e kompatibele MLX-Modell ouni Adapter.',
+  'memorySaver.draft': 'Den Entworfmodell gëtt preparéiert…',
+  'memorySaver.pack': 'Den SSD-Cache gëtt preparéiert…',
+  'memorySaver.clear': 'SSD-Cache läschen',
   'modelPanel.thinkingOff': 'Aus',
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':

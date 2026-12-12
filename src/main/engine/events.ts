@@ -10,6 +10,7 @@ const PREFIX = '@@mxs '
 
 export type EngineEvent =
   | { event: 'loading' }
+  | { event: 'preparing'; stage: 'draft' | 'pack' }
   | {
       event: 'loaded'
       seconds: number
@@ -36,6 +37,10 @@ export function parseEngineEvent(line: string): EngineEvent | null {
   switch (payload.event) {
     case 'loading':
       return { event: 'loading' }
+    case 'preparing':
+      return payload.stage === 'draft' || payload.stage === 'pack'
+        ? { event: 'preparing', stage: payload.stage }
+        : null
     case 'loaded':
       return {
         event: 'loaded',

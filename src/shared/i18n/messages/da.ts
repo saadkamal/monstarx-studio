@@ -329,6 +329,13 @@ export const da: Messages = {
   'modelPanel.thinking': 'Tænkning',
   'modelPanel.thinkingHint': 'Lader modellen ræsonnere, før den svarer. Langsommere, ofte bedre.',
   'modelPanel.thinkingOn': 'Til',
+  'memorySaver.label': 'Spar hukommelse',
+  'memorySaver.hint':
+    'Tekstchat bruger din SSD til at spare RAM. Første gang kræves 19 GB ledig plads, inklusive en download på 790 MB.',
+  'memorySaver.incompatible': 'Funktionen kræver en kompatibel MLX-model uden adapter.',
+  'memorySaver.draft': 'Klargør kladdemodellen…',
+  'memorySaver.pack': 'Klargør SSD-cachen…',
+  'memorySaver.clear': 'Ryd SSD-cache',
   'modelPanel.thinkingOff': 'Fra',
   'modelPanel.context': 'Kontekst',
   'modelPanel.contextHint':

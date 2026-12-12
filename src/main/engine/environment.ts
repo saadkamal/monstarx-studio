@@ -78,7 +78,13 @@ export class EngineEnvironment {
 
   /** What starts `mlx_server.py` in this environment, or null while it is not installed. */
   launcher(): EngineLauncher | null {
-    return this.runtime ? new MlxLauncher(this.runtime.pythonPath, this.options.serverScript) : null
+    return this.runtime
+      ? new MlxLauncher(
+          this.runtime.pythonPath,
+          this.options.serverScript,
+          join(this.options.rootDir, 'memory-saver'),
+        )
+      : null
   }
 
   /** What model inspection needs to know about this computer. */
@@ -86,6 +92,7 @@ export class EngineEnvironment {
     const probe = this.runtime?.probe
     return {
       formats: MLX_FORMATS,
+      memorySaver: probe?.memorySaver === true,
       memoryLimitBytes: probe?.memoryLimitBytes ?? null,
       supportedArchitectures: probe ? new Set(probe.modelTypes) : null,
       imageArchitectures: probe ? new Set(probe.imageModelTypes) : null,
@@ -101,7 +108,12 @@ export class EngineEnvironment {
       // Checked before, at this engine version: ready at once.
       const marker = asRecord(await readJsonFile(this.bundledMarker))
       const probe = readProbe(marker.probe)
-      if (probe && marker.id === this.options.spec.id && marker.pythonPath === bundled) {
+      if (
+        probe &&
+        'memorySaver' in asRecord(marker.probe) &&
+        marker.id === this.options.spec.id &&
+        marker.pythonPath === bundled
+      ) {
         this.setReady({ pythonPath: bundled, source: 'bundled', probe })
       } else {
         await this.install()
@@ -116,8 +128,8 @@ export class EngineEnvironment {
     const marker = await readJsonFile(this.markerFile)
     const probe = readProbe(marker)
     if (probe && (await pathExists(this.managedPython))) {
-      // A check saved before engines reported image support is run again, once.
-      const current = 'imageModelTypes' in asRecord(marker) ? probe : await this.probeAgain(probe)
+      // A check saved before the engine reported Memory Saver support is run again, once.
+      const current = 'memorySaver' in asRecord(marker) ? probe : await this.probeAgain(probe)
       this.setReady({ pythonPath: this.managedPython, source: 'managed', probe: current })
     } else {
       this.setState({ phase: 'missing' })
@@ -182,7 +194,15 @@ export class EngineEnvironment {
       this.setState({ phase: 'installing', step: 'engine', detail: null })
       await run(
         uv,
-        ['pip', 'install', '--no-config', '--python', this.managedPython, spec.requirement],
+        [
+          'pip',
+          'install',
+          '--no-config',
+          '--python',
+          this.managedPython,
+          spec.requirement,
+          ...spec.additionalRequirements,
+        ],
         { env: { ...env, ...spec.buildEnv }, onLine: report('engine') },
       )
 
@@ -297,6 +317,7 @@ function readProbe(value: unknown): EngineProbe | null {
     pythonVersion: String(record.pythonVersion ?? ''),
     mlxLmVersion: record.mlxLmVersion,
     modelTypes: strings(record.modelTypes),
+    memorySaver: record.memorySaver === true,
     imageModelTypes: strings(record.imageModelTypes),
     memoryLimitBytes: asNumber(record.memoryLimitBytes),
   }

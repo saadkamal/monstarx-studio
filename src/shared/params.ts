@@ -86,6 +86,9 @@ export function reconcileParams(
   )
   const replyLength = clamp(Math.round(merged.replyLength), MIN_REPLY_LENGTH, contextLength)
   return {
+    ...(model.supportsMemorySaver && (merged.memorySaverGB === 5 || merged.memorySaverGB === 10)
+      ? { memorySaverGB: merged.memorySaverGB }
+      : {}),
     reasoning: reconcileReasoning(model.capabilities.reasoning, merged.reasoning),
     contextLength,
     replyLength,

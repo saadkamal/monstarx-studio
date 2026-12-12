@@ -60,7 +60,7 @@ export interface LibraryOptions {
    */
   mlxEngines?: ReadonlySet<string> | null
   /** GPU memory a model can use, and system memory it can also spill into, for showing what fits. */
-  memory: () => { limitBytes: number | null; spillBytes: number }
+  memory: () => { limitBytes: number | null; spillBytes: number; memorySaver?: boolean }
   onState: (state: LibraryState) => void
   /** Free space on the disk that holds a folder. Replaced in tests. */
   freeSpace?: (folder: string) => Promise<number | null>
@@ -122,6 +122,7 @@ export class ModelLibrary {
       downloads: Object.fromEntries(this.downloads),
       freeBytes: this.freeBytes,
       memoryLimitBytes: memory.limitBytes,
+      ...(memory.memorySaver ? { memorySaverAvailable: true } : {}),
       memorySpillBytes: memory.spillBytes,
     }
   }

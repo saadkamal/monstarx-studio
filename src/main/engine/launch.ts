@@ -49,15 +49,25 @@ export class MlxLauncher implements EngineLauncher {
   constructor(
     private readonly pythonPath: string,
     private readonly serverScript: string,
+    private readonly saverCache: string,
   ) {}
 
   launch(context: LaunchContext): EngineProcess {
-    const args = serverArguments(this.serverScript, context.target, context.params, context.api)
+    const args = serverArguments(
+      this.serverScript,
+      context.target,
+      context.params,
+      context.api,
+      this.saverCache,
+    )
     context.onLine(`$ ${this.pythonPath} ${args.join(' ')}`)
     const child = spawn(this.pythonPath, args, {
       // The engine exits when stdin closes, so it cannot outlive the app.
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
+      ...(context.target.memorySaverGB
+        ? { env: { ...process.env, MLX_METAL_FAST_SYNCH: '1', HF_HUB_DISABLE_TELEMETRY: '1' } }
+        : {}),
     })
     return watchProcess(
       child,
@@ -114,6 +124,7 @@ export function serverArguments(
   target: LoadTarget,
   params: GenerationParams,
   api: LocalApi,
+  saverCache?: string,
 ): string[] {
   const templateArgs = templateArguments(target.model.capabilities.reasoning, params.reasoning)
   const args = [
@@ -147,6 +158,19 @@ export function serverArguments(
     '--chat-template-args',
     JSON.stringify(templateArgs),
   ]
+  if (target.memorySaverGB) {
+    if (!target.model.supportsMemorySaver || target.adapter || !saverCache) {
+      throw new Error('Memory Saver requires a compatible local model without an adapter.')
+    }
+    args.push(
+      '--memory-saver-gb',
+      String(target.memorySaverGB),
+      '--memory-saver-cache',
+      saverCache,
+      '--prompt-cache-size',
+      '0',
+    )
+  }
   if (target.adapter) args.push('--adapter-path', target.adapter.path)
   return args
 }

@@ -334,6 +334,13 @@ export const nl: Messages = {
   'modelPanel.thinking': 'Nadenken',
   'modelPanel.thinkingHint': 'Laat het model nadenken voordat het antwoordt. Trager, vaak beter.',
   'modelPanel.thinkingOn': 'Aan',
+  'memorySaver.label': 'Geheugen besparen',
+  'memorySaver.hint':
+    'Tekstchat gebruikt je SSD om RAM te besparen. De eerste keer is 19 GB vrije ruimte nodig, inclusief een download van 790 MB.',
+  'memorySaver.incompatible': 'Geheugen besparen vereist een compatibel MLX-model zonder adapter.',
+  'memorySaver.draft': 'Conceptmodel voorbereiden…',
+  'memorySaver.pack': 'SSD-cache voorbereiden…',
+  'memorySaver.clear': 'SSD-cache wissen',
   'modelPanel.thinkingOff': 'Uit',
   'modelPanel.context': 'Context',
   'modelPanel.contextHint':

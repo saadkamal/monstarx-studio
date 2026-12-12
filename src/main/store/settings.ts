@@ -208,6 +208,9 @@ function normalizeParams(raw: unknown): GenerationParams | null {
   // Settings saved before thinking limits existed have none, which means no limit.
   const thinkingLimit = asNumber(record.thinkingLimit)
   return {
+    ...(record.memorySaverGB === 5 || record.memorySaverGB === 10
+      ? { memorySaverGB: record.memorySaverGB }
+      : {}),
     reasoning: choice,
     contextLength,
     replyLength,

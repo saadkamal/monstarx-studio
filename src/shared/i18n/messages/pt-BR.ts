@@ -335,6 +335,14 @@ export const ptBR: Messages = {
   'modelPanel.thinkingHint':
     'Permite que o modelo raciocine antes de responder. Mais lento, muitas vezes melhor.',
   'modelPanel.thinkingOn': 'Ativado',
+  'memorySaver.label': 'Economia de memória',
+  'memorySaver.hint':
+    'O chat de texto usa o SSD para economizar RAM. O primeiro uso requer 19 GB livres, incluindo um download de 790 MB.',
+  'memorySaver.incompatible':
+    'A economia de memória requer um modelo MLX compatível sem adaptador.',
+  'memorySaver.draft': 'Preparando o modelo de rascunho…',
+  'memorySaver.pack': 'Preparando o cache do SSD…',
+  'memorySaver.clear': 'Limpar o cache do SSD',
   'modelPanel.thinkingOff': 'Desativado',
   'modelPanel.context': 'Contexto',
   'modelPanel.contextHint':

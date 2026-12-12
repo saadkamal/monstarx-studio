@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: 12 December 2026_
+_Last updated: 13 December 2026_
 
 MonstarX Studio runs AI models on your own computer. It is made by Saad Kamal and Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)), with the project's contributors. In this policy, "we" means them.
 
@@ -16,7 +16,7 @@ Your chats, your settings, the models you download and the files you attach are 
 
 The app connects to other computers only for the following, and only when you use them.
 
-- **Hugging Face** ([huggingface.co](https://huggingface.co)), when you download a model from the list. Like any download, the request shows Hugging Face your IP address and which file you download. [Hugging Face's privacy policy](https://huggingface.co/privacy) covers what they do with it.
+- **Hugging Face** ([huggingface.co](https://huggingface.co)), when you download a model from the list or first enable Memory Saver, which downloads a companion draft model. Chat text stays on your computer during this download. Like any download, the request shows Hugging Face your IP address and which file you download. [Hugging Face's privacy policy](https://huggingface.co/privacy) covers what they do with it.
 - **GitHub** ([github.com](https://github.com)), to check for new versions and download them, in copies of the app downloaded from GitHub. The check sends nothing about you or your models, and you can turn it off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store and make no such check. [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) covers these requests.
 - **Programs on your computer**, through the local API. While a model is loaded, the app answers programs on this computer at `127.0.0.1`. Other computers cannot reach it.
 - **Other computers on your network**, when you turn on sharing. Computers that have the access key you give them can then use the loaded model; their requests are answered and not saved. While sharing is on, the app announces itself on your local network so those computers can find it, with your computer's name.

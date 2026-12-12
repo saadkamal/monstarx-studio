@@ -19,6 +19,7 @@ import {
   useStudio,
 } from '../state/store'
 import { useParams } from './Composer'
+import { MemorySaverField } from './MemorySaverField'
 import { Button, CopyButton, Segmented, Select, Slider, StatusDot } from './ui'
 
 export const PANEL_WIDTH = 320
@@ -102,6 +103,8 @@ function LoadedPanel({ engine }: { engine: ReadyEngine }) {
           </Button>
         </div>
       </section>
+
+      <MemorySaverField target={engine.target} loaded />
 
       <ThinkingField
         model={model}

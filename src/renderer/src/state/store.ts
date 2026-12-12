@@ -482,6 +482,11 @@ export async function reloadModel(): Promise<void> {
   )
 }
 
+export async function clearMemorySaverCache(modelPath: string): Promise<void> {
+  await attempt(() => studio().models.clearMemorySaverCache(modelPath))
+  await refreshCandidate()
+}
+
 /** Unloads the model, or cancels a load in progress. */
 export async function unloadModel(): Promise<void> {
   set({ panelOpen: false })
@@ -509,7 +514,7 @@ export function updateParams(model: ModelInfo, patch: Partial<GenerationParams>)
 
 export function resetParams(model: ModelInfo): void {
   const systemPrompt = paramsFor(model, get().settings).systemPrompt
-  updateParams(model, { ...reconcileParams(model, undefined), systemPrompt })
+  updateParams(model, { ...reconcileParams(model, undefined), memorySaverGB: 0, systemPrompt })
 }
 
 // --- Settings and layout ------------------------------------------------------

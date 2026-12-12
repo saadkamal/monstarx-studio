@@ -10,6 +10,7 @@ import type { EngineProbe } from './probe'
 const EXTRA: EngineSpec = {
   id: 'mlx-lm-extra',
   name: 'extra',
+  additionalRequirements: [],
   python: '3.12',
   requirement: 'mlx-lm',
   buildEnv: {},
@@ -23,6 +24,7 @@ async function install(root: string, spec: EngineSpec, modelTypes: string[]): Pr
     mlxLmVersion: '0.32',
     modelTypes,
     imageModelTypes: [],
+    memorySaver: false,
     memoryLimitBytes: 40e9,
   }
   await writeFiles(join(root, 'environments', spec.id), {

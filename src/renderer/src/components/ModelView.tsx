@@ -14,6 +14,7 @@ import {
   formatTokensShort,
 } from '@shared/format'
 import { t } from '@shared/i18n'
+import { memoryFit } from '@shared/memory'
 import { type YourModel, yourModels } from '@shared/models'
 import type {
   AdapterInfo,
@@ -75,6 +76,8 @@ import {
   useStudio,
 } from '../state/store'
 import { DisclaimerNote } from './AboutDialog'
+import { useParams } from './Composer'
+import { MemorySaverField } from './MemorySaverField'
 import {
   Button,
   ErrorNote,
@@ -103,7 +106,12 @@ export function ModelView() {
       )}
       <div className="m-auto w-full max-w-[600px] px-6 py-10">
         {engine.phase === 'loading' ? (
-          <LoadingCard target={engine.target} startedAt={engine.startedAt} setup={engine.setup} />
+          <LoadingCard
+            target={engine.target}
+            startedAt={engine.startedAt}
+            setup={engine.setup}
+            stage={engine.memorySaverStage}
+          />
         ) : candidate ? (
           <CandidateCard target={candidate} engine={engine} />
         ) : (
@@ -332,7 +340,11 @@ function strengthLabel(strength: ModelStrength): string {
 function CatalogEntry({ row }: { row: CatalogRow }) {
   const { model, download, fit } = row
   const [open, setOpen] = useState(false)
-  const memory = fit ? fitLabel(fit) : null
+  const memory = row.memorySaver
+    ? { tone: 'ok' as const, label: t('memorySaver.label') }
+    : fit
+      ? fitLabel(fit)
+      : null
   const failed = download?.phase === 'failed' ? download.error : null
 
   return (
@@ -550,8 +562,12 @@ function DownloadAction({ row }: { row: CatalogRow }) {
 function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineState }) {
   const { model, adapter } = target
   const home = useStudio((state) => state.app?.homeDir ?? '')
-  const issues = [...model.issues, ...(adapter?.issues ?? [])]
-  const blocked = issues.some((issue) => issue.level === 'error')
+  const budget = useParams(model).memorySaverGB ?? 0
+  const issues = [
+    ...model.issues.filter((issue) => !budget || !issue.fullMemory),
+    ...(adapter?.issues ?? []),
+  ]
+  const blocked = (!!budget && !!adapter) || issues.some((issue) => issue.level === 'error')
   const listed = useStudio((state) => listedModel(state.library, model.path))
   const failure =
     engine.phase === 'failed' && engine.target.model.path === model.path ? engine.error : null
@@ -589,9 +605,17 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
               {listed.description}
             </p>
           )}
-          <ModelFacts model={model} listed={listed} />
+          <ModelFacts model={model} listed={listed} budget={budget} />
         </div>
 
+        {model.supportsMemorySaver && (
+          <div className="border-edge border-t px-5 py-3">
+            <MemorySaverField
+              target={target}
+              canClear={engine.phase !== 'ready' || engine.target.model.path !== model.path}
+            />
+          </div>
+        )}
         {(model.format === 'mlx' || model.format === 'gguf') && <AdapterRow adapter={adapter} />}
 
         {(issues.length > 0 || failure || model.needsEngineSetup) && (
@@ -625,13 +649,22 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
 }
 
 /** The facts about a model folder, with what the download list knows when it came from there. */
-function ModelFacts({ model, listed }: { model: ModelInfo; listed: CatalogModel | null }) {
+function ModelFacts({
+  model,
+  listed,
+  budget,
+}: {
+  model: ModelInfo
+  listed: CatalogModel | null
+  budget: number
+}) {
   const abilities = [
     model.capabilities.reasoning && t('modelReview.supportsThinking'),
-    model.capabilities.vision && t('modelReview.supportsImages'),
+    !budget && model.capabilities.vision && t('modelReview.supportsImages'),
     model.capabilities.tools && t('modelReview.supportsTools'),
   ].filter(Boolean)
-  const memory = model.memory ? fitLabel(model.memory.fit) : undefined
+  const fit = budget ? memoryFit(budget * 1e9, model.memory?.limitBytes ?? null) : model.memory
+  const memory = fit ? fitLabel(fit.fit) : undefined
 
   return (
     <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[13px]">
@@ -762,12 +795,13 @@ const SETUP_STEPS: Record<InstallStep, () => string> = {
 }
 
 interface LoadingCardProps {
+  stage?: 'draft' | 'pack'
   target: LoadTarget
   startedAt: number
   setup: { step: InstallStep; detail: string | null } | null
 }
 
-function LoadingCard({ target, startedAt, setup }: LoadingCardProps) {
+function LoadingCard({ target, startedAt, setup, stage }: LoadingCardProps) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -781,9 +815,11 @@ function LoadingCard({ target, startedAt, setup }: LoadingCardProps) {
         {describeTarget(target)}
       </h1>
       <p className="mt-1 text-soft tabular-nums">
-        {setup
-          ? t('modelLoading.engineSetup')
-          : t('modelLoading.progress', { size: formatBytes(target.model.sizeBytes) })}
+        {stage
+          ? t(stage === 'draft' ? 'memorySaver.draft' : 'memorySaver.pack')
+          : setup
+            ? t('modelLoading.engineSetup')
+            : t('modelLoading.progress', { size: formatBytes(target.model.sizeBytes) })}
         {seconds >= 1 && ` · ${formatSeconds(Math.floor(seconds))}`}
       </p>
       {setup && (

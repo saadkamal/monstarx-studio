@@ -12,6 +12,7 @@ export interface EngineProbe {
   imageModelTypes: string[]
   /** GPU memory MLX recommends staying under, or null when it does not say. */
   memoryLimitBytes: number | null
+  memorySaver?: boolean
 }
 
 /** The first import compiles the engine's bytecode, which can take a while. */
@@ -43,6 +44,7 @@ export function parseProbe(output: string): EngineProbe | null {
       pythonVersion: String(parsed.python ?? ''),
       mlxLmVersion: String(parsed.mlx_lm ?? ''),
       modelTypes: strings(parsed.model_types),
+      memorySaver: parsed.memory_saver === true,
       imageModelTypes: strings(parsed.image_model_types),
       memoryLimitBytes: asNumber(asRecord(parsed.device).max_recommended_working_set_size),
     }

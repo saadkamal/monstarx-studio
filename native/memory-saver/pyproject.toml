@@ -1,0 +1,13 @@
+[build-system]
+requires = ["scikit-build-core==1.2.0", "nanobind==3.1.0", "mlx==0.32.5"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "qwen4-ssd-pager"
+version = "0.2.0"
+description = "Native expert reader for MonstarX Studio Memory Saver"
+requires-python = "==3.12.*"
+dependencies = ["mlx==0.32.5"]
+
+[tool.scikit-build]
+wheel.packages = []

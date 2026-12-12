@@ -67,6 +67,8 @@ def emit(event: str, **fields) -> None:
 def _own_args():
     # No abbreviations: argparse would otherwise read "--model" as "--model-id".
     p = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    p.add_argument("--memory-saver-gb", type=int, choices=[5, 10])
+    p.add_argument("--memory-saver-cache")
     p.add_argument("--model-id", default=None)
     p.add_argument("--context-length", type=int, default=0)
     p.add_argument("--thinking-budget", type=int, default=0)
@@ -315,14 +317,23 @@ def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None
     emit("loading", model=model_path, adapter=adapter_path)
     t0 = time.perf_counter()
     try:
-        result = _orig_real_load(self, model_path, adapter_path, draft_model_path)
+        if OWN.memory_saver_gb:
+            # -I excludes the script directory. Only import Studio's own resources.
+            from pathlib import Path
+            sys.dont_write_bytecode = True  # The installed app is signed and read-only.
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from memory_saver.runtime import load
+            load(self, model_path, OWN.memory_saver_gb, OWN.memory_saver_cache, emit)
+            result = None
+        else:
+            result = _orig_real_load(self, model_path, adapter_path, draft_model_path)
     except BaseException as e:  # noqa: BLE001 - report every failure to the app
         logging.exception("The model could not be loaded")
         emit("load_failed", error=f"{type(e).__name__}: {e}")
         # This server exists for one model; without it there is nothing to serve.
         os._exit(1)
     _add_reply_format(self.tokenizer)
-    context_bytes_per_token = _warm_up(self)
+    context_bytes_per_token = None if OWN.memory_saver_gb else _warm_up(self)
     emit(
         "loaded",
         seconds=round(time.perf_counter() - t0, 2),
@@ -368,6 +379,11 @@ def _oldest_droppable(messages) -> int | None:
 
 def _chat_request_with_limit(self):
     request = _orig_chat_request(self)
+    if OWN.memory_saver_gb and any(
+        isinstance(m.get("content"), list) and any(p.get("type") == "image_url" for p in m["content"] if isinstance(p, dict))
+        for m in request.messages
+    ):
+        raise ValueError("Memory Saver supports text chat. Switch it off to send an image.")
     limit = self.body.get("context_length")
     if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0:
         request.context_length = limit

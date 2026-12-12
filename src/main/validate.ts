@@ -117,6 +117,8 @@ export function toParams(raw: unknown, model: ModelInfo): GenerationParams {
     const value = record[key]
     if (typeof value === 'number' && Number.isFinite(value)) saved[key] = value
   }
+  if (record.memorySaverGB === 5 || record.memorySaverGB === 10)
+    saved.memorySaverGB = record.memorySaverGB
   if (typeof record.systemPrompt === 'string') saved.systemPrompt = record.systemPrompt
   const { thinkingLimit } = record
   if (thinkingLimit === null) saved.thinkingLimit = null

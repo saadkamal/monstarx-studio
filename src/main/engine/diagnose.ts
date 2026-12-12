@@ -19,6 +19,14 @@ interface KnownFailure {
  */
 const KNOWN_FAILURES: KnownFailure[] = [
   {
+    pattern: /Memory Saver needs .*free disk space|No space left on device/i,
+    explain: () => ({ message: t('library.error.diskFull.message') }),
+  },
+  {
+    pattern: /Memory Saver requires (?:the Qwen4|four-bit affine|a compatible)/i,
+    explain: () => ({ message: t('memorySaver.incompatible') }),
+  },
+  {
     pattern:
       /Port (\d+) was taken by another app|couldn't bind HTTP server socket, hostname: \S+, port: (\d+)/,
     explain: (match) => ({

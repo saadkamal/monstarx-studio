@@ -51,6 +51,7 @@ export interface IpcCalls {
   /** Opens a folder picker; `null` when cancelled. */
   'models:choose': () => ModelInfo | null
   'models:inspect': (modelPath: string) => ModelInfo
+  'models:clear-saver-cache': (modelPath: string) => void
   /** Opens a folder picker; `null` when cancelled. */
   'adapters:choose': (modelPath: string) => AdapterInfo | null
   'adapters:inspect': (modelPath: string, adapterPath: string) => AdapterInfo
@@ -150,6 +151,7 @@ export interface StudioApi {
   models: {
     choose: Call<'models:choose'>
     inspect: Call<'models:inspect'>
+    clearMemorySaverCache: Call<'models:clear-saver-cache'>
   }
   adapters: {
     choose: Call<'adapters:choose'>

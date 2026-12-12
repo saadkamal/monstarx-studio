@@ -183,6 +183,7 @@ describe('engine probe', () => {
       mlxLmVersion: '0.32.3',
       modelTypes: ['qwen3', 'qwen4_moe'],
       imageModelTypes: ['qwen4_moe'],
+      memorySaver: false,
       memoryLimitBytes: 40_200_896_512,
     })
   })
@@ -239,6 +240,40 @@ describe('engine command line', () => {
     })
     expect(args).toContain('--watch-parent')
     expect(value('--thinking-budget')).toBe('0')
+  })
+
+  it('starts the paged engine only for an explicitly selected compatible model', () => {
+    const compatible = { ...model, supportsMemorySaver: true }
+    const ordinary = { model: compatible, adapter: null }
+    for (const gb of [5, 10] as const) {
+      const args = serverArguments(
+        '/app/server',
+        { ...ordinary, memorySaverGB: gb },
+        generationParams(),
+        api,
+        '/cache',
+      )
+      expect(args.slice(-6)).toEqual([
+        '--memory-saver-gb',
+        String(gb),
+        '--memory-saver-cache',
+        '/cache',
+        '--prompt-cache-size',
+        '0',
+      ])
+      expect(() =>
+        serverArguments(
+          '/app/server',
+          { model, adapter: null, memorySaverGB: gb },
+          generationParams(),
+          api,
+          '/cache',
+        ),
+      ).toThrow()
+    }
+    expect(serverArguments('/app/server', ordinary, generationParams(), api)).not.toContain(
+      '--memory-saver-gb',
+    )
   })
 
   it('passes a thinking limit as the default for other apps', () => {

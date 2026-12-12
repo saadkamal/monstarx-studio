@@ -17,6 +17,7 @@ export interface EngineSpec {
   python: string
   /** A pip requirement for the engine package. */
   requirement: string
+  additionalRequirements: string[]
   /** Extra environment variables for building the package. */
   buildEnv: Record<string, string>
   /**
@@ -39,6 +40,7 @@ export interface EngineSpec {
 export const MAIN_ENGINE: EngineSpec = {
   id: 'mlx-lm-9e1accb7',
   name: 'main',
+  additionalRequirements: ['mlx==0.32.5'],
   python: '3.12',
   requirement:
     'mlx-lm @ https://github.com/ml-explore/mlx-lm/archive/9e1accb772d078c8702a5173b0ba4dfc3d50d030.zip',
@@ -54,6 +56,7 @@ export const MAIN_ENGINE: EngineSpec = {
 export const INKLING_ENGINE: EngineSpec = {
   id: 'mlx-lm-de9a97b3',
   name: 'inkling',
+  additionalRequirements: [],
   python: '3.12',
   requirement:
     'mlx-lm @ https://github.com/ml-explore/mlx-lm/archive/de9a97b3080b56a8f8de5846c0562c7a84ffba85.zip',

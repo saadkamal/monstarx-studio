@@ -17,6 +17,7 @@ Here you pick a model, add an adapter if you have one, and chat.
 ## What it does
 
 - **Downloads popular models.** A list of 30 models from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2, each marked for whether it fits in this computer's memory. Each comes as an MLX build on a Mac and a GGUF build on Windows. A download goes to a models folder of your choice, continues where it stopped, and checks every file against the checksum Hugging Face publishes. Each model is pinned to a version that was checked to load in the app's engine.
+- **Memory Saver for Qwen4 35B-A3B on Apple silicon.** Open the 4-bit MLX model and choose a 5 GB or 10 GB memory target before loading it. Studio reads the active experts from SSD and uses the same model weights for text chat and the local API. First use needs about 19 GB of free disk space, including a 790 MB draft model download. You can switch presets in model settings and click **Reload**. To reclaim the model’s 18 GB expert cache, unload it, reopen its model card and click **Clear SSD cache**. Studio keeps the shared draft model for later use.
 - **Keeps your models in one place.** Models you downloaded, opened or used with an adapter are listed together, so switching takes a click.
 - **Loads a model where it is.** An MLX model folder on a Mac, a GGUF file on Windows. Nothing is copied. The app reads the model and shows what it found: architecture, quantization, size, what the chat template supports and whether it fits in memory.
 - **Adds an adapter and checks that it fits.** An adapter made for another model is caught before loading. mlx-lm on its own would load it without complaint and change nothing. On Windows, adapters are LoRA adapters in GGUF form.
@@ -185,3 +186,5 @@ MonstarX Studio is an open-source project created by **Saad Kamal** ([GitHub](ht
 [MIT](LICENSE).
 
 MonstarX Studio builds on [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) by Apple's machine-learning research team, [llama.cpp](https://github.com/ggml-org/llama.cpp) by ggml-org, [uv](https://github.com/astral-sh/uv) by Astral, and [Electron](https://www.electronjs.org).
+
+Memory Saver uses the Qwen target model to verify proposals from RadixArk’s draft model. [DFlash2 draft model](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)

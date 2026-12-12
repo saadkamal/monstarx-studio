@@ -32,6 +32,7 @@ import { detectReasoning, detectTools, templateFromTokenizerConfig } from './tem
 
 /** What inspection needs to know about this computer and its engines. */
 export interface Host {
+  memorySaver?: boolean
   /** The model formats the engine here runs. MLX alone when not given. */
   formats?: ReadonlySet<ModelFormat>
   /** GPU memory a model can use, or null when unknown. */
@@ -158,9 +159,34 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
         })
       }
     }
+    const quant = asRecord(config.quantization)
+    if (
+      host.memorySaver &&
+      !config.model_file &&
+      ['qwen4_exp', 'qwen4_moe'].includes(info.architecture ?? '') &&
+      quant.bits === 4 &&
+      quant.group_size === 64 &&
+      (quant.mode ?? 'affine') === 'affine' &&
+      textConfig.hidden_size === 2048 &&
+      textConfig.num_hidden_layers === 40 &&
+      textConfig.num_experts === 256 &&
+      textConfig.num_experts_per_tok === 8 &&
+      textConfig.vocab_size === 248320
+    ) {
+      const index = asRecord(await readJsonFile(join(modelPath, 'model.safetensors.index.json')))
+      const names = asRecord(index.weight_map)
+      info.supportsMemorySaver = ['', 'language_model.'].some(
+        (prefix) =>
+          typeof names[`${prefix}model.layers.0.mlp.switch_mlp.up_proj.scales`] === 'string' &&
+          typeof names[`${prefix}model.embed_tokens.scales`] === 'string',
+      )
+    }
     info.memory = memoryFit(info.sizeBytes, host.memoryLimitBytes)
     const memoryIssue = describeMemory(info.memory, info.sizeBytes, host)
-    if (memoryIssue) info.issues.push(memoryIssue)
+    if (memoryIssue)
+      info.issues.push(
+        info.supportsMemorySaver ? { ...memoryIssue, fullMemory: true } : memoryIssue,
+      )
   }
   return info
 }

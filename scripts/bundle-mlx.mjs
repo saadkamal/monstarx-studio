@@ -11,19 +11,11 @@
 // What the engine never uses, and what could install more, is left out.
 
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { MAIN_ENGINE } from '../src/main/engine/catalog.ts'
+import { fetchUv } from './build-uv.mjs'
 
 if (process.platform !== 'darwin' || process.arch !== 'arm64') {
   console.error('The MLX engine runs on Macs with Apple silicon: run this on one.')
@@ -31,14 +23,13 @@ if (process.platform !== 'darwin' || process.arch !== 'arm64') {
 }
 
 const root = resolve(import.meta.dirname, '..')
-const uvPins = JSON.parse(readFileSync(join(root, 'src/main/engine/uv.json'), 'utf8'))
 const out = join(root, 'build', 'mlx')
 const python = join(out, 'python')
 const pythonBinary = join(python, 'bin', 'python3')
 const work = mkdtempSync(join(tmpdir(), 'monstarx-mlx-'))
 
 try {
-  const uv = await fetchUv()
+  const uv = await fetchUv(work)
   const env = {
     ...process.env,
     UV_PYTHON_INSTALL_DIR: join(work, 'pythons'),
@@ -68,6 +59,7 @@ try {
       pythonBinary,
       '--break-system-packages',
       MAIN_ENGINE.requirement,
+      ...MAIN_ENGINE.additionalRequirements,
     ],
     { env, stdio: 'inherit' },
   )
@@ -105,24 +97,6 @@ try {
   console.log(`MLX engine: Python ${probe.python}, mlx-lm ${probe.mlx_lm}, ${size} in ${python}`)
 } finally {
   rmSync(work, { recursive: true, force: true })
-}
-
-/** uv, checked against the checksum the app pins for it. */
-async function fetchUv() {
-  const build = uvPins.builds['darwin-arm64']
-  const url = `https://github.com/astral-sh/uv/releases/download/${uvPins.version}/${build.asset}`
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${url} answered ${response.status}.`)
-  const bytes = Buffer.from(await response.arrayBuffer())
-  if (createHash('sha256').update(bytes).digest('hex') !== build.sha256) {
-    throw new Error(`${build.asset} does not match its checksum.`)
-  }
-  const archive = join(work, build.asset)
-  writeFileSync(archive, bytes)
-  execFileSync('tar', ['-xzf', archive, '-C', work])
-  const binary = join(work, build.asset.replace(/\.tar\.gz$/, ''), 'uv')
-  if (!existsSync(binary)) throw new Error('The uv download has no uv.')
-  return binary
 }
 
 /** Leaves out what the engine never uses: tests, the Tk GUI, headers, and the tools that install. */

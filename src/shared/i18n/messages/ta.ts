@@ -329,6 +329,13 @@ export const ta: Messages = {
   'modelPanel.thinking': 'சிந்தனை',
   'modelPanel.thinkingHint': 'பதிலளிக்கும் முன் மாடலைச் சிந்திக்க விடும். மெதுவானது, ஆனால் பெரும்பாலும் சிறந்தது.',
   'modelPanel.thinkingOn': 'ஆன்',
+  'memorySaver.label': 'நினைவகச் சேமிப்பு',
+  'memorySaver.hint':
+    'உரை அரட்டை RAM சேமிக்க SSD ஐப் பயன்படுத்துகிறது. முதல் பயன்பாட்டிற்கு 790 MB பதிவிறக்கம் உட்பட 19 GB காலி இடம் தேவை.',
+  'memorySaver.incompatible': 'நினைவகச் சேமிப்பிற்கு அடாப்டர் இணைக்கப்படாத இணக்கமான MLX மாதிரி தேவை.',
+  'memorySaver.draft': 'வரைவு மாதிரி தயாராகிறது…',
+  'memorySaver.pack': 'SSD தற்காலிகச் சேமிப்பகம் தயாராகிறது…',
+  'memorySaver.clear': 'SSD தற்காலிகச் சேமிப்பகத்தை அழி',
   'modelPanel.thinkingOff': 'ஆஃப்',
   'modelPanel.context': 'சூழல்',
   'modelPanel.contextHint': 'மாடல் ஒரே நேரத்தில் பார்க்கும் அரட்டையின் அளவு. அதிகமானால் அதிக நினைவகம் தேவைப்படும்.',

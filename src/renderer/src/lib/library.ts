@@ -9,6 +9,7 @@ export interface CatalogRow {
   /** Where the model is, once downloaded. */
   path: string | null
   fit: MemoryFit | null
+  memorySaver?: boolean
 }
 
 /**
@@ -30,7 +31,17 @@ export function catalogRows(library: LibraryState): { rows: CatalogRow[]; tooLar
       fit:
         memoryFit(model.sizeBytes, library.memoryLimitBytes, library.memorySpillBytes)?.fit ?? null,
     }
-    const set = row.fit === 'too-large' && !row.download && !row.path ? tooLarge : rows
+    // This catalogue revision can also run with a 5 GB working set.
+    if (
+      library.memorySaverAvailable &&
+      model.repo === 'mlx-community/Qwen4-35B-A3B-4bit' &&
+      row.fit === 'too-large' &&
+      memoryFit(5e9, library.memoryLimitBytes)?.fit === 'fits'
+    ) {
+      row.memorySaver = true
+    }
+    const set =
+      row.fit === 'too-large' && !row.memorySaver && !row.download && !row.path ? tooLarge : rows
     set.push(row)
   }
   return { rows, tooLarge }

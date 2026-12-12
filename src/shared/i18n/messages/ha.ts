@@ -334,6 +334,14 @@ export const ha: Messages = {
   'modelPanel.thinkingHint':
     'Yana ba samfurin damar yin nazari kafin ya amsa. Ya fi jinkiri, amma galibi ya fi kyau.',
   'modelPanel.thinkingOn': 'A kunne',
+  'memorySaver.label': 'Tanadin ƙwaƙwalwa',
+  'memorySaver.hint':
+    'Hirar rubutu tana amfani da SSD don rage amfani da RAM. Amfani na farko yana buƙatar sarari kyauta na 19 GB, ciki har da sauke 790 MB.',
+  'memorySaver.incompatible':
+    'Tanadin ƙwaƙwalwa yana buƙatar samfurin MLX mai jituwa ba tare da adafta ba.',
+  'memorySaver.draft': 'Ana shirya samfurin daftari…',
+  'memorySaver.pack': 'Ana shirya ma’ajiyar wucin gadi ta SSD…',
+  'memorySaver.clear': 'Share ma’ajiyar wucin gadi ta SSD',
   'modelPanel.thinkingOff': 'A kashe',
   'modelPanel.context': 'Mahalli',
   'modelPanel.contextHint':

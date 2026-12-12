@@ -16,6 +16,8 @@ export interface AppError {
 export interface Issue {
   /** An `error` blocks loading; a `warning` does not. */
   level: 'error' | 'warning'
+  /** A warning about loading all the weights into memory. */
+  fullMemory?: boolean
   message: string
   hint?: string
 }
@@ -79,6 +81,9 @@ export interface ModelInfo {
   memory: { fit: MemoryFit; limitBytes: number } | null
   /** The model runs on an engine version that is installed the first time it loads. */
   needsEngineSetup: boolean
+  /** This local checkpoint and engine support SSD-backed text generation. */
+  supportsMemorySaver?: boolean
+  hasMemorySaverCache?: boolean
   issues: Issue[]
   /** Set for a model another computer serves; `path` is then its address and id. */
   remote?: RemoteSource
@@ -109,7 +114,11 @@ export interface ReasoningChoice {
   effort: string | null
 }
 
+export type MemorySaverGB = 0 | 5 | 10
+
 export interface GenerationParams {
+  /** Model-loading preference, in decimal GB. Absent in older settings. */
+  memorySaverGB?: MemorySaverGB
   reasoning: ReasoningChoice
   /** Most tokens the prompt and the reply may use together. */
   contextLength: number
@@ -182,6 +191,7 @@ export type EnvironmentState =
   | { phase: 'failed'; error: AppError }
 
 export interface LoadTarget {
+  memorySaverGB?: MemorySaverGB
   model: ModelInfo
   adapter: AdapterInfo | null
 }
@@ -201,6 +211,7 @@ export type EngineState =
       phase: 'loading'
       target: LoadTarget
       startedAt: number
+      memorySaverStage?: 'draft' | 'pack'
       /** Set while the engine version this model needs is installed, before it loads. */
       setup: { step: InstallStep; detail: string | null } | null
     }
@@ -304,6 +315,7 @@ export interface LibraryState {
   freeBytes: number | null
   /** GPU memory a model can use, for showing what fits. Null until the engine is set up. */
   memoryLimitBytes: number | null
+  memorySaverAvailable?: boolean
   /**
    * System memory a model can also spill into, more slowly, beside a
    * graphics card. 0 when it cannot, as on a Mac.

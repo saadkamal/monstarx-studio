@@ -335,6 +335,13 @@ export const mt: Messages = {
   'modelPanel.thinkingHint':
     'Iħalli lill-mudell jirraġuna qabel iwieġeb. Aktar bil-mod, spiss aħjar.',
   'modelPanel.thinkingOn': 'Mixgħul',
+  'memorySaver.label': 'Iffranka l-memorja',
+  'memorySaver.hint':
+    'Iċ-chat bit-test juża l-SSD biex jiffranka r-RAM. L-ewwel użu jeħtieġ 19 GB ta’ spazju ħieles, inkluż tniżżil ta’ 790 MB.',
+  'memorySaver.incompatible': 'Din il-funzjoni teħtieġ mudell MLX kompatibbli mingħajr adapter.',
+  'memorySaver.draft': 'Qed jitħejja l-mudell tal-abbozz…',
+  'memorySaver.pack': 'Qed titħejja l-cache tal-SSD…',
+  'memorySaver.clear': 'Battal il-cache tal-SSD',
   'modelPanel.thinkingOff': 'Mitfi',
   'modelPanel.context': 'Kuntest',
   'modelPanel.contextHint':

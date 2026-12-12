@@ -116,6 +116,37 @@ describe('chat template detection', () => {
 })
 
 describe('inspectModel', () => {
+  it('offers Memory Saver only for the supported engine and Qwen expert layout', async () => {
+    const config = {
+      model_type: 'qwen4_moe',
+      quantization: { bits: 4, group_size: 64 },
+      text_config: {
+        hidden_size: 2048,
+        num_hidden_layers: 40,
+        num_experts: 256,
+        num_experts_per_tok: 8,
+        vocab_size: 248320,
+      },
+    }
+    const index = {
+      weight_map: {
+        'model.layers.0.mlp.switch_mlp.up_proj.scales': 'model.safetensors',
+        'model.embed_tokens.scales': 'model.safetensors',
+      },
+    }
+    const file = await mlxModel({ 'config.json': config, 'model.safetensors.index.json': index })
+    const compatible = { ...HOST, memorySaver: true }
+    expect((await inspectModel(file, compatible)).supportsMemorySaver).toBe(true)
+    expect((await inspectModel(file, HOST)).supportsMemorySaver).toBeFalsy()
+    await writeFiles(file, { 'model.safetensors.index.json': {} })
+    expect((await inspectModel(file, compatible)).supportsMemorySaver).toBeFalsy()
+    await writeFiles(file, {
+      'config.json': { ...config, quantization: { bits: 8, group_size: 64 } },
+      'model.safetensors.index.json': index,
+    })
+    expect((await inspectModel(file, compatible)).supportsMemorySaver).toBeFalsy()
+  })
+
   it('describes an MLX model', async () => {
     const folder = await mlxModel()
     const model = await inspectModel(folder, HOST)

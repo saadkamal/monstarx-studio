@@ -321,6 +321,13 @@ export const zhCN: Messages = {
   'modelPanel.thinking': '思考',
   'modelPanel.thinkingHint': '让模型在回答前先推理。速度较慢，但效果通常更好。',
   'modelPanel.thinkingOn': '开启',
+  'memorySaver.label': '节省内存',
+  'memorySaver.hint':
+    '文字聊天使用 SSD 来节省内存。首次使用需要 19 GB 可用空间，其中包括 790 MB 的下载。',
+  'memorySaver.incompatible': '节省内存需要使用兼容且未挂载适配器的 MLX 模型。',
+  'memorySaver.draft': '正在准备草稿模型…',
+  'memorySaver.pack': '正在准备 SSD 缓存…',
+  'memorySaver.clear': '清除 SSD 缓存',
   'modelPanel.thinkingOff': '关闭',
   'modelPanel.context': '上下文',
   'modelPanel.contextHint': '模型一次能看到多少对话内容。数值越大，占用内存越多。',

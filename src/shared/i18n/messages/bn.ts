@@ -326,6 +326,13 @@ export const bn: Messages = {
   'modelPanel.thinking': 'চিন্তা',
   'modelPanel.thinkingHint': 'উত্তর দেওয়ার আগে মডেলকে চিন্তা করতে দেয়। ধীর, তবে প্রায়ই ভালো।',
   'modelPanel.thinkingOn': 'চালু',
+  'memorySaver.label': 'মেমরি সাশ্রয়',
+  'memorySaver.hint':
+    'টেক্সট চ্যাট RAM বাঁচাতে SSD ব্যবহার করে। প্রথমবার ১৯ GB খালি জায়গা লাগবে, যার মধ্যে ৭৯০ MB ডাউনলোড হবে।',
+  'memorySaver.incompatible': 'মেমরি সাশ্রয়ের জন্য অ্যাডাপ্টার ছাড়া একটি সামঞ্জস্যপূর্ণ MLX মডেল প্রয়োজন।',
+  'memorySaver.draft': 'খসড়া মডেল প্রস্তুত হচ্ছে…',
+  'memorySaver.pack': 'SSD ক্যাশ প্রস্তুত হচ্ছে…',
+  'memorySaver.clear': 'SSD ক্যাশ মুছুন',
   'modelPanel.thinkingOff': 'বন্ধ',
   'modelPanel.context': 'কনটেক্সট',
   'modelPanel.contextHint': 'মডেল একবারে চ্যাটের কতটা দেখতে পায়। বেশি হলে মেমোরিও বেশি লাগে।',

@@ -337,6 +337,13 @@ export const ru: Messages = {
   'modelPanel.thinking': 'Размышление',
   'modelPanel.thinkingHint': 'Модель размышляет перед ответом. Медленнее, но часто лучше.',
   'modelPanel.thinkingOn': 'Вкл.',
+  'memorySaver.label': 'Экономия памяти',
+  'memorySaver.hint':
+    'Текстовый чат использует SSD для экономии оперативной памяти. При первом запуске потребуется 19 ГБ свободного места, включая загрузку 790 МБ.',
+  'memorySaver.incompatible': 'Для экономии памяти нужна совместимая модель MLX без адаптера.',
+  'memorySaver.draft': 'Подготовка черновой модели…',
+  'memorySaver.pack': 'Подготовка кеша SSD…',
+  'memorySaver.clear': 'Очистить кеш SSD',
   'modelPanel.thinkingOff': 'Выкл.',
   'modelPanel.context': 'Контекст',
   'modelPanel.contextHint':

@@ -48,6 +48,17 @@ try:
         out["image_model_types"] = sorted(t for t in model_types if model_package({"model_type": t}) in PROCESSORS)
     except Exception:  # noqa: BLE001 - an engine without processors reads text only
         out["image_model_types"] = []
+    out["memory_saver"] = False
+    if (sys.version_info[:2] == (3, 12) and out["mlx"] == "0.32.5"
+            and out["mlx_lm"] == "0.32.3.dev28+g9e1accb77"):
+        try:
+            from pathlib import Path
+            sys.dont_write_bytecode = True  # Never write inside the signed app.
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import memory_saver.runtime
+            out["memory_saver"] = True
+        except (ImportError, OSError):
+            pass  # An incompatible custom environment still runs fully loaded models.
     out["ok"] = True
 except Exception as e:  # noqa: BLE001 - any failure means the engine is unusable
     out["error"] = f"{type(e).__name__}: {e}"

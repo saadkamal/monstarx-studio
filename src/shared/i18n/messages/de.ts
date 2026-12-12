@@ -337,6 +337,13 @@ export const de: Messages = {
   'modelPanel.thinking': 'Nachdenken',
   'modelPanel.thinkingHint': 'Lässt das Modell vor der Antwort nachdenken. Langsamer, oft besser.',
   'modelPanel.thinkingOn': 'Ein',
+  'memorySaver.label': 'Arbeitsspeicher sparen',
+  'memorySaver.hint':
+    'Der Textchat nutzt deine SSD, um RAM zu sparen. Beim ersten Laden werden 19 GB freier Speicherplatz benötigt, einschließlich eines Downloads von 790 MB.',
+  'memorySaver.incompatible': 'Diese Funktion erfordert ein kompatibles MLX-Modell ohne Adapter.',
+  'memorySaver.draft': 'Entwurfsmodell wird vorbereitet…',
+  'memorySaver.pack': 'SSD-Cache wird vorbereitet…',
+  'memorySaver.clear': 'SSD-Cache leeren',
   'modelPanel.thinkingOff': 'Aus',
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':

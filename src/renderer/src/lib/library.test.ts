@@ -46,6 +46,16 @@ describe('catalogRows', () => {
     expect(tooLarge.map((row) => row.model.id)).toEqual(['huge'])
   })
 
+  it('keeps the SSD-capable Qwen download visible on smaller supported Macs', () => {
+    const qwen = {
+      ...catalogModel('qwen4-35b-a3b', 32e9),
+      repo: 'mlx-community/Qwen4-35B-A3B-4bit',
+    }
+    const small = { ...library, catalog: [qwen], memoryLimitBytes: 12e9 }
+    expect(catalogRows(small).tooLarge).toHaveLength(1)
+    expect(catalogRows({ ...small, memorySaverAvailable: true }).rows[0]?.memorySaver).toBe(true)
+  })
+
   it('shows every model as fitting when memory is not known yet', () => {
     const { rows, tooLarge } = catalogRows({ ...library, memoryLimitBytes: null })
     expect(rows).toHaveLength(3)

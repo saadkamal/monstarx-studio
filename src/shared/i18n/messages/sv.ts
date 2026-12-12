@@ -332,6 +332,13 @@ export const sv: Messages = {
   'modelPanel.thinking': 'Tänkande',
   'modelPanel.thinkingHint': 'Låter modellen resonera innan den svarar. Långsammare, ofta bättre.',
   'modelPanel.thinkingOn': 'På',
+  'memorySaver.label': 'Spara minne',
+  'memorySaver.hint':
+    'Textchatten använder din SSD för att spara RAM. Första gången behövs 19 GB ledigt utrymme, inklusive en hämtning på 790 MB.',
+  'memorySaver.incompatible': 'Funktionen kräver en kompatibel MLX-modell utan adapter.',
+  'memorySaver.draft': 'Förbereder utkastmodellen…',
+  'memorySaver.pack': 'Förbereder SSD-cachen…',
+  'memorySaver.clear': 'Rensa SSD-cachen',
   'modelPanel.thinkingOff': 'Av',
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':

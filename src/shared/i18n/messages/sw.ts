@@ -336,6 +336,13 @@ export const sw: Messages = {
   'modelPanel.thinkingHint':
     'Huruhusu modeli itafakari kabla ya kujibu. Ni polepole zaidi, lakini mara nyingi ni bora.',
   'modelPanel.thinkingOn': 'Washa',
+  'memorySaver.label': 'Kuokoa kumbukumbu',
+  'memorySaver.hint':
+    'Gumzo la maandishi hutumia SSD kuokoa RAM. Matumizi ya kwanza yanahitaji nafasi ya GB 19, ikijumuisha upakuaji wa MB 790.',
+  'memorySaver.incompatible': 'Kipengele hiki kinahitaji modeli ya MLX inayooana bila adapta.',
+  'memorySaver.draft': 'Inatayarisha modeli ya rasimu…',
+  'memorySaver.pack': 'Inatayarisha akiba ya SSD…',
+  'memorySaver.clear': 'Futa akiba ya SSD',
   'modelPanel.thinkingOff': 'Zima',
   'modelPanel.context': 'Muktadha',
   'modelPanel.contextHint':

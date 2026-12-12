@@ -57,7 +57,7 @@ function installed(runtime: EngineRuntime | null): EngineSource {
 
 /** What starts the stand-in engine, as an installed MLX environment would start mlx_server.py. */
 function launcherFor(runtime: EngineRuntime | null) {
-  return runtime ? new MlxLauncher(runtime.pythonPath, 'mlx_server.py') : null
+  return runtime ? new MlxLauncher(runtime.pythonPath, 'mlx_server.py', '/cache') : null
 }
 
 async function fakeRuntime(): Promise<EngineRuntime> {

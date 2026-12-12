@@ -165,6 +165,10 @@ export class EngineManager {
     api: LocalApi,
   ): string | null {
     switch (event.event) {
+      case 'preparing':
+        if (this.state.phase === 'loading')
+          this.setState({ ...this.state, memorySaverStage: event.stage })
+        return null
       case 'loaded':
         void this.becomeReady(process, target, api, {
           loadSeconds: event.seconds,

@@ -11,3 +11,6 @@ build/llama/
 build/mlx/
 # The Mac App Store provisioning profile; see docs/releasing.md.
 build/*.provisionprofile
+
+resources/engine/memory_saver/*.so
+build/memory-saver.sha256

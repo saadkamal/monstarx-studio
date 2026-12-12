@@ -332,6 +332,13 @@ export const ko: Messages = {
   'modelPanel.thinkingHint':
     '모델이 답변하기 전에 추론하게 합니다. 더 느리지만 결과가 더 좋은 경우가 많습니다.',
   'modelPanel.thinkingOn': '켬',
+  'memorySaver.label': '메모리 절약',
+  'memorySaver.hint':
+    '텍스트 채팅은 SSD를 사용해 RAM을 절약합니다. 처음에는 790 MB 다운로드를 포함해 19 GB의 여유 공간이 필요합니다.',
+  'memorySaver.incompatible': '메모리 절약에는 어댑터가 연결되지 않은 호환 MLX 모델이 필요합니다.',
+  'memorySaver.draft': '초안 모델 준비 중…',
+  'memorySaver.pack': 'SSD 캐시 준비 중…',
+  'memorySaver.clear': 'SSD 캐시 지우기',
   'modelPanel.thinkingOff': '끔',
   'modelPanel.context': '컨텍스트',
   'modelPanel.contextHint':

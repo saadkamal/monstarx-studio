@@ -164,6 +164,14 @@ export const panels = {
   'modelPanel.thinking': 'Thinking',
   'modelPanel.thinkingHint': 'Lets the model reason before it answers. Slower, often better.',
   'modelPanel.thinkingOn': 'On',
+  'memorySaver.label': 'Memory Saver',
+  'memorySaver.hint':
+    'Text chat uses your SSD to save RAM. First use needs 19 GB of free space, including a 790 MB download.',
+  'memorySaver.incompatible':
+    'Memory Saver requires a compatible MLX model with no adapter attached.',
+  'memorySaver.draft': 'Preparing the draft model…',
+  'memorySaver.pack': 'Preparing the SSD cache…',
+  'memorySaver.clear': 'Clear SSD cache',
   'modelPanel.thinkingOff': 'Off',
   'modelPanel.context': 'Context',
   'modelPanel.contextHint': 'How much of the chat the model sees at once. More uses more memory.',

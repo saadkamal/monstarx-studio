@@ -37,6 +37,18 @@ describe('settings', () => {
     })
   })
 
+  it('round-trips supported Memory Saver presets and clears Off and invalid values', () => {
+    for (const value of [5, 10, 0, 6, '5', null]) {
+      const saved = normalizeSettings({
+        modelParams: { '/m': { ...generationParams(), memorySaverGB: value } },
+      }).modelParams['/m']
+      const expected = value === 5 || value === 10 ? value : undefined
+      expect(saved?.memorySaverGB).toBe(expected)
+      expect(toParams(saved, modelInfo({ supportsMemorySaver: true })).memorySaverGB).toBe(expected)
+      expect(toParams(saved, modelInfo()).memorySaverGB).toBeUndefined()
+    }
+  })
+
   it('keep generation settings saved before thinking limits existed', () => {
     const { thinkingLimit: _absent, ...older } = generationParams({ replyLength: 4096 })
     const loaded = normalizeSettings({ modelParams: { '/m': older } })

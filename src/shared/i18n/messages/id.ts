@@ -334,6 +334,14 @@ export const id: Messages = {
   'modelPanel.thinkingHint':
     'Memungkinkan model bernalar sebelum menjawab. Lebih lambat, sering kali lebih baik.',
   'modelPanel.thinkingOn': 'Aktif',
+  'memorySaver.label': 'Penghemat memori',
+  'memorySaver.hint':
+    'Obrolan teks menggunakan SSD untuk menghemat RAM. Penggunaan pertama memerlukan ruang kosong 19 GB, termasuk unduhan 790 MB.',
+  'memorySaver.incompatible':
+    'Penghemat memori memerlukan model MLX yang kompatibel tanpa adaptor.',
+  'memorySaver.draft': 'Menyiapkan model draf…',
+  'memorySaver.pack': 'Menyiapkan cache SSD…',
+  'memorySaver.clear': 'Hapus cache SSD',
   'modelPanel.thinkingOff': 'Nonaktif',
   'modelPanel.context': 'Konteks',
   'modelPanel.contextHint':

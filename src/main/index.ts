@@ -3,9 +3,11 @@
  * its own module and knows nothing about windows or IPC.
  */
 
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, rm } from 'node:fs/promises'
 import { userInfo } from 'node:os'
+import { join } from 'node:path'
 import { ABOUT } from '@shared/about'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
@@ -38,7 +40,7 @@ import { Engines } from './engine/engines'
 import type { GraphicsCard } from './engine/llama/backend'
 import { EngineManager } from './engine/manager'
 import { engineKindFor, LlamaEngines, type ModelEngines } from './engine/platform'
-import { asRecord } from './files'
+import { asRecord, pathExists } from './files'
 import { registerIpcHandlers, sendToWindow } from './ipc'
 import { CATALOG, readCatalog } from './library/catalog'
 import { HUGGING_FACE, Hub } from './library/hub'
@@ -257,7 +259,11 @@ async function start(): Promise<void> {
     mlxEngines: bundledPython ? new Set([MAIN_ENGINE.name]) : null,
     memory: () => {
       const host = engines.host()
-      return { limitBytes: host.memoryLimitBytes, spillBytes: host.memorySpillBytes ?? 0 }
+      return {
+        limitBytes: host.memoryLimitBytes,
+        spillBytes: host.memorySpillBytes ?? 0,
+        memorySaver: host.memorySaver,
+      }
     },
     onState: (state) => {
       // Models in the models folder may be opened like folders chosen in a dialog.
@@ -332,6 +338,31 @@ async function start(): Promise<void> {
     if (settings.get().checkForUpdates) void updates.check(false)
   }
 
+  async function clearSaverCache(modelPath: string) {
+    const state = engine.getState()
+    if (
+      (state.phase === 'ready' || state.phase === 'loading') &&
+      state.target.model.path === modelPath
+    ) {
+      throw new Error(t('library.error.inUse'))
+    }
+    await rm(saverModelCache(modelPath), { recursive: true, force: true })
+  }
+
+  const saverModelCache = (modelPath: string) =>
+    join(
+      paths.engineFolder(),
+      'memory-saver',
+      'models',
+      createHash('sha256').update(modelPath).digest('hex'),
+    )
+  const inspectChosen = async (modelPath: string) => {
+    const model = await inspectModel(picked.require(modelPath), engines.host())
+    if (model.supportsMemorySaver)
+      model.hasMemorySaverCache = await pathExists(saverModelCache(model.path))
+    return model
+  }
+
   /** Inspects what a load request points at, and refuses anything that cannot run. */
   const resolveTarget = async (modelPath: string, adapterPath: string | null) => {
     const model = await inspectModel(picked.require(modelPath), engines.host())
@@ -350,10 +381,16 @@ async function start(): Promise<void> {
     params?: unknown,
   ): Promise<void> {
     const target = await resolveTarget(modelPath, adapterPath)
+    const raw = params ?? settings.get().modelParams[target.model.path]
+    const budget = asRecord(raw).memorySaverGB
+    if ((budget === 5 || budget === 10) && (!target.model.supportsMemorySaver || target.adapter)) {
+      throw new Error(t('memorySaver.incompatible'))
+    }
+    const generation = toParams(raw, target.model)
     chat.stopAll()
     await engine.load(
-      target,
-      toParams(params ?? settings.get().modelParams[target.model.path], target.model),
+      generation.memorySaverGB ? { ...target, memorySaverGB: generation.memorySaverGB } : target,
+      generation,
       engines.forModel(target.model),
     )
   }
@@ -517,9 +554,10 @@ async function start(): Promise<void> {
         )
         if (!folder) return null
         picked.allow(folder)
-        return inspectModel(folder, engines.host())
+        return inspectChosen(folder)
       },
-      'models:inspect': (modelPath) => inspectModel(picked.require(modelPath), engines.host()),
+      'models:inspect': (modelPath) => inspectChosen(modelPath),
+      'models:clear-saver-cache': (modelPath) => clearSaverCache(picked.require(modelPath)),
       'adapters:choose': async (modelPath) => {
         const model = await inspectModel(picked.require(modelPath), engines.host())
         // A GGUF model takes a GGUF adapter file; an MLX model an adapter folder.
@@ -557,6 +595,7 @@ async function start(): Promise<void> {
           throw new Error(t('library.error.inUse'))
         }
         await library.remove(path)
+        await clearSaverCache(path)
         const { recentModels, modelParams, startupModel } = settings.get()
         const { [path]: _forgotten, ...keptParams } = modelParams
         settings.update({
