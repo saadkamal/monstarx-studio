@@ -23,8 +23,9 @@ On top of stock mlx_lm.server it:
     "continue_last_message", so a reply cut off at its length limit can go on,
     images and all, without losing the space it goes on with.
   * reads Inkling 2's replies, whose thinking and answer arrive as separate
-    messages, until the mlx-lm release that runs Inkling also reads them; and
-    Muse Glimmer's, which mlx-lm reads for Muse Spark but not for Glimmer.
+    messages, until the mlx-lm release that runs Inkling also reads them;
+    Muse Glimmer's, which mlx-lm reads for Muse Spark but not for Glimmer; and
+    gpt-oss's "harmony", which mlx-lm does not read yet.
   * warms the model up as part of loading, so the first reply is not slow.
   * prints one-line JSON events for the app on stdout, prefixed "@@mxs ":
     starting, loading, loaded (with whether the model reads images),
@@ -257,6 +258,29 @@ _INKLING_MARKERS = ("<|message_model|>", "<|content_thinking|>", "<|content_text
 # chat template gives it away: it writes earlier reasoning back to "self".
 _MUSE_MARKERS = ("to=self<|message|>", "<|eom|>")
 
+# gpt-oss writes "harmony": each message of a reply names its channel, and
+# "analysis" is its reasoning:
+#
+#   <|channel|>analysis<|message|>…<|end|><|start|>assistant<|channel|>final<|message|>…<|return|>
+#
+# mlx-lm reads no harmony yet, so the headers and the reasoning would arrive as
+# the answer. A "commentary" message is a preamble for the user and is shown; a
+# tool call, which names a recipient, stays in its header, since the app's
+# chats offer no tools. The stop tokens <|return|> and <|call|> end the reply.
+_HARMONY_REPLY_FORMAT = {
+    "initial_state": "header",
+    "transitions": {
+        "header": [
+            ("<|channel|>analysis<|message|>", "reasoning"),
+            ("<|channel|>final<|message|>", "normal"),
+            ("<|channel|>commentary<|message|>", "normal"),
+        ],
+        "reasoning": [("<|end|>", "header")],
+        "normal": [("<|end|>", "header")],
+    },
+}
+_HARMONY_MARKERS = ("<|start|>", "<|channel|>", "<|message|>", "<|end|>")
+
 
 def _muse_reply_format():
     """mlx-lm's own rules for the Muse format, or None when it has none."""
@@ -268,7 +292,7 @@ def _muse_reply_format():
 
 
 def _add_reply_format(tokenizer) -> None:
-    """Gives Inkling 2 and Muse Glimmer tokenizers the reply formats mlx-lm does not ship for them."""
+    """Gives Inkling 2, Muse Glimmer and gpt-oss tokenizers the reply formats mlx-lm does not ship for them."""
     if not hasattr(tokenizer, "response_transitions") or tokenizer.response_transitions:
         return  # this mlx-lm reads no reply formats, or already has one for the model
     try:
@@ -279,8 +303,12 @@ def _add_reply_format(tokenizer) -> None:
         tokenizer._response_format = _INKLING_REPLY_FORMAT
         return
     template = getattr(tokenizer, "chat_template", None)
-    if isinstance(template, str) and all(marker in template for marker in _MUSE_MARKERS):
+    if not isinstance(template, str):
+        return
+    if all(marker in template for marker in _MUSE_MARKERS):
         tokenizer._response_format = _muse_reply_format() or {}
+    elif all(marker in vocab for marker in _HARMONY_MARKERS) and "<|channel|>" in template:
+        tokenizer._response_format = _HARMONY_REPLY_FORMAT
 
 
 def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None):
