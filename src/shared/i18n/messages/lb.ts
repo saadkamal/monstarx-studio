@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Luxembourgish. */
 export const lb: Messages = {
+  'router.review': 'Vum anere Modell iwwerpréiwe loossen',
+  'router.reviewPrompt': 'Iwwerpréif dës Äntwert. Nenn eventuell Feeler a schlo Verbesserunge vir.',
+  'router.needKey': 'Däin OpenRouter-API-Schlëssel verbannen',
+  'router.getKey': 'En API-Schlëssel kréien',
+  'router.notice':
+    'Deng Messagen an Unhäng ginn un OpenRouter an un de Modellubidder geschéckt. Deng OpenRouter-Tariffer gëllen.',
+  'router.search': 'No Modell oder Ubidder sichen',
+  'router.free': 'Gratis',
+  'router.noMatches': 'Kee Modell entsprécht dëse Filteren.',
+  'router.compare': 'Mat engem lokale Modell vergläichen',
+  'router.chooseLocal': 'Lued e lokale Modell fir ze vergläichen.',
+  'router.loadLocal': 'Lued {model} fir dëse Verglach weiderzeféieren.',
+  'router.pairedHint':
+    'Béid Modeller äntweren op all Message. Bei Nofroe gesäit all Modell nëmme seng eege viregt Äntwerten.',
+  'router.follow': 'Mat dësem Modell weiderfueren',
+  'router.context': '{count} Kontext-Token',
+  'router.rates': '{input} Input · {output} Output pro Millioun Token',
+  'router.catalogError': 'OpenRouter konnt deng Modeller net oplëschten.',
+  'router.keyStorage': 'Sécher Schlëssellagerung ass op dësem Computer net disponibel.',
+  'router.unavailable': 'Dëse Schlëssel huet keen Zougang méi zum Modell.',
+  'router.interrupted': 'Den Ubidder huet d’Äntwert ënnerbrach.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Ier Dir ufänkt',
   'welcome.intro':
@@ -23,9 +45,9 @@ export const lb: Messages = {
   'welcomeStore.intro': 'Staark KI-Modeller, déi direkt op Ärem Computer lafen.',
   'welcomeStore.pointOffline':
     'Fonctionéiert offline. Am Fliger, am Zuch, iwwerall: soubal e Modell op Ärem Computer ass, braucht Dir keng Internetverbindung méi.',
-  'welcomeStore.pointFree':
-    'Gratis. Keen Abonnement, kee Kont a keng Käschte pro Token, egal wéi vill Dir chatt.',
-  'welcomeStore.pointPrivate': 'Privat. Är Chats a Fichiere bleiwen op Ärem Computer.',
+  'welcomeStore.pointFree': 'De lokale Chat ass gratis, ouni Kont oder Käschte pro Token.',
+  'welcomeStore.pointPrivate':
+    'A lokale Chatte bleiwen deng Messagen an Dateien op dësem Computer.',
   'welcomeStore.pointCareful':
     'Wéi all KI kënnen och Modeller Feeler maachen, préift dofir alles, wat wichteg ass. Dir kënnt eng Äntwert direkt aus der App mellen.',
   'welcomeStore.start': 'Ufänken',

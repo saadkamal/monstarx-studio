@@ -6,6 +6,7 @@
 import { mkdir, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { IMAGE_DATA_URL, MAX_ATTACHMENTS } from '@shared/attachments'
+import { summarizeChat } from '@shared/chat-summary'
 import type {
   AppError,
   AssistantMessage,
@@ -13,6 +14,7 @@ import type {
   Chat,
   ChatMessage,
   ChatSummary,
+  OpenRouterChat,
   ReplyStats,
 } from '@shared/types'
 import { asNumber, asRecord, readJsonFile, writeJsonFile } from '../files'
@@ -22,17 +24,30 @@ const CHAT_ID = /^[A-Za-z0-9-]{1,64}$/
 const MAX_TITLE_LENGTH = 200
 
 export class ChatStore {
-  private summaries: Map<string, ChatSummary> | null = null
+  private summaries: Promise<Map<string, ChatSummary>> | null = null
 
+  private writes: Promise<void> = Promise.resolve()
   constructor(private readonly folder: string) {}
+
+  private write(task: () => Promise<void>): Promise<void> {
+    const next = this.writes.then(task)
+    this.writes = next.catch(() => {})
+    return next
+  }
 
   /** Every chat, most recently changed first. */
   async list(): Promise<ChatSummary[]> {
+    await this.writes
     const summaries = await this.loadSummaries()
     return [...summaries.values()].sort((a, b) => b.updatedAt - a.updatedAt)
   }
 
   async get(id: string): Promise<Chat | null> {
+    await this.writes
+    return this.readChat(id)
+  }
+
+  private async readChat(id: string): Promise<Chat | null> {
     if (!CHAT_ID.test(id)) return null
     return normalizeChat(await readJsonFile(this.fileFor(id)))
   }
@@ -40,37 +55,44 @@ export class ChatStore {
   async save(chat: Chat): Promise<void> {
     const valid = normalizeChat(chat)
     if (!valid) throw new Error('The chat could not be saved because it is malformed.')
-    await writeJsonFile(this.fileFor(valid.id), valid)
-    const summaries = await this.loadSummaries()
-    summaries.set(valid.id, summarize(valid))
+    return this.write(async () => {
+      const summaries = await this.loadSummaries()
+      await writeJsonFile(this.fileFor(valid.id), valid)
+      summaries.set(valid.id, summarizeChat(valid))
+    })
   }
 
   async delete(id: string): Promise<void> {
     if (!CHAT_ID.test(id)) return
-    await rm(this.fileFor(id), { force: true })
-    this.summaries?.delete(id)
+    return this.write(async () => {
+      await rm(this.fileFor(id), { force: true })
+      const summaries = await this.summaries
+      summaries?.delete(id)
+    })
   }
 
   private fileFor(id: string): string {
     return join(this.folder, `${id}.json`)
   }
 
-  private async loadSummaries(): Promise<Map<string, ChatSummary>> {
-    if (this.summaries) return this.summaries
+  private loadSummaries(): Promise<Map<string, ChatSummary>> {
+    this.summaries ??= this.readSummaries().catch((error) => {
+      this.summaries = null
+      throw error
+    })
+    return this.summaries
+  }
+
+  private async readSummaries(): Promise<Map<string, ChatSummary>> {
     await mkdir(this.folder, { recursive: true })
     const summaries = new Map<string, ChatSummary>()
     for (const name of await readdir(this.folder)) {
       if (!name.endsWith('.json')) continue
-      const chat = await this.get(name.slice(0, -'.json'.length))
-      if (chat) summaries.set(chat.id, summarize(chat))
+      const chat = await this.readChat(name.slice(0, -'.json'.length))
+      if (chat) summaries.set(chat.id, summarizeChat(chat))
     }
-    this.summaries = summaries
     return summaries
   }
-}
-
-function summarize(chat: Chat): ChatSummary {
-  return { id: chat.id, title: chat.title, updatedAt: chat.updatedAt }
 }
 
 /** Rebuilds a chat from untrusted data; returns null when it is not a chat. */
@@ -78,8 +100,11 @@ export function normalizeChat(raw: unknown): Chat | null {
   const record = asRecord(raw)
   if (typeof record.id !== 'string' || !CHAT_ID.test(record.id)) return null
   if (!Array.isArray(record.messages)) return null
+  const openRouter = normalizeRoute(record.openRouter)
+  if (record.openRouter !== undefined && !openRouter) return null
   const now = Date.now()
   return {
+    ...(openRouter ? { openRouter } : {}),
     id: record.id,
     title: (typeof record.title === 'string' ? record.title : '').slice(0, MAX_TITLE_LENGTH),
     createdAt: asNumber(record.createdAt) ?? now,
@@ -88,6 +113,34 @@ export function normalizeChat(raw: unknown): Chat | null {
       .map(normalizeMessage)
       .filter((message): message is ChatMessage => message !== null),
   }
+}
+
+function normalizeRoute(raw: unknown): OpenRouterChat | null {
+  const route = asRecord(raw)
+  const m = asRecord(route.model)
+  if (typeof m.id !== 'string' || !m.id || typeof m.name !== 'string') return null
+  const model = {
+    id: m.id,
+    name: m.name,
+    images: m.images === true,
+    free: m.free === true,
+    contextWindow: asNumber(m.contextWindow),
+    maxReply: asNumber(m.maxReply),
+    inputPrice: asNumber(m.inputPrice),
+    outputPrice: asNumber(m.outputPrice),
+    parameters: Array.isArray(m.parameters)
+      ? m.parameters.filter((p): p is string => typeof p === 'string')
+      : [],
+  }
+  if (route.local === undefined) return { model }
+  const { path, adapter, name } = asRecord(route.local)
+  if (
+    typeof path !== 'string' ||
+    typeof name !== 'string' ||
+    !(adapter === null || typeof adapter === 'string')
+  )
+    return null
+  return { model, local: { path, adapter, name } }
 }
 
 function normalizeMessage(raw: unknown): ChatMessage | null {
@@ -108,6 +161,7 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
   return {
     ...base,
     role: 'assistant',
+    ...(record.lane === 'local' || record.lane === 'openrouter' ? { lane: record.lane } : {}),
     reasoning: typeof record.reasoning === 'string' ? record.reasoning : '',
     reasoningSeconds: asNumber(record.reasoningSeconds),
     // A reply that was still streaming when it was saved was cut off by a quit.
@@ -159,6 +213,9 @@ function normalizeStats(raw: unknown): ReplyStats | null {
   const secondsToFirstToken = asNumber(record.secondsToFirstToken)
   if (replyTokens === null || secondsToFirstToken === null) return null
   return {
+    ...(typeof record.costUsd === 'number' && Number.isFinite(record.costUsd) && record.costUsd >= 0
+      ? { costUsd: record.costUsd }
+      : {}),
     promptTokens: asNumber(record.promptTokens),
     cachedTokens: asNumber(record.cachedTokens) ?? 0,
     replyTokens,

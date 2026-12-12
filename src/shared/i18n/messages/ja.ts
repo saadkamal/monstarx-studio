@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Japanese. */
 export const ja: Messages = {
+  'router.review': 'もう一方のモデルにレビューを依頼',
+  'router.reviewPrompt':
+    'この回答をレビューしてください。誤りがあれば指摘し、改善案を示してください。',
+  'router.needKey': 'OpenRouter の API キーを接続',
+  'router.getKey': 'API キーを取得',
+  'router.notice':
+    'メッセージと添付ファイルは OpenRouter とモデル提供元に送信されます。ご利用の OpenRouter の料金が適用されます。',
+  'router.search': 'モデル名または提供元で検索',
+  'router.free': '無料',
+  'router.noMatches': '条件に一致するモデルがありません。',
+  'router.compare': 'ローカルモデルと比較',
+  'router.chooseLocal': '比較するにはローカルモデルを読み込んでください。',
+  'router.loadLocal': '比較を再開するには {model} を読み込んでください。',
+  'router.pairedHint':
+    '両方のモデルが同じメッセージに回答します。次の質問では、それぞれに自身の過去の回答だけが表示されます。',
+  'router.follow': 'このモデルで続ける',
+  'router.context': 'コンテキスト {count} トークン',
+  'router.rates': '100万トークンあたり入力 {input} · 出力 {output}',
+  'router.catalogError': 'OpenRouter からモデル一覧を取得できませんでした。',
+  'router.keyStorage': 'このコンピューターではキーを安全に保存できません。',
+  'router.unavailable': 'このキーでは現在このモデルを利用できません。',
+  'router.interrupted': '提供元で応答が中断されました。',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'ご利用の前に',
   'welcome.intro':
@@ -23,10 +46,9 @@ export const ja: Messages = {
   'welcomeStore.intro': 'お使いのコンピュータで直接動く、パワフルなAIモデル。',
   'welcomeStore.pointOffline':
     'オフラインでも使える。飛行機でも電車でも、どこにいても。モデルがお使いのコンピュータにあれば、インターネット接続は必要ありません。',
-  'welcomeStore.pointFree':
-    '無料。サブスクリプションもアカウントも不要。どれだけチャットしても、トークンごとの料金はかかりません。',
+  'welcomeStore.pointFree': 'ローカルチャットは無料で、アカウントもトークン料金も不要です。',
   'welcomeStore.pointPrivate':
-    'プライバシーも安心。チャットもファイルも、お使いのコンピュータの外に出ることはありません。',
+    'ローカルチャットのメッセージとファイルはこのコンピューター内に保存されます。',
   'welcomeStore.pointCareful':
     'どのAIもそうであるように、モデルも間違えることがあります。重要な情報は確認するようにしてください。気になる応答は、アプリから報告できます。',
   'welcomeStore.start': 'はじめる',

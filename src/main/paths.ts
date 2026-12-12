@@ -13,6 +13,7 @@ function resource(folder: string, name: string): string {
 
 export const paths = {
   settingsFile: () => join(app.getPath('userData'), 'settings.json'),
+  openRouterKey: () => join(app.getPath('userData'), 'openrouter-key.json'),
   chatsFolder: () => join(app.getPath('userData'), 'chats'),
   /** What the user picked, kept reachable across launches in the Mac App Store's sandbox. */
   bookmarksFile: () => join(app.getPath('userData'), 'bookmarks.json'),

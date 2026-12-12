@@ -20,9 +20,11 @@ import type {
   FoundServer,
   LibraryState,
   LoadRequest,
+  LocalChatModel,
   LoginItemState,
   MenuCommand,
   ModelInfo,
+  OpenRouterModel,
   ServerSummary,
   Settings,
   ShareInfo,
@@ -75,7 +77,12 @@ export interface IpcCalls {
   'engine:memory-get': () => number | null
 
   /** Starts a reply and returns the id its `chat:event`s carry. */
-  'chat:start': (request: ChatRequest) => string
+  'chat:start': (request: ChatRequest, streamId?: string, local?: LocalChatModel) => string
+  'openrouter:connected': () => boolean
+  'openrouter:connect': (key: string) => void
+  'openrouter:disconnect': () => void
+  'openrouter:models': () => OpenRouterModel[]
+  'openrouter:start': (modelId: string, request: ChatRequest, streamId: string) => string
   'chat:stop': (streamId: string) => void
 
   'chats:list': () => ChatSummary[]
@@ -174,6 +181,13 @@ export interface StudioApi {
     memory: Call<'engine:memory-get'>
     onState: Listen<'engine:state'>
     onMemory: Listen<'engine:memory'>
+  }
+  openRouter: {
+    connected: Call<'openrouter:connected'>
+    connect: Call<'openrouter:connect'>
+    disconnect: Call<'openrouter:disconnect'>
+    models: Call<'openrouter:models'>
+    start: Call<'openrouter:start'>
   }
   chat: {
     start: Call<'chat:start'>

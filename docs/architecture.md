@@ -164,6 +164,10 @@ Models in the models folder can be opened and deleted from the interface, like f
 
 ## Chatting
 
+OpenRouter is an independent destination in the desktop chat UI. The sandboxed renderer supplies a model ID and a new stream ID for each reply. The main process owns the credential and sends hosted requests only to the fixed OpenRouter HTTPS API. It validates the key, lists models from the account-filtered catalogue and narrows generation parameters to the model’s advertised support. The key is persisted in a separate encrypted file. Opening a hosted chat leaves the local engine and its API available.
+
+A comparison stores one user message and two labelled assistant messages per turn. The local model and adapter identities are pinned. Each request is built from the shared user turns and that model’s past answers. Deltas, errors, cancellations and usage are associated with a stream ID before either request starts. Saved comparisons use the same chat store as local chats, with serialized writes so simultaneous completions preserve both answers.
+
 1. The interface calls `chat:start` with the conversation and the settings.
 2. `src/main/chat/service.ts` posts to the engine's `/v1/chat/completions` and parses the server-sent events (`sse.ts`).
 3. Each piece of text is forwarded as a `chat:event`. The interface batches these and draws once per frame.

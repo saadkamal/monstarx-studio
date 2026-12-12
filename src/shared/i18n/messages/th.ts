@@ -2,6 +2,27 @@ import type { Messages } from '..'
 
 /** Thai. */
 export const th: Messages = {
+  'router.review': 'ตรวจทานด้วยอีกโมเดล',
+  'router.reviewPrompt': 'ตรวจทานคำตอบนี้ ระบุข้อผิดพลาดและเสนอแนวทางปรับปรุง',
+  'router.needKey': 'เชื่อมต่อคีย์ API ของ OpenRouter',
+  'router.getKey': 'รับคีย์ API',
+  'router.notice':
+    'ข้อความและไฟล์แนบของคุณจะส่งไปยัง OpenRouter และผู้ให้บริการโมเดล โดยคิดค่าบริการตามอัตรา OpenRouter ของคุณ',
+  'router.search': 'ค้นหาตามโมเดลหรือผู้ให้บริการ',
+  'router.free': 'ฟรี',
+  'router.noMatches': 'ไม่มีโมเดลตรงกับตัวกรองเหล่านี้',
+  'router.compare': 'เปรียบเทียบกับโมเดลในเครื่อง',
+  'router.chooseLocal': 'โหลดโมเดลในเครื่องเพื่อเปรียบเทียบ',
+  'router.loadLocal': 'โหลด {model} เพื่อเปรียบเทียบต่อ',
+  'router.pairedHint': 'ทั้งสองโมเดลตอบทุกข้อความ เมื่อถามต่อ แต่ละโมเดลจะเห็นเฉพาะคำตอบก่อนหน้าของตนเอง',
+  'router.follow': 'ใช้โมเดลนี้ต่อ',
+  'router.context': 'บริบท {count} โทเคน',
+  'router.rates': 'อินพุต {input} · เอาต์พุต {output} ต่อหนึ่งล้านโทเคน',
+  'router.catalogError': 'OpenRouter ดึงรายการโมเดลของคุณไม่ได้',
+  'router.keyStorage': 'คอมพิวเตอร์เครื่องนี้ไม่มีที่เก็บคีย์ที่ปลอดภัย',
+  'router.unavailable': 'คีย์นี้ใช้โมเดลนี้ไม่ได้แล้ว',
+  'router.interrupted': 'ผู้ให้บริการหยุดการตอบกลางคัน',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'ก่อนเริ่มใช้งาน',
   'welcome.intro': 'MonstarX Studio เรียกใช้โมเดล AI บนคอมพิวเตอร์ของคุณเอง โปรดอ่านข้อมูลนี้ก่อน',
@@ -22,8 +43,8 @@ export const th: Messages = {
   'welcomeStore.intro': 'โมเดล AI ทรงพลัง ทำงานบนคอมพิวเตอร์ของคุณเอง',
   'welcomeStore.pointOffline':
     'ใช้งานออฟไลน์ได้ ทั้งบนเครื่องบิน บนรถไฟ หรือที่ไหนก็ได้ เมื่อมีโมเดลอยู่บนคอมพิวเตอร์ของคุณแล้ว ก็ไม่ต้องเชื่อมต่ออินเทอร์เน็ตเลย',
-  'welcomeStore.pointFree': 'ฟรี ไม่มีค่าสมาชิกรายเดือน ไม่ต้องมีบัญชี และไม่มีค่าใช้จ่ายต่อโทเค็น ไม่ว่าจะแชทมากแค่ไหน',
-  'welcomeStore.pointPrivate': 'เป็นส่วนตัว แชทและไฟล์ของคุณอยู่บนคอมพิวเตอร์ของคุณเอง',
+  'welcomeStore.pointFree': 'แชตในเครื่องฟรี โดยไม่ต้องมีบัญชีและไม่มีค่าใช้จ่ายต่อโทเคน',
+  'welcomeStore.pointPrivate': 'ข้อความและไฟล์ในการแชตในเครื่องจะอยู่บนคอมพิวเตอร์เครื่องนี้',
   'welcomeStore.pointCareful':
     'เช่นเดียวกับ AI ทั่วไป โมเดลอาจผิดพลาดได้ จึงควรตรวจสอบข้อมูลสำคัญเสมอ คุณสามารถรายงานคำตอบได้จากในแอป',
   'welcomeStore.start': 'เริ่มต้นใช้งาน',

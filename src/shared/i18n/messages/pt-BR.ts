@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Portuguese (Brazil). */
 export const ptBR: Messages = {
+  'router.review': 'Revisar com o outro modelo',
+  'router.reviewPrompt': 'Revise esta resposta. Identifique possíveis erros e sugira melhorias.',
+  'router.needKey': 'Conectar sua chave de API do OpenRouter',
+  'router.getKey': 'Obter uma chave de API',
+  'router.notice':
+    'Suas mensagens e anexos são enviados ao OpenRouter e ao provedor do modelo. Aplicam-se as tarifas do seu plano no OpenRouter.',
+  'router.search': 'Buscar por modelo ou provedor',
+  'router.free': 'Grátis',
+  'router.noMatches': 'Nenhum modelo corresponde aos filtros.',
+  'router.compare': 'Comparar com um modelo local',
+  'router.chooseLocal': 'Carregue um modelo local para comparar.',
+  'router.loadLocal': 'Carregue {model} para retomar esta comparação.',
+  'router.pairedHint':
+    'Os dois modelos respondem a cada mensagem. Nas próximas perguntas, cada um vê apenas as próprias respostas anteriores.',
+  'router.follow': 'Continuar com este modelo',
+  'router.context': '{count} tokens de contexto',
+  'router.rates': '{input} na entrada · {output} na saída por milhão de tokens',
+  'router.catalogError': 'O OpenRouter não conseguiu listar seus modelos.',
+  'router.keyStorage': 'O armazenamento seguro de chaves está indisponível neste computador.',
+  'router.unavailable': 'Esta chave perdeu o acesso ao modelo.',
+  'router.interrupted': 'O provedor interrompeu a resposta.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Antes de começar',
   'welcome.intro':
@@ -23,9 +45,9 @@ export const ptBR: Messages = {
   'welcomeStore.intro': 'Modelos de IA poderosos, direto no seu computador.',
   'welcomeStore.pointOffline':
     'Funciona offline. No avião, no trem, em qualquer lugar: com o modelo no seu computador, você não precisa de conexão com a internet.',
-  'welcomeStore.pointFree':
-    'Gratuito. Sem assinatura, sem conta e sem cobrança por token, por mais que você converse.',
-  'welcomeStore.pointPrivate': 'Privado. Suas conversas e arquivos ficam no seu computador.',
+  'welcomeStore.pointFree': 'O chat local é gratuito, sem conta nem cobrança por token.',
+  'welcomeStore.pointPrivate':
+    'Nos chats locais, suas mensagens e arquivos ficam neste computador.',
   'welcomeStore.pointCareful':
     'Como qualquer IA, os modelos podem cometer erros, então verifique tudo o que for importante. Você pode denunciar uma resposta pelo próprio app.',
   'welcomeStore.start': 'Começar',

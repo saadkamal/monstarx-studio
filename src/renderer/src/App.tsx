@@ -9,6 +9,7 @@ import { EngineSetup } from './components/EngineSetup'
 import { FirstLaunch } from './components/FirstLaunch'
 import { ModelPanel } from './components/ModelPanel'
 import { ModelView } from './components/ModelView'
+import { OpenRouterDialog } from './components/OpenRouterDialog'
 import { SettingsDialog } from './components/SettingsDialog'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
@@ -26,7 +27,8 @@ export function App() {
   const locale = useStudio((state) => state.locale)
   const needsWelcome = useStudio(selectNeedsWelcome)
   const dialogOpen = useStudio(
-    (state) => state.settingsOpen || state.connectOpen || state.aboutPage !== null,
+    (state) =>
+      state.settingsOpen || !!state.routerOpen || state.connectOpen || state.aboutPage !== null,
   )
 
   useEffect(() => {
@@ -50,8 +52,14 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       // While a dialog is open, Escape closes the dialog and nothing else.
-      const { settingsOpen, connectOpen, aboutPage } = useStudio.getState()
-      if (event.key === 'Escape' && !settingsOpen && !connectOpen && aboutPage === null) {
+      const { settingsOpen, connectOpen, routerOpen, aboutPage } = useStudio.getState()
+      if (
+        event.key === 'Escape' &&
+        !settingsOpen &&
+        !connectOpen &&
+        !routerOpen &&
+        aboutPage === null
+      ) {
         stopReply()
       }
     }
@@ -75,6 +83,7 @@ export function App() {
       </div>
       <SettingsDialog />
       <ConnectDialog />
+      <OpenRouterDialog />
       <AboutDialog />
       {needsWelcome && <FirstLaunch />}
       <Notice />
@@ -90,6 +99,8 @@ function MainView() {
   const modelViewOpen = useStudio((state) => state.modelViewOpen)
   const hasMessages = useStudio((state) => (selectActiveChat(state)?.messages.length ?? 0) > 0)
 
+  const hosted = useStudio((state) => !!selectActiveChat(state)?.openRouter)
+  if (hosted && !modelViewOpen) return <Conversation />
   if (!supported) return <Unsupported />
   if (modelViewOpen || (!modelReady && !hasMessages)) {
     return environmentReady ? <ModelView /> : <EngineSetup />

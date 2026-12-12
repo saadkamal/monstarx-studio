@@ -95,6 +95,13 @@ const api: StudioApi = {
     onState: listen('engine:state'),
     onMemory: listen('engine:memory'),
   },
+  openRouter: {
+    connected: call('openrouter:connected'),
+    connect: call('openrouter:connect'),
+    disconnect: call('openrouter:disconnect'),
+    models: call('openrouter:models'),
+    start: call('openrouter:start'),
+  },
   chat: {
     start: call('chat:start'),
     stop: call('chat:stop'),

@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Maltese. */
 export const mt: Messages = {
+  'router.review': 'Itlob reviżjoni mill-mudell l-ieħor',
+  'router.reviewPrompt':
+    'Irrevedi din it-tweġiba. Identifika kwalunkwe żball u ssuġġerixxi titjib.',
+  'router.needKey': 'Qabbad iċ-ċavetta tal-API ta’ OpenRouter',
+  'router.getKey': 'Ikseb ċavetta tal-API',
+  'router.notice':
+    'Il-messaġġi u l-annessi tiegħek jintbagħtu lil OpenRouter u lill-fornitur tal-mudell. Japplikaw it-tariffi tiegħek ta’ OpenRouter.',
+  'router.search': 'Fittex skont il-mudell jew il-fornitur',
+  'router.free': 'Bla ħlas',
+  'router.noMatches': 'Ebda mudell ma jaqbel ma’ dawn il-filtri.',
+  'router.compare': 'Qabbel ma’ mudell lokali',
+  'router.chooseLocal': 'Tella’ mudell lokali biex tqabbel.',
+  'router.loadLocal': 'Tella’ {model} biex tkompli t-tqabbil.',
+  'router.pairedHint':
+    'Iż-żewġ mudelli jwieġbu kull messaġġ. Fil-mistoqsijiet ta’ wara, kull mudell jara biss it-tweġibiet preċedenti tiegħu.',
+  'router.follow': 'Kompli b’dan il-mudell',
+  'router.context': '{count} token ta’ kuntest',
+  'router.rates': '{input} input · {output} output għal kull miljun token',
+  'router.catalogError': 'OpenRouter ma setax jelenka l-mudelli tiegħek.',
+  'router.keyStorage': 'Il-ħażna sigura taċ-ċwievet mhix disponibbli fuq dan il-kompjuter.',
+  'router.unavailable': 'Din iċ-ċavetta m’għadx għandha aċċess għal dan il-mudell.',
+  'router.interrupted': 'Il-fornitur waqqaf it-tweġiba.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Qabel tibda',
   'welcome.intro':
@@ -24,10 +47,9 @@ export const mt: Messages = {
     "Mudelli tal-AI b'saħħithom, li jaħdmu direttament fuq il-kompjuter tiegħek.",
   'welcomeStore.pointOffline':
     "Jaħdem offline. Fl-ajruplan, fuq il-vapur, kullimkien: ladarba mudell ikun fuq il-kompjuter tiegħek, m'għandekx bżonn konnessjoni tal-internet.",
-  'welcomeStore.pointFree':
-    "B'xejn. L-ebda abbonament, l-ebda kont u l-ebda ħlas għal kull token, anki jekk tagħmel chat il-ħin kollu.",
+  'welcomeStore.pointFree': 'Iċ-chat lokali huwa bla ħlas, bla kont u bla ħlas għal kull token.',
   'welcomeStore.pointPrivate':
-    'Privat. Iċ-chats u l-fajls tiegħek jibqgħu fuq il-kompjuter tiegħek.',
+    'Fiċ-chat lokali l-messaġġi u l-fajls tiegħek jibqgħu fuq dan il-kompjuter.',
   'welcomeStore.pointCareful':
     "Bħal kull AI, il-mudelli jistgħu jagħmlu żbalji, għalhekk iċċekkja dak kollu li huwa importanti. Tista' tirrapporta tweġiba direttament mill-app.",
   'welcomeStore.start': 'Ibda',

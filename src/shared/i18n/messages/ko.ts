@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Korean. */
 export const ko: Messages = {
+  'router.review': '다른 모델로 검토',
+  'router.reviewPrompt':
+    '이 답변을 검토해 주세요. 오류가 있으면 짚어 주고 개선 방안을 제안해 주세요.',
+  'router.needKey': 'OpenRouter API 키 연결',
+  'router.getKey': 'API 키 발급받기',
+  'router.notice':
+    '메시지와 첨부 파일은 OpenRouter와 모델 제공업체로 전송됩니다. 사용 중인 OpenRouter 요금이 적용됩니다.',
+  'router.search': '모델 또는 제공업체 검색',
+  'router.free': '무료',
+  'router.noMatches': '필터에 맞는 모델이 없습니다.',
+  'router.compare': '로컬 모델과 비교',
+  'router.chooseLocal': '비교할 로컬 모델을 불러오세요.',
+  'router.loadLocal': '비교를 재개하려면 {model} 모델을 불러오세요.',
+  'router.pairedHint':
+    '두 모델이 각 메시지에 답합니다. 후속 질문에서 각 모델은 자신의 이전 답변만 봅니다.',
+  'router.follow': '이 모델로 계속하기',
+  'router.context': '컨텍스트 {count}토큰',
+  'router.rates': '100만 토큰당 입력 {input} · 출력 {output}',
+  'router.catalogError': 'OpenRouter에서 모델 목록을 가져오지 못했습니다.',
+  'router.keyStorage': '이 컴퓨터에서는 키를 안전하게 저장할 수 없습니다.',
+  'router.unavailable': '이 키로는 더 이상 이 모델을 사용할 수 없습니다.',
+  'router.interrupted': '제공업체가 응답을 중단했습니다.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': '시작하기 전에',
   'welcome.intro':
@@ -23,9 +46,8 @@ export const ko: Messages = {
   'welcomeStore.intro': '내 컴퓨터에서 바로 실행되는 강력한 AI 모델.',
   'welcomeStore.pointOffline':
     '오프라인에서도 작동. 비행기에서도, 기차에서도, 어디서든 모델이 내 컴퓨터에 있으면 인터넷 연결이 필요 없습니다.',
-  'welcomeStore.pointFree':
-    '무료. 구독도, 계정도 필요 없고, 아무리 많이 채팅해도 토큰당 요금이 없습니다.',
-  'welcomeStore.pointPrivate': '개인정보 보호. 채팅과 파일이 내 컴퓨터 밖으로 나가지 않습니다.',
+  'welcomeStore.pointFree': '로컬 채팅은 무료이며 계정이나 토큰 요금이 필요하지 않습니다.',
+  'welcomeStore.pointPrivate': '로컬 채팅의 메시지와 파일은 이 컴퓨터에 남습니다.',
   'welcomeStore.pointCareful':
     '모든 AI가 그렇듯 모델도 실수할 수 있으니 중요한 내용은 꼭 확인하세요. 앱에서 답변을 신고할 수도 있습니다.',
   'welcomeStore.start': '시작하기',

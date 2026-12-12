@@ -3,7 +3,7 @@
 import { t } from '@shared/i18n'
 import type { ChatSummary } from '@shared/types'
 import clsx from 'clsx'
-import { Box, PanelLeft, Settings, SquarePen, Trash2 } from 'lucide-react'
+import { Box, Cloud, Columns2, PanelLeft, Settings, SquarePen, Trash2 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { groupByDay } from '../lib/chat'
 import {
@@ -11,7 +11,9 @@ import {
   installUpdate,
   newChat,
   openChat,
+  selectStreamingChatId,
   setModelViewOpen,
+  setRouterOpen,
   setSettingsOpen,
   toggleSidebar,
   useStudio,
@@ -24,7 +26,7 @@ export function Sidebar() {
   const open = useStudio((state) => state.settings.sidebarOpen)
   const chats = useStudio((state) => state.chats)
   const activeChatId = useStudio((state) => state.activeChatId)
-  const streamingChatId = useStudio((state) => state.stream?.chatId ?? null)
+  const streamingChatId = useStudio(selectStreamingChatId)
   const isMac = useStudio((state) => state.app?.platform === 'darwin')
   const groups = useMemo(() => groupByDay(chats, new Date()), [chats])
 
@@ -53,6 +55,9 @@ export function Sidebar() {
             hint={isMac ? '⌘N' : 'Ctrl N'}
           >
             {t('sidebar.newChat')}
+          </NavButton>
+          <NavButton icon={<Cloud size={15} />} onClick={() => setRouterOpen(true)}>
+            OpenRouter
           </NavButton>
         </div>
 
@@ -165,6 +170,12 @@ function ChatRow({
         onClick={() => void openChat(chat.id)}
         className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-lg pe-1 ps-2.5 text-start"
       >
+        {chat.destination === 'openrouter' && (
+          <Cloud size={13} aria-hidden="true" className="shrink-0 text-faint" />
+        )}
+        {chat.destination === 'comparison' && (
+          <Columns2 size={13} aria-hidden="true" className="shrink-0 text-faint" />
+        )}
         <span dir="auto" className="truncate">
           {chat.title || t('sidebar.untitledChat')}
         </span>

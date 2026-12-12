@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Estonian. */
 export const et: Messages = {
+  'router.review': 'Lase teisel mudelil hinnata',
+  'router.reviewPrompt': 'Vaata see vastus üle. Too välja võimalikud vead ja soovita parandusi.',
+  'router.needKey': 'Ühenda oma OpenRouteri API-võti',
+  'router.getKey': 'Hangi API-võti',
+  'router.notice':
+    'Sinu sõnumid ja manused saadetakse OpenRouterile ja mudeli pakkujale. Kehtivad sinu OpenRouteri hinnad.',
+  'router.search': 'Otsi mudeli või pakkuja järgi',
+  'router.free': 'Tasuta',
+  'router.noMatches': 'Ükski mudel ei vasta filtritele.',
+  'router.compare': 'Võrdle kohaliku mudeliga',
+  'router.chooseLocal': 'Võrdlemiseks laadi kohalik mudel.',
+  'router.loadLocal': 'Võrdluse jätkamiseks laadi {model}.',
+  'router.pairedHint':
+    'Mõlemad mudelid vastavad igale sõnumile. Jätkuküsimuste puhul näeb kumbki ainult oma varasemaid vastuseid.',
+  'router.follow': 'Jätka selle mudeliga',
+  'router.context': '{count} kontekstitokenit',
+  'router.rates': '{input} sisend · {output} väljund miljoni tokeni kohta',
+  'router.catalogError': 'OpenRouter ei saanud sinu mudeleid loetleda.',
+  'router.keyStorage': 'Turvaline võtmehoidla pole selles arvutis saadaval.',
+  'router.unavailable': 'Sellel võtmel pole enam mudelile juurdepääsu.',
+  'router.interrupted': 'Pakkuja katkestas vastuse.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Enne alustamist',
   'welcome.intro':
@@ -23,9 +45,9 @@ export const et: Messages = {
   'welcomeStore.intro': 'Võimsad tehisintellekti mudelid otse sinu arvutis.',
   'welcomeStore.pointOffline':
     'Töötab võrguühenduseta. Lennukis, rongis, kõikjal: kui mudel on sinu arvutis, pole internetiühendust enam vaja.',
-  'welcomeStore.pointFree':
-    'Tasuta. Pole tellimust, kontot ega tokenipõhist tasu, ükskõik kui palju sa vestled.',
-  'welcomeStore.pointPrivate': 'Privaatne. Sinu vestlused ja failid jäävad sinu arvutisse.',
+  'welcomeStore.pointFree': 'Kohalik vestlus on tasuta, kontot ega tokenitasu pole vaja.',
+  'welcomeStore.pointPrivate':
+    'Kohalikus vestluses jäävad sinu sõnumid ja failid sellesse arvutisse.',
   'welcomeStore.pointCareful':
     'Nagu igasugune tehisintellekt, võivad ka mudelid eksida, seega kontrolli kõike olulist. Vastusest saad teatada otse rakenduses.',
   'welcomeStore.start': 'Alusta',

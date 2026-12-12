@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Spanish. */
 export const es: Messages = {
+  'router.review': 'Revisar con el otro modelo',
+  'router.reviewPrompt': 'Revisa esta respuesta. Identifica los errores y sugiere mejoras.',
+  'router.needKey': 'Conectar tu clave API de OpenRouter',
+  'router.getKey': 'Obtener una clave API',
+  'router.notice':
+    'Tus mensajes y archivos adjuntos se envían a OpenRouter y a su proveedor. Se aplican tus tarifas de OpenRouter.',
+  'router.search': 'Buscar por modelo o proveedor',
+  'router.free': 'Gratis',
+  'router.noMatches': 'Ningún modelo coincide con estos filtros.',
+  'router.compare': 'Comparar con un modelo local',
+  'router.chooseLocal': 'Carga un modelo local para comparar.',
+  'router.loadLocal': 'Carga {model} para reanudar esta comparación.',
+  'router.pairedHint':
+    'Ambos modelos responden a cada mensaje. En los turnos siguientes, cada uno solo ve sus propias respuestas anteriores.',
+  'router.follow': 'Continuar con este modelo',
+  'router.context': '{count} tokens de contexto',
+  'router.rates': '{input} de entrada · {output} de salida por millón de tokens',
+  'router.catalogError': 'OpenRouter no pudo mostrar tus modelos.',
+  'router.keyStorage': 'El almacenamiento seguro de claves no está disponible en este equipo.',
+  'router.unavailable': 'Esta clave ya no tiene acceso al modelo.',
+  'router.interrupted': 'El proveedor interrumpió la respuesta.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Antes de empezar',
   'welcome.intro':
@@ -23,9 +45,9 @@ export const es: Messages = {
   'welcomeStore.intro': 'Potentes modelos de IA, directamente en tu equipo.',
   'welcomeStore.pointOffline':
     'Funciona sin conexión. En el avión, en el tren, en cualquier parte: una vez que tienes un modelo en tu equipo, ya no necesitas internet.',
-  'welcomeStore.pointFree':
-    'Gratis. Sin suscripción, sin cuenta y sin pagar por token, por mucho que chatees.',
-  'welcomeStore.pointPrivate': 'Privado. Tus chats y archivos se quedan en tu equipo.',
+  'welcomeStore.pointFree': 'El chat local es gratis, sin cuenta ni cargos por token.',
+  'welcomeStore.pointPrivate':
+    'En los chats locales, tus mensajes y archivos se quedan en este equipo.',
   'welcomeStore.pointCareful':
     'Como cualquier IA, los modelos pueden equivocarse, así que verifica la información importante. Puedes denunciar una respuesta desde la app.',
   'welcomeStore.start': 'Empezar',

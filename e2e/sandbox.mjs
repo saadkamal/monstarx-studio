@@ -135,6 +135,8 @@ async function quit(instance) {
 async function launch() {
   const instance = await electron.launch({
     executablePath: join(app, 'Contents', 'MacOS', 'MonstarX Studio'),
+    // The ad-hoc test copy has its own identity and uses an isolated test keychain.
+    args: ['--use-mock-keychain'],
   })
   const page = await instance.firstWindow()
   page.on('pageerror', (error) => console.error('[renderer]', error))

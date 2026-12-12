@@ -26,9 +26,8 @@ export const common = {
   'welcomeStore.intro': 'Powerful AI models, running right on your computer.',
   'welcomeStore.pointOffline':
     'Works offline. On a plane, on a train, anywhere: once a model is on your computer, you need no internet connection.',
-  'welcomeStore.pointFree':
-    'Free. No subscription, no account and no per-token costs, however much you chat.',
-  'welcomeStore.pointPrivate': 'Private. Your chats and files stay on your computer.',
+  'welcomeStore.pointFree': 'Local chat is free, with no account or per-token cost.',
+  'welcomeStore.pointPrivate': 'In local chat, your prompts and files stay on this computer.',
   'welcomeStore.pointCareful':
     'Like any AI, models can make mistakes, so check anything important. You can report a reply from the app.',
   // The button that accepts and opens the app.

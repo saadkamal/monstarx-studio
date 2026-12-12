@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Vietnamese. */
 export const vi: Messages = {
+  'router.review': 'Nhờ mô hình kia đánh giá',
+  'router.reviewPrompt':
+    'Hãy đánh giá câu trả lời này. Chỉ ra lỗi nếu có và đề xuất cách cải thiện.',
+  'router.needKey': 'Kết nối khóa API OpenRouter của bạn',
+  'router.getKey': 'Lấy khóa API',
+  'router.notice':
+    'Tin nhắn và tệp đính kèm của bạn được gửi tới OpenRouter và nhà cung cấp mô hình. Cước phí OpenRouter của bạn được áp dụng.',
+  'router.search': 'Tìm theo mô hình hoặc nhà cung cấp',
+  'router.free': 'Miễn phí',
+  'router.noMatches': 'Không có mô hình phù hợp với bộ lọc.',
+  'router.compare': 'So sánh với mô hình cục bộ',
+  'router.chooseLocal': 'Tải một mô hình cục bộ để so sánh.',
+  'router.loadLocal': 'Tải {model} để tiếp tục so sánh.',
+  'router.pairedHint':
+    'Cả hai mô hình trả lời từng tin nhắn. Khi bạn hỏi tiếp, mỗi mô hình chỉ thấy các câu trả lời trước đó của chính nó.',
+  'router.follow': 'Tiếp tục với mô hình này',
+  'router.context': '{count} token ngữ cảnh',
+  'router.rates': '{input} đầu vào · {output} đầu ra mỗi triệu token',
+  'router.catalogError': 'OpenRouter không thể liệt kê các mô hình của bạn.',
+  'router.keyStorage': 'Máy tính này không hỗ trợ lưu trữ khóa an toàn.',
+  'router.unavailable': 'Khóa này không còn truy cập được mô hình.',
+  'router.interrupted': 'Nhà cung cấp đã ngắt câu trả lời.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Trước khi bắt đầu',
   'welcome.intro':
@@ -24,8 +47,9 @@ export const vi: Messages = {
   'welcomeStore.pointOffline':
     'Hoạt động ngoại tuyến. Trên máy bay, trên tàu hỏa hay bất cứ đâu: khi đã có mô hình trên máy tính, bạn không cần kết nối internet.',
   'welcomeStore.pointFree':
-    'Miễn phí. Không phí thuê bao, không cần tài khoản và không tính phí theo token, dù bạn trò chuyện nhiều đến đâu.',
-  'welcomeStore.pointPrivate': 'Riêng tư. Mọi đoạn chat và tệp đều ở lại trên máy tính của bạn.',
+    'Trò chuyện cục bộ miễn phí, không cần tài khoản và không tính phí theo token.',
+  'welcomeStore.pointPrivate':
+    'Trong cuộc trò chuyện cục bộ, tin nhắn và tệp của bạn nằm trên máy tính này.',
   'welcomeStore.pointCareful':
     'Như mọi AI khác, mô hình có thể mắc lỗi, vì vậy hãy kiểm tra lại những thông tin quan trọng. Bạn có thể báo cáo câu trả lời ngay trong ứng dụng.',
   'welcomeStore.start': 'Bắt đầu',

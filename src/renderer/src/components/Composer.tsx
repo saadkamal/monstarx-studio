@@ -5,7 +5,7 @@ import { t } from '@shared/i18n'
 import { effortLabel } from '@shared/reasoning'
 import type { GenerationParams, LoadTarget, ModelInfo, ReasoningChoice } from '@shared/types'
 import clsx from 'clsx'
-import { ArrowUp, Lightbulb, Paperclip, Square } from 'lucide-react'
+import { ArrowUp, Cloud, Columns2, Lightbulb, Paperclip, Square } from 'lucide-react'
 import {
   type ClipboardEvent,
   type KeyboardEvent,
@@ -13,7 +13,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react'
 import { attachmentTokens } from '../lib/attachments'
 import { tokensInContext } from '../lib/chat'
@@ -24,7 +23,10 @@ import {
   selectAcceptsImages,
   selectActiveChat,
   selectDraftKey,
+  selectStreamingChatId,
   sendMessage,
+  setDraft,
+  setRouterOpen,
   stopReply,
   togglePanel,
   updateParams,
@@ -37,8 +39,6 @@ const MAX_INPUT_HEIGHT = 220
 /** Above this share of the context, the meter turns amber. */
 const CONTEXT_NEARLY_FULL = 0.85
 
-/** What was typed in each chat, so that switching chats or languages does not lose it. */
-const drafts = new Map<string, string>()
 const NO_FILES: PendingFile[] = []
 
 /** Generation settings for a model, recomputed only when they change. */
@@ -51,16 +51,17 @@ export function Composer({ target }: { target: LoadTarget }) {
   const { model } = target
   const chat = useStudio(selectActiveChat)
   const activeChatId = useStudio((state) => state.activeChatId)
-  const stream = useStudio((state) => state.stream)
+  const streamingId = useStudio(selectStreamingChatId)
+  const route = chat?.openRouter
   const params = useParams(model)
 
-  const streamingHere = stream !== null && stream.chatId === activeChatId
-  const busyElsewhere = stream !== null && !streamingHere
+  const streamingHere = streamingId !== null && streamingId === activeChatId
+  const busyElsewhere = streamingId !== null && !streamingHere
 
-  const [text, setText] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const draftKey = useStudio(selectDraftKey)
+  const text = useStudio((state) => state.drafts[draftKey] ?? '')
   const files = useStudio((state) => state.pendingFiles[draftKey]) ?? NO_FILES
   const problems = useStudio((state) => state.attachProblems)
   const acceptsImages = useStudio(selectAcceptsImages)
@@ -71,8 +72,8 @@ export function Composer({ target }: { target: LoadTarget }) {
     0,
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus the composer when its chat opens.
   useEffect(() => {
-    setText(drafts.get(draftKey) ?? '')
     field.current?.focus()
   }, [draftKey])
 
@@ -84,17 +85,12 @@ export function Composer({ target }: { target: LoadTarget }) {
     element.style.height = `${Math.min(element.scrollHeight, MAX_INPUT_HEIGHT)}px`
   }, [text])
 
-  const change = (value: string) => {
-    setText(value)
-    drafts.set(draftKey, value)
-  }
+  const change = (value: string) => setDraft(draftKey, value)
 
   const canSend =
-    (text.trim() !== '' || files.length > 0) && !reading && !imagesNotRead && stream === null
+    (text.trim() !== '' || files.length > 0) && !reading && !imagesNotRead && streamingId === null
   const submit = () => {
     if (!canSend) return
-    drafts.delete(draftKey)
-    setText('')
     void sendMessage(text)
   }
   const onKeyDown = (event: KeyboardEvent) => {
@@ -150,14 +146,32 @@ export function Composer({ target }: { target: LoadTarget }) {
             event.target.value = ''
           }}
         />
-        <ModelPill target={target} />
-        <ThinkingControl model={model} choice={params.reasoning} />
+        {route ? (
+          <button
+            type="button"
+            className={`${PILL} text-soft`}
+            title={t('router.notice')}
+            onClick={() => setRouterOpen(true)}
+          >
+            {route.local ? <Columns2 size={14} /> : <Cloud size={14} />}
+            <span className="truncate">
+              {route.local ? `${route.local.name} + OpenRouter` : 'OpenRouter'} · {route.model.name}
+            </span>
+          </button>
+        ) : (
+          <>
+            <ModelPill target={target} />
+            <ThinkingControl model={model} choice={params.reasoning} />
+          </>
+        )}
         <div className="flex-1" />
-        <ContextMeter
-          used={tokensInContext(chat?.messages ?? [])}
-          files={filesTokens}
-          limit={params.contextLength}
-        />
+        {!route && (
+          <ContextMeter
+            used={tokensInContext(chat?.messages ?? [])}
+            files={filesTokens}
+            limit={params.contextLength}
+          />
+        )}
         {streamingHere ? (
           <RoundButton label={t('composer.stop')} onClick={stopReply}>
             <Square size={12} fill="currentColor" />

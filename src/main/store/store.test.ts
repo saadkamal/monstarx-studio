@@ -173,6 +173,19 @@ describe('chats', () => {
     expect((await store.list()).map((summary) => summary.id)).toEqual(['newer'])
   })
 
+  it('keeps the last of overlapping saves and serializes deletion after pending replies', async () => {
+    const store = new ChatStore(await temporaryFolder())
+    await Promise.all([
+      store.save(chat('pair', 1)),
+      store.save(chat('pair', 2)),
+      store.save(chat('pair', 3)),
+    ])
+    expect((await store.get('pair'))?.updatedAt).toBe(3)
+    await Promise.all([store.save(chat('pair', 4)), store.delete('pair')])
+    expect(await store.get('pair')).toBeNull()
+    expect(await store.list()).toEqual([])
+  })
+
   it('are found again by a new store on the same folder', async () => {
     const folder = await temporaryFolder()
     await new ChatStore(folder).save(chat('kept', 5))

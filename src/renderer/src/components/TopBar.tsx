@@ -5,12 +5,13 @@ import { t } from '@shared/i18n'
 import { textDirection } from '@shared/i18n/locales'
 import type { EngineState } from '@shared/types'
 import clsx from 'clsx'
-import { PanelLeft, PanelRight } from 'lucide-react'
+import { Cloud, PanelLeft, PanelRight } from 'lucide-react'
 import { describeTarget } from '../lib/describe'
 import {
   selectActiveChat,
   selectWindowButtonsAtStart,
   setModelViewOpen,
+  setRouterOpen,
   togglePanel,
   toggleSidebar,
   useStudio,
@@ -74,15 +75,27 @@ export function TopBar() {
         {chat?.title}
       </p>
       <ConnectionsButton />
-      <ModelStatus engine={engine} />
-      <IconButton
-        label={panelOpen ? t('topBar.hideModelSettings') : t('topBar.showModelSettings')}
-        aria-pressed={panelOpen}
-        className={clsx(panelOpen && 'bg-hover text-ink')}
-        onClick={togglePanel}
-      >
-        <PanelRight size={16} className="rtl:-scale-x-100" />
-      </IconButton>
+      {(!sidebarOpen || chat?.openRouter) && (
+        <button
+          type="button"
+          onClick={() => setRouterOpen(true)}
+          className="no-drag flex min-w-0 max-w-[60%] items-center gap-2 rounded-md px-2 py-1 text-soft hover:bg-hover"
+        >
+          <Cloud size={15} className="shrink-0" />
+          <span className="truncate">{chat?.openRouter?.model.name ?? 'OpenRouter'}</span>
+        </button>
+      )}
+      {!chat?.openRouter && <ModelStatus engine={engine} />}
+      {(!chat?.openRouter || chat.openRouter.local) && (
+        <IconButton
+          label={panelOpen ? t('topBar.hideModelSettings') : t('topBar.showModelSettings')}
+          aria-pressed={panelOpen}
+          className={clsx(panelOpen && 'bg-hover text-ink')}
+          onClick={togglePanel}
+        >
+          <PanelRight size={16} className="rtl:-scale-x-100" />
+        </IconButton>
+      )}
     </header>
   )
 }

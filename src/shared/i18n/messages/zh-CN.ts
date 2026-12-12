@@ -2,6 +2,26 @@ import type { Messages } from '..'
 
 /** Chinese (Simplified). */
 export const zhCN: Messages = {
+  'router.review': '请另一个模型审阅',
+  'router.reviewPrompt': '请审阅这份回答，指出可能的错误并提出改进建议。',
+  'router.needKey': '连接你的 OpenRouter API 密钥',
+  'router.getKey': '获取 API 密钥',
+  'router.notice': '你的消息和附件会发送给 OpenRouter 及模型提供方，按你的 OpenRouter 费率计费。',
+  'router.search': '搜索模型或提供方',
+  'router.free': '免费',
+  'router.noMatches': '没有符合筛选条件的模型。',
+  'router.compare': '与本地模型对比',
+  'router.chooseLocal': '请加载本地模型以进行对比。',
+  'router.loadLocal': '请加载 {model} 以继续对比。',
+  'router.pairedHint': '两个模型分别回答每条消息。追问时，每个模型只能看到自己之前的回答。',
+  'router.follow': '使用此模型继续',
+  'router.context': '上下文 {count} 个词元',
+  'router.rates': '每百万词元输入 {input} · 输出 {output}',
+  'router.catalogError': 'OpenRouter 无法获取你的模型列表。',
+  'router.keyStorage': '此电脑无法安全地存储密钥。',
+  'router.unavailable': '此密钥已无法使用该模型。',
+  'router.interrupted': '提供方中断了回复。',
+
   // The step every new user sees once, before anything else.
   'welcome.title': '开始之前',
   'welcome.intro': 'MonstarX Studio 在你自己的电脑上运行 AI 模型。请先阅读以下内容。',
@@ -22,8 +42,8 @@ export const zhCN: Messages = {
   'welcomeStore.intro': '强大的 AI 模型，就在你的电脑上运行。',
   'welcomeStore.pointOffline':
     '离线可用。无论在飞机上、火车上还是其他任何地方，只要模型已在你的电脑上，就无需联网。',
-  'welcomeStore.pointFree': '免费。无需订阅，无需注册，也不按 token 计费，想聊多少就聊多少。',
-  'welcomeStore.pointPrivate': '私密。对话和文件都留在你的电脑上。',
+  'welcomeStore.pointFree': '本地聊天免费，无需账号，也不收取词元费用。',
+  'welcomeStore.pointPrivate': '本地聊天中的消息和文件留在这台电脑上。',
   'welcomeStore.pointCareful':
     '和所有 AI 一样，模型也可能出错，因此请核实重要信息。你可以直接在 App 中举报回复。',
   'welcomeStore.start': '开始使用',

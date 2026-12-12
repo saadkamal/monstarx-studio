@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Malay. */
 export const ms: Messages = {
+  'router.review': 'Semak dengan model lain',
+  'router.reviewPrompt':
+    'Semak jawapan ini. Kenal pasti sebarang kesilapan dan cadangkan penambahbaikan.',
+  'router.needKey': 'Sambungkan kunci API OpenRouter anda',
+  'router.getKey': 'Dapatkan kunci API',
+  'router.notice':
+    'Mesej dan lampiran anda dihantar ke OpenRouter dan penyedia model. Kadar OpenRouter anda dikenakan.',
+  'router.search': 'Cari mengikut model atau penyedia',
+  'router.free': 'Percuma',
+  'router.noMatches': 'Tiada model yang sepadan dengan penapis ini.',
+  'router.compare': 'Bandingkan dengan model setempat',
+  'router.chooseLocal': 'Muatkan model setempat untuk membuat perbandingan.',
+  'router.loadLocal': 'Muatkan {model} untuk menyambung perbandingan ini.',
+  'router.pairedHint':
+    'Kedua-dua model menjawab setiap mesej. Untuk soalan susulan, setiap model hanya melihat jawapan terdahulunya sendiri.',
+  'router.follow': 'Teruskan dengan model ini',
+  'router.context': '{count} token konteks',
+  'router.rates': '{input} input · {output} output bagi sejuta token',
+  'router.catalogError': 'OpenRouter tidak dapat menyenaraikan model anda.',
+  'router.keyStorage': 'Storan kunci selamat tidak tersedia pada komputer ini.',
+  'router.unavailable': 'Kunci ini tidak lagi boleh mengakses model tersebut.',
+  'router.interrupted': 'Penyedia menghentikan jawapan.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Sebelum anda bermula',
   'welcome.intro':
@@ -23,10 +46,9 @@ export const ms: Messages = {
   'welcomeStore.intro': 'Model AI yang berkuasa, berjalan pada komputer anda sendiri.',
   'welcomeStore.pointOffline':
     'Berfungsi di luar talian. Dalam kapal terbang, dalam kereta api, di mana-mana sahaja: apabila model sudah ada pada komputer anda, sambungan internet tidak diperlukan lagi.',
-  'welcomeStore.pointFree':
-    'Percuma. Tiada langganan, tiada akaun dan tiada bayaran per token, walau sebanyak mana pun anda bersembang.',
+  'welcomeStore.pointFree': 'Sembang setempat percuma, tanpa akaun atau caj setiap token.',
   'welcomeStore.pointPrivate':
-    'Privasi terpelihara. Sembang dan fail anda kekal pada komputer anda.',
+    'Dalam sembang setempat, mesej dan fail anda kekal pada komputer ini.',
   'welcomeStore.pointCareful':
     'Seperti mana-mana AI, model boleh membuat kesilapan, jadi semak semula perkara yang penting. Anda boleh melaporkan balasan terus daripada aplikasi.',
   'welcomeStore.start': 'Mulakan',

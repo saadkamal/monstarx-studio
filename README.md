@@ -30,6 +30,14 @@ On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Mem
 
 First use needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
 
+## Chat with OpenRouter or compare two models
+
+The development build adds **OpenRouter** to the sidebar. Connect your own API key, search by model or provider, and choose **New chat** to use a hosted model. The picker shows the context window and advertised input and output prices per million tokens. The **Free** filter narrows the list to free models.
+
+To evaluate your local model, load it, open **OpenRouter**, choose a hosted model and select **Compare with local model**. Send a prompt once to see both answers, with generation speed, time to first token and the hosted cost when reported. Each model sees its own answers on follow-ups. Stop or retry either answer independently. **Continue with this model** opens a separate chat with that model’s side of the conversation. **Review with other model** puts the selected answer into a fresh draft for the other model. Edit it and press Send when you want a second opinion.
+
+Local chat works offline. In a hosted chat or comparison, OpenRouter and its provider receive the messages and attachments for the hosted model, and OpenRouter bills your account. The local API continues to serve your loaded local model. [OpenRouter privacy](https://openrouter.ai/privacy)
+
 ## What it does
 
 - **Downloads popular models.** A list of 30 models from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2, each marked for whether it fits in this computer's memory. Each comes as an MLX build on a Mac and a GGUF build on Windows. A download goes to a models folder of your choice, continues where it stopped, and checks every file against the checksum Hugging Face publishes. Each model is pinned to a version that was checked to load in the app's engine.

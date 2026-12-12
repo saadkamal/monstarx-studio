@@ -1,14 +1,33 @@
 /** The open chat: its messages, and the composer underneath. */
 
 import { t } from '@shared/i18n'
-import type { EngineState } from '@shared/types'
-import { ArrowDown } from 'lucide-react'
+import { hostedModel, matchesLocal } from '@shared/openrouter'
+import type { AssistantMessage, Chat, EngineState, OpenRouterChat } from '@shared/types'
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  Cloud,
+  Columns2,
+  CornerDownRight,
+  Laptop,
+  Square,
+} from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { selectActiveChat, setModelViewOpen, useStudio } from '../state/store'
+import {
+  canSendInChat,
+  openAnswer,
+  openModel,
+  selectActiveChat,
+  selectStreamingChatId,
+  setModelViewOpen,
+  setRouterOpen,
+  stopAnswer,
+  useStudio,
+} from '../state/store'
 import { DropZone } from './Attachments'
 import { Composer } from './Composer'
 import { Message } from './Message'
-import { Button, Spinner } from './ui'
+import { Button, IconButton, Spinner } from './ui'
 
 /** Within this distance of the end, new text keeps the view pinned to the bottom. */
 const STICK_DISTANCE = 64
@@ -16,9 +35,17 @@ const STICK_DISTANCE = 64
 export function Conversation() {
   const chat = useStudio(selectActiveChat)
   const engine = useStudio((state) => state.engine)
-  const streaming = useStudio((state) => state.stream !== null)
+  const streaming = useStudio(selectStreamingChatId) !== null
+  const ready = useStudio(canSendInChat)
+  const connected = useStudio((state) => state.routerConnected)
+  const route = chat?.openRouter
+  const target = route
+    ? { model: hostedModel(route.model), adapter: null }
+    : engine.phase === 'ready'
+      ? engine.target
+      : null
   const messages = chat?.messages ?? []
-  const canAsk = engine.phase === 'ready' && !streaming
+  const canAsk = ready && !streaming
 
   const scroller = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
@@ -46,21 +73,48 @@ export function Conversation() {
   }, [messages])
 
   return (
-    <DropZone enabled={engine.phase === 'ready'}>
+    <DropZone enabled={ready}>
       <div ref={scroller} onScroll={onScroll} className="flex-1 overflow-y-auto">
         {messages.length === 0 ? (
-          <EmptyChat engine={engine} />
+          route ? (
+            <div className="m-auto flex h-full max-w-lg flex-col items-center justify-center gap-2 px-6 pb-10 text-center">
+              {route.local ? (
+                <Columns2 size={24} className="mb-2 text-soft" />
+              ) : (
+                <Cloud size={24} className="mb-2 text-soft" />
+              )}
+              <h1 className="font-semibold text-[23px]">
+                {route.local ? t('router.compare') : route.model.name}
+              </h1>
+              <p className="text-[14px] text-soft">
+                {route.local ? t('router.pairedHint') : t('router.notice')}
+              </p>
+              {route.local && (
+                <p className="text-[13px] text-soft">
+                  {route.local.name} + {route.model.name}
+                </p>
+              )}
+            </div>
+          ) : (
+            <EmptyChat engine={engine} />
+          )
         ) : (
-          <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7 px-6 pt-4 pb-10">
-            {messages.map((message, index) => (
-              <Message
-                key={message.id}
-                message={message}
-                isLast={index === messages.length - 1}
+          chat && (
+            <div
+              className={
+                '@container mx-auto flex w-full flex-col gap-7 px-6 pt-4 pb-10 ' +
+                (route?.local ? 'max-w-[1320px]' : 'max-w-[760px]')
+              }
+            >
+              <ChatMessages
+                chat={chat}
                 canAsk={canAsk}
+                busy={streaming}
+                engine={engine}
+                connected={connected}
               />
-            ))}
-          </div>
+            </div>
+          )
         )}
       </div>
 
@@ -75,13 +129,150 @@ export function Conversation() {
             <ArrowDown size={15} />
           </button>
         )}
-        {engine.phase === 'ready' ? (
-          <Composer target={engine.target} />
+        {ready && target ? (
+          <Composer target={target} />
+        ) : route ? (
+          <div className="flex items-center gap-3 rounded-xl border border-edge p-3">
+            <p className="min-w-0 flex-1 text-soft">
+              {!connected
+                ? t('router.needKey')
+                : t('router.loadLocal', { model: route.local?.name ?? '' })}
+            </p>
+            <Button
+              onClick={() =>
+                !connected
+                  ? setRouterOpen(true, 'reconnect')
+                  : route.local && void openModel(route.local.path, route.local.adapter)
+              }
+            >
+              {!connected ? t('connect.connect') : t('conversation.chooseModel')}
+            </Button>
+          </div>
         ) : (
           <NoModelBar engine={engine} />
         )}
       </div>
     </DropZone>
+  )
+}
+
+function ChatMessages({
+  chat,
+  canAsk,
+  busy,
+  engine,
+  connected,
+}: {
+  chat: Chat
+  canAsk: boolean
+  busy: boolean
+  engine: EngineState
+  connected: boolean
+}) {
+  const route = chat.openRouter
+  const lastPrompt = chat.messages.findLastIndex((m) => m.role === 'user')
+  return chat.messages.map((message, index) => {
+    if (!route || message.role === 'user')
+      return (
+        <Message
+          key={message.id}
+          message={message}
+          isLast={index === chat.messages.length - 1}
+          canAsk={canAsk}
+        />
+      )
+    // Assistant messages following one prompt form a single row, including saved partial turns.
+    if (chat.messages[index - 1]?.role === 'assistant') return null
+    const replies: AssistantMessage[] = []
+    for (let i = index; i < chat.messages.length; i++) {
+      const next = chat.messages[i]
+      if (next?.role !== 'assistant') break
+      replies.push(next)
+    }
+    return (
+      <div
+        key={message.id}
+        className={route.local ? 'grid grid-cols-1 gap-3 @min-[640px]:grid-cols-2' : ''}
+      >
+        {replies.map((reply) => (
+          <ReplyCard
+            key={reply.id}
+            route={route}
+            reply={reply}
+            last={index > lastPrompt}
+            busy={busy}
+            canAsk={
+              !busy &&
+              (reply.lane === 'local'
+                ? !!route.local && matchesLocal(engine, route.local)
+                : connected)
+            }
+          />
+        ))}
+      </div>
+    )
+  })
+}
+
+function ReplyCard({
+  route,
+  reply,
+  last,
+  busy,
+  canAsk,
+}: {
+  route: OpenRouterChat
+  reply: AssistantMessage
+  last: boolean
+  busy: boolean
+  canAsk: boolean
+}) {
+  const local = reply.lane === 'local'
+  return (
+    <section
+      aria-label={local ? route.local?.name : route.model.name}
+      className={route.local ? 'min-w-0 rounded-xl border border-edge bg-surface p-4' : 'min-w-0'}
+    >
+      <div className="mb-3 flex min-w-0 items-center gap-2 text-[12px] text-soft">
+        {local ? <Laptop size={15} /> : <Cloud size={15} />}
+        <span className="truncate font-medium" title={local ? route.local?.name : route.model.id}>
+          {local ? route.local?.name : route.model.name}
+        </span>
+        <span className="ms-auto shrink-0 text-faint">
+          {local ? t('connect.thisComputer') : 'OpenRouter'}
+        </span>
+        {route.local && reply.status === 'streaming' && (
+          <IconButton
+            className="size-6!"
+            label={t('common.cancel')}
+            onClick={() => stopAnswer(reply.id)}
+          >
+            <Square size={11} />
+          </IconButton>
+        )}
+      </div>
+      <Message message={reply} isLast={last} canAsk={canAsk} />
+      {route.local && reply.content && !busy && (
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-edge border-t pt-2.5 text-[12px] text-soft">
+          <button
+            type="button"
+            onClick={() => openAnswer(reply.id, 'follow')}
+            className="flex items-center gap-1 hover:text-ink"
+          >
+            <CornerDownRight size={13} />
+            {t('router.follow')}
+          </button>
+          <button
+            type="button"
+            onClick={() => openAnswer(reply.id, 'review')}
+            className="flex items-center gap-1 hover:text-ink"
+          >
+            <ArrowLeftRight size={13} />
+            {t('router.review')}
+          </button>
+        </div>
+      )}
+    </section>
   )
 }
 

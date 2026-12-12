@@ -326,6 +326,8 @@ export interface LibraryState {
 // --- Chats ------------------------------------------------------------------
 
 export interface ReplyStats {
+  /** USD charged for this reply, when the provider reports it. */
+  costUsd?: number
   /** Size of the prompt, or null for a reply that was stopped before the engine reported it. */
   promptTokens: number | null
   /** Prompt tokens reused from the previous turn, which cost no time. */
@@ -369,6 +371,7 @@ export interface ImageAttachment {
 }
 
 export interface AssistantMessage {
+  lane?: 'local' | 'openrouter'
   id: string
   role: 'assistant'
   content: string
@@ -389,7 +392,32 @@ export interface AssistantMessage {
 
 export type ChatMessage = UserMessage | AssistantMessage
 
+export interface OpenRouterModel {
+  id: string
+  name: string
+  contextWindow: number | null
+  maxReply: number | null
+  images: boolean
+  /** Advertised USD per million text tokens. Null means variable or unknown. */
+  inputPrice: number | null
+  outputPrice: number | null
+  free: boolean
+  parameters: string[]
+}
+
+export interface LocalChatModel {
+  path: string
+  adapter: string | null
+  name: string
+}
+
+export interface OpenRouterChat {
+  model: OpenRouterModel
+  local?: LocalChatModel
+}
+
 export interface Chat {
+  openRouter?: OpenRouterChat
   id: string
   title: string
   createdAt: number
@@ -397,7 +425,9 @@ export interface Chat {
   messages: ChatMessage[]
 }
 
-export type ChatSummary = Pick<Chat, 'id' | 'title' | 'updatedAt'>
+export type ChatSummary = Pick<Chat, 'id' | 'title' | 'updatedAt'> & {
+  destination?: 'openrouter' | 'comparison'
+}
 
 /** Part of a message in the OpenAI format: text, or an image as a `data:` URL. */
 export type ContentPart =
@@ -414,7 +444,7 @@ export interface ChatRequest {
 export type ChatStreamEvent = { streamId: string } & (
   | { type: 'reading'; processed: number; total: number }
   | { type: 'delta'; content: string; reasoning: string }
-  | { type: 'done'; finishReason: FinishReason | null; stats: ReplyStats | null }
+  | { type: 'done'; stopped?: boolean; finishReason: FinishReason | null; stats: ReplyStats | null }
   | { type: 'error'; error: AppError }
 )
 

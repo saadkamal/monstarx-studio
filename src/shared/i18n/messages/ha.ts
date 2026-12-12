@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Hausa. */
 export const ha: Messages = {
+  'router.review': 'Bincika da ɗayan samfurin',
+  'router.reviewPrompt': 'Duba wannan amsar. Gano kura-kurai kuma ka ba da shawarwarin ingantawa.',
+  'router.needKey': 'Haɗa maɓallin API ɗinka na OpenRouter',
+  'router.getKey': 'Sami maɓallin API',
+  'router.notice':
+    'Ana aika saƙonninka da fayilolin da ka haɗa zuwa OpenRouter da mai samar da samfurin. Ana amfani da farashin OpenRouter naka.',
+  'router.search': 'Nemo samfur ko mai samarwa',
+  'router.free': 'Kyauta',
+  'router.noMatches': 'Babu samfurin da ya dace da waɗannan matatun.',
+  'router.compare': 'Kwatanta da samfurin da ke kan kwamfuta',
+  'router.chooseLocal': 'Loda samfurin da ke kan kwamfuta domin kwatantawa.',
+  'router.loadLocal': 'Loda {model} domin ci gaba da kwatantawa.',
+  'router.pairedHint':
+    'Duk samfuran biyu suna amsa kowane saƙo. Idan an yi tambaya ta gaba, kowanne zai ga amsoshinsa na baya kawai.',
+  'router.follow': 'Ci gaba da wannan samfurin',
+  'router.context': 'Token {count} na mahalli',
+  'router.rates': '{input} shigarwa · {output} fitarwa ga kowane token miliyan ɗaya',
+  'router.catalogError': 'OpenRouter ya kasa jera samfuranka.',
+  'router.keyStorage': 'Babu amintaccen wurin adana maɓalli a wannan kwamfutar.',
+  'router.unavailable': 'Wannan maɓallin ba ya iya amfani da samfurin kuma.',
+  'router.interrupted': 'Mai samarwa ya katse amsar.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Kafin a fara',
   'welcome.intro':
@@ -24,8 +46,9 @@ export const ha: Messages = {
   'welcomeStore.pointOffline':
     'Tana aiki ba tare da intanet ba. A jirgin sama, a jirgin ƙasa, koʼina: da zarar kana da samfuri a kwamfutarka, ba ka buƙatar haɗin intanet.',
   'welcomeStore.pointFree':
-    'Kyauta. Babu kuɗin wata-wata, babu asusu, kuma babu biyan kuɗi a kan kowane token, komai yawan taɗin da kake yi.',
-  'welcomeStore.pointPrivate': 'Na sirri. Taɗinka da fayilolinka suna zama a kwamfutarka.',
+    'Tattaunawa a kan kwamfuta kyauta ce, ba sai da asusu ko kuɗin kowane token ba.',
+  'welcomeStore.pointPrivate':
+    'A tattaunawar cikin kwamfuta, saƙonninka da fayilolinka suna nan a wannan kwamfutar.',
   'welcomeStore.pointCareful':
     'Kamar kowace fasahar AI, samfura na iya yin kuskure, don haka ka tabbatar da duk wani abu mai muhimmanci. Za ka iya ba da rahoton amsa daga cikin manhajar.',
   'welcomeStore.start': 'Mu fara',

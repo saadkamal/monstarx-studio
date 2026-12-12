@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Hindi. */
 export const hi: Messages = {
+  'router.review': 'दूसरे मॉडल से समीक्षा कराएँ',
+  'router.reviewPrompt': 'इस उत्तर की समीक्षा करें। किसी भी गलती की पहचान करें और सुधार सुझाएँ।',
+  'router.needKey': 'अपनी OpenRouter API कुंजी जोड़ें',
+  'router.getKey': 'API कुंजी प्राप्त करें',
+  'router.notice':
+    'आपके संदेश और अटैचमेंट OpenRouter और मॉडल प्रदाता को भेजे जाते हैं। आपके OpenRouter की दरें लागू होती हैं।',
+  'router.search': 'मॉडल या प्रदाता खोजें',
+  'router.free': 'मुफ़्त',
+  'router.noMatches': 'इन फ़िल्टर से कोई मॉडल मेल नहीं खाता।',
+  'router.compare': 'स्थानीय मॉडल से तुलना करें',
+  'router.chooseLocal': 'तुलना के लिए एक स्थानीय मॉडल लोड करें।',
+  'router.loadLocal': 'तुलना फिर शुरू करने के लिए {model} लोड करें।',
+  'router.pairedHint':
+    'दोनों मॉडल हर संदेश का जवाब देते हैं। आगे के सवालों में हर मॉडल को केवल अपने पिछले जवाब दिखाई देते हैं।',
+  'router.follow': 'इस मॉडल के साथ जारी रखें',
+  'router.context': '{count} कॉन्टेक्स्ट टोकन',
+  'router.rates': 'प्रति दस लाख टोकन इनपुट {input} · आउटपुट {output}',
+  'router.catalogError': 'OpenRouter आपके मॉडलों की सूची नहीं दे सका।',
+  'router.keyStorage': 'इस कंप्यूटर पर कुंजी का सुरक्षित भंडारण उपलब्ध नहीं है।',
+  'router.unavailable': 'इस कुंजी से अब यह मॉडल उपलब्ध नहीं है।',
+  'router.interrupted': 'प्रदाता ने जवाब बीच में रोक दिया।',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'शुरू करने से पहले',
   'welcome.intro': 'MonstarX Studio आपके अपने कंप्यूटर पर AI मॉडल चलाता है। कृपया पहले इसे पढ़ें।',
@@ -22,9 +44,8 @@ export const hi: Messages = {
   'welcomeStore.intro': 'शक्तिशाली AI मॉडल, जो सीधे आपके कंप्यूटर पर चलते हैं।',
   'welcomeStore.pointOffline':
     'ऑफ़लाइन काम करता है। हवाई जहाज़ में, ट्रेन में, कहीं भी: मॉडल एक बार आपके कंप्यूटर पर आ जाए, तो इंटरनेट कनेक्शन की ज़रूरत नहीं पड़ती।',
-  'welcomeStore.pointFree':
-    'मुफ़्त। न सब्सक्रिप्शन, न अकाउंट, और न ही प्रति-टोकन शुल्क, चाहे आप जितनी चाहें चैट करें।',
-  'welcomeStore.pointPrivate': 'निजी। आपकी चैट और फ़ाइलें आपके कंप्यूटर पर ही रहती हैं।',
+  'welcomeStore.pointFree': 'स्थानीय चैट मुफ़्त है। खाते या प्रति टोकन शुल्क की ज़रूरत नहीं है।',
+  'welcomeStore.pointPrivate': 'स्थानीय चैट में आपके संदेश और फ़ाइलें इसी कंप्यूटर पर रहती हैं।',
   'welcomeStore.pointCareful':
     'किसी भी AI की तरह, मॉडल भी ग़लतियाँ कर सकते हैं, इसलिए महत्वपूर्ण बातों को ज़रूर जाँच लें। आप ऐप से ही किसी जवाब की रिपोर्ट कर सकते हैं।',
   'welcomeStore.start': 'शुरू करें',

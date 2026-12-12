@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Swedish. */
 export const sv: Messages = {
+  'router.review': 'Granska med den andra modellen',
+  'router.reviewPrompt':
+    'Granska det här svaret. Peka ut eventuella fel och föreslå förbättringar.',
+  'router.needKey': 'Anslut din API-nyckel för OpenRouter',
+  'router.getKey': 'Skaffa en API-nyckel',
+  'router.notice':
+    'Dina meddelanden och bilagor skickas till OpenRouter och modellens leverantör. Dina OpenRouter-priser gäller.',
+  'router.search': 'Sök efter modell eller leverantör',
+  'router.free': 'Gratis',
+  'router.noMatches': 'Inga modeller matchar filtren.',
+  'router.compare': 'Jämför med en lokal modell',
+  'router.chooseLocal': 'Läs in en lokal modell för att jämföra.',
+  'router.loadLocal': 'Läs in {model} för att återuppta jämförelsen.',
+  'router.pairedHint':
+    'Båda modellerna svarar på varje meddelande. Vid följdfrågor ser varje modell bara sina egna tidigare svar.',
+  'router.follow': 'Fortsätt med den här modellen',
+  'router.context': '{count} kontexttoken',
+  'router.rates': '{input} indata · {output} utdata per miljon token',
+  'router.catalogError': 'OpenRouter kunde inte hämta dina modeller.',
+  'router.keyStorage': 'Säker nyckellagring är inte tillgänglig på den här datorn.',
+  'router.unavailable': 'Nyckeln har inte längre tillgång till modellen.',
+  'router.interrupted': 'Leverantören avbröt svaret.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Innan du börjar',
   'welcome.intro': 'MonstarX Studio kör AI-modeller på din egen dator. Läs det här först.',
@@ -22,9 +45,9 @@ export const sv: Messages = {
   'welcomeStore.intro': 'Kraftfulla AI-modeller, direkt på din dator.',
   'welcomeStore.pointOffline':
     'Fungerar offline. På planet, på tåget, var som helst: när en modell väl finns på din dator behöver du ingen internetanslutning.',
-  'welcomeStore.pointFree':
-    'Gratis. Ingen prenumeration, inget konto och ingen kostnad per token, hur mycket du än chattar.',
-  'welcomeStore.pointPrivate': 'Privat. Dina chattar och filer stannar på din dator.',
+  'welcomeStore.pointFree': 'Lokal chatt är gratis, utan konto eller kostnad per token.',
+  'welcomeStore.pointPrivate':
+    'I lokala chattar stannar dina meddelanden och filer på den här datorn.',
   'welcomeStore.pointCareful':
     'Precis som all AI kan modeller göra misstag, så kontrollera allt som är viktigt. Du kan rapportera ett svar direkt i appen.',
   'welcomeStore.start': 'Kom igång',

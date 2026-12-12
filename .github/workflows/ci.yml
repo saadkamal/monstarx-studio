@@ -42,6 +42,9 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+      - name: Hosted chat, key storage and reconnect
+        run: node e2e/openrouter.mjs
+
       # A small model with thinking, so every step of the test has something
       # to do. Pinned, and checked against its checksum.
       - name: Cache the test model
@@ -172,6 +175,11 @@ jobs:
       # sandbox. It is built unsigned here; the test signs a copy ad hoc to run it.
       - name: Ship the MLX engine, as the Mac App Store build does
         run: node scripts/bundle-mlx.mjs
+      - name: Compare a local model with the simulated OpenRouter provider
+        run: node e2e/openrouter.mjs
+        env:
+          MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
+          MXS_E2E_PYTHON: ${{ github.workspace }}/build/mlx/python/bin/python3
       - name: Build it, unsigned
         run: npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml --publish never
       - name: Run it in its sandbox

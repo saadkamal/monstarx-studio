@@ -1,7 +1,7 @@
 /** One message in a conversation. */
 
 import { ABOUT } from '@shared/about'
-import { formatCount, formatRate, formatSeconds } from '@shared/format'
+import { formatCount, formatRate, formatSeconds, formatUsd } from '@shared/format'
 import { t } from '@shared/i18n'
 import { describeTarget } from '@shared/models'
 import { buildReport, reportText } from '@shared/report'
@@ -135,9 +135,17 @@ function AssistantReply({
   isLast,
   canAsk,
 }: Omit<MessageProps, 'message'> & { message: AssistantMessage }) {
-  const stream = useStudio((state) =>
-    state.stream?.messageId === message.id ? state.stream : null,
+  const stream = useStudio(
+    (state) => Object.values(state.streams).find((s) => s.messageId === message.id) ?? null,
   )
+  const sourceName = useStudio((state) => {
+    const route = state.activeChatId ? state.openChats[state.activeChatId]?.openRouter : null
+    return message.lane === 'local'
+      ? route?.local?.name
+      : message.lane === 'openrouter'
+        ? route?.model.name
+        : undefined
+  })
   const live = message.status === 'streaming' && stream !== null
   const waiting = live && message.content === '' && message.reasoning === ''
   // Continuing a reply is this app's own; other servers on the network cannot.
@@ -166,6 +174,7 @@ function AssistantReply({
         <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-faint">
           {isLast &&
             canContinue &&
+            !message.lane &&
             !message.greeting &&
             message.finishReason === 'length' &&
             message.content !== '' && (
@@ -181,13 +190,17 @@ function AssistantReply({
               <IconButton
                 label={t('message.retry')}
                 disabled={!canAsk}
-                onClick={() => void regenerateReply()}
+                onClick={() => void regenerateReply(message.id)}
               >
                 <RefreshCw size={14} />
               </IconButton>
             )}
             {message.content !== '' && (
-              <ReportButton reply={message.content} address={ABOUT.supportEmail} />
+              <ReportButton
+                source={sourceName}
+                reply={message.content}
+                address={ABOUT.supportEmail}
+              />
             )}
           </div>
         </div>
@@ -200,7 +213,15 @@ function AssistantReply({
  * Reporting a reply that is harmful or offensive. The report is an email the
  * user sends from their own email app (src/shared/report.ts).
  */
-function ReportButton({ reply, address }: { reply: string; address: string }) {
+function ReportButton({
+  reply,
+  address,
+  source,
+}: {
+  reply: string
+  address: string
+  source?: string
+}) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -210,7 +231,12 @@ function ReportButton({ reply, address }: { reply: string; address: string }) {
       {/* Outside the buttons, which fade out when the pointer leaves the reply. */}
       {open &&
         createPortal(
-          <ReportDialog reply={reply} address={address} onClose={() => setOpen(false)} />,
+          <ReportDialog
+            source={source}
+            reply={reply}
+            address={address}
+            onClose={() => setOpen(false)}
+          />,
           document.body,
         )}
     </>
@@ -218,6 +244,7 @@ function ReportButton({ reply, address }: { reply: string; address: string }) {
 }
 
 function ReportDialog({
+  source,
   reply,
   address,
   onClose,
@@ -225,6 +252,7 @@ function ReportDialog({
   reply: string
   address: string
   onClose: () => void
+  source?: string
 }) {
   const app = useStudio((state) => state.app)
   const model = useStudio((state) =>
@@ -233,7 +261,7 @@ function ReportDialog({
   const [copied, copy] = useCopy()
   const report = buildReport({
     prompt: t('report.prompt'),
-    model,
+    model: source ?? model,
     version: app?.version ?? '',
     platform: app?.platform ?? 'darwin',
     store: app?.store ?? null,
@@ -355,6 +383,7 @@ function SpeedLine({ stats }: { stats: ReplyStats }) {
       : null,
     t('message.timeToFirstToken', { duration: formatSeconds(stats.secondsToFirstToken) }),
     t('message.replyTokens', { count: formatCount(stats.replyTokens) }),
+    stats.costUsd !== undefined ? formatUsd(stats.costUsd) : null,
   ].filter(Boolean)
   const prompt =
     stats.promptTokens !== null

@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** German. */
 export const de: Messages = {
+  'router.review': 'Vom anderen Modell prüfen lassen',
+  'router.reviewPrompt':
+    'Prüfe diese Antwort. Nenne mögliche Fehler und schlage Verbesserungen vor.',
+  'router.needKey': 'OpenRouter-API-Schlüssel verbinden',
+  'router.getKey': 'API-Schlüssel anfordern',
+  'router.notice':
+    'Deine Anfragen und Anhänge gehen an OpenRouter und den jeweiligen Anbieter. Es gelten deine OpenRouter-Tarife.',
+  'router.search': 'Nach Modell oder Anbieter suchen',
+  'router.free': 'Kostenlos',
+  'router.noMatches': 'Keine Modelle entsprechen diesen Filtern.',
+  'router.compare': 'Mit lokalem Modell vergleichen',
+  'router.chooseLocal': 'Lade ein lokales Modell zum Vergleich.',
+  'router.loadLocal': 'Lade {model}, um diesen Vergleich fortzusetzen.',
+  'router.pairedHint':
+    'Beide Modelle beantworten jede Anfrage. Bei Rückfragen sieht jedes nur seine eigenen bisherigen Antworten.',
+  'router.follow': 'Mit diesem Modell fortfahren',
+  'router.context': '{count} Kontext-Token',
+  'router.rates': '{input} Eingabe · {output} Ausgabe pro 1 Mio. Token',
+  'router.catalogError': 'OpenRouter konnte deine Modelle nicht auflisten.',
+  'router.keyStorage': 'Auf diesem Computer ist kein sicherer Schlüsselspeicher verfügbar.',
+  'router.unavailable': 'Dieser Schlüssel hat keinen Zugriff mehr auf das Modell.',
+  'router.interrupted': 'Der Anbieter hat die Antwort unterbrochen.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Bevor du beginnst',
   'welcome.intro':
@@ -23,9 +46,9 @@ export const de: Messages = {
   'welcomeStore.intro': 'Leistungsstarke KI-Modelle, direkt auf deinem Computer.',
   'welcomeStore.pointOffline':
     'Funktioniert offline. Im Flugzeug, im Zug, überall: Sobald ein Modell auf deinem Computer ist, brauchst du keine Internetverbindung mehr.',
-  'welcomeStore.pointFree':
-    'Kostenlos. Kein Abo, kein Konto und keine Kosten pro Token, so viel du auch chattest.',
-  'welcomeStore.pointPrivate': 'Privat. Deine Chats und Dateien bleiben auf deinem Computer.',
+  'welcomeStore.pointFree': 'Lokale Chats sind kostenlos, ohne Konto oder Tokengebühren.',
+  'welcomeStore.pointPrivate':
+    'In lokalen Chats bleiben deine Anfragen und Dateien auf diesem Computer.',
   'welcomeStore.pointCareful':
     'Wie jede KI können Modelle Fehler machen, überprüfe also alles Wichtige. Du kannst Antworten direkt in der App melden.',
   'welcomeStore.start': 'Loslegen',

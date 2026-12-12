@@ -44,23 +44,30 @@ const OVER_CONTEXT_LIMIT =
 
 type StreamEventBody<T = ChatStreamEvent> = T extends unknown ? Omit<T, 'streamId'> : never
 
-export class ChatService {
+export class ReplyStreams {
   private readonly streams = new Map<string, AbortController>()
 
-  constructor(private readonly options: ChatServiceOptions) {}
+  constructor(private readonly emitEvent: (event: ChatStreamEvent) => void) {}
 
-  /** Starts a reply and returns the id its events carry. */
-  start(request: ChatRequest): string {
-    const streamId = randomUUID()
+  startStream(
+    streamId: string,
+    fetchResponse: (signal: AbortSignal) => Promise<Response>,
+    source?: { host: string } | 'openrouter',
+  ): string {
+    if (
+      typeof streamId !== 'string' ||
+      !/^[a-zA-Z0-9-]{1,64}$/.test(streamId) ||
+      this.streams.has(streamId)
+    )
+      throw new Error('Invalid stream ID.')
     const controller = new AbortController()
     this.streams.set(streamId, controller)
-    void this.stream(streamId, request, controller.signal).finally(() =>
+    void this.stream(streamId, fetchResponse, controller.signal, source).finally(() =>
       this.streams.delete(streamId),
     )
     return streamId
   }
 
-  /** Stops a reply; the engine stops generating when the connection closes. */
   stop(streamId: string): void {
     this.streams.get(streamId)?.abort()
   }
@@ -69,38 +76,20 @@ export class ChatService {
     for (const controller of this.streams.values()) controller.abort()
   }
 
-  private async stream(streamId: string, request: ChatRequest, signal: AbortSignal): Promise<void> {
-    const emit = (event: StreamEventBody) => this.options.emit({ streamId, ...event })
-    const engine = this.options.engineState()
-    if (engine.phase !== 'ready') {
-      emit({
-        type: 'error',
-        error: { message: t('chat.error.noModel.message'), hint: t('chat.error.noModel.hint') },
-      })
-      return
-    }
-
+  private async stream(
+    streamId: string,
+    fetchResponse: (signal: AbortSignal) => Promise<Response>,
+    signal: AbortSignal,
+    source?: { host: string } | 'openrouter',
+  ): Promise<void> {
+    const emit = (event: StreamEventBody) => this.emitEvent({ streamId, ...event })
+    const hosted = source === 'openrouter'
+    const host = typeof source === 'object' ? source.host : undefined
     const meter = new ReplyMeter()
     let finishReason: FinishReason | null = null
-    const { remote } = engine.target.model
     try {
-      const body = buildCompletionBody(request, engine.target.model, engine.api.modelId, {
-        images: engine.acceptsImages,
-        extensions: !remote || remote.kind === 'monstarx',
-      })
-      const key = remote ? this.options.serverKey(remote.baseUrl) : null
-      const response = await fetch(`${engine.api.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          // Another MonstarX Studio shows its owner which computer is chatting.
-          ...(remote ? (remote.kind === 'monstarx' ? connectedHeaders() : appHeaders()) : {}),
-          ...(key ? { authorization: `Bearer ${key}` } : {}),
-        },
-        body: JSON.stringify(body),
-        signal,
-      })
-      if (remote && (response.status === 401 || response.status === 403)) {
+      const response = await fetchResponse(signal)
+      if (host && (response.status === 401 || response.status === 403)) {
         emit({ type: 'error', error: { message: t('network.error.keyRefused') } })
         return
       }
@@ -109,6 +98,7 @@ export class ChatService {
         return
       }
 
+      let completed = false
       const parser = createSseParser((message) => {
         if (message.kind === 'comment') {
           const progress = READING_PROGRESS.exec(message.text)
@@ -117,9 +107,13 @@ export class ChatService {
           }
           return
         }
-        if (message.data === '[DONE]') return
+        if (message.data === '[DONE]') {
+          completed = true
+          return
+        }
         const chunk = parseChunk(message.data)
         if (!chunk) return
+        if (chunk.error) throw new Error(chunk.error)
         if (chunk.usage) meter.usage = chunk.usage
         if (chunk.finishReason) finishReason = chunk.finishReason
         if (chunk.content || chunk.reasoning) {
@@ -129,15 +123,21 @@ export class ChatService {
       })
       const decoder = new TextDecoder()
       for await (const bytes of response.body) parser.push(decoder.decode(bytes, { stream: true }))
-      emit({ type: 'done', finishReason, stats: meter.stats() })
+      if (hosted && !completed && !finishReason) throw new Error(t('router.interrupted'))
+      emit({ type: 'done', finishReason, stats: meter.stats(hosted) })
     } catch (error) {
       if (signal.aborted) {
-        emit({ type: 'done', finishReason: null, stats: meter.stats() })
-      } else if (remote) {
+        emit({ type: 'done', stopped: true, finishReason: null, stats: meter.stats(hosted) })
+      } else if (hosted) {
+        emit({
+          type: 'error',
+          error: { message: error instanceof Error ? error.message : String(error) },
+        })
+      } else if (host) {
         emit({
           type: 'error',
           error: {
-            message: t('network.error.lost', { host: remote.host }),
+            message: t('network.error.lost', { host }),
             hint: t('network.error.lostHint'),
             details: error instanceof Error ? error.message : String(error),
           },
@@ -156,7 +156,48 @@ export class ChatService {
   }
 }
 
+export class ChatService extends ReplyStreams {
+  constructor(private readonly options: ChatServiceOptions) {
+    super(options.emit)
+  }
+
+  /** Register before fetching so an immediate Stop always has a destination. */
+  start(request: ChatRequest, streamId: string = randomUUID()): string {
+    const engine = this.options.engineState()
+    if (engine.phase !== 'ready') {
+      this.options.emit({
+        streamId,
+        type: 'error',
+        error: { message: t('chat.error.noModel.message'), hint: t('chat.error.noModel.hint') },
+      })
+      return streamId
+    }
+    const { remote } = engine.target.model
+    const body = buildCompletionBody(request, engine.target.model, engine.api.modelId, {
+      images: engine.acceptsImages,
+      extensions: !remote || remote.kind === 'monstarx',
+    })
+    const key = remote ? this.options.serverKey(remote.baseUrl) : null
+    return this.startStream(
+      streamId,
+      (signal) =>
+        fetch(`${engine.api.baseUrl}/chat/completions`, {
+          method: 'POST',
+          signal,
+          headers: {
+            'content-type': 'application/json',
+            ...(remote ? (remote.kind === 'monstarx' ? connectedHeaders() : appHeaders()) : {}),
+            ...(key ? { authorization: `Bearer ${key}` } : {}),
+          },
+          body: JSON.stringify(body),
+        }),
+      remote ? { host: remote.host } : undefined,
+    )
+  }
+}
+
 interface Usage {
+  costUsd?: number
   promptTokens: number
   cachedTokens: number
   replyTokens: number
@@ -176,12 +217,14 @@ class ReplyMeter {
     this.chunks += 1
   }
 
-  stats(): ReplyStats | null {
+  stats(requireUsage: boolean): ReplyStats | null {
+    if (requireUsage && !this.usage) return null
     if (this.firstTokenAt === null) return null
     // A stopped reply has no usage report; one streamed chunk is one token.
     const replyTokens = this.usage?.replyTokens ?? this.chunks
     const seconds = (this.lastTokenAt - this.firstTokenAt) / 1000
     return {
+      ...(this.usage?.costUsd !== undefined ? { costUsd: this.usage.costUsd } : {}),
       promptTokens: this.usage?.promptTokens ?? null,
       cachedTokens: this.usage?.cachedTokens ?? 0,
       replyTokens,
@@ -192,6 +235,7 @@ class ReplyMeter {
 }
 
 interface Chunk {
+  error?: string
   content: string
   reasoning: string
   finishReason: FinishReason | null
@@ -212,7 +256,13 @@ export function parseChunk(json: string): Chunk | null {
   const promptTokens = asNumber(usage.prompt_tokens)
   const replyTokens = asNumber(usage.completion_tokens)
   const reason = choice.finish_reason
+  const problem = payload.error ?? choice.error
+  const detail = typeof problem === 'string' ? problem : asRecord(problem).message
+  const cost = asNumber(usage.cost)
   return {
+    ...(problem || reason === 'error' || reason === 'content_filter'
+      ? { error: typeof detail === 'string' ? detail : t('router.interrupted') }
+      : {}),
     content: typeof delta.content === 'string' ? delta.content : '',
     // mlx-lm calls it `reasoning`; other servers use `reasoning_content`.
     reasoning:
@@ -225,6 +275,7 @@ export function parseChunk(json: string): Chunk | null {
     usage:
       promptTokens !== null && replyTokens !== null
         ? {
+            ...(cost !== null && cost >= 0 ? { costUsd: cost } : {}),
             promptTokens,
             replyTokens,
             cachedTokens: asNumber(asRecord(usage.prompt_tokens_details).cached_tokens) ?? 0,

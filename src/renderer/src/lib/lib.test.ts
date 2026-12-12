@@ -48,6 +48,21 @@ describe('chat helpers', () => {
     ])
   })
 
+  it('keeps only the selected model’s answers, excluding reasoning, in comparison follow-ups', () => {
+    const turns = [
+      createUserMessage('Compare', 0),
+      reply({ lane: 'local', content: 'Private local answer' }),
+      reply({ lane: 'openrouter', content: 'Hosted answer', reasoning: 'hidden' }),
+      createUserMessage('Continue', 1),
+    ]
+    expect(toRequestMessages(turns, false, 'openrouter')).toEqual([
+      { role: 'user', content: 'Compare' },
+      { role: 'assistant', content: 'Hosted answer' },
+      { role: 'user', content: 'Continue' },
+    ])
+    expect(toRequestMessages(turns, false, 'local')[1]?.content).toBe('Private local answer')
+  })
+
   it('leave out a greeting, so the conversation starts with the user', () => {
     const messages = [
       reply({ content: 'Hello! I am a small model.', greeting: true }),

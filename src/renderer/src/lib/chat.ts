@@ -1,6 +1,7 @@
 /** Pure helpers for chats; everything here is testable without a window. */
 
 import { messageContent } from '@shared/attachments'
+import { summarizeChat } from '@shared/chat-summary'
 import { t } from '@shared/i18n'
 import type {
   AssistantMessage,
@@ -70,10 +71,13 @@ export function createAssistantMessage(now: number): AssistantMessage {
 export function toRequestMessages(
   messages: ChatMessage[],
   images: boolean,
+  lane?: AssistantMessage['lane'],
 ): ChatRequest['messages'] {
   return messages
     .filter((message) =>
-      message.role === 'user' ? true : !message.greeting && message.content.trim() !== '',
+      message.role === 'user'
+        ? true
+        : !message.greeting && (!lane || message.lane === lane) && message.content.trim() !== '',
     )
     .map((message) =>
       message.role === 'user'
@@ -99,13 +103,9 @@ export function replaceMessage(chat: Chat, message: ChatMessage): Chat {
   }
 }
 
-export function summarize(chat: Chat): ChatSummary {
-  return { id: chat.id, title: chat.title, updatedAt: chat.updatedAt }
-}
-
 /** Puts a chat first in the list, replacing its previous entry. */
 export function upsertSummary(summaries: ChatSummary[], chat: Chat): ChatSummary[] {
-  return [summarize(chat), ...summaries.filter((summary) => summary.id !== chat.id)]
+  return [summarizeChat(chat), ...summaries.filter((summary) => summary.id !== chat.id)]
 }
 
 export interface ChatGroup {

@@ -12,6 +12,7 @@ import { ABOUT } from '@shared/about'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import { yourModels } from '@shared/models'
+import { matchesLocal } from '@shared/openrouter'
 import { reportLink } from '@shared/report'
 import type {
   AppInfo,
@@ -34,7 +35,7 @@ import {
   shell,
 } from 'electron'
 import { PickedPaths } from './access'
-import { ChatService } from './chat/service'
+import { ChatService, ReplyStreams } from './chat/service'
 import { MAIN_ENGINE } from './engine/catalog'
 import { Engines } from './engine/engines'
 import type { GraphicsCard } from './engine/llama/backend'
@@ -51,7 +52,8 @@ import { inspectAdapter } from './models/adapter'
 import { inspectModel } from './models/inspect'
 import { announce, computerName, findServers } from './network/discover'
 import { setIdentity } from './network/identity'
-import { AccessKeys } from './network/keys'
+import { AccessKeys, type SecretCodec } from './network/keys'
+import { OpenRouter } from './network/openrouter'
 import { Presence } from './network/presence'
 import {
   AddressError,
@@ -294,13 +296,21 @@ async function start(): Promise<void> {
     },
   })
 
-  const keys = new AccessKeys(paths.accessKeysFile(), {
+  const codec: SecretCodec = {
     available: () => safeStorage.isEncryptionAvailable(),
     encrypt: (text) => safeStorage.encryptString(text).toString('base64'),
     decrypt: (data) => safeStorage.decryptString(Buffer.from(data, 'base64')),
+  }
+  const keys = new AccessKeys(paths.accessKeysFile(), codec)
+  const router = new OpenRouter(paths.openRouterKey(), {
+    ...codec,
+    available: () =>
+      codec.available() &&
+      (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
   })
-  await keys.load()
+  await Promise.all([keys.load(), router.load()])
 
+  const hostedChat = new ReplyStreams((event) => send('chat:event', event))
   const chat = new ChatService({
     engineState: () => engine.getState(),
     emit: (event) => send('chat:event', event),
@@ -633,12 +643,30 @@ async function start(): Promise<void> {
       'engine:log': () => engine.getLog(),
       'engine:memory-get': () => engine.getMemory(),
 
-      'chat:start': (raw) => {
+      'chat:start': (raw, streamId, local) => {
         const state = engine.getState()
         if (state.phase !== 'ready') throw new Error(t('chat.error.noModel.message'))
-        return chat.start(toChatRequest(raw, state.target.model))
+        if (local && !matchesLocal(state, local))
+          throw new Error(t('router.loadLocal', { model: String(local.name) }))
+        return chat.start(toChatRequest(raw, state.target.model), streamId)
       },
-      'chat:stop': (streamId) => chat.stop(String(streamId)),
+      'chat:stop': (streamId) => {
+        chat.stop(String(streamId))
+        hostedChat.stop(String(streamId))
+      },
+      'openrouter:connected': () => router.connected,
+      'openrouter:connect': (key) => router.connect(key),
+      'openrouter:disconnect': async () => {
+        hostedChat.stopAll()
+        await router.disconnect()
+      },
+      'openrouter:models': () => router.models(),
+      'openrouter:start': (modelId, raw, streamId) =>
+        hostedChat.startStream(
+          streamId,
+          (signal) => router.completion(modelId, raw, signal),
+          'openrouter',
+        ),
 
       'chats:list': () => chats.list(),
       'chats:get': (id) => chats.get(String(id)),
@@ -731,7 +759,13 @@ async function start(): Promise<void> {
     windowLoaded = new Promise((resolve) => {
       window.webContents.once('did-finish-load', () => resolve())
     })
+    const stopWindowReplies = () => {
+      hostedChat.stopAll()
+      chat.stopAll()
+    }
+    window.webContents.on('render-process-gone', stopWindowReplies)
     window.on('closed', () => {
+      stopWindowReplies()
       if (mainWindow === window) mainWindow = null
       // In the menu bar, the app runs on without a window, out of the Dock.
       if (settings.get().menuBar) app.dock?.hide()
@@ -779,6 +813,7 @@ async function start(): Promise<void> {
     if (process.platform !== 'darwin' && !settings.get().menuBar) app.quit()
   })
   app.on('before-quit', () => {
+    hostedChat.stopAll()
     chat.stopAll()
     presence.leave()
     void share.stop()

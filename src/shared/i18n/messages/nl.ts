@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** Dutch. */
 export const nl: Messages = {
+  'router.review': 'Laten beoordelen door het andere model',
+  'router.reviewPrompt':
+    'Beoordeel dit antwoord. Benoem eventuele fouten en stel verbeteringen voor.',
+  'router.needKey': 'Je OpenRouter-API-sleutel koppelen',
+  'router.getKey': 'Een API-sleutel aanvragen',
+  'router.notice':
+    'Je berichten en bijlagen gaan naar OpenRouter en de aanbieder van het model. Je OpenRouter-tarieven gelden.',
+  'router.search': 'Zoek op model of aanbieder',
+  'router.free': 'Gratis',
+  'router.noMatches': 'Geen modellen voldoen aan deze filters.',
+  'router.compare': 'Vergelijken met een lokaal model',
+  'router.chooseLocal': 'Laad een lokaal model om te vergelijken.',
+  'router.loadLocal': 'Laad {model} om deze vergelijking te hervatten.',
+  'router.pairedHint':
+    'Beide modellen beantwoorden elk bericht. Bij vervolgvragen ziet elk model alleen zijn eigen eerdere antwoorden.',
+  'router.follow': 'Doorgaan met dit model',
+  'router.context': '{count} contexttokens',
+  'router.rates': '{input} invoer · {output} uitvoer per miljoen tokens',
+  'router.catalogError': 'OpenRouter kon je modellen niet ophalen.',
+  'router.keyStorage': 'Veilige sleutelopslag is op deze computer niet beschikbaar.',
+  'router.unavailable': 'Deze sleutel heeft geen toegang meer tot het model.',
+  'router.interrupted': 'De aanbieder heeft het antwoord onderbroken.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Voordat je begint',
   'welcome.intro': 'MonstarX Studio draait AI-modellen op je eigen computer. Lees dit eerst.',
@@ -22,9 +45,9 @@ export const nl: Messages = {
   'welcomeStore.intro': 'Krachtige AI-modellen, gewoon op je eigen computer.',
   'welcomeStore.pointOffline':
     'Werkt offline. In het vliegtuig, in de trein, overal: zodra een model op je computer staat, heb je geen internetverbinding nodig.',
-  'welcomeStore.pointFree':
-    'Gratis. Geen abonnement, geen account en geen kosten per token, hoeveel je ook chat.',
-  'welcomeStore.pointPrivate': 'Privé. Je chats en bestanden blijven op je computer.',
+  'welcomeStore.pointFree': 'Lokaal chatten is gratis, zonder account of kosten per token.',
+  'welcomeStore.pointPrivate':
+    'In lokale chats blijven je berichten en bestanden op deze computer.',
   'welcomeStore.pointCareful':
     'Zoals bij elke AI kunnen modellen fouten maken, dus controleer alles wat belangrijk is. Je kunt een antwoord melden vanuit de app.',
   'welcomeStore.start': 'Aan de slag',

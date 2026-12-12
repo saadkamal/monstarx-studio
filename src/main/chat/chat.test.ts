@@ -4,7 +4,7 @@ import { generationParams, modelInfo } from '@shared/testing'
 import type { ChatStreamEvent, EngineState } from '@shared/types'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildCompletionBody, type CompletionBody } from './request'
-import { ChatService, parseChunk } from './service'
+import { ChatService, parseChunk, ReplyStreams } from './service'
 import { createSseParser, type SseMessage } from './sse'
 
 describe('server-sent events', () => {
@@ -307,5 +307,55 @@ describe('ChatService', () => {
     service.start(request)
     await expect.poll(() => events.length).toBe(1)
     expect(events[0]).toMatchObject({ type: 'error', error: { message: 'No model is loaded.' } })
+  })
+})
+
+describe('hosted streams', () => {
+  const run = async (wire: string) => {
+    const events: ChatStreamEvent[] = []
+    const streams = new ReplyStreams((e) => events.push(e))
+    streams.startStream('hosted-1', async () => new Response(wire), 'openrouter')
+    await expect.poll(() => events.at(-1)?.type).toMatch(/done|error/)
+    return events
+  }
+  it('preserves partial text and reports inline provider errors and interrupted streams', async () => {
+    const content = 'data: {"choices":[{"delta":{"content":"Partial"}}]}\n\n'
+    const events = await run(`${content}data: {"error":{"message":"provider unavailable"}}\n\n`)
+    expect(events.map((e) => e.type)).toEqual(['delta', 'error'])
+    expect(events.at(-1)).toMatchObject({ error: { message: 'provider unavailable' } })
+    expect((await run(content)).at(-1)?.type).toBe('error')
+  })
+  it('never counts network chunks as hosted tokens and preserves reported charges', async () => {
+    const content = 'data: {"choices":[{"delta":{"content":"A whole sentence."}}]}\n\n'
+    expect((await run(`${content}data: [DONE]\n\n`)).at(-1)).toMatchObject({
+      type: 'done',
+      stats: null,
+    })
+    const usage =
+      'data: {"choices":[],"usage":{"prompt_tokens":8,"completion_tokens":4,"cost":0.000013}}\n\n'
+    expect((await run(`${content + usage}data: [DONE]\n\n`)).at(-1)).toMatchObject({
+      type: 'done',
+      stats: { replyTokens: 4, promptTokens: 8, costUsd: 0.000013 },
+    })
+  })
+  it('stops a waiting hosted request without cancelling a sibling stream', async () => {
+    const events: ChatStreamEvent[] = []
+    const streams = new ReplyStreams((e) => events.push(e))
+    for (const id of ['first', 'second']) {
+      streams.startStream(
+        id,
+        (signal) =>
+          new Promise((_resolve, reject) =>
+            signal.addEventListener('abort', () => reject(signal.reason)),
+          ),
+        'openrouter',
+      )
+    }
+    streams.stop('second')
+    await expect.poll(() => events.length).toBe(1)
+    expect(events[0]).toMatchObject({ streamId: 'second', type: 'done', stopped: true })
+    streams.stopAll()
+    await expect.poll(() => events.length).toBe(2)
+    expect(events[1]?.streamId).toBe('first')
   })
 })

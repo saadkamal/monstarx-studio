@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Russian. */
 export const ru: Messages = {
+  'router.review': 'Проверить другой моделью',
+  'router.reviewPrompt': 'Проверь этот ответ. Укажи возможные ошибки и предложи улучшения.',
+  'router.needKey': 'Подключите API-ключ OpenRouter',
+  'router.getKey': 'Получить API-ключ',
+  'router.notice':
+    'Ваши сообщения и вложения отправляются в OpenRouter и поставщику модели. Действуют ваши тарифы OpenRouter.',
+  'router.search': 'Поиск по модели или поставщику',
+  'router.free': 'Бесплатно',
+  'router.noMatches': 'Нет моделей, подходящих под эти фильтры.',
+  'router.compare': 'Сравнить с локальной моделью',
+  'router.chooseLocal': 'Загрузите локальную модель для сравнения.',
+  'router.loadLocal': 'Загрузите {model}, чтобы продолжить сравнение.',
+  'router.pairedHint':
+    'Обе модели отвечают на каждое сообщение. При последующих вопросах каждая видит только свои предыдущие ответы.',
+  'router.follow': 'Продолжить с этой моделью',
+  'router.context': 'Контекст в токенах: {count}',
+  'router.rates': '{input} за ввод · {output} за вывод на миллион токенов',
+  'router.catalogError': 'OpenRouter не удалось получить список ваших моделей.',
+  'router.keyStorage': 'Защищённое хранилище ключей недоступно на этом компьютере.',
+  'router.unavailable': 'У этого ключа больше нет доступа к модели.',
+  'router.interrupted': 'Поставщик прервал ответ.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Прежде чем начать',
   'welcome.intro':
@@ -24,9 +46,9 @@ export const ru: Messages = {
   'welcomeStore.intro': 'Мощные модели ИИ — прямо на вашем компьютере.',
   'welcomeStore.pointOffline':
     'Работает офлайн. В самолёте, в поезде, где угодно: когда модель уже на вашем компьютере, подключение к интернету не нужно.',
-  'welcomeStore.pointFree':
-    'Бесплатно. Без подписки, без регистрации и без оплаты за токены, сколько бы вы ни общались.',
-  'welcomeStore.pointPrivate': 'Приватно. Чаты и файлы остаются на вашем компьютере.',
+  'welcomeStore.pointFree': 'Локальный чат бесплатен, без регистрации и платы за токены.',
+  'welcomeStore.pointPrivate':
+    'В локальном чате ваши сообщения и файлы остаются на этом компьютере.',
   'welcomeStore.pointCareful':
     'Модели, как и любой ИИ, могут ошибаться, поэтому проверяйте всё важное. На ответ можно пожаловаться прямо в приложении.',
   'welcomeStore.start': 'Начать',

@@ -4,6 +4,28 @@
  */
 
 export const panels = {
+  'router.review': 'Review with other model',
+  'router.reviewPrompt': 'Review this answer. Identify any errors and suggest improvements.',
+  'router.needKey': 'Connect your OpenRouter API key',
+  'router.getKey': 'Get an API key',
+  'router.notice':
+    'Your prompts and attachments go to OpenRouter and its provider. Your OpenRouter rates apply.',
+  'router.search': 'Search by model or provider',
+  'router.free': 'Free',
+  'router.noMatches': 'No models match these filters.',
+  'router.compare': 'Compare with local model',
+  'router.chooseLocal': 'Load a local model to compare.',
+  'router.loadLocal': 'Load {model} to resume this comparison.',
+  'router.pairedHint':
+    'Both models answer each prompt. On follow-ups, each sees only its own previous answers.',
+  'router.follow': 'Continue with this model',
+  'router.context': '{count} context tokens',
+  'router.rates': '{input} input · {output} output per 1M tokens',
+  'router.catalogError': 'OpenRouter could not list your models.',
+  'router.keyStorage': 'Secure key storage is unavailable on this computer.',
+  'router.unavailable': 'This model is no longer available to this key.',
+  'router.interrupted': 'The provider interrupted the reply.',
+
   // Choosing a model: picking a folder.
   'chooser.title': 'Choose a model',
   'chooser.intro':

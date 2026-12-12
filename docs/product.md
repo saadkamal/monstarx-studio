@@ -1,13 +1,13 @@
 # Product overview
 
-Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Features marked **New** first ship in the GitHub desktop release of version 0.5.1. Everything else came in earlier versions.
+Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Memory Saver shipped in the v0.5.1 GitHub desktop release. Features marked **New** are available in the development build ahead of the next release.
 
 ## At a glance
 
 |                |                                                                                                                                                                                                                                                                                                                                               |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **What it is** | A free, open-source app for running AI models on your own Mac or Windows PC. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network.                                                                                                                                             |
-| **Price**      | Free, with no account. MIT licence.                                                                                                                                                                                                                                                                                                           |
+| **Price**      | Free local chat with no account. Optional hosted models use OpenRouter billing. MIT licence.                                                                                                                                                                                                                                                                                                           |
 | **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone.                                                                                                                                                |
 | **Models**     | 30 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                               |
 | **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                                                                                                                                                                  |
@@ -18,7 +18,7 @@ Everything MonstarX Studio does, in one place: source material for the website, 
 
 ## The pitch
 
-**In a line:** Run AI models on your own Mac or PC. Download, load, chat. No setup, no account, and your chats stay on your computer.
+**In a line:** Run AI models on your own Mac or PC. Download, load, chat. Local chat needs no account and keeps your messages on your computer.
 
 **In a paragraph:** Open-weight AI models keep getting smaller and better, and many now run well on a laptop or a gaming PC. MonstarX Studio makes that simple: pick a model from the list, click Download, then Load, and start chatting. There is nothing to configure and no terminal. When you need more, the same app is a server: your other apps can use the model through an OpenAI-compatible API, other computers on your network can share it, and it can run quietly in the menu bar from the moment you log in.
 
@@ -43,6 +43,14 @@ All three modes used the same stock 4-bit MLX checkpoint and answered the same 5
 Open **Qwen4 35B-A3B** from Studio’s model list. Choose **10 GB** or **5 GB** under **Memory Saver**, then click **Load model**. The setting applies to text chat and the local API. To switch presets, change the setting and click **Reload**.
 
 The Mac model download is **32.2 GB**. First use of Memory Saver needs about **19 GB more SSD space**, including a **790 MB** companion draft model that proposes tokens for Qwen to check. After setup you can chat locally without an internet connection. Both presets share the same SSD cache. To reclaim its **18 GB**, unload the model and choose **Clear SSD cache** on its card.
+
+## OpenRouter chat and local model comparisons (development build)
+
+**New** · Give two models the same task and choose which answer to work with. Connect your own API key under **OpenRouter**. Browse popular models first or search the account’s chat models by name, provider or ID. Each result shows its context window and advertised input and output token prices. Choose **New chat** to use the hosted model on its own, even before installing the local engine.
+
+With a model loaded on this computer, select **Compare with local model**. Studio sends each prompt to both models and displays their replies together. Follow-up turns keep each model’s answers in its own history. Each reply shows its reported token count and speed measured at the desktop when available, and the hosted reply includes the charge when the provider supplies it. Retrying one reply runs that model alone. **Continue with this model** keeps the selected side in a separate chat and preserves the original comparison. **Review with other model** copies one answer into an editable draft for the other model. The user chooses what to send.
+
+Local chats stay local. OpenRouter chats send the hosted model’s conversation and attachments to OpenRouter and its provider. The user pays OpenRouter under their own account. Connecting or browsing the catalogue starts no inference requests. This feature is available in source builds ahead of desktop distribution. [Privacy policy](../PRIVACY.md)
 
 ## Who it is for
 
@@ -128,7 +136,7 @@ The Mac model download is **32.2 GB**. First use of Memory Saver needs about **1
 
 ### Privacy and security
 
-- **Your chats and files stay on your computer** unless you connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
+- **Local chats and files stay on your computer.** OpenRouter receives the hosted side of any chat or comparison you explicitly start. You can also connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
 - **A privacy policy**, [PRIVACY.md](../PRIVACY.md), linked from the About window. The app collects no data; the policy lists everything it connects to.
 - **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download your chosen models from Hugging Face. Memory Saver also downloads a companion draft model on first use. Update checks can be turned off.
 - **The window is sandboxed.** The part of the app that shows replies and opens files has no access to the computer or the network. Replies are shown as Markdown, never as raw HTML.
@@ -179,7 +187,7 @@ MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id684615597
 - **The store keeps them up to date,** instead of the app updating itself.
 - **The Mac App Store copy runs in Apple's sandbox.** It reads the models folder and the folders you pick, and nothing else.
 - **The same models,** apart from Inkling 2 in the Mac App Store copy, which needs an engine of its own: 29 there, 30 everywhere else.
-- **A welcome that says what the app does for you:** offline, free of per-token costs, and private.
+- **The welcome explains local chat.** It works offline, keeps files on the device and has no per-token charges.
 
 ## Requirements
 
@@ -197,7 +205,7 @@ MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id684615597
 - **23.78 GB** saved at the 10 GB preset and **28.56 GB** at 5 GB, measured against the fully loaded model’s estimated peak on a 48 GB M3 Max. [Qwen4 35B comparison](#memory-saver-for-qwen4-35b)
 - Models from **0.7 GB** to **65.8 GB**.
 - **About 520 MB** for the engine on a Mac, and **about 40 MB** on most Windows PCs, installed once.
-- **$0**, with no account. MIT licence.
+- **$0 for local chat**, with no account or token charges. MIT licence.
 
 ## Coming next
 
@@ -216,8 +224,8 @@ MonstarX Studio contains no model. It runs whatever model you give it, including
 
 - **Memory Saver.** The 5 GB and 10 GB labels are engine memory targets. macOS and other apps need RAM too. Performance on 16 GB and 24 GB Macs needs a separate measurement. The published results cover text on the stock Qwen4 35B-A3B checkpoint, and the measured speeds are for generation after the first token.
 - **Translations:** the 25 languages other than English were translated by machine and have not been reviewed by native speakers yet.
-- **"Free" and "open source"** are exact: MIT licence, no paid tier, no account.
-- **"Private":** say "runs on your computer" or "your chats stay on your computer", not "offline". Downloads, update checks and the network features use the internet or the local network.
+- **"Free" and "open source"** are exact: MIT licence, no paid Studio tier, and no account for local chat. Hosted inference uses the user’s OpenRouter account and rates.
+- **"Private":** describe local chats as running on your computer. OpenRouter chat and comparisons send content to the hosted provider. Downloads, update checks and the network features use the internet or the local network.
 - **Network sharing** is meant for trusted networks such as a home or office. The traffic is not encrypted, and the product should not be described as secure for use across the internet.
 - **Windows** is new in 0.4.0. Until the installer is signed, Windows SmartScreen asks people to confirm before it runs; say "runs on Windows 10 and 11", and check whether the installer is signed before calling it trusted. It runs on Intel and AMD processors, not yet on ARM.
 

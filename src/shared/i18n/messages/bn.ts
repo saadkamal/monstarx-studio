@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Bengali. */
 export const bn: Messages = {
+  'router.review': 'অন্য মডেল দিয়ে পর্যালোচনা করুন',
+  'router.reviewPrompt': 'এই উত্তরটি পর্যালোচনা করুন। ভুল থাকলে চিহ্নিত করুন এবং উন্নতির পরামর্শ দিন।',
+  'router.needKey': 'আপনার OpenRouter API কী যুক্ত করুন',
+  'router.getKey': 'একটি API কী নিন',
+  'router.notice':
+    'আপনার বার্তা ও সংযুক্তি OpenRouter এবং মডেল সরবরাহকারীর কাছে পাঠানো হয়। আপনার OpenRouter-এর হার প্রযোজ্য।',
+  'router.search': 'মডেল বা সরবরাহকারীর নাম দিয়ে খুঁজুন',
+  'router.free': 'বিনামূল্যে',
+  'router.noMatches': 'এই ফিল্টারের সঙ্গে কোনো মডেল মেলেনি।',
+  'router.compare': 'স্থানীয় মডেলের সঙ্গে তুলনা করুন',
+  'router.chooseLocal': 'তুলনা করতে একটি স্থানীয় মডেল লোড করুন।',
+  'router.loadLocal': 'তুলনা আবার শুরু করতে {model} লোড করুন।',
+  'router.pairedHint':
+    'দুই মডেলই প্রতিটি বার্তার উত্তর দেয়। পরের প্রশ্নে প্রতিটি মডেল শুধু নিজের আগের উত্তরগুলো দেখে।',
+  'router.follow': 'এই মডেল দিয়ে চালিয়ে যান',
+  'router.context': '{count} কনটেক্সট টোকেন',
+  'router.rates': 'প্রতি দশ লক্ষ টোকেনে ইনপুট {input} · আউটপুট {output}',
+  'router.catalogError': 'OpenRouter আপনার মডেলের তালিকা আনতে পারেনি।',
+  'router.keyStorage': 'এই কম্পিউটারে কী নিরাপদে সংরক্ষণ করা যাচ্ছে না।',
+  'router.unavailable': 'এই কী দিয়ে মডেলটি আর ব্যবহার করা যাচ্ছে না।',
+  'router.interrupted': 'সরবরাহকারী উত্তরটি মাঝপথে থামিয়ে দিয়েছে।',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'শুরু করার আগে',
   'welcome.intro': 'MonstarX Studio আপনার নিজের কম্পিউটারেই AI মডেল চালায়। অনুগ্রহ করে আগে এটি পড়ুন।',
@@ -22,9 +44,8 @@ export const bn: Messages = {
   'welcomeStore.intro': 'শক্তিশালী AI মডেল, চলে সরাসরি আপনার কম্পিউটারে।',
   'welcomeStore.pointOffline':
     'অফলাইনেও চলে। প্লেনে, ট্রেনে, যেকোনো জায়গায়: একবার আপনার কম্পিউটারে মডেল চলে এলে আর ইন্টারনেট সংযোগ লাগে না।',
-  'welcomeStore.pointFree':
-    'বিনামূল্যে। কোনো সাবস্ক্রিপশন, অ্যাকাউন্ট বা প্রতি টোকেনের খরচ নেই, যত চ্যাটই করুন না কেন।',
-  'welcomeStore.pointPrivate': 'গোপনীয়। আপনার চ্যাট ও ফাইল আপনার কম্পিউটারেই থাকে।',
+  'welcomeStore.pointFree': 'স্থানীয় চ্যাট বিনামূল্যে। অ্যাকাউন্ট বা টোকেনপ্রতি ফি লাগে না।',
+  'welcomeStore.pointPrivate': 'স্থানীয় চ্যাটে আপনার বার্তা ও ফাইল এই কম্পিউটারেই থাকে।',
   'welcomeStore.pointCareful':
     'যেকোনো AI-র মতোই মডেলও ভুল করতে পারে, তাই গুরুত্বপূর্ণ তথ্য যাচাই করে নিন। আপনি অ্যাপ থেকেই যেকোনো উত্তর রিপোর্ট করতে পারেন।',
   'welcomeStore.start': 'শুরু করুন',

@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Swahili. */
 export const sw: Messages = {
+  'router.review': 'Kagua kwa modeli nyingine',
+  'router.reviewPrompt': 'Kagua jibu hili. Tambua makosa yoyote na upendekeze maboresho.',
+  'router.needKey': 'Unganisha ufunguo wako wa API wa OpenRouter',
+  'router.getKey': 'Pata ufunguo wa API',
+  'router.notice':
+    'Ujumbe na viambatisho vyako hutumwa kwa OpenRouter na mtoa huduma wa modeli. Viwango vyako vya OpenRouter vinatumika.',
+  'router.search': 'Tafuta kwa modeli au mtoa huduma',
+  'router.free': 'Bila malipo',
+  'router.noMatches': 'Hakuna modeli inayolingana na vichujio hivi.',
+  'router.compare': 'Linganisha na modeli ya kwenye kompyuta',
+  'router.chooseLocal': 'Pakia modeli ya kwenye kompyuta ili ulinganishe.',
+  'router.loadLocal': 'Pakia {model} ili uendelee kulinganisha.',
+  'router.pairedHint':
+    'Modeli zote mbili hujibu kila ujumbe. Kwa maswali ya kufuatilia kila modeli huona majibu yake ya awali pekee.',
+  'router.follow': 'Endelea na modeli hii',
+  'router.context': 'Tokeni {count} za muktadha',
+  'router.rates': 'Ingizo {input} · towe {output} kwa tokeni milioni moja',
+  'router.catalogError': 'OpenRouter imeshindwa kuorodhesha modeli zako.',
+  'router.keyStorage': 'Hifadhi salama ya funguo haipatikani kwenye kompyuta hii.',
+  'router.unavailable': 'Ufunguo huu hauwezi tena kufikia modeli hii.',
+  'router.interrupted': 'Mtoa huduma alikatiza jibu.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Kabla ya kuanza',
   'welcome.intro':
@@ -25,8 +47,9 @@ export const sw: Messages = {
   'welcomeStore.pointOffline':
     'Hufanya kazi bila intaneti. Kwenye ndege, kwenye treni, popote pale: modeli ikishakuwa kwenye kompyuta yako, huhitaji muunganisho wa intaneti.',
   'welcomeStore.pointFree':
-    'Bila malipo. Hakuna ada ya usajili, hakuna akaunti, wala gharama kwa kila tokeni, hata upige gumzo kiasi gani.',
-  'welcomeStore.pointPrivate': 'Faragha. Magumzo na faili zako hubaki kwenye kompyuta yako.',
+    'Gumzo la kwenye kompyuta ni bure, bila akaunti wala malipo kwa kila tokeni.',
+  'welcomeStore.pointPrivate':
+    'Katika gumzo la kwenye kompyuta, ujumbe na faili zako hubaki kwenye kompyuta hii.',
   'welcomeStore.pointCareful':
     'Kama ilivyo kwa AI yoyote, modeli zinaweza kufanya makosa, kwa hiyo kagua kila jambo muhimu. Unaweza kuripoti jibu kutoka ndani ya programu.',
   'welcomeStore.start': 'Anza',

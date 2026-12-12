@@ -17,6 +17,8 @@ import {
   t,
   textDirection,
 } from '@shared/i18n'
+import { describeTarget } from '@shared/models'
+import { hostedModel, matchesLocal } from '@shared/openrouter'
 import { reconcileParams } from '@shared/params'
 import type { Report } from '@shared/report'
 import type {
@@ -38,6 +40,7 @@ import type {
   LoginItemState,
   MenuCommand,
   ModelInfo,
+  OpenRouterModel,
   ServerSummary,
   Settings,
   ShareInfo,
@@ -58,8 +61,7 @@ import {
 } from '../lib/chat'
 
 interface ActiveStream {
-  /** Null for the moment between asking for a reply and the app core naming it. */
-  streamId: string | null
+  streamId: string
   chatId: string
   messageId: string
   reasoningStartedAt: number | null
@@ -106,7 +108,10 @@ export interface StudioState {
   openChats: Record<string, Chat>
   /** The chat on screen; null is a new, empty chat. */
   activeChatId: string | null
-  stream: ActiveStream | null
+  streams: Record<string, ActiveStream>
+  routerOpen: 'browse' | 'reconnect' | null
+  drafts: Record<string, string>
+  routerConnected: boolean
   modelViewOpen: boolean
   panelOpen: boolean
   settingsOpen: boolean
@@ -160,7 +165,10 @@ export const useStudio = create<StudioState>(() => ({
   chats: [],
   openChats: {},
   activeChatId: null,
-  stream: null,
+  streams: {},
+  routerOpen: null,
+  drafts: {},
+  routerConnected: false,
   modelViewOpen: false,
   panelOpen: false,
   settingsOpen: false,
@@ -191,7 +199,11 @@ export function selectDraftKey(state: StudioState): string {
 
 /** Whether the loaded model reads images. */
 export function selectAcceptsImages(state: StudioState): boolean {
-  return state.engine.phase === 'ready' && state.engine.acceptsImages
+  const route = selectActiveChat(state)?.openRouter
+  if (route && !route.local) return route.model.images
+  return (
+    state.engine.phase === 'ready' && state.engine.acceptsImages && (!route || route.model.images)
+  )
 }
 
 /** The model that is loaded and ready to answer. */
@@ -205,7 +217,100 @@ export function paramsFor(model: ModelInfo, settings: Settings): GenerationParam
 }
 
 export function selectIsStreamingHere(state: StudioState): boolean {
-  return state.stream !== null && state.stream.chatId === state.activeChatId
+  return (
+    selectStreamingChatId(state) !== null && selectStreamingChatId(state) === state.activeChatId
+  )
+}
+
+export function selectStreamingChatId(state: StudioState): string | null {
+  return Object.values(state.streams)[0]?.chatId ?? null
+}
+
+export function canSendInChat(state: StudioState): boolean {
+  const route = selectActiveChat(state)?.openRouter
+  return route
+    ? state.routerConnected && (!route.local || matchesLocal(state.engine, route.local))
+    : state.engine.phase === 'ready'
+}
+
+export function setRouterOpen(open: boolean, mode: 'browse' | 'reconnect' = 'browse'): void {
+  set({ routerOpen: open ? mode : null })
+}
+
+export async function connectOpenRouter(key: string): Promise<void> {
+  await studio().openRouter.connect(key)
+  set({
+    routerConnected: true,
+    routerOpen: get().routerOpen === 'reconnect' ? null : get().routerOpen,
+  })
+}
+
+export async function disconnectOpenRouter(): Promise<void> {
+  await studio().openRouter.disconnect()
+  set({ routerConnected: false })
+}
+
+/** An explicit fresh thread keeps drafts, files and private local history out of cloud requests. */
+export function newRouterChat(model: OpenRouterModel, compare: boolean): void {
+  const { engine } = get()
+  const local =
+    compare && engine.phase === 'ready' && !engine.target.model.remote
+      ? {
+          path: engine.target.model.path,
+          adapter: engine.target.adapter?.path ?? null,
+          name: describeTarget(engine.target),
+        }
+      : undefined
+  if (compare && !local) return
+  const chat = { ...createChat('', Date.now()), openRouter: { model, ...(local ? { local } : {}) } }
+  set({
+    activeChatId: chat.id,
+    modelViewOpen: false,
+    panelOpen: false,
+    routerOpen: null,
+    attachProblems: [],
+    openChats: { ...get().openChats, [chat.id]: chat },
+  })
+}
+
+export function openAnswer(messageId: string, action: 'follow' | 'review'): void {
+  const state = get()
+  const chat = selectActiveChat(state)
+  if (!chat?.openRouter?.local || selectStreamingChatId(state)) return
+  const index = chat.messages.findIndex((m) => m.id === messageId)
+  const answer = chat.messages[index]
+  if (answer?.role !== 'assistant' || !answer.lane || !answer.content) return
+  const cloud = action === 'follow' ? answer.lane === 'openrouter' : answer.lane === 'local'
+  if (!cloud && !matchesLocal(state.engine, chat.openRouter.local)) {
+    showNotice(t('router.loadLocal', { model: chat.openRouter.local.name }))
+    return
+  }
+  if (action === 'review') {
+    const draft: Chat = {
+      ...createChat('', Date.now()),
+      ...(cloud ? { openRouter: { model: chat.openRouter.model } } : {}),
+    }
+    set({
+      activeChatId: draft.id,
+      openChats: { ...state.openChats, [draft.id]: draft },
+      panelOpen: false,
+      modelViewOpen: false,
+      attachProblems: [],
+    })
+    setDraft(draft.id, `${t('router.reviewPrompt')}\n\n${answer.content}`)
+    return
+  }
+  const next: Chat = {
+    ...createChat(chat.title, Date.now()),
+    title: `${chat.title} · ${cloud ? chat.openRouter.model.name : chat.openRouter.local.name}`,
+    ...(cloud ? { openRouter: { model: chat.openRouter.model } } : {}),
+    messages: chat.messages
+      .slice(0, index + 1)
+      .filter((m) => m.role === 'user' || m.lane === answer.lane)
+      .map((m) => (!cloud && m.role === 'assistant' ? { ...m, lane: undefined } : m)),
+  }
+  storeChat(next)
+  set({ activeChatId: next.id, modelViewOpen: false, panelOpen: false })
 }
 
 // --- Start-up -----------------------------------------------------------------
@@ -213,21 +318,33 @@ export function selectIsStreamingHere(state: StudioState): boolean {
 /** Loads the first state and subscribes to changes. Returns a function that unsubscribes. */
 export async function startStudio(): Promise<() => void> {
   const api = studio()
-  const [app, settings, environment, engine, memoryInUse, chats, updates, library, share] =
-    await Promise.all([
-      api.app.info(),
-      api.settings.get(),
-      api.environment.get(),
-      api.engine.get(),
-      api.engine.memory(),
-      api.chats.list(),
-      api.updates.get(),
-      api.library.get(),
-      api.network.getShare(),
-    ])
+  const [
+    app,
+    settings,
+    environment,
+    engine,
+    memoryInUse,
+    chats,
+    updates,
+    library,
+    share,
+    routerConnected,
+  ] = await Promise.all([
+    api.app.info(),
+    api.settings.get(),
+    api.environment.get(),
+    api.engine.get(),
+    api.engine.memory(),
+    api.chats.list(),
+    api.updates.get(),
+    api.library.get(),
+    api.network.getShare(),
+    api.openRouter.connected(),
+  ])
   applyLanguage(settings, app)
   set({
     started: true,
+    routerConnected,
     app,
     settings,
     environment,
@@ -270,7 +387,7 @@ function onEngineState(engine: EngineState): void {
     set({ engine, candidate: null, modelViewOpen: false })
     maybeGreet()
   } else if (engine.phase === 'failed') {
-    set({ engine, candidate: engine.target, modelViewOpen: true })
+    set({ engine, candidate: engine.target, modelViewOpen: !selectActiveChat(get())?.openRouter })
   } else {
     set({ engine })
   }
@@ -641,10 +758,14 @@ export async function openChat(id: string): Promise<void> {
 
 export async function deleteChat(id: string): Promise<void> {
   const state = get()
-  if (state.stream?.chatId === id) stopReply()
+  if (selectStreamingChatId(state) === id) stopChat(id)
   const { [id]: _removed, ...openChats } = state.openChats
   set({
     openChats,
+    drafts: Object.fromEntries(Object.entries(state.drafts).filter(([key]) => key !== id)),
+    pendingFiles: Object.fromEntries(
+      Object.entries(state.pendingFiles).filter(([key]) => key !== id),
+    ),
     chats: state.chats.filter((chat) => chat.id !== id),
     activeChatId: state.activeChatId === id ? null : state.activeChatId,
   })
@@ -680,22 +801,45 @@ export function selectDraftAttachments(state: StudioState): Attachment[] | null 
   return attachments
 }
 
+export function setDraft(key: string, text: string): void {
+  const state = get()
+  const drafts = { ...state.drafts, [key]: text }
+  const chat = state.openChats[key]
+  if (!chat || chat.messages.length) {
+    set({ drafts })
+    return
+  }
+  // An unsent hosted or review draft can be revisited from the sidebar during this session.
+  const updated = { ...chat, title: titleFrom(text), updatedAt: Date.now() }
+  set({
+    drafts,
+    openChats: { ...state.openChats, [key]: updated },
+    chats: text.trim()
+      ? upsertSummary(state.chats, updated)
+      : state.chats.filter((c) => c.id !== key),
+  })
+}
+
 /** Sends a message in the open chat, with the files attached to it, and starts the reply. */
 export async function sendMessage(text: string): Promise<void> {
   const content = text.trim()
   const state = get()
   const attachments = selectDraftAttachments(state)
   if (!attachments || (!content && attachments.length === 0)) return
-  if (state.stream || state.engine.phase !== 'ready') return
+  if (selectStreamingChatId(state) || !canSendInChat(state)) return
   const now = Date.now()
   // A message of files alone is named after the first of them.
   const label = content || (attachments[0]?.name ?? '')
   const open = selectActiveChat(state) ?? createChat(label, now)
   // The first message names a chat that so far held only a greeting, and makes it one to keep.
-  const chat = open.id === greetingChatId ? { ...open, title: titleFrom(label) } : open
+  const chat =
+    !open.messages.length || open.id === greetingChatId
+      ? { ...open, title: titleFrom(label) }
+      : open
   if (chat.id === greetingChatId) greetingChatId = null
   const { [selectDraftKey(state)]: _sent, ...pendingFiles } = state.pendingFiles
-  set({ pendingFiles, attachProblems: [] })
+  const { [selectDraftKey(state)]: _text, ...drafts } = state.drafts
+  set({ drafts, pendingFiles, attachProblems: [] })
   await startReply({
     ...chat,
     messages: [...chat.messages, createUserMessage(content, now, attachments)],
@@ -707,7 +851,7 @@ export async function sendMessage(text: string): Promise<void> {
 /** Reads files into the open draft. Those that cannot be attached are explained instead. */
 export function attachFiles(files: File[]): void {
   const state = get()
-  if (state.engine.phase !== 'ready' || files.length === 0) return
+  if (!canSendInChat(state) || files.length === 0) return
   const key = selectDraftKey(state)
   const pending = state.pendingFiles[key] ?? []
   const room = Math.max(0, MAX_ATTACHMENTS - pending.length)
@@ -721,7 +865,7 @@ export function attachFiles(files: File[]): void {
     pendingFiles: { ...state.pendingFiles, [key]: [...pending, ...added] },
     attachProblems: files.length > room ? [{ name: '', problem: 'tooMany' }] : [],
   })
-  const images = state.engine.acceptsImages
+  const images = selectAcceptsImages(state)
   accepted.forEach((file, index) => {
     const id = added[index]?.id ?? ''
     readAttachment(file, { images }).then(
@@ -776,15 +920,24 @@ let greetingChatId: string | null = null
  */
 function maybeGreet(): void {
   const state = get()
-  if (!state.settings.greetOnLoad || state.stream || state.engine.phase !== 'ready') return
+  if (
+    !state.settings.greetOnLoad ||
+    selectActiveChat(state)?.openRouter ||
+    selectStreamingChatId(state) ||
+    state.engine.phase !== 'ready'
+  )
+    return
   const open = selectActiveChat(state)
+  if (state.drafts[selectDraftKey(state)] || state.pendingFiles[selectDraftKey(state)]?.length)
+    return
   // A chat with a conversation in it is left alone; one with only an earlier greeting gets a new one.
   if (open?.messages.some((message) => message.role === 'user')) return
   const now = Date.now()
   const chat = open ?? createChat('', now)
   const greeting: AssistantMessage = { ...createAssistantMessage(now), greeting: true }
   greetingChatId = chat.id
-  void runStream({ ...chat, updatedAt: now, messages: [greeting] }, greeting.id, {
+  selectReplyChat({ ...chat, updatedAt: now, messages: [greeting] })
+  void launchReply(chat.id, greeting, {
     messages: [{ role: 'user', content: t('greeting.prompt') }],
     params: greetingParams(state.engine.target.model, state.settings),
   })
@@ -810,7 +963,7 @@ export async function editMessage(messageId: string, text: string): Promise<void
   const content = text.trim()
   const state = get()
   const chat = selectActiveChat(state)
-  if (!chat || state.stream || state.engine.phase !== 'ready') return
+  if (!chat || selectStreamingChatId(state) || !canSendInChat(state)) return
   const index = chat.messages.findIndex((message) => message.id === messageId)
   const original = chat.messages[index]
   if (original?.role !== 'user') return
@@ -823,23 +976,61 @@ export async function editMessage(messageId: string, text: string): Promise<void
   })
 }
 
-/** Throws away the last reply and asks again. */
-export async function regenerateReply(): Promise<void> {
-  const state = get()
-  const chat = selectActiveChat(state)
-  if (!chat || state.stream || state.engine.phase !== 'ready') return
-  const last = chat.messages.at(-1)
-  if (last?.role !== 'assistant') return
-  await startReply({ ...chat, messages: chat.messages.slice(0, -1) })
+type Lane = NonNullable<AssistantMessage['lane']>
+
+function selectReplyChat(chat: Chat): void {
+  set({ activeChatId: chat.id, modelViewOpen: false })
+  storeChat(chat)
 }
 
-/** `chat` ends with the user message to answer. */
-async function startReply(chat: Chat): Promise<void> {
-  const reply = createAssistantMessage(Date.now())
-  const withReply = { ...chat, updatedAt: Date.now(), messages: [...chat.messages, reply] }
-  await runStream(withReply, reply.id, {
-    messages: toRequestMessages(chat.messages, selectAcceptsImages(get())),
+/** A retry only repeats the selected model's last answer. */
+export async function regenerateReply(messageId: string): Promise<void> {
+  const state = get()
+  const chat = selectActiveChat(state)
+  if (!chat || selectStreamingChatId(state)) return
+  const index = chat.messages.findIndex((m) => m.id === messageId)
+  const original = chat.messages[index]
+  if (
+    original?.role !== 'assistant' ||
+    chat.messages.slice(index + 1).some((m) => m.role === 'user')
+  )
+    return
+  const reply = { ...createAssistantMessage(Date.now()), lane: original.lane }
+  const history = chat.messages.slice(0, index)
+  const next = { ...chat, messages: chat.messages.map((m) => (m.id === original.id ? reply : m)) }
+  selectReplyChat(next)
+  await launchReply(chat.id, reply, {
+    messages: toRequestMessages(history, imagesFor(chat, reply.lane), reply.lane),
   })
+}
+
+function imagesFor(chat: Chat, lane?: Lane): boolean {
+  const { engine } = get()
+  return lane === 'openrouter'
+    ? chat.openRouter?.model.images === true
+    : engine.phase === 'ready' && engine.acceptsImages
+}
+
+async function startReply(chat: Chat): Promise<void> {
+  const route = chat.openRouter
+  const lanes: (Lane | undefined)[] = route
+    ? route.local
+      ? ['local', 'openrouter']
+      : ['openrouter']
+    : [undefined]
+  const now = Date.now()
+  const replies = lanes.map((lane) => ({
+    ...createAssistantMessage(now),
+    ...(lane ? { lane } : {}),
+  }))
+  selectReplyChat({ ...chat, updatedAt: now, messages: [...chat.messages, ...replies] })
+  await Promise.all(
+    replies.map((reply) =>
+      launchReply(chat.id, reply, {
+        messages: toRequestMessages(chat.messages, imagesFor(chat, reply.lane), reply.lane),
+      }),
+    ),
+  )
 }
 
 /**
@@ -850,7 +1041,8 @@ async function startReply(chat: Chat): Promise<void> {
 export async function continueReply(): Promise<void> {
   const state = get()
   const chat = selectActiveChat(state)
-  if (!chat || state.stream || state.engine.phase !== 'ready') return
+  if (!chat || chat.openRouter || selectStreamingChatId(state) || state.engine.phase !== 'ready')
+    return
   const last = chat.messages.at(-1)
   if (last?.role !== 'assistant' || last.finishReason !== 'length' || last.content === '') return
   const reopened: AssistantMessage = {
@@ -866,104 +1058,129 @@ export async function continueReply(): Promise<void> {
   }
   // The request carries the conversation with the partial answer as its final
   // message, which the engine picks up from.
-  await runStream(reopenedChat, last.id, {
+  selectReplyChat(reopenedChat)
+  await launchReply(chat.id, reopened, {
     messages: toRequestMessages(chat.messages, selectAcceptsImages(state)),
     continueLast: true,
   })
 }
 
-/** Streams a reply into `messageId`, which `chat` already holds as an empty or partial message. */
-async function runStream(
-  chat: Chat,
-  messageId: string,
-  request: {
-    messages: ChatRequest['messages']
-    continueLast?: boolean
-    /** Settings for this reply only, instead of the model's own. */
-    params?: GenerationParams
-  },
+async function launchReply(
+  chatId: string,
+  reply: AssistantMessage,
+  request: Pick<ChatRequest, 'messages' | 'continueLast'> & { params?: GenerationParams },
 ): Promise<void> {
-  const { engine, settings } = get()
-  if (engine.phase !== 'ready') return
-  set({
-    activeChatId: chat.id,
-    modelViewOpen: false,
-    stream: {
-      streamId: null,
-      chatId: chat.id,
-      messageId,
-      reasoningStartedAt: null,
-      reading: null,
-      stopRequested: false,
-    },
-  })
-  storeChat(chat)
-
+  const state = get()
+  const route = state.openChats[chatId]?.openRouter
+  const streamId = crypto.randomUUID()
+  const stream: ActiveStream = {
+    streamId,
+    chatId,
+    messageId: reply.id,
+    reasoningStartedAt: null,
+    reading: null,
+    stopRequested: false,
+  }
+  set({ streams: { ...state.streams, [streamId]: stream } })
   try {
-    const streamId = await studio().chat.start({
-      messages: request.messages,
-      params: request.params ?? paramsFor(engine.target.model, settings),
-      continueLast: request.continueLast,
-    })
-    const stream = get().stream
-    if (stream?.messageId !== messageId) return
-    set({ stream: { ...stream, streamId } })
-    // Stop was pressed before the reply had an id to stop.
-    if (stream.stopRequested) void studio().chat.stop(streamId)
+    if (reply.lane === 'openrouter' && route) {
+      await studio().openRouter.start(
+        route.model.id,
+        {
+          ...request,
+          params: paramsFor(hostedModel(route.model), state.settings),
+        },
+        streamId,
+      )
+    } else {
+      if (state.engine.phase !== 'ready') throw new Error(t('chat.error.noModel.message'))
+      await studio().chat.start(
+        {
+          ...request,
+          params: request.params ?? paramsFor(state.engine.target.model, state.settings),
+        },
+        streamId,
+        route?.local,
+      )
+    }
   } catch (error) {
-    finishReply({ status: 'failed', error: { message: errorMessage(error) } })
+    finishReply(streamId, { status: 'failed', error: { message: errorMessage(error) } })
   }
 }
 
-export function stopReply(): void {
-  const { stream } = get()
-  if (!stream || stream.stopRequested) return
-  set({ stream: { ...stream, stopRequested: true } })
-  if (stream.streamId) void studio().chat.stop(stream.streamId)
+function stopChat(chatId: string | null, messageId?: string): void {
+  for (const stream of Object.values(get().streams)) {
+    if (
+      stream.chatId !== chatId ||
+      stream.stopRequested ||
+      (messageId && stream.messageId !== messageId)
+    )
+      continue
+    set({ streams: { ...get().streams, [stream.streamId]: { ...stream, stopRequested: true } } })
+    void attempt(() => studio().chat.stop(stream.streamId))
+  }
 }
 
-/** Text that has arrived since the last frame was drawn. */
-const pendingDelta = { content: '', reasoning: '' }
-let deltaFrame: number | null = null
+export function stopAnswer(messageId: string): void {
+  stopChat(get().activeChatId, messageId)
+}
+
+export function stopReply(): void {
+  stopChat(get().activeChatId)
+}
+
+/** Collect each model's deltas separately, drawing both at most once per frame. */
+const pendingDeltas = new Map<string, { content: string; reasoning: string }>()
+let frameScheduled = false
 
 function onChatEvent(event: ChatStreamEvent): void {
-  const { stream } = get()
-  if (!stream || (stream.streamId !== null && stream.streamId !== event.streamId)) return
+  const stream = get().streams[event.streamId]
+  if (!stream) return
+  const id = event.streamId
   switch (event.type) {
     case 'reading':
-      set({ stream: { ...stream, reading: { processed: event.processed, total: event.total } } })
+      set({
+        streams: {
+          ...get().streams,
+          [id]: { ...stream, reading: { processed: event.processed, total: event.total } },
+        },
+      })
       break
-    case 'delta':
-      // Tokens arrive faster than the screen refreshes; draw them once per frame.
-      pendingDelta.content += event.content
-      pendingDelta.reasoning += event.reasoning
-      deltaFrame ??= requestAnimationFrame(flushDelta)
+    case 'delta': {
+      const delta = pendingDeltas.get(id) ?? { content: '', reasoning: '' }
+      delta.content += event.content
+      delta.reasoning += event.reasoning
+      pendingDeltas.set(id, delta)
+      if (frameScheduled) break
+      frameScheduled = true
+      requestAnimationFrame(() => {
+        frameScheduled = false
+        for (const id of pendingDeltas.keys()) flushDelta(id)
+      })
       break
+    }
     case 'done':
-      flushDelta()
-      finishReply({
-        status: stream.stopRequested ? 'stopped' : 'complete',
+      flushDelta(id)
+      finishReply(id, {
+        status: stream.stopRequested || event.stopped ? 'stopped' : 'complete',
         finishReason: event.finishReason,
         stats: event.stats,
       })
       break
     case 'error':
-      flushDelta()
-      finishReply({ status: 'failed', error: event.error })
+      flushDelta(id)
+      finishReply(id, { status: 'failed', error: event.error })
       break
   }
 }
 
-function flushDelta(): void {
-  if (deltaFrame !== null) cancelAnimationFrame(deltaFrame)
-  deltaFrame = null
-  const { content, reasoning } = pendingDelta
-  pendingDelta.content = ''
-  pendingDelta.reasoning = ''
-  if (!content && !reasoning) return
-
+function flushDelta(id: string): void {
+  const delta = pendingDeltas.get(id)
+  pendingDeltas.delete(id)
+  if (!delta) return
+  const { content, reasoning } = delta
   const state = get()
-  const { stream } = state
+  const stream = state.streams[id]
   const chat = stream && state.openChats[stream.chatId]
   const message = chat?.messages.find((other) => other.id === stream?.messageId)
   if (!stream || !chat || message?.role !== 'assistant') return
@@ -982,14 +1199,15 @@ function flushDelta(): void {
   }
   set({
     openChats: { ...state.openChats, [chat.id]: replaceMessage(chat, updated) },
-    stream: { ...stream, reasoningStartedAt, reading: null },
+    streams: { ...state.streams, [id]: { ...stream, reasoningStartedAt, reading: null } },
   })
 }
 
-function finishReply(result: Partial<AssistantMessage>): void {
+function finishReply(id: string, result: Partial<AssistantMessage>): void {
   const state = get()
-  const { stream } = state
-  set({ stream: null })
+  const { [id]: stream, ...streams } = state.streams
+  if (!stream) return
+  set({ streams })
   const chat = stream && state.openChats[stream.chatId]
   const message = chat?.messages.find((other) => other.id === stream?.messageId)
   if (!stream || !chat || message?.role !== 'assistant') return

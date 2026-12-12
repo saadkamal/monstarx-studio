@@ -2,6 +2,29 @@ import type { Messages } from '..'
 
 /** French. */
 export const fr: Messages = {
+  'router.review': 'Faire relire par l’autre modèle',
+  'router.reviewPrompt':
+    'Relis cette réponse. Repère les éventuelles erreurs et propose des améliorations.',
+  'router.needKey': 'Connecter votre clé API OpenRouter',
+  'router.getKey': 'Obtenir une clé API',
+  'router.notice':
+    'Vos messages et pièces jointes sont envoyés à OpenRouter et à son fournisseur. Vos tarifs OpenRouter s’appliquent.',
+  'router.search': 'Rechercher un modèle ou un fournisseur',
+  'router.free': 'Gratuit',
+  'router.noMatches': 'Aucun modèle ne correspond à ces filtres.',
+  'router.compare': 'Comparer avec un modèle local',
+  'router.chooseLocal': 'Chargez un modèle local pour comparer.',
+  'router.loadLocal': 'Chargez {model} pour reprendre cette comparaison.',
+  'router.pairedHint':
+    'Les deux modèles répondent à chaque message. Pour la suite, chacun ne voit que ses propres réponses précédentes.',
+  'router.follow': 'Continuer avec ce modèle',
+  'router.context': '{count} jetons de contexte',
+  'router.rates': '{input} en entrée · {output} en sortie par million de jetons',
+  'router.catalogError': 'OpenRouter n’a pas pu lister vos modèles.',
+  'router.keyStorage': 'Le stockage sécurisé des clés est indisponible sur cet ordinateur.',
+  'router.unavailable': 'Cette clé ne donne plus accès à ce modèle.',
+  'router.interrupted': 'Le fournisseur a interrompu la réponse.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Avant de commencer',
   'welcome.intro':
@@ -24,9 +47,9 @@ export const fr: Messages = {
   'welcomeStore.pointOffline':
     "Fonctionne hors ligne. En avion, en train, partout : dès qu'un modèle est sur votre ordinateur, plus besoin de connexion Internet.",
   'welcomeStore.pointFree':
-    'Gratuit. Ni abonnement, ni compte, ni facturation au token : discutez autant que vous voulez.',
+    'Les discussions locales sont gratuites, sans compte ni frais par jeton.',
   'welcomeStore.pointPrivate':
-    'Privé. Vos conversations et vos fichiers restent sur votre ordinateur.',
+    'Dans une discussion locale, vos messages et fichiers restent sur cet ordinateur.',
   'welcomeStore.pointCareful':
     "Comme toute IA, les modèles peuvent se tromper : vérifiez les informations importantes. Vous pouvez signaler une réponse depuis l'app.",
   'welcomeStore.start': 'Commencer',

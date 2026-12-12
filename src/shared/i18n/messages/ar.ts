@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Arabic (Modern Standard). */
 export const ar: Messages = {
+  'router.review': 'مراجعة بالنموذج الآخر',
+  'router.reviewPrompt': 'راجع هذه الإجابة وحدد أي أخطاء واقترح تحسينات.',
+  'router.needKey': 'اربط مفتاح API الخاص بك في OpenRouter',
+  'router.getKey': 'احصل على مفتاح API',
+  'router.notice':
+    'تُرسل رسائلك ومرفقاتك إلى OpenRouter وإلى مزوّد النموذج. تُطبّق أسعار OpenRouter الخاصة بك.',
+  'router.search': 'ابحث باسم النموذج أو المزوّد',
+  'router.free': 'مجاني',
+  'router.noMatches': 'لا توجد نماذج تطابق هذه المرشحات.',
+  'router.compare': 'قارن بنموذج محلي',
+  'router.chooseLocal': 'حمّل نموذجًا محليًا للمقارنة.',
+  'router.loadLocal': 'حمّل {model} لاستئناف المقارنة.',
+  'router.pairedHint':
+    'يجيب النموذجان عن كل رسالة. وعند المتابعة يرى كل نموذج إجاباته السابقة فقط.',
+  'router.follow': 'تابع بهذا النموذج',
+  'router.context': '{count} رمز سياق',
+  'router.rates': '{input} للإدخال · {output} للإخراج لكل مليون رمز',
+  'router.catalogError': 'تعذّر على OpenRouter عرض نماذجك.',
+  'router.keyStorage': 'التخزين الآمن للمفاتيح غير متاح على هذا الكمبيوتر.',
+  'router.unavailable': 'لم يعد هذا النموذج متاحًا لهذا المفتاح.',
+  'router.interrupted': 'أوقف المزوّد الرد قبل اكتماله.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'قبل أن تبدأ',
   'welcome.intro':
@@ -23,8 +45,8 @@ export const ar: Messages = {
   'welcomeStore.intro': 'نماذج ذكاء اصطناعي قوية، تعمل مباشرةً على الكمبيوتر الخاص بك.',
   'welcomeStore.pointOffline':
     'يعمل دون اتصال. في الطائرة أو القطار أو في أي مكان: بمجرد أن يكون النموذج على الكمبيوتر الخاص بك، لن تحتاج إلى اتصال بالإنترنت.',
-  'welcomeStore.pointFree': 'مجاني. لا اشتراك ولا حساب ولا رسوم حسب الاستخدام، مهما كثرت محادثاتك.',
-  'welcomeStore.pointPrivate': 'خصوصيتك محفوظة. تبقى محادثاتك وملفاتك على الكمبيوتر الخاص بك.',
+  'welcomeStore.pointFree': 'الدردشة المحلية مجانية ولا تتطلب حسابًا أو رسومًا لكل رمز.',
+  'welcomeStore.pointPrivate': 'تبقى رسائلك وملفاتك على هذا الكمبيوتر في الدردشة المحلية.',
   'welcomeStore.pointCareful':
     'كأي ذكاء اصطناعي، قد تخطئ النماذج، لذا تحقق من المعلومات المهمة. ويمكنك الإبلاغ عن أي رد من داخل التطبيق.',
   'welcomeStore.start': 'البدء',

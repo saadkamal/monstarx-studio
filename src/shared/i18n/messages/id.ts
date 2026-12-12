@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Indonesian. */
 export const id: Messages = {
+  'router.review': 'Tinjau dengan model lain',
+  'router.reviewPrompt': 'Tinjau jawaban ini. Temukan kesalahan dan sarankan perbaikan.',
+  'router.needKey': 'Hubungkan kunci API OpenRouter Anda',
+  'router.getKey': 'Dapatkan kunci API',
+  'router.notice':
+    'Pesan dan lampiran Anda dikirim ke OpenRouter dan penyedia model. Tarif OpenRouter Anda berlaku.',
+  'router.search': 'Cari model atau penyedia',
+  'router.free': 'Gratis',
+  'router.noMatches': 'Tidak ada model yang cocok dengan filter.',
+  'router.compare': 'Bandingkan dengan model lokal',
+  'router.chooseLocal': 'Muat model lokal untuk membandingkan.',
+  'router.loadLocal': 'Muat {model} untuk melanjutkan perbandingan.',
+  'router.pairedHint':
+    'Kedua model menjawab setiap pesan. Untuk pertanyaan lanjutan, masing-masing hanya melihat jawabannya sendiri sebelumnya.',
+  'router.follow': 'Lanjutkan dengan model ini',
+  'router.context': '{count} token konteks',
+  'router.rates': '{input} masukan · {output} keluaran per sejuta token',
+  'router.catalogError': 'OpenRouter tidak dapat menampilkan daftar model Anda.',
+  'router.keyStorage': 'Penyimpanan kunci yang aman tidak tersedia di komputer ini.',
+  'router.unavailable': 'Kunci ini tidak lagi dapat mengakses model tersebut.',
+  'router.interrupted': 'Penyedia menghentikan jawaban.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Sebelum memulai',
   'welcome.intro':
@@ -23,10 +45,8 @@ export const id: Messages = {
   'welcomeStore.intro': 'Model AI canggih yang berjalan langsung di komputer Anda.',
   'welcomeStore.pointOffline':
     'Berfungsi offline. Di pesawat, di kereta, di mana saja: begitu model ada di komputer Anda, koneksi internet tidak diperlukan lagi.',
-  'welcomeStore.pointFree':
-    'Gratis. Tanpa langganan, tanpa akun, dan tanpa biaya per token, sebanyak apa pun Anda mengobrol.',
-  'welcomeStore.pointPrivate':
-    'Privasi terjaga. Obrolan dan file Anda tetap tersimpan di komputer Anda.',
+  'welcomeStore.pointFree': 'Obrolan lokal gratis, tanpa akun atau biaya per token.',
+  'welcomeStore.pointPrivate': 'Dalam obrolan lokal, pesan dan berkas Anda tetap di komputer ini.',
   'welcomeStore.pointCareful':
     'Seperti AI mana pun, model dapat membuat kesalahan, jadi periksa kembali hal-hal yang penting. Anda dapat melaporkan balasan langsung dari aplikasi.',
   'welcomeStore.start': 'Mulai',

@@ -2,6 +2,28 @@ import type { Messages } from '..'
 
 /** Danish. */
 export const da: Messages = {
+  'router.review': 'Gennemgå med den anden model',
+  'router.reviewPrompt': 'Gennemgå dette svar. Find eventuelle fejl, og foreslå forbedringer.',
+  'router.needKey': 'Tilknyt din OpenRouter-API-nøgle',
+  'router.getKey': 'Få en API-nøgle',
+  'router.notice':
+    'Dine beskeder og bilag sendes til OpenRouter og modeludbyderen. Dine OpenRouter-priser gælder.',
+  'router.search': 'Søg efter model eller udbyder',
+  'router.free': 'Gratis',
+  'router.noMatches': 'Ingen modeller passer til filtrene.',
+  'router.compare': 'Sammenlign med en lokal model',
+  'router.chooseLocal': 'Indlæs en lokal model for at sammenligne.',
+  'router.loadLocal': 'Indlæs {model} for at genoptage sammenligningen.',
+  'router.pairedHint':
+    'Begge modeller svarer på hver besked. Ved opfølgning ser hver model kun sine egne tidligere svar.',
+  'router.follow': 'Fortsæt med denne model',
+  'router.context': '{count} konteksttokens',
+  'router.rates': '{input} input · {output} output pr. million tokens',
+  'router.catalogError': 'OpenRouter kunne ikke hente dine modeller.',
+  'router.keyStorage': 'Sikker nøglelagring er ikke tilgængelig på denne computer.',
+  'router.unavailable': 'Denne nøgle har ikke længere adgang til modellen.',
+  'router.interrupted': 'Udbyderen afbrød svaret.',
+
   // The step every new user sees once, before anything else.
   'welcome.title': 'Før du går i gang',
   'welcome.intro': 'MonstarX Studio kører AI-modeller på din egen computer. Læs dette først.',
@@ -22,9 +44,8 @@ export const da: Messages = {
   'welcomeStore.intro': 'Kraftfulde AI-modeller, der kører direkte på din computer.',
   'welcomeStore.pointOffline':
     'Virker offline. I flyet, i toget, overalt: når en model først ligger på din computer, behøver du ingen internetforbindelse.',
-  'welcomeStore.pointFree':
-    'Gratis. Intet abonnement, ingen konto og ingen betaling pr. token, uanset hvor meget du chatter.',
-  'welcomeStore.pointPrivate': 'Privat. Dine chats og filer bliver på din computer.',
+  'welcomeStore.pointFree': 'Lokal chat er gratis, uden konto eller betaling pr. token.',
+  'welcomeStore.pointPrivate': 'I lokale chats bliver dine beskeder og filer på denne computer.',
   'welcomeStore.pointCareful':
     'Som al anden AI kan modeller tage fejl, så tjek vigtige oplysninger. Du kan rapportere et svar direkte i appen.',
   'welcomeStore.start': 'Kom i gang',

@@ -13,6 +13,7 @@ import { type ContextMemory, contextMemory } from '../lib/memory'
 import {
   reloadModel,
   resetParams,
+  selectActiveChat,
   setModelViewOpen,
   unloadModel,
   updateParams,
@@ -29,7 +30,10 @@ const OFF = 'off'
 type ReadyEngine = EngineState & { phase: 'ready' }
 
 export function ModelPanel() {
-  const open = useStudio((state) => state.panelOpen)
+  const open = useStudio((state) => {
+    const route = selectActiveChat(state)?.openRouter
+    return state.panelOpen && (!route || !!route.local)
+  })
   const engine = useStudio((state) => state.engine)
   return (
     <aside

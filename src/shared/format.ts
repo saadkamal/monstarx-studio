@@ -64,6 +64,22 @@ export function formatTokensShort(tokens: number): string {
   return withUnit(`${formatNumber(tokens / 1_000_000, 1)}M`)
 }
 
+export function formatUsd(value: number): string {
+  const locale = getLocale()
+  const key = `${locale}:usd`
+  let formatter = formatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumSignificantDigits: 5,
+    })
+    formatters.set(key, formatter)
+  }
+  return formatter.format(value)
+}
+
 /** Exact counts with thousands separators: 16384 → "16,384". */
 export function formatCount(value: number): string {
   return formatNumber(Math.round(value), 0)
