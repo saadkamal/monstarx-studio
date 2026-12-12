@@ -134,7 +134,7 @@ On a Mac the engine is `resources/engine/mlx_server.py`, a thin wrapper around `
 - enforces a thinking limit: once the model has thought for its budget, a logits processor writes a short hand-over note and the end-of-thinking marker, and the model answers;
 - continues the final assistant message instead of starting a new turn, which is how **Continue** carries on a reply that stopped at its length limit. It runs mlx-lm's own tokenizing path with a tokenizer whose chat template continues the message, so images work as they do in a new reply, and it keeps the space a continuation starts with, which a detokenizer otherwise drops at the start of every reply;
 - never reports a prompt as entirely cached, so there is always a token to decode from (continuing a reply produces exactly that case);
-- warms the model up during loading, so the first reply is not slow;
+- warms up a fully loaded model during loading;
 - prints one-line JSON events (`@@mxs {...}`) on stdout, which `events.ts` parses. The `loaded` event says whether the model reads images: mlx-lm gives a model an image processor when its code and its files include one;
 - reports the memory it takes, in a `memory` event, whenever that changes noticeably. The figure is the process's physical footprint, which `proc_pid_rusage` gives in under a microsecond: the number Activity Monitor shows. The resident size that `ps` reports leaves out the GPU buffers MLX keeps a model in, and with them about half of what a small model takes;
 - exits when its standard input closes, so it cannot outlive the app.
@@ -142,6 +142,12 @@ On a Mac the engine is `resources/engine/mlx_server.py`, a thin wrapper around `
 Unloading kills the process. That is deliberate: it is the only way to hand all of a model's memory back to the system immediately.
 
 When a load fails, `diagnose.ts` turns the engine's output into plain words where it recognises the failure, and always keeps the original text as details.
+
+### Memory Saver on Apple silicon
+
+For compatible 4-bit MLX Qwen4 35B-A3B text models, the launcher passes the selected 5 GB or 10 GB engine target to the Mac server. On first load, Studio packs the existing quantized expert weights, scales and biases into a per-model SSD cache. Both presets reuse it. The runtime reads the experts selected by Qwen’s router into RAM and reduces how many it keeps there when macOS reports memory pressure. [Model inspection](../src/main/models/inspect.ts) · [Expert paging and memory budget](../resources/engine/memory_saver/paging.py)
+
+A small draft model proposes tokens. Qwen checks the proposals before returning them through chat or the local API. The two presets use the same target weights. The benchmark records both the process footprint and RAM occupied by model files, which explains how its peak estimate relates to the footprint shown in Studio. [Generation runtime](../resources/engine/memory_saver/runtime.py) · [Benchmark method and per-question results](benchmarks/qwen4-memory-saver.md)
 
 ## The models folder and the download list
 
