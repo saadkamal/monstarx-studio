@@ -26,13 +26,13 @@ Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 4
 
 Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md)
 
-On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. The preset works for text chat and the local API. For images or an attached adapter, choose **Off**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/tag/v0.5.1)
+On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. The preset works for text chat and the local API. For images or an attached adapter, choose **Off**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
 
 First use needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
 
 ## Chat with OpenRouter or compare two models
 
-The development build adds **OpenRouter** to the sidebar. Connect your own API key, search by model or provider, and choose **New chat** to use a hosted model. The picker shows the context window and advertised input and output prices per million tokens. The **Free** filter narrows the list to free models.
+In the GitHub desktop app for Mac and Windows, open **OpenRouter** in the left sidebar. Connect your own API key, search by model or provider, and choose **New chat** to use a hosted model. The picker shows the context window and advertised input and output prices per million tokens. The **Free** filter narrows the list to free models. [Introduced in Studio 0.6.0](https://github.com/saadkamal/monstarx-studio/releases/tag/v0.6.0)
 
 To evaluate your local model, load it, open **OpenRouter**, choose a hosted model and select **Compare with local model**. Send a prompt once to see both answers, with generation speed, time to first token and the hosted cost when reported. Each model sees its own answers on follow-ups. Stop or retry either answer independently. **Continue with this model** opens a separate chat with that model’s side of the conversation. **Review with other model** puts the selected answer into a fresh draft for the other model. Edit it and press Send when you want a second opinion.
 

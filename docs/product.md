@@ -1,6 +1,6 @@
 # Product overview
 
-Everything MonstarX Studio does, in one place: source material for the website, the landing page and anything else that describes the product. Memory Saver shipped in the v0.5.1 GitHub desktop release. Features marked **New** are available in the development build ahead of the next release.
+This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0.
 
 ## At a glance
 
@@ -44,13 +44,13 @@ Open **Qwen4 35B-A3B** from Studio’s model list. Choose **10 GB** or **5 GB** 
 
 The Mac model download is **32.2 GB**. First use of Memory Saver needs about **19 GB more SSD space**, including a **790 MB** companion draft model that proposes tokens for Qwen to check. After setup you can chat locally without an internet connection. Both presets share the same SSD cache. To reclaim its **18 GB**, unload the model and choose **Clear SSD cache** on its card.
 
-## OpenRouter chat and local model comparisons (development build)
+## OpenRouter chat and local model comparisons
 
-**New** · Give two models the same task and choose which answer to work with. Connect your own API key under **OpenRouter**. Browse popular models first or search the account’s chat models by name, provider or ID. Each result shows its context window and advertised input and output token prices. Choose **New chat** to use the hosted model on its own, even before installing the local engine.
+Open **OpenRouter** in the left sidebar and connect your own API key. Browse popular models first or search the account’s chat models by name, provider or ID. Each result shows its context window and advertised input and output token prices. Choose **New chat** to use the hosted model on its own, even before installing the local engine. [GitHub desktop release 0.6.0](https://github.com/saadkamal/monstarx-studio/releases/tag/v0.6.0)
 
 With a model loaded on this computer, select **Compare with local model**. Studio sends each prompt to both models and displays their replies together. Follow-up turns keep each model’s answers in its own history. Each reply shows its reported token count and speed measured at the desktop when available, and the hosted reply includes the charge when the provider supplies it. Retrying one reply runs that model alone. **Continue with this model** keeps the selected side in a separate chat and preserves the original comparison. **Review with other model** copies one answer into an editable draft for the other model. The user chooses what to send.
 
-Local chats stay local. OpenRouter chats send the hosted model’s conversation and attachments to OpenRouter and its provider. The user pays OpenRouter under their own account. Connecting or browsing the catalogue starts no inference requests. This feature is available in source builds ahead of desktop distribution. [Privacy policy](../PRIVACY.md)
+Local chats stay local. OpenRouter chats send the hosted model’s conversation and attachments to OpenRouter and its provider. The user pays OpenRouter under their own account. Connecting or browsing the catalogue starts no inference requests. [Privacy policy](../PRIVACY.md)
 
 ## Who it is for
 
