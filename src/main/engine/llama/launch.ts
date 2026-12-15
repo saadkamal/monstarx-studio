@@ -117,6 +117,7 @@ class LlamaRun implements EngineProcess {
       upstream,
       apiKey,
       modelId: context.api.modelId,
+      acceptsImages,
       contextSize,
       replyLength: context.params.replyLength,
       thinkingBudget: thinkingBudget(context.target.model.capabilities.reasoning, context.params),

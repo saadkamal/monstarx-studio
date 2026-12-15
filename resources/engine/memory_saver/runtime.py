@@ -89,6 +89,12 @@ def load(provider, model_path, budget, root, emit):
         provider.model_key = (model_path, None, None)
         provider.is_batchable = False
         provider.processor = provider.draft_model = None
+        if hasattr(model.model, "vision_tower"):
+            from dataclasses import replace
+            from mlx_lm.models.qwen4_exp.processor import Processor
+
+            # Keep transient vision activations within the smaller budget.
+            provider.processor = replace(Processor.from_config(config), max_pixels=640 * 640)
         atexit.register(stack.pop_all().close)
 
 
@@ -114,10 +120,10 @@ class PagedGeneration:
         kv_bits=None,
         **kwargs,
     ):
-        if input_embeddings is not None or kv_bits is not None:
-            raise ValueError(
-                "Memory Saver requires text tokens and the standard KV cache."
-            )
+        if kv_bits is not None:
+            raise ValueError("Memory Saver requires the standard KV cache.")
+        if input_embeddings is not None and len(input_embeddings) != len(prompt):
+            raise ValueError("Image embeddings must match the prompt length.")
         if not len(prompt):
             raise ValueError("Empty prompt")
         # No KV is retained across requests. A stopped speculative block may have
@@ -154,7 +160,8 @@ class PagedGeneration:
                 while pos < len(prompt):
                     memory.check()
                     n = min(4, prefill_step_size, memory.chunk, len(prompt) - pos)
-                    logits = model(prompt[None, pos : pos + n], cache)
+                    embeddings = None if input_embeddings is None else input_embeddings[None, pos : pos + n]
+                    logits = model(prompt[None, pos : pos + n], cache, input_embeddings=embeddings)
                     draft.append(cache, n)
                     # Fence each chunk before its expert buffers can be reused.
                     mx.eval(logits, draft.kv)
@@ -179,7 +186,9 @@ class PagedGeneration:
                         if checked >= 6 and matched >= 0.78 * checked
                         else (5 if self.gb == 5 else 4)
                     )
-                    width = min(width, memory.chunk, draft.max_width)
+                    # Vision positions advance independently from token offsets.
+                    # Single-token decode avoids speculative position rollback.
+                    width = 1 if input_embeddings is not None else min(width, memory.chunk, draft.max_width)
                     if max_tokens > 0:
                         width = min(width, max_tokens - produced)
                     guesses = (

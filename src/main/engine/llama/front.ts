@@ -42,6 +42,7 @@ export interface FrontOptions {
   apiKey: string
   /** The name the model is served under. */
   modelId: string
+  acceptsImages: boolean
   /** The context llama.cpp allocated, which no request can go beyond. */
   contextSize: number
   /** The reply length for a request that does not ask for one. */
@@ -121,6 +122,7 @@ export class LlamaFront {
               object: 'model',
               created: this.created,
               owned_by: 'monstarx-studio',
+              capabilities: { vision: this.options.acceptsImages },
             },
           ],
         })

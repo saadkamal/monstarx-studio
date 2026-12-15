@@ -26,9 +26,15 @@ Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 4
 
 Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md)
 
-On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. The preset works for text chat and the local API. For images or an attached adapter, choose **Off**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
+On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. Both presets work for text chat and the local API. In a build from this branch, **10 GB** also accepts images with compatible Qwen4 weights. Choose **Off** for adapters, or for images in the 0.6.0 desktop release. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
 
 First use needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
+
+## Use Studio with Opensky
+
+[Opensky](https://github.com/saadkamal/opensky) is my open-source experiment in controlling a desktop by voice or text. Load a vision model in Studio, choose **MonstarX Studio** in Opensky and try “Point to the mute button.” I measured a median of **1.77 seconds** to mark a control on seven sample screenshots with Qwen4 on my M3 Max.
+
+I also added two optional local servers in this branch. **Whisper** turns speech into commands. **MiniCPM-o 4.5** can follow a changing screen and answer spoken questions on its own. MiniCPM’s Memory Saver releases the model when you disconnect. [Setup, memory use and test results](docs/opensky.md)
 
 ## Chat with OpenRouter or compare two models
 

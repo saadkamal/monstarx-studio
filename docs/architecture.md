@@ -145,9 +145,11 @@ When a load fails, `diagnose.ts` turns the engine's output into plain words wher
 
 ### Memory Saver on Apple silicon
 
-For compatible 4-bit MLX Qwen4 35B-A3B text models, the launcher passes the selected 5 GB or 10 GB engine target to the Mac server. On first load, Studio packs the existing quantized expert weights, scales and biases into a per-model SSD cache. Both presets reuse it. The runtime reads the experts selected by Qwen’s router into RAM and reduces how many it keeps there when macOS reports memory pressure. [Model inspection](../src/main/models/inspect.ts) · [Expert paging and memory budget](../resources/engine/memory_saver/paging.py)
+For compatible 4-bit MLX Qwen4 35B-A3B models, the launcher passes the selected 5 GB or 10 GB engine target to the Mac server. On first load, Studio packs the existing quantized expert weights, scales and biases into a per-model SSD cache. Both presets reuse it. The runtime reads the experts selected by Qwen’s router into RAM and reduces how many it keeps there when macOS reports memory pressure. [Model inspection](../src/main/models/inspect.ts) · [Expert paging and memory budget](../resources/engine/memory_saver/paging.py)
 
-A small draft model proposes tokens. Qwen checks the proposals before returning them through chat or the local API. The two presets use the same target weights. The benchmark records both the process footprint and RAM occupied by model files, which explains how its peak estimate relates to the footprint shown in Studio. [Generation runtime](../resources/engine/memory_saver/runtime.py) · [Benchmark method and per-question results](benchmarks/qwen4-memory-saver.md)
+The 10 GB preset can keep Qwen4’s image encoder and multimodal attention when the checkpoint includes the vision weights. The processor limits each image to 409,600 pixels. Requests with image embeddings decode one token at a time because speculative rollback would also need to restore the image positions. The 5 GB preset keeps the text path. The [Opensky guide](opensky.md) describes the separate, optional MiniCPM and Whisper processes.
+
+For text, a small draft model proposes tokens. Qwen checks the proposals before returning them through chat or the local API. The two presets use the same target weights. The benchmark records both the process footprint and RAM occupied by model files, which explains how its peak estimate relates to the footprint shown in Studio. [Generation runtime](../resources/engine/memory_saver/runtime.py) · [Benchmark method and per-question results](benchmarks/qwen4-memory-saver.md)
 
 ## The models folder and the download list
 

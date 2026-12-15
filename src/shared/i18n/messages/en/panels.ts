@@ -188,7 +188,7 @@ export const panels = {
   'modelPanel.thinkingOn': 'On',
   'memorySaver.label': 'Memory Saver',
   'memorySaver.hint':
-    'Text chat uses your SSD to save RAM. First use needs 19 GB of free space, including a 790 MB download.',
+    'Both presets use your SSD to save RAM. Choose 10 GB for images or 5 GB for text only. First use needs 19 GB free, including a 790 MB download.',
   'memorySaver.incompatible':
     'Memory Saver requires a compatible MLX model with no adapter attached.',
   'memorySaver.draft': 'Preparing the draft model…',

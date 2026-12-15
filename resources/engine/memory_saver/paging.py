@@ -446,7 +446,24 @@ def load_target(path, pack_dir, stack, small):
     weights = {}
     for shard in sorted(path.glob("model*.safetensors")):
         weights.update(uncached_weights(shard, leave_lazy=lazy))
-    model = qwen4.Model(qwen4.ModelArgs.from_dict(config))
+    # At 10 GB we can keep the encoder and MLX's multimodal attention in
+    # memory. Keep the pager's recurrent layers for exact draft rollback.
+    vision = not small and config.get("vision_config") and any(
+        "vision_tower." in k or ".visual." in k for k in weights
+    )
+    if vision:
+        from mlx_lm.models import qwen4_exp
+        from .qwen4.layers import DecoderLayer
+
+        model = qwen4_exp.Model(qwen4_exp.ModelArgs.from_dict(config))
+        for i, original in enumerate(model.layers):
+            layer = DecoderLayer(model.args.text, layer_idx=i)
+            if layer.layer_type == "full_attention":
+                layer.self_attn = original.self_attn
+            model.model.layers[i] = layer
+        del original, layer
+    else:
+        model = qwen4.Model(qwen4.ModelArgs.from_dict(config))
     weights = model.sanitize(weights)
 
     tensor_names = set(weights)

@@ -326,6 +326,7 @@ describe('the API in front of llama-server', () => {
       upstream,
       apiKey: 'secret',
       modelId: 'Qwen3-0.6B',
+      acceptsImages: false,
       contextSize: 64,
       replyLength: 16,
       thinkingBudget: options.thinkingBudget ?? 0,
@@ -347,6 +348,10 @@ describe('the API in front of llama-server', () => {
     expect(await (await fetch(`${url}/health`)).json()).toEqual({ status: 'ok' })
     const models = (await (await fetch(`${url}/v1/models`)).json()) as { data: { id: string }[] }
     expect(models.data.map((model) => model.id)).toEqual(['Qwen3-0.6B'])
+    expect(models.data[0]).toMatchObject({
+      owned_by: 'monstarx-studio',
+      capabilities: { vision: false },
+    })
     expect((await fetch(`${url}/slots`)).status).toBe(404)
     // Pages that call the local API from a browser can read its answers, as with MLX.
     expect((await fetch(`${url}/health`)).headers.get('access-control-allow-origin')).toBe('*')

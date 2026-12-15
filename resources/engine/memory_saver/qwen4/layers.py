@@ -751,6 +751,7 @@ class DecoderLayer(nn.Module):
         conv_mask: mx.array | None,
         cache: Any | None,
         ids: mx.array,
+        positions=None,
     ) -> mx.array:
         if self.ple is not None:
             h = h + self.ple(h, ids, cache, mask=conv_mask)
@@ -760,6 +761,8 @@ class DecoderLayer(nn.Module):
             cache.draft_hidden = x
         if self.layer_type == "linear_attention":
             x = self.linear_attn(x, conv_mask, cache)
+        elif positions is not None:
+            x = self.self_attn(x, mask, cache, positions)
         else:
             x = self.self_attn(x, mask, cache)
         h = _inject(h, x, inject)

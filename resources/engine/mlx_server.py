@@ -348,12 +348,24 @@ def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None
 
 
 def _models(self):
-    cli = self.response_generator.model_provider.cli_args
+    provider = self.response_generator.model_provider
+    cli = provider.cli_args
     model_id = OWN.model_id or os.path.basename(os.path.normpath(cli.model or "model"))
     body = json.dumps(
         {
             "object": "list",
-            "data": [{"id": model_id, "object": "model", "created": self.created, "owned_by": "monstarx-studio"}],
+            "data": [
+                {
+                    "id": model_id,
+                    "object": "model",
+                    "created": self.created,
+                    "owned_by": "monstarx-studio",
+                    "capabilities": {
+                        "vision": getattr(provider, "processor", None) is not None,
+                        "memory_saver_gb": OWN.memory_saver_gb,
+                    },
+                }
+            ],
         }
     ).encode()
     self._set_completion_headers(200)
@@ -379,11 +391,11 @@ def _oldest_droppable(messages) -> int | None:
 
 def _chat_request_with_limit(self):
     request = _orig_chat_request(self)
-    if OWN.memory_saver_gb and any(
+    if OWN.memory_saver_gb and self.response_generator.model_provider.processor is None and any(
         isinstance(m.get("content"), list) and any(p.get("type") == "image_url" for p in m["content"] if isinstance(p, dict))
         for m in request.messages
     ):
-        raise ValueError("Memory Saver supports text chat. Switch it off to send an image.")
+        raise ValueError("This model needs 10 GB Memory Saver with vision weights, or Memory Saver off, for images.")
     limit = self.body.get("context_length")
     if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0:
         request.context_length = limit

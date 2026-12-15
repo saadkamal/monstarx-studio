@@ -234,4 +234,7 @@ def finish_verification(cache, count, width):
                 layer.verification_tape.restore_prefix(layer, count)
             del layer.verification_tape
         elif count < width:
-            layer.trim(width - count)
+            # Only the attention and indexer KV caches advance on text.
+            # The optional third entry tracks image positions and cannot trim.
+            for kv in layer.caches[:2]:
+                kv.trim(width - count)
