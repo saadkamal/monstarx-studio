@@ -34,7 +34,11 @@ import type {
 
 export type Companion = 'minicpm' | 'whisper'
 export type CompanionState = 'missing' | 'idle' | 'starting' | 'ready' | 'busy' | 'failed'
-export type CompanionInfo = { state: CompanionState; saving: boolean }
+export type CompanionInfo = {
+  state: CompanionState
+  saving: boolean
+  speech?: 'base' | 'base.en' | 'small'
+}
 
 /** Requests from the interface, answered by the app core. */
 export interface IpcCalls {

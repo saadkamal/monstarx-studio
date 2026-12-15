@@ -36,7 +36,16 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-This builds [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with the English `base.en` model, about 148 MB. On port `8178` it accepts a voice clip at `/inference`. In Opensky refresh your Studio or Ollama connection. A **Voice** label means the service is available. A transcript that matches a built-in goes straight to Opensky. Otherwise the selected vision model gets the text and a screenshot.
+Setup builds [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and downloads multilingual `base` (148 MB). The local server accepts audio at `127.0.0.1:8178/inference`. For a larger speech model, stop the server and run the following commands.
+
+```sh
+npm run setup:opensky -- whisper --small
+npm run opensky -- whisper
+```
+
+This selects multilingual `small` (488 MB). Run setup without `--small` to return to `base`. The model name appears in Studio. If you installed the older `base.en` model, it still works for English. Run the updated setup once to add multilingual speech. Switching models keeps the files you already downloaded.
+
+In Opensky, refresh your Studio or Ollama connection. In the [Opensky source build](https://github.com/saadkamal/opensky#build-from-source), use **Settings → Connection → Language** to choose a language or leave it on **Automatic**. A transcript that matches a built-in command goes straight to Opensky. Otherwise the selected vision model gets the text and a screenshot. [See my speech tests](https://github.com/saadkamal/opensky/blob/main/docs/benchmarks/whisper.md).
 
 ### MiniCPM Live for questions
 

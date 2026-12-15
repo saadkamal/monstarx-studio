@@ -10,6 +10,12 @@ import { setTimeout as wait } from 'node:timers/promises'
 import type { Companion, CompanionState } from '@shared/ipc'
 
 const host = '127.0.0.1'
+function whisperModel(cwd: string): 'base.en' | 'base' | 'small' {
+  if (existsSync(join(cwd, 'use-small'))) return 'small'
+  // Older installs only have the English checkpoint.
+  const installed = (file: string) => existsSync(join(cwd, 'models', file))
+  return !installed('ggml-base.bin') && installed('ggml-base.en.bin') ? 'base.en' : 'base'
+}
 export function companionPlan(name: Companion, home = homedir(), saver = false) {
   if (name !== 'minicpm' && name !== 'whisper') throw Error('Unknown local service.')
   const mini = name === 'minicpm'
@@ -17,10 +23,12 @@ export function companionPlan(name: Companion, home = homedir(), saver = false) 
   const port = mini ? 9060 : 8178
   const bin =
     (mini ? 'llama-omni-server' : 'whisper-server') + (process.platform === 'win32' ? '.exe' : '')
-  const model = join(cwd, 'models', mini ? 'MiniCPM-o-4_5-Q4_K_M.gguf' : 'ggml-base.en.bin')
+  const speech = mini ? undefined : whisperModel(cwd)
+  const model = join(cwd, 'models', mini ? 'MiniCPM-o-4_5-Q4_K_M.gguf' : `ggml-${speech}.bin`)
   const saving = mini && saver
   return {
     saving,
+    speech,
     cwd,
     port,
     model,
@@ -44,7 +52,7 @@ export function companionPlan(name: Companion, home = homedir(), saver = false) 
             '1.05',
             ...(saving ? ['-ctk', 'q8_0', '-ctv', 'q8_0', '-fa', 'on'] : []),
           ]
-        : ['-nt', '-t', '4']),
+        : ['-nt', '-t', '4', '--language', speech === 'base.en' ? 'en' : 'auto']),
     ],
   }
 }
@@ -56,7 +64,10 @@ function available(port: number): Promise<boolean> {
   })
 }
 export class LocalCompanion {
-  readonly plan: ReturnType<typeof companionPlan>
+  private activePlan?: ReturnType<typeof companionPlan>
+  get plan() {
+    return this.activePlan ?? companionPlan(this.name, this.home)
+  }
   private state: CompanionState = 'idle'
   private child?: ChildProcess
   private version = 0
@@ -64,12 +75,15 @@ export class LocalCompanion {
   private readonly name: Companion
   private readonly home?: string
   info() {
-    return { state: this.status(), saving: this.saving }
+    return {
+      state: this.status(),
+      saving: this.saving,
+      speech: this.plan.speech,
+    }
   }
   constructor(name: Companion, home?: string) {
     this.name = name
     this.home = home
-    this.plan = companionPlan(name, home)
   }
   status(): CompanionState {
     const { file, model } = this.plan
@@ -78,7 +92,8 @@ export class LocalCompanion {
       : this.state
   }
   async start(saver = false): Promise<CompanionState> {
-    const { port, cwd, file, args, saving } = companionPlan(this.name, this.home, saver)
+    const plan = companionPlan(this.name, this.home, saver)
+    const { port, cwd, file, args, saving } = plan
     if (this.child || this.state === 'starting' || this.status() === 'missing') return this.status()
     this.saving = saving
     const token = ++this.version
@@ -110,9 +125,11 @@ export class LocalCompanion {
         clean()
         throw e
       }
+      this.activePlan = plan
       this.child = child
       const ended = () => {
         if (this.child === child) {
+          this.activePlan = undefined
           this.child = undefined
           this.state = 'failed'
         }
@@ -162,6 +179,7 @@ export class LocalCompanion {
     this.version++
     const child = this.child
     this.child = undefined
+    this.activePlan = undefined
     this.state = 'idle'
     this.saving = false
     child?.kill('SIGTERM')

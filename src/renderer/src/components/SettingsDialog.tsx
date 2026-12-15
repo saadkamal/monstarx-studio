@@ -267,12 +267,12 @@ function CompanionRow({ name }: { name: Companion }) {
         : null
   return (
     <Row
-      label={mini ? 'MiniCPM-o 4.5 · Q4_K_M' : 'Whisper · base.en'}
+      label={mini ? 'MiniCPM-o 4.5 · Q4_K_M' : `Whisper · ${info?.speech ?? 'base'}`}
       hint={
         <div className="flex flex-col gap-2">
           <span className="selectable">
             {state === 'missing'
-              ? `${t('settings.engineMissing')} ${mini ? '6.8 GB' : '148 MB'}`
+              ? `${t('settings.engineMissing')} ${mini ? '6.8 GB' : info?.speech === 'small' ? '488 MB' : '148 MB'}`
               : `127.0.0.1:${port}`}
           </span>
           {mini && state !== 'missing' && (

@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 
 const mini = process.argv[2] === 'minicpm'
 if (!mini && process.argv[2] !== 'whisper') throw Error('Choose minicpm or whisper.')
+const small = !mini && process.argv.includes('--small')
 const root = join(homedir(), '.monstarx-studio', 'opensky', mini ? 'minicpm-v1' : 'whisper-v1')
 const target = mini ? 'llama-omni-server' : 'whisper-server'
 const archive = mini
@@ -44,7 +45,9 @@ const files = mini
         '4b1b5b377358a5e594a304ff6ea5d52df606a9ba7d886c4299d232f0c67dd1fd',
       ],
     ]
-  : [['ggml-base.en.bin', 'a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002']]
+  : small
+    ? [['ggml-small.bin', '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b']]
+    : [['ggml-base.bin', '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe']]
 
 function run(cmd, args) {
   execFileSync(cmd, args, { stdio: 'inherit', windowsHide: true })
@@ -172,6 +175,12 @@ try {
     await rename(join(source, voice), join(root, voice))
   }
   await rename(binary, join(root, exe))
+  if (!mini) {
+    // Commit the selection only after the verified weights and server are installed.
+    const marker = join(root, 'use-small')
+    if (small) await writeFile(marker, '')
+    else await rm(marker, { force: true })
+  }
   console.log('Installed in', root)
 } finally {
   await rm(lock, { recursive: true, force: true })
