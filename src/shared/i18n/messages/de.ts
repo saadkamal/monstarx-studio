@@ -262,6 +262,7 @@ export const de: Messages = {
   'chooser.yourModels': 'Deine Modelle',
   'chooser.deleteModel': 'Modell löschen',
   'chooser.confirmDelete': 'Löschen',
+  'chooser.removeFromList': 'Aus der Liste entfernen',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Modell herunterladen',
@@ -570,6 +571,9 @@ export const de: Messages = {
   'markdown.copyCode': 'Code kopieren',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Dieses Modell ist nicht mehr da.',
+  'model.issue.missing.hint':
+    'Es wurde verschoben oder gelöscht, oder es liegt auf einem Laufwerk, das nicht angeschlossen ist.',
   'model.issue.notAFolder.message': 'Das ist kein Ordner.',
   'model.issue.notAFolder.hint': 'Wähle den Ordner aus, der die Modelldateien enthält.',
   'model.issue.isAdapter.message': 'Dieser Ordner ist ein Adapter, kein Modell.',

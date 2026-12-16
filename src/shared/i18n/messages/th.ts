@@ -247,6 +247,7 @@ export const th: Messages = {
   'chooser.yourModels': 'โมเดลของคุณ',
   'chooser.deleteModel': 'ลบโมเดล',
   'chooser.confirmDelete': 'ลบ',
+  'chooser.removeFromList': 'เอาออกจากรายการ',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'ดาวน์โหลดโมเดล',
@@ -541,6 +542,8 @@ export const th: Messages = {
   'markdown.copyCode': 'คัดลอกโค้ด',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'โมเดลนี้ไม่อยู่ที่เดิมแล้ว',
+  'model.issue.missing.hint': 'โมเดลถูกย้ายหรือลบไปแล้ว หรืออยู่ในไดรฟ์ที่ไม่ได้เชื่อมต่อ',
   'model.issue.notAFolder.message': 'รายการนี้ไม่ใช่โฟลเดอร์',
   'model.issue.notAFolder.hint': 'เลือกโฟลเดอร์ที่เก็บไฟล์โมเดล',
   'model.issue.isAdapter.message': 'โฟลเดอร์นี้เป็นอะแดปเตอร์ ไม่ใช่โมเดล',

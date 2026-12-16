@@ -260,6 +260,7 @@ export const ptBR: Messages = {
   'chooser.yourModels': 'Seus modelos',
   'chooser.deleteModel': 'Apagar modelo',
   'chooser.confirmDelete': 'Apagar',
+  'chooser.removeFromList': 'Remover da lista',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Baixe um modelo',
@@ -568,6 +569,9 @@ export const ptBR: Messages = {
   'markdown.copyCode': 'Copiar código',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Este modelo não está mais lá.',
+  'model.issue.missing.hint':
+    'Ele foi movido ou apagado, ou está em uma unidade que não está conectada.',
   'model.issue.notAFolder.message': 'Isto não é uma pasta.',
   'model.issue.notAFolder.hint': 'Escolha a pasta que contém os arquivos do modelo.',
   'model.issue.isAdapter.message': 'Esta pasta é um adaptador, não um modelo.',

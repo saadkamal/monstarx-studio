@@ -255,6 +255,7 @@ export const ta: Messages = {
   'chooser.yourModels': 'உங்கள் மாடல்கள்',
   'chooser.deleteModel': 'மாடலை நீக்கு',
   'chooser.confirmDelete': 'நீக்கு',
+  'chooser.removeFromList': 'பட்டியலிலிருந்து அகற்று',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'மாடலைப் பதிவிறக்கவும்',
@@ -556,6 +557,8 @@ export const ta: Messages = {
   'markdown.copyCode': 'குறியீட்டை நகலெடு',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'இந்த மாடல் இப்போது அங்கே இல்லை.',
+  'model.issue.missing.hint': 'இது நகர்த்தப்பட்டது அல்லது நீக்கப்பட்டது, அல்லது இணைக்கப்படாத டிரைவில் உள்ளது.',
   'model.issue.notAFolder.message': 'இது கோப்புறை அல்ல.',
   'model.issue.notAFolder.hint': 'மாடல் கோப்புகள் உள்ள கோப்புறையைத் தேர்ந்தெடுக்கவும்.',
   'model.issue.isAdapter.message': 'இந்தக் கோப்புறை ஓர் அடாப்டர், மாடல் அல்ல.',

@@ -245,6 +245,7 @@ export const zhCN: Messages = {
   'chooser.yourModels': '你的模型',
   'chooser.deleteModel': '删除模型',
   'chooser.confirmDelete': '删除',
+  'chooser.removeFromList': '从列表中移除',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': '下载模型',
@@ -536,6 +537,8 @@ export const zhCN: Messages = {
   'markdown.copyCode': '拷贝代码',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': '此模型已不在原来的位置。',
+  'model.issue.missing.hint': '它已被移动或删除，或者位于未连接的磁盘上。',
   'model.issue.notAFolder.message': '这不是文件夹。',
   'model.issue.notAFolder.hint': '请选取存放模型文件的文件夹。',
   'model.issue.isAdapter.message': '此文件夹是适配器，不是模型。',

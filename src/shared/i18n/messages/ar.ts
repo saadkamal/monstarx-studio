@@ -252,6 +252,7 @@ export const ar: Messages = {
   'chooser.yourModels': 'نماذجك',
   'chooser.deleteModel': 'حذف النموذج',
   'chooser.confirmDelete': 'حذف',
+  'chooser.removeFromList': 'إزالة من القائمة',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'تنزيل نموذج',
@@ -552,6 +553,8 @@ export const ar: Messages = {
   'markdown.copyCode': 'نسخ الكود',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'لم يعد هذا النموذج موجودًا.',
+  'model.issue.missing.hint': 'تم نقله أو حذفه، أو أنه على قرص غير متصل.',
   'model.issue.notAFolder.message': 'هذا ليس مجلدًا.',
   'model.issue.notAFolder.hint': 'اختر المجلد الذي يحتوي على ملفات النموذج.',
   'model.issue.isAdapter.message': 'هذا المجلد مهايئ وليس نموذجًا.',

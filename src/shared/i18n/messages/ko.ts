@@ -257,6 +257,7 @@ export const ko: Messages = {
   'chooser.yourModels': '내 모델',
   'chooser.deleteModel': '모델 삭제',
   'chooser.confirmDelete': '삭제',
+  'chooser.removeFromList': '목록에서 제거',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': '모델 다운로드',
@@ -559,6 +560,8 @@ export const ko: Messages = {
   'markdown.copyCode': '코드 복사',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': '이 모델이 더 이상 그 위치에 없습니다.',
+  'model.issue.missing.hint': '이동되었거나 삭제되었거나, 연결되지 않은 드라이브에 있습니다.',
   'model.issue.notAFolder.message': '폴더가 아닙니다.',
   'model.issue.notAFolder.hint': '모델 파일이 들어 있는 폴더를 선택하세요.',
   'model.issue.isAdapter.message': '이 폴더는 모델이 아니라 어댑터입니다.',

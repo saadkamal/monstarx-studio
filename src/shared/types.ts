@@ -84,6 +84,8 @@ export interface ModelInfo {
   /** This local checkpoint and engine support SSD-backed text generation. */
   supportsMemorySaver?: boolean
   hasMemorySaverCache?: boolean
+  /** Nothing is at `path` any more: moved, deleted, or on a drive that is not connected. */
+  missing?: boolean
   issues: Issue[]
   /** Set for a model another computer serves; `path` is then its address and id. */
   remote?: RemoteSource

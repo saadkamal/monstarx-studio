@@ -259,6 +259,7 @@ export const lb: Messages = {
   'chooser.yourModels': 'Är Modeller',
   'chooser.deleteModel': 'Modell läschen',
   'chooser.confirmDelete': 'Läschen',
+  'chooser.removeFromList': 'Aus der Lëscht ewechhuelen',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Modell eroflueden',
@@ -565,6 +566,9 @@ export const lb: Messages = {
   'markdown.copyCode': 'Code kopéieren',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Dëse Modell ass net méi do.',
+  'model.issue.missing.hint':
+    'E gouf geréckelt oder geläscht, oder en ass op engem Lafwierk, dat net ugeschloss ass.',
   'model.issue.notAFolder.message': 'Dat ass keen Dossier.',
   'model.issue.notAFolder.hint': "Wielt den Dossier aus, an deem d'Modellfichiere sinn.",
   'model.issue.isAdapter.message': 'Dësen Dossier ass en Adapter, kee Modell.',

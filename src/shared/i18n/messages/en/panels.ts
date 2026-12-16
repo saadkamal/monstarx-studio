@@ -89,6 +89,7 @@ export const panels = {
   'chooser.yourModels': 'Your models',
   'chooser.deleteModel': 'Delete model',
   'chooser.confirmDelete': 'Delete',
+  'chooser.removeFromList': 'Remove from list',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Download a model',

@@ -258,6 +258,7 @@ export const vi: Messages = {
   'chooser.yourModels': 'Mô hình của bạn',
   'chooser.deleteModel': 'Xóa mô hình',
   'chooser.confirmDelete': 'Xóa',
+  'chooser.removeFromList': 'Xóa khỏi danh sách',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Tải về mô hình',
@@ -563,6 +564,9 @@ export const vi: Messages = {
   'markdown.copyCode': 'Sao chép mã',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Mô hình này không còn ở đó nữa.',
+  'model.issue.missing.hint':
+    'Mô hình đã bị di chuyển hoặc bị xóa, hoặc nằm trên ổ đĩa chưa được kết nối.',
   'model.issue.notAFolder.message': 'Đây không phải là thư mục.',
   'model.issue.notAFolder.hint': 'Hãy chọn thư mục chứa các tệp của mô hình.',
   'model.issue.isAdapter.message': 'Thư mục này là adapter, không phải mô hình.',

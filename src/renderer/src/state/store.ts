@@ -539,6 +539,11 @@ export function deleteModel(modelPath: string): void {
   void attempt(() => studio().library.delete(modelPath))
 }
 
+/** Takes a model off the list of models used before, and leaves its files alone. */
+export function forgetModel(modelPath: string, adapterPath: string | null): void {
+  void attempt(() => studio().models.forget(modelPath, adapterPath))
+}
+
 export function chooseModelsFolder(): void {
   void attempt(() => studio().library.chooseFolder())
 }

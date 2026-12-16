@@ -251,6 +251,7 @@ export const bn: Messages = {
   'chooser.yourModels': 'আপনার মডেল',
   'chooser.deleteModel': 'মডেল মুছুন',
   'chooser.confirmDelete': 'মুছুন',
+  'chooser.removeFromList': 'তালিকা থেকে সরান',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'একটি মডেল ডাউনলোড করুন',
@@ -549,6 +550,8 @@ export const bn: Messages = {
   'markdown.copyCode': 'কোড কপি করুন',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'এই মডেলটি আর সেখানে নেই।',
+  'model.issue.missing.hint': 'এটি সরানো বা মুছে ফেলা হয়েছে, অথবা এমন কোনো ড্রাইভে আছে যা সংযুক্ত নেই।',
   'model.issue.notAFolder.message': 'এটি কোনো ফোল্ডার নয়।',
   'model.issue.notAFolder.hint': 'যে ফোল্ডারে মডেলের ফাইলগুলো আছে সেটি বেছে নিন।',
   'model.issue.isAdapter.message': 'এই ফোল্ডারটি একটি অ্যাডাপ্টার, মডেল নয়।',
