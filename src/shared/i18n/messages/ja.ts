@@ -260,6 +260,7 @@ export const ja: Messages = {
   'chooser.yourModels': 'お使いのモデル',
   'chooser.deleteModel': 'モデルを削除',
   'chooser.confirmDelete': '削除',
+  'chooser.removeFromList': 'リストから取り除く',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'モデルをダウンロード',
@@ -566,6 +567,8 @@ export const ja: Messages = {
   'markdown.copyCode': 'コードをコピー',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'このモデルは元の場所にありません。',
+  'model.issue.missing.hint': '移動または削除されたか、接続されていないドライブにあります。',
   'model.issue.notAFolder.message': 'これはフォルダではありません。',
   'model.issue.notAFolder.hint': 'モデルファイルが入っているフォルダを選択してください。',
   'model.issue.isAdapter.message': 'このフォルダはモデルではなく、アダプタです。',

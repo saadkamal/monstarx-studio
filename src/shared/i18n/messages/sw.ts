@@ -261,6 +261,7 @@ export const sw: Messages = {
   'chooser.yourModels': 'Modeli zako',
   'chooser.deleteModel': 'Futa modeli',
   'chooser.confirmDelete': 'Futa',
+  'chooser.removeFromList': 'Ondoa kwenye orodha',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Pakua modeli',
@@ -569,6 +570,8 @@ export const sw: Messages = {
   'markdown.copyCode': 'Nakili msimbo',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Modeli hii haipo tena hapo.',
+  'model.issue.missing.hint': 'Imehamishwa au kufutwa, au iko kwenye diski ambayo haijaunganishwa.',
   'model.issue.notAFolder.message': 'Hii si folda.',
   'model.issue.notAFolder.hint': 'Chagua folda yenye faili za modeli.',
   'model.issue.isAdapter.message': 'Folda hii ni adapta, si modeli.',

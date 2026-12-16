@@ -257,6 +257,7 @@ export const et: Messages = {
   'chooser.yourModels': 'Sinu mudelid',
   'chooser.deleteModel': 'Kustuta mudel',
   'chooser.confirmDelete': 'Kustuta',
+  'chooser.removeFromList': 'Eemalda loendist',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Laadi mudel alla',
@@ -561,6 +562,9 @@ export const et: Messages = {
   'markdown.copyCode': 'Kopeeri kood',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Seda mudelit pole enam seal.',
+  'model.issue.missing.hint':
+    'See on teisaldatud või kustutatud või asub kettal, mis pole ühendatud.',
   'model.issue.notAFolder.message': 'See ei ole kaust.',
   'model.issue.notAFolder.hint': 'Vali kaust, mis sisaldab mudeli faile.',
   'model.issue.isAdapter.message': 'See kaust on adapter, mitte mudel.',

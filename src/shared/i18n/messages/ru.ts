@@ -262,6 +262,7 @@ export const ru: Messages = {
   'chooser.yourModels': 'Ваши модели',
   'chooser.deleteModel': 'Удалить модель',
   'chooser.confirmDelete': 'Удалить',
+  'chooser.removeFromList': 'Убрать из списка',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Скачать модель',
@@ -568,6 +569,8 @@ export const ru: Messages = {
   'markdown.copyCode': 'Скопировать код',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Этой модели больше нет на месте.',
+  'model.issue.missing.hint': 'Она перемещена или удалена либо находится на неподключённом диске.',
   'model.issue.notAFolder.message': 'Это не папка.',
   'model.issue.notAFolder.hint': 'Выберите папку с файлами модели.',
   'model.issue.isAdapter.message': 'В этой папке адаптер, а не модель.',

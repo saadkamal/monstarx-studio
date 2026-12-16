@@ -256,6 +256,7 @@ export const id: Messages = {
   'chooser.yourModels': 'Model Anda',
   'chooser.deleteModel': 'Hapus model',
   'chooser.confirmDelete': 'Hapus',
+  'chooser.removeFromList': 'Hapus dari daftar',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Unduh model',
@@ -567,6 +568,9 @@ export const id: Messages = {
   'markdown.copyCode': 'Salin kode',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Model ini sudah tidak ada di sana.',
+  'model.issue.missing.hint':
+    'Model ini telah dipindahkan atau dihapus, atau berada di drive yang tidak tersambung.',
   'model.issue.notAFolder.message': 'Ini bukan folder.',
   'model.issue.notAFolder.hint': 'Pilih folder yang berisi file model.',
   'model.issue.isAdapter.message': 'Folder ini adalah adaptor, bukan model.',

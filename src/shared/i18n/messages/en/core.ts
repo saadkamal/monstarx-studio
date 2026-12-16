@@ -8,6 +8,8 @@
 
 export const core = {
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'This model is no longer there.',
+  'model.issue.missing.hint': 'It was moved or deleted, or it is on a drive that is not connected.',
   'model.issue.notAFolder.message': 'This is not a folder.',
   'model.issue.notAFolder.hint': 'Choose the folder that holds the model files.',
   'model.issue.isAdapter.message': 'This folder is an adapter, not a model.',

@@ -234,9 +234,18 @@ describe('inspectModel', () => {
     expect(await inspectModel(gguf, HOST)).toMatchObject({ format: 'gguf' })
     expect((await inspectModel(gguf, HOST)).issues[0]?.message).toContain('GGUF')
     expect((await inspectModel(empty, HOST)).issues[0]?.message).toContain('no model weights')
-    expect((await inspectModel(join(empty, 'missing'), HOST)).issues[0]?.message).toContain(
-      'not a folder',
-    )
+    const file = join(await writeFiles(await temporaryFolder(), { 'notes.txt': 'x' }), 'notes.txt')
+    expect((await inspectModel(file, HOST)).issues[0]?.message).toContain('not a folder')
+  })
+
+  it('says when a model is no longer there, be it a folder or a GGUF file', async () => {
+    const empty = await temporaryFolder()
+    for (const name of ['missing', 'missing.gguf']) {
+      const model = await inspectModel(join(empty, name), HOST)
+      expect(model.missing).toBe(true)
+      expect(model.issues.map((issue) => issue.message)).toEqual(['This model is no longer there.'])
+    }
+    expect((await inspectModel(empty, HOST)).missing).toBeUndefined()
   })
 
   it('points an adapter folder to where it belongs', async () => {

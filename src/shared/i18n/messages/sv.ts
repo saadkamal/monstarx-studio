@@ -259,6 +259,7 @@ export const sv: Messages = {
   'chooser.yourModels': 'Dina modeller',
   'chooser.deleteModel': 'Radera modell',
   'chooser.confirmDelete': 'Radera',
+  'chooser.removeFromList': 'Ta bort från listan',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Hämta en modell',
@@ -561,6 +562,9 @@ export const sv: Messages = {
   'markdown.copyCode': 'Kopiera kod',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Den här modellen finns inte kvar.',
+  'model.issue.missing.hint':
+    'Den har flyttats eller raderats, eller så ligger den på en enhet som inte är ansluten.',
   'model.issue.notAFolder.message': 'Det här är inte en mapp.',
   'model.issue.notAFolder.hint': 'Välj mappen som innehåller modellfilerna.',
   'model.issue.isAdapter.message': 'Den här mappen är en adapter, inte en modell.',

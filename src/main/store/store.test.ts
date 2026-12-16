@@ -148,6 +148,22 @@ describe('settings', () => {
     ])
     await store.flush()
   })
+
+  it('forget one recent model, and no longer load it at start-up', async () => {
+    const store = new SettingsStore(join(await temporaryFolder(), 'settings.json'), () => {})
+    store.rememberModel(recent('b'))
+    store.rememberModel(recent('a', '/adapters/x'))
+    store.rememberModel(recent('a'))
+    store.update({ startupModel: { modelPath: '/models/a', adapterPath: null } })
+
+    expect(store.forgetModel('/models/a', '/adapters/x')).toMatchObject({ modelName: 'a' })
+    expect(store.get().startupModel).toEqual({ modelPath: '/models/a', adapterPath: null })
+    expect(store.forgetModel('/models/a', null)).toMatchObject({ modelName: 'a' })
+    expect(store.get().startupModel).toBeNull()
+    expect(store.get().recentModels.map((model) => model.modelName)).toEqual(['b'])
+    expect(store.forgetModel('/models/never-used', null)).toBeNull()
+    await store.flush()
+  })
 })
 
 describe('chats', () => {

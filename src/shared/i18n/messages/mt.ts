@@ -260,6 +260,7 @@ export const mt: Messages = {
   'chooser.yourModels': 'Il-mudelli tiegħek',
   'chooser.deleteModel': 'Ħassar il-mudell',
   'chooser.confirmDelete': 'Ħassar',
+  'chooser.removeFromList': 'Neħħi mil-lista',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Niżżel mudell',
@@ -567,6 +568,8 @@ export const mt: Messages = {
   'markdown.copyCode': 'Ikkopja l-kodiċi',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': "Dan il-mudell m'għadux hemm.",
+  'model.issue.missing.hint': 'Ġie mċaqlaq jew imħassar, jew jinsab fuq drajv li mhux imqabbad.',
   'model.issue.notAFolder.message': 'Dan mhuwiex folder.',
   'model.issue.notAFolder.hint': 'Agħżel il-folder li fih il-fajls tal-mudell.',
   'model.issue.isAdapter.message': 'Dan il-folder huwa adapter, mhux mudell.',

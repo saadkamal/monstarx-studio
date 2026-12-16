@@ -21,6 +21,7 @@ import {
   type FolderEntry,
   isDirectory,
   listFiles,
+  pathExists,
   readJsonFile,
   readTextFile,
 } from '../files'
@@ -53,7 +54,8 @@ export interface Host {
 const MAX_SANE_CONTEXT = 100_000_000
 
 export async function inspectModel(modelPath: string, host: Host): Promise<ModelInfo> {
-  if (isGgufFile(modelPath) && !(await isDirectory(modelPath))) {
+  const missing = !(await pathExists(modelPath))
+  if (!missing && isGgufFile(modelPath) && !(await isDirectory(modelPath))) {
     return inspectGgufModel(modelPath, host)
   }
   const runsMlx = host.formats?.has('mlx') ?? true
@@ -71,6 +73,16 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
     memory: null,
     needsEngineSetup: false,
     issues: [],
+  }
+
+  if (missing) {
+    info.missing = true
+    info.issues.push({
+      level: 'error',
+      message: t('model.issue.missing.message'),
+      hint: t('model.issue.missing.hint'),
+    })
+    return info
   }
 
   if (!(await isDirectory(modelPath))) {

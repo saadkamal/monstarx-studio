@@ -260,6 +260,7 @@ export const nl: Messages = {
   'chooser.yourModels': 'Je modellen',
   'chooser.deleteModel': 'Verwijder model',
   'chooser.confirmDelete': 'Verwijder',
+  'chooser.removeFromList': 'Verwijder uit lijst',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Download een model',
@@ -566,6 +567,9 @@ export const nl: Messages = {
   'markdown.copyCode': 'Kopieer code',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Dit model is er niet meer.',
+  'model.issue.missing.hint':
+    'Het is verplaatst of verwijderd, of het staat op een schijf die niet is aangesloten.',
   'model.issue.notAFolder.message': 'Dit is geen map.',
   'model.issue.notAFolder.hint': 'Kies de map met de modelbestanden.',
   'model.issue.isAdapter.message': 'Deze map is een adapter, geen model.',

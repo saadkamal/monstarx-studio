@@ -75,6 +75,23 @@ export class SettingsStore {
     this.update({ recentModels: [recent, ...others] })
   }
 
+  /**
+   * Takes a model, with the adapter it was used with, off the recent list and
+   * returns it. It no longer loads at start-up either, which would list it again.
+   */
+  forgetModel(modelPath: string, adapterPath: string | null): RecentModel | null {
+    const { recentModels, startupModel } = this.settings
+    const isForgotten = (model: { modelPath: string; adapterPath: string | null }) =>
+      model.modelPath === modelPath && model.adapterPath === adapterPath
+    const forgotten = recentModels.find(isForgotten)
+    if (!forgotten) return null
+    this.update({
+      recentModels: recentModels.filter((recent) => recent !== forgotten),
+      ...(startupModel && isForgotten(startupModel) ? { startupModel: null } : {}),
+    })
+    return forgotten
+  }
+
   /** Resolves once every pending change is on disk. */
   flush(): Promise<void> {
     return this.writes

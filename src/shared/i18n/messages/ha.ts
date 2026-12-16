@@ -259,6 +259,7 @@ export const ha: Messages = {
   'chooser.yourModels': 'Samfuranka',
   'chooser.deleteModel': 'Goge samfuri',
   'chooser.confirmDelete': 'Goge',
+  'chooser.removeFromList': 'Cire daga jerin',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Sauke samfuri',
@@ -571,6 +572,9 @@ export const ha: Messages = {
   'markdown.copyCode': 'Kwafi lamba',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Wannan samfuri ba ya wurin yanzu.',
+  'model.issue.missing.hint':
+    'An matsar da shi ko an goge shi, ko kuma yana kan faifan da ba a haɗa ba.',
   'model.issue.notAFolder.message': 'Wannan ba babban fayil ba ne.',
   'model.issue.notAFolder.hint': 'Zaɓi babban fayil ɗin da ke ɗauke da fayilolin samfurin.',
   'model.issue.isAdapter.message': 'Wannan babban fayil adafta ce, ba samfuri ba.',

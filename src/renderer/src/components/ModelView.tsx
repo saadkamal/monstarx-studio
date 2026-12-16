@@ -65,6 +65,7 @@ import {
   clearCandidate,
   deleteModel,
   downloadModel,
+  forgetModel,
   loadCandidate,
   openModel,
   reconnectRemote,
@@ -262,6 +263,16 @@ function YourModelRow({
             <Trash2 size={14} />
           </IconButton>
         ))}
+      {/* The app deletes no files outside the models folder; it only stops listing them. */}
+      {!model.inModelsFolder && !loaded && (
+        <IconButton
+          label={t('chooser.removeFromList')}
+          className="size-7! opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+          onClick={() => forgetModel(model.modelPath, model.adapterPath)}
+        >
+          <X size={14} />
+        </IconButton>
+      )}
     </div>
   )
 }
@@ -565,7 +576,8 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
   const budget = useParams(model).memorySaverGB ?? 0
   const issues = [
     ...model.issues.filter((issue) => !budget || !issue.fullMemory),
-    ...(adapter?.issues ?? []),
+    // Without the model there is nothing to check its adapter against.
+    ...(model.missing ? [] : (adapter?.issues ?? [])),
   ]
   const blocked = (!!budget && !!adapter) || issues.some((issue) => issue.level === 'error')
   const listed = useStudio((state) => listedModel(state.library, model.path))
@@ -605,7 +617,7 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
               {listed.description}
             </p>
           )}
-          <ModelFacts model={model} listed={listed} budget={budget} />
+          {!model.missing && <ModelFacts model={model} listed={listed} budget={budget} />}
         </div>
 
         {model.supportsMemorySaver && (
@@ -634,6 +646,17 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
         )}
 
         <div className="flex justify-end gap-2 border-edge border-t bg-surface/60 px-5 py-3.5">
+          {model.missing && (
+            <Button
+              size="lg"
+              onClick={() => {
+                forgetModel(model.path, adapter?.path ?? null)
+                clearCandidate()
+              }}
+            >
+              {t('chooser.removeFromList')}
+            </Button>
+          )}
           <Button
             variant="primary"
             size="lg"

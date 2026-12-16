@@ -254,6 +254,7 @@ export const da: Messages = {
   'chooser.yourModels': 'Dine modeller',
   'chooser.deleteModel': 'Slet model',
   'chooser.confirmDelete': 'Slet',
+  'chooser.removeFromList': 'Fjern fra listen',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'Hent en model',
@@ -557,6 +558,9 @@ export const da: Messages = {
   'markdown.copyCode': 'Kopier kode',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'Denne model er der ikke længere.',
+  'model.issue.missing.hint':
+    'Den er flyttet eller slettet, eller også ligger den på et drev, der ikke er tilsluttet.',
   'model.issue.notAFolder.message': 'Dette er ikke en mappe.',
   'model.issue.notAFolder.hint': 'Vælg den mappe, der indeholder modelfilerne.',
   'model.issue.isAdapter.message': 'Denne mappe er en adapter, ikke en model.',

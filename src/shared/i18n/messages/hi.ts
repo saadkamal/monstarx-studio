@@ -251,6 +251,7 @@ export const hi: Messages = {
   'chooser.yourModels': 'आपके मॉडल',
   'chooser.deleteModel': 'मॉडल डिलीट करें',
   'chooser.confirmDelete': 'डिलीट करें',
+  'chooser.removeFromList': 'सूची से हटाएँ',
 
   // Choosing a model: the list of models to download from Hugging Face.
   'download.title': 'मॉडल डाउनलोड करें',
@@ -552,6 +553,9 @@ export const hi: Messages = {
   'markdown.copyCode': 'कोड कॉपी करें',
 
   // What inspection finds wrong with a model folder.
+  'model.issue.missing.message': 'यह मॉडल अब वहाँ नहीं है।',
+  'model.issue.missing.hint':
+    'इसे कहीं और ले जाया गया है या डिलीट किया गया है, या यह ऐसी ड्राइव पर है जो कनेक्ट नहीं है।',
   'model.issue.notAFolder.message': 'यह फ़ोल्डर नहीं है।',
   'model.issue.notAFolder.hint': 'वह फ़ोल्डर चुनें जिसमें मॉडल की फ़ाइलें हैं।',
   'model.issue.isAdapter.message': 'यह फ़ोल्डर अडैप्टर है, मॉडल नहीं।',

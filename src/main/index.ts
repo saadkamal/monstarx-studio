@@ -577,6 +577,17 @@ async function start(): Promise<void> {
       },
       'models:inspect': (modelPath) => inspectChosen(modelPath),
       'models:clear-saver-cache': (modelPath) => clearSaverCache(picked.require(modelPath)),
+      'models:forget': async (modelPath, adapterPath) => {
+        const forgotten = settings.forgetModel(modelPath, adapterPath)
+        if (forgotten?.remote) return
+        const path = picked.require(modelPath)
+        if (await pathExists(path)) return
+        // The models folder may have listed a model that has since been deleted from it.
+        await library.refresh()
+        if (settings.get().recentModels.some((recent) => recent.modelPath === path)) return
+        // Nothing else leads to the Memory Saver files of a model that is gone.
+        await clearSaverCache(path)
+      },
       'adapters:choose': async (modelPath) => {
         const model = await inspectModel(picked.require(modelPath), engines.host())
         // A GGUF model takes a GGUF adapter file; an MLX model an adapter folder.
