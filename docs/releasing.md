@@ -125,7 +125,7 @@ One-time setup, in the Apple Developer account of the team that signs the app (`
 
 1. **The app record.** In [App Store Connect](https://appstoreconnect.apple.com), under Apps, add a macOS app named **MonstarX Studio: Local AI**, with the bundle ID `com.monstarx.studio` and English (U.S.) as its primary language. If the bundle ID is not offered, register it first under Certificates, Identifiers & Profiles › Identifiers, as an explicit App ID.
 2. **Two certificates.** Under Certificates, Identifiers & Profiles › Certificates, create a **Mac App Distribution** certificate and a **Mac Installer Distribution** certificate. Creating them revokes nothing. The Mac-only kind leaves the team's Apple Distribution certificates, which its other apps share, alone.
-3. **The provisioning profile.** Under Profiles, create a **Mac App Store Connect** profile for `com.monstarx.studio` with the Mac App Distribution certificate. Download it and save it as `build/mas.provisionprofile`, which git ignores.
+3. **The provisioning profile.** Under Profiles, create a **Mac App Store Connect** profile for `com.monstarx.studio` with the Mac App Distribution certificate. Download it and save it as `build/mas.provisionprofile`, which git ignores. Make it readable by everyone (`chmod 644 build/mas.provisionprofile`): it is copied into the app with its permissions, and App Store Connect refuses a package with files only their owner can read.
 
 An App Store Connect API key with Admin access does all three through the API, and so did on 2026-12-12; a Developer key may not.
 

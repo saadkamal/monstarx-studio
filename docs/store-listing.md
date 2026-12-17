@@ -48,17 +48,17 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 
 **Promotional text** (170; it can change at any time and is not searched):
 
-> Your own AI on your Mac: download a model, chat offline and keep every conversation on your computer. Open source, with no account and nothing to set up.
+> Your own AI on your Mac: download a model, chat offline and keep those conversations on your computer. Open source, with no account and nothing to set up.
 
 **Description** (4,000):
 
-> Run AI models on your own Mac, privately. Download a model, load it and chat. There's no account and no subscription, and your chats and files stay on your Mac.
+> Run AI models on your own Mac, privately. Download a model, load it and chat. There's no account and no subscription, and what you write to a model on your Mac stays on your Mac.
 >
 > MonstarX Studio is open source. Choose from 29 popular open models, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral and Phi, each checked to load in the app, and keep chatting without an internet connection once a model is downloaded.
 >
 > PRIVATE BY DESIGN
 > • Models run on your Mac with MLX, Apple's engine for machine learning on Apple silicon.
-> • Your chats, settings and files are stored on your Mac only.
+> • What you write to these models, and the files you attach, stay on your Mac.
 > • No account, no analytics, no tracking.
 >
 > PICK A MODEL, THEN CHAT
@@ -72,6 +72,10 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 > • Reasoning models show their thinking, folded away until you want it, and you can limit how long they think.
 > • Attach PDFs, Word, Excel and PowerPoint files, text and code. Models that read images take pictures too.
 > • Thinking, context, reply length and a system prompt, remembered for each model.
+>
+> HOSTED MODELS, ONLY IF YOU WANT THEM
+> • Connect your own OpenRouter API key to chat with hosted models, or compare one with the model on your Mac, side by side.
+> • Messages and attachments in those chats go to OpenRouter and its provider, and any charges to your OpenRouter account. Nothing is sent until you connect a key and send a message there.
 >
 > FOR YOUR APPS AND YOUR NETWORK
 > • A local OpenAI-compatible API, so your apps, scripts and coding tools can use the loaded model.
@@ -91,6 +95,12 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 
 > The first release in the Mac App Store.
 
+**What's new**, for 0.7.1 in either store, when it replaces a published version:
+
+> Remove a model you opened from a folder from the list, even after its folder is gone.
+>
+> Connect your own OpenRouter API key to chat with hosted models, or compare one with a model on your computer. Messages and attachments in those chats go to OpenRouter and its provider, and any charges to your OpenRouter account. Chats with models on your computer stay on it.
+
 **App Privacy:** Data Not Collected. A reported reply is an email the user chooses to send, which Apple's definition of collection leaves out.
 
 **Age rating:** answer the questionnaire for what any model can produce, not for the models in the list. Expect 18+, as other apps that run models of the user's choice are rated.
@@ -104,6 +114,8 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 > The app runs models with MLX, Apple's machine learning framework. Its engine, Python with the mlx and mlx-lm packages, ships inside the app in Contents/Resources/python, with every module compiled ahead of time. It runs as a child process in the app's sandbox, signed with the inherit entitlement. The app downloads no code: models are data files (weights) from Hugging Face, each pinned to a version and checked against its published checksum, and no code that comes with a model is run.
 >
 > Network: the app downloads models from huggingface.co. It also answers programs on this Mac through a local API at 127.0.0.1:8080, and, only if the user turns on sharing in Settings, other computers on the local network that have an access key; it then announces itself over Bonjour.
+>
+> Optional: people who have an OpenRouter account can connect their own API key to chat with hosted models. The app says that prompts and attachments go to OpenRouter and its provider, and sends nothing there until a key is connected and a message is sent in that chat. The app sells nothing and needs no key: everything else works without one.
 >
 > Reporting: under each reply, "Report this reply" opens an email to us with the reply in it.
 
@@ -120,13 +132,13 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 
 **Short description** (1,000; about 270 show before "More"):
 
-> Run AI models such as Qwen, Gemma, Llama and gpt-oss on your own PC. Chat offline, keep your chats on your computer and serve the model to your apps through a local OpenAI-compatible API. Uses NVIDIA, AMD or Intel graphics. Free, open source, no account.
+> Run AI models such as Qwen, Gemma, Llama and gpt-oss on your own PC. Chat offline, keep those chats on your computer and serve the model to your apps through a local OpenAI-compatible API. Uses NVIDIA, AMD or Intel graphics. Free, open source, no account.
 
 The short description may name models: Microsoft searches listing text, and "qwen", "gemma" and "gpt oss" are among its suggestions with weak results.
 
 **Description** (10,000; plain text, no links):
 
-> MonstarX Studio runs AI models on your own PC. Pick a model, download it and start chatting: there is no account, no subscription and nothing to configure, and your chats and files stay on your computer. Once a model is downloaded, it works offline.
+> MonstarX Studio runs AI models on your own PC. Pick a model, download it and start chatting: there is no account, no subscription and nothing to configure, and what you write to a model on your PC stays on your PC. Once a model is downloaded, it works offline.
 >
 > MonstarX Studio uses generative AI. Models run on your PC and can give wrong, offensive or harmful answers, so check anything important. To report a reply, point at it and choose Report this reply.
 >
@@ -138,11 +150,13 @@ The short description may name models: Microsoft searches listing text, and "qwe
 >
 > While a model is loaded, any app that speaks the OpenAI API can use it through the local API, so your scripts and coding tools can work with it. You can share the model with your other computers, PCs and Macs alike, protected by an access key, and use a model on another computer on your network.
 >
+> If you want hosted models as well, connect your own OpenRouter API key to chat with them, or compare one with the model on your PC, side by side. Messages and attachments in those chats go to OpenRouter and its provider, and any charges to your OpenRouter account.
+>
 > MonstarX Studio can stay in the system tray, start when you sign in and load a model by itself. It speaks 26 languages, and it is open source under the MIT license.
 
 **Product features** (up to 20, 200 characters each, no bullets):
 
-1. Runs AI models on your own PC: no account, no subscription, and your chats and files stay on your computer
+1. Runs AI models on your own PC: no account, no subscription, and what you write to them stays on your computer
 2. 30 popular models to download, including Qwen, Gemma, Llama, gpt-oss, DeepSeek R1, Mistral, Nemotron and Phi
 3. Works offline once a model is downloaded
 4. Uses your graphics card through Vulkan, on NVIDIA, AMD and Intel alike, or the processor when there is none
@@ -159,6 +173,7 @@ The short description may name models: Microsoft searches listing text, and "qwe
 15. 26 languages, including Arabic laid out right to left
 16. Open source under the MIT license
 17. Report a reply that is harmful or offensive from inside the app
+18. Optional: chat with hosted models through your own OpenRouter API key, or compare one with a model on your PC
 
 **Search terms** (7 terms, 40 characters each, 21 words in all; these use 17):
 
@@ -183,7 +198,7 @@ The short description may name models: Microsoft searches listing text, and "qwe
 
 **Notes for certification:**
 
-> MonstarX Studio runs AI models on this PC. No account or sign-in is needed. To try it, open Models in the sidebar, click Download next to "LFM2.5 1.2B" (0.7 GB), then Open, then Load model, and type a message. The app ships llama.cpp in the package and downloads no code; models are data files from Hugging Face, each pinned and checked against its published checksum. It answers programs on this PC through a local API at 127.0.0.1:8080, and, only if the user turns sharing on, computers on the local network that have an access key. Under each reply, "Report this reply" opens an email to us with the reply.
+> MonstarX Studio runs AI models on this PC. No account or sign-in is needed. To try it, open Models in the sidebar, click Download next to "LFM2.5 1.2B" (0.7 GB), then Open, then Load model, and type a message. The app ships llama.cpp in the package and downloads no code; models are data files from Hugging Face, each pinned and checked against its published checksum. It answers programs on this PC through a local API at 127.0.0.1:8080, and, only if the user turns sharing on, computers on the local network that have an access key. Optionally, people can connect their own OpenRouter API key to chat with hosted models; the app says that those messages go to OpenRouter and its provider, and everything else works without a key. Under each reply, "Report this reply" opens an email to us with the reply.
 
 ## Screenshots
 
