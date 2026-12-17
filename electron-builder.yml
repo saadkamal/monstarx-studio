@@ -81,9 +81,8 @@ win:
       to: vcruntime
       filter:
         - "*.dll"
-  # Signing happens when a code-signing certificate is available; see
-  # docs/releasing.md. Without one the installer is unsigned, and Windows
-  # SmartScreen warns before it runs.
+  # The installer built from this file is unsigned, and Windows SmartScreen
+  # warns before it runs. Releases are signed: see electron-builder.signed.yml.
 
 nsis:
   # The same name in every release, so one link always downloads the newest
