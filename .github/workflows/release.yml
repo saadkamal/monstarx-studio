@@ -78,6 +78,12 @@ jobs:
   windows:
     name: Build and sign the Windows app
     runs-on: windows-latest
+    # Azure only trusts runs in this environment, and GitHub only lets release
+    # tags use it.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # to sign in to Azure
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -91,19 +97,43 @@ jobs:
       # llama.cpp's Windows builds need Microsoft's C++ runtime beside them.
       - run: node scripts/vc-runtime.mjs
 
+      # Azure Artifact Signing holds the key and no secret is stored here: GitHub
+      # vouches for this run, and Azure lets it sign. These IDs are not secret.
+      # Pinned to a commit, as what runs from here on can sign as the company.
+      - name: Sign in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: fc1d0739-1c30-4a16-9708-5420aa1c27a7
+          tenant-id: 911a5e56-2473-4b68-b317-45d0ed8cee71
+          allow-no-subscriptions: true
+
       - name: Package and sign
-        shell: bash
-        env:
-          # A code-signing certificate, exported as .pfx and base64-encoded.
-          WIN_CSC_LINK: ${{ secrets.WIN_CERTIFICATE }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CERTIFICATE_PASSWORD }}
+        run: npx electron-builder --win --config electron-builder.signed.yml --publish never
+
+      # A signed copy refuses an update its publisher has not signed, so a build
+      # that is not properly signed must never reach a release.
+      - name: Check the signatures
+        shell: pwsh
         run: |
-          if [ -z "$WIN_CSC_LINK" ]; then
-            echo "::warning::No Windows code-signing certificate is configured. This build is unsigned: SmartScreen will warn people before it runs."
-            unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
-            export CSC_IDENTITY_AUTO_DISCOVERY=false
-          fi
-          npx electron-builder --win --publish never
+          $publisher = 'Monstar Lab Pte Ltd'
+          $files = @(Get-Item dist/MonstarX-Studio-win-x64.exe, 'dist/win-unpacked/MonstarX Studio.exe' -ErrorAction Stop)
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne 'Valid') {
+              throw "$($file.Name) is not validly signed: $($signature.StatusMessage)"
+            }
+            if ($signature.SignerCertificate.GetNameInfo('SimpleName', $false) -ne $publisher) {
+              throw "$($file.Name) is not signed by $publisher."
+            }
+            # Without a timestamp the signature ends with the certificate, within days.
+            if (-not $signature.TimeStamperCertificate) {
+              throw "$($file.Name) has no timestamp."
+            }
+          }
+          if (-not (Select-String -Quiet -SimpleMatch $publisher dist/win-unpacked/resources/app-update.yml)) {
+            throw "The app would not check who signed its updates: app-update.yml does not name $publisher."
+          }
 
       - uses: actions/upload-artifact@v4
         with:

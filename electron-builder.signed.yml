@@ -1,0 +1,20 @@
+# The Windows installer, signed as Monstar Lab Pte Ltd. Only the release
+# workflow builds it; everywhere else electron-builder.yml builds the same
+# installer unsigned.
+#
+# Azure Artifact Signing holds the key. The workflow signs in to Azure as
+# itself, so there is no certificate or password to keep; docs/releasing.md
+# explains the setup. None of the names below are secret.
+extends: ./electron-builder.yml
+
+win:
+  # Fail rather than build an unsigned installer. Copies signed by a publisher
+  # refuse an update that the same publisher has not signed.
+  forceCodeSigning: true
+  azureSignOptions:
+    # Has to match the certificate's common name exactly: the app compares
+    # every update's signature with it.
+    publisherName: Monstar Lab Pte Ltd
+    endpoint: https://jpe.codesigning.azure.net/
+    codeSigningAccountName: monmo
+    certificateProfileName: monmo-windows

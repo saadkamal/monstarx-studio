@@ -16,7 +16,9 @@ The app looks at the project's GitHub releases when it starts and every six hour
 
 macOS only lets an app replace itself with an update signed by the same developer. That is why an unsigned Mac build can announce an update but not install one. An unsigned build has a second problem: macOS warns everyone who downloads it and makes them approve it in System Settings before it opens.
 
-Windows lets an unsigned app update itself. A signed one checks that each update is signed by the same publisher. An unsigned installer has the same second problem as on a Mac: SmartScreen warns before it runs, until enough people have run that exact file.
+Windows lets an unsigned app update itself. A signed one checks that each update is signed by the same publisher, and refuses it otherwise. Releases are signed as **Monstar Lab Pte Ltd** from 0.7.1 on, so every later release has to be too; the workflow fails rather than build an unsigned installer. Copies older than 0.7.1 are unsigned and update to a signed version like any other.
+
+Signing puts the company's name on the installer. It does not end SmartScreen's warning at once: that goes away as more people download and run the signed files.
 
 People can turn the automatic check off in Settings.
 
@@ -41,21 +43,22 @@ Until the secrets exist, the release workflow still runs and uploads an unsigned
 
 ## One-time setup: Windows signing
 
-A Windows installer is signed with a code-signing certificate. Since 2023 the private key of a new certificate has to live in hardware or a cloud service, so it cannot be exported as a file. There are two ways to sign in CI:
+The installer is signed by **Azure Artifact Signing** (formerly Trusted Signing). Microsoft holds the key and renews the certificate, and electron-builder signs through it with the options in `electron-builder.signed.yml`. Nothing secret is stored in GitHub: for each run, GitHub vouches that it is this repository's release workflow, and Azure lets that run sign.
 
-- **Azure Artifact Signing** (formerly Trusted Signing): Microsoft holds the key, and electron-builder signs through it with `win.azureSignOptions`. It needs an Azure account and an identity check of the company.
-- **A certificate in a cloud key store** from a certificate authority, used through its signing tool.
+This is set up already. To do it again, for a fork or another company:
 
-An older certificate that can still be exported as `.pfx` works through two secrets:
+1. **The certificate.** In Azure, create an Artifact Signing account, pass the identity check of the company, and create a certificate profile of the type Public Trust. Put its names in `electron-builder.signed.yml`, with the certificate's common name as `publisherName`, and in the workflow's signature check.
+2. **The GitHub environment.** Under Settings → Environments, create `release` and limit it to tags that match `v*`. Only release tags can sign then, not branches or pull requests.
+3. **The identity.** In Microsoft Entra ID, register an app without a client secret. Under Certificates & secrets → Federated credentials, add one with the issuer `https://token.actions.githubusercontent.com`, the audience `api://AzureADTokenExchange`, and as its subject the repository's prefix followed by `:environment:release`. This prints the prefix:
 
-| Secret                     | Value                           |
-| -------------------------- | ------------------------------- |
-| `WIN_CERTIFICATE`          | The `.pfx` file, base64-encoded |
-| `WIN_CERTIFICATE_PASSWORD` | Its password                    |
+   ```bash
+   gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix
+   ```
 
-Without a certificate the workflow builds an unsigned installer, with a warning in its log.
+4. **The permission.** On the certificate profile, under Access control (IAM), give that app the role **Artifact Signing Certificate Profile Signer**.
+5. **The workflow.** Put the app's client ID and the tenant ID in the "Sign in to Azure" step of `.github/workflows/release.yml`. Neither is secret.
 
-The Windows build carries Microsoft's C++ runtime for llama.cpp. `node scripts/vc-runtime.mjs` copies it from the Visual Studio installed on the build machine into `build/vcruntime`; the workflow runs it before packaging. To build the installer yourself, run it first, on Windows:
+The Windows build carries Microsoft's C++ runtime for llama.cpp. `node scripts/vc-runtime.mjs` copies it from the Visual Studio installed on the build machine into `build/vcruntime`; the workflow runs it before packaging. To build the installer yourself, unsigned, run it first, on Windows:
 
 ```bash
 npm run build
