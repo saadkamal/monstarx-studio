@@ -1,6 +1,6 @@
 # Product overview
 
-This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0.
+This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Features marked **New** arrived in 0.7.0.
 
 ## At a glance
 
@@ -34,13 +34,13 @@ This guide describes MonstarX Studio for the website, the landing page and other
 | 10 GB              |               9.77 GB |            38.2 |                     3.02 s |          90/100 |
 | 5 GB               |               4.99 GB |            22.2 |                     4.54 s |          87/100 |
 
-Choose **10 GB** for a balance of memory and speed. It reached 30 decode tokens/s on 86 of the 100 fresh chats. Choose **5 GB** to leave the most RAM available. It used **85%** less estimated peak memory than fully loaded, with a longer wait for the first token. **Off** gave the fastest replies and supports images and attached adapters.
+Choose **10 GB** for a balance of memory and speed. It reached 30 decode tokens/s on 86 of the 100 fresh chats. Choose **5 GB** to leave the most RAM available. It used **85%** less estimated peak memory than fully loaded, with a longer wait for the first token. **Off** gave the fastest replies and supports attached adapters. **New:** 10 GB also reads images, which need some extra memory; 5 GB is for text only.
 
 All three modes used the same stock 4-bit MLX checkpoint and answered the same 50 GSM8K math questions and 50 MMLU multiple-choice questions, with thinking off and an internal SSD. Time to first token starts after model load. The scores cover final answers on this sample. [Tested checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209) · [Benchmark and signed desktop checks](benchmarks/qwen4-memory-saver.md) · [Per-question results](benchmarks/qwen4-memory-saver.json)
 
 ### How do I turn it on?
 
-Open **Qwen4 35B-A3B** from Studio’s model list. Choose **10 GB** or **5 GB** under **Memory Saver**, then click **Load model**. The setting applies to text chat and the local API. To switch presets, change the setting and click **Reload**.
+Open **Qwen4 35B-A3B** from Studio’s model list. Choose **10 GB** or **5 GB** under **Memory Saver**, then click **Load model**. The setting applies to chat and the local API. To switch presets, change the setting and click **Reload**.
 
 The Mac model download is **32.2 GB**. First use of Memory Saver needs about **19 GB more SSD space**, including a **790 MB** companion draft model that proposes tokens for Qwen to check. After setup you can chat locally without an internet connection. Both presets share the same SSD cache. To reclaim its **18 GB**, unload the model and choose **Clear SSD cache** on its card.
 
@@ -83,14 +83,15 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **A list of 30 popular models to download** from Hugging Face, including Qwen4, Gemma 4, Llama, gpt-oss, DeepSeek R1, Nemotron, Mistral, Muse Glimmer and Inkling 2. Each comes as an MLX build on a Mac and a GGUF build on Windows. Each one is marked for whether it fits in this computer's memory. Models too large for it are tucked away, so the list shows what will actually run.
 - **Model details before you download:** a description, the maker, release date, size in parameters, context length, what it can do (thinking, images, tools), download size, licence and links.
 - **Downloads you can trust.** Each model is pinned to a version that was checked to load in the app's engine. Every file is checked against the checksum Hugging Face publishes before the model is put in place. A download that stops resumes where it left off, and the app checks there is enough disk space first.
-- **One place for your models.** Models you downloaded, opened from a folder, or used with an adapter are listed together, so switching takes a click. Downloaded models can be deleted from the same list, and any other model can be taken off it without touching its files.
+- **One place for your models.** Models you downloaded, opened from a folder, or used with an adapter are listed together, so switching takes a click. Downloaded models can be deleted from the same list. **New:** any other model can be taken off it without touching its files, and a model that was moved or deleted says so.
 - **Open any GGUF model on Windows,** such as the ones LM Studio downloaded. Pick the file; a model split into parts opens from its first part, and a model that reads images finds its `mmproj` file beside it. The app reads the file's header and shows the architecture, quantization (such as Q4_K_M), size and what the model can do, and says before loading if the engine cannot run it.
 - **GGUF adapters.** On Windows, add a LoRA adapter in GGUF form. One made for another architecture is caught before loading.
 - **Fit on a graphics card.** On Windows, each model is marked for whether it fits in the graphics card's memory. A model larger than the card can still run, partly on the processor and more slowly, and is marked so.
 - **Open any MLX model from a folder on a Mac.** The model stays in its original folder. The app reads the folder and shows what it found: architecture, quantization, size, what the model's chat template supports, and whether it fits in memory. A problem, such as a PyTorch model or missing files, is explained in plain words before you load it.
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
-- **New in 0.5.1 – Memory Saver.** Studio remembers the chosen memory target for each compatible local model. The catalogue keeps Qwen4 35B-A3B in view when its fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver presets and setup](#memory-saver-for-qwen4-35b)
+- **Memory Saver.** Studio remembers the chosen memory target for each compatible local model. The catalogue keeps Qwen4 35B-A3B in view when its fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver presets and setup](#memory-saver-for-qwen4-35b)
+- **New – Opensky by voice or text.** On the GitHub desktop app, Settings can start and stop two optional local servers for [Opensky](https://github.com/saadkamal/opensky), an open-source experiment in controlling a desktop: Whisper for spoken commands and MiniCPM-o 4.5 for questions about a changing screen. They are set up from a terminal first. [Setup and requirements](opensky.md)
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
 
 ### Chatting

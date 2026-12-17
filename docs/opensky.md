@@ -8,15 +8,15 @@ I built [Opensky](https://github.com/saadkamal/opensky) to let me talk to my des
 | Add spoken commands such as “Scroll down” | Whisper alongside Studio or Ollama |
 | Ask a question while the screen changes   | MiniCPM Live on its own            |
 
-The local vision API works with the existing GitHub desktop release. The new 10 GB vision preset, optional servers and controls described here are in **main**. They’re separate from the Studio 0.6.0 download. The optional servers can run from a terminal without the desktop app.
+The 10 GB vision preset and the desktop controls described here need the GitHub desktop app, 0.7.0 or later. You set up the optional servers from a terminal, and they can also run from there without the desktop app.
 
 ## Use a loaded model
 
 Load a vision model on Mac or Windows. Keep sharing off and the local API on `127.0.0.1:8080`. In [Opensky 0.6.0 or later](https://github.com/saadkamal/opensky/releases/latest), choose **Settings → Connection → MonstarX Studio**. Check the model name, save and type `point to the mute button` when it’s visible. This draws a label. For general requests Opensky can also click, type and scroll. Stay at the keyboard and press **Stop** to end a session.
 
-The API reports its active model at `GET /v1/models`. This branch includes `capabilities.vision`. The Mac engine also reports `capabilities.memory_saver_gb`. Opensky sends screenshots to `POST /v1/chat/completions` only after checking the active model. If you change the model, refresh the connection.
+The API reports its active model at `GET /v1/models`. Since 0.7.0 it includes `capabilities.vision`. The Mac engine also reports `capabilities.memory_saver_gb`. Opensky sends screenshots to `POST /v1/chat/completions` only after checking the active model. If you change the model, refresh the connection.
 
-On Apple silicon, Qwen4 35B-A3B 4-bit works best fully loaded if you have the RAM. With compatible weights, the **10 GB** preset in this branch can process screenshots while reading experts from SSD. It’s a memory target, and images need extra space. **5 GB** supports text only. Keep Memory Saver off for adapters and for images on older releases.
+On Apple silicon, Qwen4 35B-A3B 4-bit works best fully loaded if you have the RAM. With compatible weights, the **10 GB** preset can process screenshots while reading experts from SSD. It’s a memory target, and images need extra space. **5 GB** supports text only. Keep Memory Saver off for adapters and for images on older releases.
 
 ## Set up the optional servers
 
@@ -60,7 +60,7 @@ Omit `--memory-saver` to keep the model warm. The default uses an 8,192-token co
 
 ### Desktop controls and cleanup
 
-After the setup step you can use a [desktop build from source](../README.md) and open **Settings → Advanced → Opensky**. Pick Memory Saver before loading MiniCPM. Use **Unload** to stop the process. If you started it in a terminal, use Ctrl+C there instead. Only one process can own a port.
+After the setup step, in the GitHub desktop app, open **Settings → Advanced → Opensky**. Pick Memory Saver before loading MiniCPM. Use **Unload** to stop the process. If you started it in a terminal, use Ctrl+C there instead. Only one process can own a port.
 
 The [setup script](../scripts/setup-opensky.mjs) restricts the servers to loopback. It removes the model-loading route in Whisper and removes the file-based HTTP API in MiniCPM. Both reject browser-originated inference requests. Use a trusted machine. Other local processes may still access the ports. MiniCPM uses a private temporary folder for media. An unexpected exit may leave temporary files. To remove a server, stop it and delete its `minicpm-v1` or `whisper-v1` folder under the installation directory.
 
