@@ -95,13 +95,15 @@ The keywords leave out words Apple already indexes from the name, subtitle, cate
 
 > The first release in the Mac App Store.
 
-**What's new**, for 0.8.0 in either store, when it replaces a published version:
+**What's new**, for 0.9.0 in the Mac App Store, when it replaces a published version:
+
+> Run large mixture-of-experts models, such as Gemma 4 26B, Qwen3.6 35B and gpt-oss, in 5 GB or 10 GB of memory. Choose a size under Memory Saver on the model's card. Studio reads the parts it needs from your SSD, so replies are slower than with the full model in memory.
+>
+> Some models also get a small draft model that makes their replies faster. It downloads on first use.
+
+If the previous published version predates 0.8.0, also include the following change, in either store.
 
 > Choose Smaller batches under Memory Saver to use less temporary memory with any local model, including models with adapters. Studio remembers your choice for each model. The full model still needs to fit in memory, and replies may take longer.
-
-For the Mac App Store, also include the following fix.
-
-> Fixed an issue that prevented some Qwen4 models from loading with the 5 GB and 10 GB Memory Saver presets.
 
 If the previous published version predates 0.7.1, also include the relevant changes below.
 

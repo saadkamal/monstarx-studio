@@ -3,7 +3,6 @@
  * its own module and knows nothing about windows or IPC.
  */
 
-import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { userInfo } from 'node:os'
@@ -265,7 +264,7 @@ async function start(): Promise<void> {
       return {
         limitBytes: host.memoryLimitBytes,
         spillBytes: host.memorySpillBytes ?? 0,
-        memorySaver: host.memorySaver,
+        memorySaver: (host.memorySaverArchitectures?.size ?? 0) > 0,
       }
     },
     onState: (state) => {
@@ -349,30 +348,14 @@ async function start(): Promise<void> {
     if (settings.get().checkForUpdates) void updates.check(false)
   }
 
-  async function clearSaverCache(modelPath: string) {
-    const state = engine.getState()
-    if (
-      (state.phase === 'ready' || state.phase === 'loading') &&
-      state.target.model.path === modelPath
-    ) {
-      throw new Error(t('library.error.inUse'))
-    }
-    await rm(saverModelCache(modelPath), { recursive: true, force: true })
-  }
+  // Versions up to 0.8.0 kept a second copy of a model's experts here, 18 GB each.
+  void rm(join(paths.engineFolder(), 'memory-saver', 'models'), {
+    recursive: true,
+    force: true,
+  }).catch((error) => console.error('The old Memory Saver files could not be deleted:', error))
 
-  const saverModelCache = (modelPath: string) =>
-    join(
-      paths.engineFolder(),
-      'memory-saver',
-      'models',
-      createHash('sha256').update(modelPath).digest('hex'),
-    )
-  const inspectChosen = async (modelPath: string) => {
-    const model = await inspectModel(picked.require(modelPath), engines.host())
-    if (model.supportsMemorySaver)
-      model.hasMemorySaverCache = await pathExists(saverModelCache(model.path))
-    return model
-  }
+  const inspectChosen = (modelPath: string) =>
+    inspectModel(picked.require(modelPath), engines.host())
 
   /** Inspects what a load request points at, and refuses anything that cannot run. */
   const resolveTarget = async (modelPath: string, adapterPath: string | null) => {
@@ -394,7 +377,10 @@ async function start(): Promise<void> {
     const target = await resolveTarget(modelPath, adapterPath)
     const raw = params ?? settings.get().modelParams[target.model.path]
     const budget = asRecord(raw).memorySaverGB
-    if ((budget === 5 || budget === 10) && (!target.model.supportsMemorySaver || target.adapter)) {
+    if (
+      (budget === 5 || budget === 10) &&
+      (!target.model.memorySaverPresets?.includes(budget) || target.adapter)
+    ) {
       throw new Error(t('memorySaver.incompatible'))
     }
     const generation = toParams(raw, target.model)
@@ -568,7 +554,6 @@ async function start(): Promise<void> {
         return inspectChosen(folder)
       },
       'models:inspect': (modelPath) => inspectChosen(modelPath),
-      'models:clear-saver-cache': (modelPath) => clearSaverCache(picked.require(modelPath)),
       'models:forget': async (modelPath, adapterPath) => {
         const forgotten = settings.forgetModel(modelPath, adapterPath)
         if (forgotten?.remote) return
@@ -576,9 +561,6 @@ async function start(): Promise<void> {
         if (await pathExists(path)) return
         // The models folder may have listed a model that has since been deleted from it.
         await library.refresh()
-        if (settings.get().recentModels.some((recent) => recent.modelPath === path)) return
-        // Nothing else leads to the Memory Saver files of a model that is gone.
-        await clearSaverCache(path)
       },
       'adapters:choose': async (modelPath) => {
         const model = await inspectModel(picked.require(modelPath), engines.host())
@@ -617,7 +599,6 @@ async function start(): Promise<void> {
           throw new Error(t('library.error.inUse'))
         }
         await library.remove(path)
-        await clearSaverCache(path)
         const { recentModels, modelParams, startupModel } = settings.get()
         const { [path]: _forgotten, ...keptParams } = modelParams
         settings.update({

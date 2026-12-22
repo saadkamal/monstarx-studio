@@ -1,5 +1,7 @@
 # Qwen4 35B-A3B with Memory Saver
 
+> Measured with version 0.5.1, which read a repacked copy of the experts. Later versions read them from the downloaded files through another cache. This benchmark has not been repeated for them.
+
 On an Apple M3 Max with 48 GB of unified memory, the 10 GB preset used **23.78 GB less estimated peak memory** than loading the full model and generated **38.2 tokens/s**. The 5 GB preset saved **28.56 GB** and generated **22.2 tokens/s**. Both used the same unmodified 4-bit MLX checkpoint from Studio’s catalogue. [Tested checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209)
 
 ## Speed and memory across 100 fresh chats

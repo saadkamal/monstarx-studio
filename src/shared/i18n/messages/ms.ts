@@ -365,12 +365,14 @@ export const ms: Messages = {
   'memorySaver.compactHint':
     'Kelompok lebih kecil menggunakan kurang memori sementara. Seluruh model kekal dimuatkan dan balasan mungkin mengambil masa lebih lama.',
   'memorySaver.hint':
-    'Sembang teks menggunakan SSD untuk menjimatkan RAM. Penggunaan pertama memerlukan 19 GB ruang kosong, termasuk muat turun 790 MB.',
+    'Menggunakan SSD supaya model hanya mengambil memori sebanyak ini. Modelnya sama tetapi balasan lebih perlahan. 10 GB lebih pantas daripada 5 GB.',
+  'memorySaver.imagesHint': 'Imej memerlukan 10 GB.',
+  'memorySaver.draftHint': 'Penggunaan pertama memuat turun {size}.',
+  'memorySaver.dense':
+    'Pilihan 5 GB dan 10 GB memerlukan model mixture-of-experts, yang menggunakan sebahagian sahaja pemberatnya bagi setiap perkataan.',
   'memorySaver.incompatible':
     'Pilihan 5 GB dan 10 GB memerlukan model MLX yang serasi tanpa penyesuai.',
   'memorySaver.draft': 'Menyediakan model draf…',
-  'memorySaver.pack': 'Menyediakan cache SSD…',
-  'memorySaver.clear': 'Kosongkan cache SSD',
   'modelPanel.thinkingOff': 'Mati',
   'modelPanel.context': 'Konteks',
   'modelPanel.contextHint':

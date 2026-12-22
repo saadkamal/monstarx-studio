@@ -5,7 +5,7 @@ import { isEngineEventLine, parseEngineEvent } from './events'
 import { serverArguments } from './launch'
 import { createLineSplitter, LogBuffer } from './lines'
 import { engineKindFor } from './platform'
-import { parseProbe } from './probe'
+import { PROBE_VERSION, parseProbe } from './probe'
 import { CommandError, run } from './run'
 
 describe('line splitting', () => {
@@ -59,6 +59,10 @@ describe('engine events', () => {
     expect(parseEngineEvent('@@mxs {"event": "memory", "bytes": 21474836480}')).toEqual({
       event: 'memory',
       bytes: 21_474_836_480,
+    })
+    expect(parseEngineEvent('@@mxs {"event": "preparing", "draft": true}')).toEqual({
+      event: 'preparing',
+      draft: true,
     })
     // A figure the engine could not read is no figure.
     expect(parseEngineEvent('@@mxs {"event": "memory", "bytes": null}')).toBeNull()
@@ -185,6 +189,7 @@ describe('engine probe', () => {
       imageModelTypes: ['qwen4_moe'],
       memorySaver: false,
       memoryLimitBytes: 40_200_896_512,
+      version: PROBE_VERSION,
     })
   })
 
@@ -265,7 +270,7 @@ describe('engine command line', () => {
   })
 
   it('starts the paged engine only for an explicitly selected compatible model', () => {
-    const compatible = { ...model, supportsMemorySaver: true }
+    const compatible = modelInfo({ ...model, memorySaverPresets: [10, 5] })
     const ordinary = { model: compatible, adapter: null }
     for (const gb of [5, 10] as const) {
       const args = serverArguments(

@@ -363,12 +363,14 @@ export const ja: Messages = {
   'memorySaver.compactHint':
     'バッチを小さくすると一時メモリの使用量が減ります。モデル全体は読み込まれたままで、応答に時間がかかる場合があります。',
   'memorySaver.hint':
-    'テキストチャットは SSD を使って RAM を節約します。初回は 790 MB のダウンロードを含め、19 GB の空き容量が必要です。',
+    'SSD を使い、モデルのメモリ使用量をこの大きさに抑えます。モデルは同じですが、応答は遅くなります。10 GB は 5 GB より高速です。',
+  'memorySaver.imagesHint': '画像には 10 GB が必要です。',
+  'memorySaver.draftHint': '初回に {size} をダウンロードします。',
+  'memorySaver.dense':
+    '5 GB と 10 GB の設定には、単語ごとに重みの一部だけを使う混合エキスパート（MoE）モデルが必要です。',
   'memorySaver.incompatible':
     '5 GB と 10 GB の設定には、アダプターを外した対応 MLX モデルが必要です。',
   'memorySaver.draft': 'ドラフトモデルを準備中…',
-  'memorySaver.pack': 'SSD キャッシュを準備中…',
-  'memorySaver.clear': 'SSD キャッシュを消去',
   'modelPanel.thinkingOff': 'オフ',
   'modelPanel.context': 'コンテキスト',
   'modelPanel.contextHint':

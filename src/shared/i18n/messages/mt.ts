@@ -363,12 +363,14 @@ export const mt: Messages = {
   'memorySaver.compactHint':
     'Gruppi iżgħar jużaw inqas memorja temporanja. Il-mudell kollu jibqa’ mgħobbi u t-tweġibiet jistgħu jieħdu aktar ħin.',
   'memorySaver.hint':
-    'Iċ-chat bit-test juża l-SSD biex jiffranka r-RAM. L-ewwel użu jeħtieġ 19 GB ta’ spazju ħieles, inkluż tniżżil ta’ 790 MB.',
+    'Juża l-SSD biex il-mudell jieħu din il-memorja biss. Huwa l-istess mudell b’tweġibiet aktar bil-mod. 10 GB huwa aktar mgħaġġel minn 5 GB.',
+  'memorySaver.imagesHint': 'L-immaġnijiet jeħtieġu 10 GB.',
+  'memorySaver.draftHint': 'L-ewwel użu jniżżel {size}.',
+  'memorySaver.dense':
+    'L-għażliet ta’ 5 GB u 10 GB jeħtieġu mudell mixture-of-experts, li juża parti biss mill-piżijiet tiegħu għal kull kelma.',
   'memorySaver.incompatible':
     'L-għażliet ta’ 5 GB u 10 GB jeħtieġu mudell MLX kompatibbli mingħajr adapter.',
   'memorySaver.draft': 'Qed jitħejja l-mudell tal-abbozz…',
-  'memorySaver.pack': 'Qed titħejja l-cache tal-SSD…',
-  'memorySaver.clear': 'Battal il-cache tal-SSD',
   'modelPanel.thinkingOff': 'Mitfi',
   'modelPanel.context': 'Kuntest',
   'modelPanel.contextHint':

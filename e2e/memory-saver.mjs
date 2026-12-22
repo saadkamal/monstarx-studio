@@ -1,7 +1,8 @@
-// Real-checkpoint test for the 4-bit MLX Qwen4-35B-A3B on Apple silicon.
-// Set MXS_E2E_MODEL and MXS_E2E_PYTHON as in smoke.mjs. First use needs 19 GB.
+// Real-checkpoint test for a mixture-of-experts MLX model on Apple silicon, such
+// as Qwen4 35B-A3B. Set MXS_E2E_MODEL and MXS_E2E_PYTHON as in smoke.mjs. For
+// Qwen4, set MXS_E2E_DRAFT to a folder with its draft model to download nothing.
 import assert from 'node:assert/strict'
-import { cp, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -10,6 +11,8 @@ import { _electron as electron } from 'playwright'
 const model = process.env.MXS_E2E_MODEL
 const python = process.env.MXS_E2E_PYTHON
 if (!model || !python) throw new Error('Set MXS_E2E_MODEL and MXS_E2E_PYTHON.')
+const { model_type } = JSON.parse(await readFile(join(model, 'config.json'), 'utf8'))
+const qwen4 = model_type.startsWith('qwen4')
 const root = resolve(import.meta.dirname, '..')
 const data = await mkdtemp(join(tmpdir(), 'studio-saver-test-'))
 const appPath = process.env.MXS_E2E_APP
@@ -22,6 +25,10 @@ try {
       recursive: true,
     })
   }
+  // Versions up to 0.8.0 kept copies of experts here. The app removes them.
+  const oldCopies = join(data, 'engine', 'memory-saver', 'models')
+  await mkdir(join(oldCopies, 'some-model'), { recursive: true })
+  await writeFile(join(oldCopies, 'some-model', 'experts-v1-abc.bin'), 'old')
   await writeFile(
     join(data, 'settings.json'),
     JSON.stringify({
@@ -34,7 +41,7 @@ try {
       modelParams: {
         [model]: {
           contextLength: 2048,
-          replyLength: 128,
+          replyLength: 512,
           temperature: 0,
           reasoning: { enabled: false, effort: null },
           topP: 1,
@@ -82,7 +89,7 @@ try {
     )
     console.log('Ready', gb, 'GB in', engine.loadSeconds, 's')
     assert.equal(engine.target.compactMemory, undefined)
-    if (gb === 5) assert.equal(engine.acceptsImages, false)
+    if (gb === 5 && qwen4) assert.equal(engine.acceptsImages, false)
     const response = await fetch(`${engine.api.baseUrl}/models`)
     assert.equal(response.status, 200)
     const { capabilities } = (await response.json()).data[0]
@@ -94,24 +101,18 @@ try {
   const composer = page.getByRole('textbox', { name: 'Message' })
   await composer.fill('What is six plus five? Reply with digits only.')
   await composer.press('Enter')
-  await page.getByText('tokens/s').first().waitFor({ timeout: 120_000 })
+  // A reply of a few tokens shows no speed, but every one shows this.
+  await page.getByText('to first token').first().waitFor({ timeout: 120_000 })
   assert.match(await page.locator('article .markdown').last().textContent(), /\b11\b/)
   await page.getByRole('button', { name: 'Show model settings' }).click()
-  const packRoot = join(data, 'engine', 'memory-saver', 'models')
-  const [packKey] = await readdir(packRoot)
-  const packDir = join(packRoot, packKey)
-  const packed = (await readdir(packDir)).find((name) => name.endsWith('.bin'))
-  assert.ok(packed)
-  const packedFile = join(packDir, packed)
-  const original = await stat(packedFile)
-  assert.ok(original.size > 18e9)
+  await assert.rejects(stat(oldCopies), 'the old copies are gone')
   const checkApi = async ({ api }, gb) => {
     const response = await fetch(`${api.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         model: api.modelId,
-        max_tokens: 32,
+        max_tokens: 512,
         temperature: 0,
         messages: [{ role: 'user', content: 'What is six times seven? Reply with digits only.' }],
         chat_template_kwargs: { enable_thinking: false },
@@ -135,7 +136,6 @@ try {
   await preset.selectOption('10')
   await page.getByRole('button', { name: 'Reload', exact: true }).click()
   const second = await ready(10)
-  assert.equal((await stat(packedFile)).mtimeMs, original.mtimeMs)
   await checkApi(second, 10)
   const showPanel = page.getByRole('button', { name: 'Show model settings' })
   if (await showPanel.isVisible()) await showPanel.click()
@@ -148,11 +148,8 @@ try {
   }
   await pick()
   assert.equal(await preset.inputValue(), '10')
-  await page.getByRole('button', { name: 'Clear SSD cache' }).click()
-  await page.getByRole('button', { name: 'Clear SSD cache' }).waitFor({ state: 'hidden' })
-  assert.deepEqual(await readdir(packRoot), [])
   assert.ok((await stat(join(model, 'config.json'))).isFile())
-  console.log('Both presets, switching, persistence, unload and cache removal passed.')
+  console.log('Both presets, switching, persistence and unload passed.')
 } finally {
   await app?.close()
   await rm(data, { recursive: true, force: true })

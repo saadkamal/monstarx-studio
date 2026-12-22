@@ -9,6 +9,7 @@ import { t } from '@shared/i18n'
 import { memoryFit } from '@shared/memory'
 import type {
   Issue,
+  MemorySaverPreset,
   MlxLayout,
   ModelCapabilities,
   ModelFormat,
@@ -25,6 +26,8 @@ import {
   readJsonFile,
   readTextFile,
 } from '../files'
+import { draftBytes } from './drafts'
+import { saverPresets } from './experts'
 import { inspectGgufModel, isGgufFile } from './inspect-gguf'
 import { describeMemory } from './memory'
 import { displayName } from './name'
@@ -33,7 +36,8 @@ import { detectReasoning, detectTools, templateFromTokenizerConfig } from './tem
 
 /** What inspection needs to know about this computer and its engines. */
 export interface Host {
-  memorySaver?: boolean
+  /** Architectures whose engine can keep experts on the SSD. */
+  memorySaverArchitectures?: ReadonlySet<string>
   /** The model formats the engine here runs. MLX alone when not given. */
   formats?: ReadonlySet<ModelFormat>
   /** GPU memory a model can use, or null when unknown. */
@@ -171,36 +175,59 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
         })
       }
     }
-    const quant = asRecord(config.quantization)
-    if (
-      host.memorySaver &&
-      !config.model_file &&
-      ['qwen4_exp', 'qwen4_moe'].includes(info.architecture ?? '') &&
-      quant.bits === 4 &&
-      quant.group_size === 64 &&
-      (quant.mode ?? 'affine') === 'affine' &&
-      textConfig.hidden_size === 2048 &&
-      textConfig.num_hidden_layers === 40 &&
-      textConfig.num_experts === 256 &&
-      textConfig.num_experts_per_tok === 8 &&
-      textConfig.vocab_size === 248320
-    ) {
-      const index = asRecord(await readJsonFile(join(modelPath, 'model.safetensors.index.json')))
-      const names = asRecord(index.weight_map)
-      info.supportsMemorySaver = ['', 'language_model.'].some(
-        (prefix) =>
-          typeof names[`${prefix}model.layers.0.mlp.switch_mlp.up_proj.scales`] === 'string' &&
-          typeof names[`${prefix}model.embed_tokens.scales`] === 'string',
-      )
+    if (info.architecture && host.memorySaverArchitectures?.has(info.architecture)) {
+      const presets = await readSaverPresets(info.architecture, config, safetensors)
+      if (presets) info.memorySaverPresets = presets
+      if (presets?.length) {
+        info.memorySaverDraftBytes = draftBytes(info.architecture, config)
+        info.memorySaverImagesNeedMore = QWEN4.has(info.architecture) || undefined
+      }
     }
     info.memory = memoryFit(info.sizeBytes, host.memoryLimitBytes)
     const memoryIssue = describeMemory(info.memory, info.sizeBytes, host)
     if (memoryIssue)
       info.issues.push(
-        info.supportsMemorySaver ? { ...memoryIssue, fullMemory: true } : memoryIssue,
+        info.memorySaverPresets?.length ? { ...memoryIssue, fullMemory: true } : memoryIssue,
       )
   }
   return info
+}
+
+async function readSaverPresets(
+  architecture: string,
+  config: Record<string, unknown>,
+  safetensors: FolderEntry[],
+): Promise<MemorySaverPreset[] | null> {
+  // A model that brings its own code does not have to use mlx-lm's expert layers.
+  if (config.model_file) return null
+  if (QWEN4.has(architecture)) return runsQwen4Saver(config) ? [10, 5] : null
+  try {
+    const headers = await Promise.all(safetensors.map((file) => readSafetensorsHeader(file.path)))
+    return saverPresets(headers.map((header) => header.tensors))
+  } catch {
+    return null // Loading the model reports the file that cannot be read.
+  }
+}
+
+const QWEN4: ReadonlySet<string> = new Set(['qwen4_exp', 'qwen4_moe'])
+
+/**
+ * Qwen4 also keeps large lookup tables outside its experts. The engine reads
+ * those from the SSD for the 35B-A3B model in the format its draft model was made for.
+ */
+function runsQwen4Saver(config: Record<string, unknown>): boolean {
+  const text = asRecord(config.text_config)
+  const quantization = asRecord(config.quantization)
+  return (
+    quantization.bits === 4 &&
+    quantization.group_size === 64 &&
+    (quantization.mode ?? 'affine') === 'affine' &&
+    text.hidden_size === 2048 &&
+    text.num_hidden_layers === 40 &&
+    text.num_experts === 256 &&
+    text.num_experts_per_tok === 8 &&
+    text.vocab_size === 248320
+  )
 }
 
 async function classifyWeights(

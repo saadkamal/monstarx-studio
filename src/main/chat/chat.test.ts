@@ -269,6 +269,20 @@ describe('ChatService', () => {
     ])
   })
 
+  it('passes on an error that ends a reply the engine had begun', async () => {
+    const { service, events, finished } = await setup((response) => {
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      response.write(': keepalive 10/40\n\n')
+      response.end(sse({ error: { message: 'Select more memory.' } }))
+    })
+    service.start(request)
+    await finished
+    expect(events.at(-1)).toMatchObject({
+      type: 'error',
+      error: { message: 'Select more memory.' },
+    })
+  })
+
   it('ends a stopped reply with what it measured so far', async () => {
     const { service, events, finished } = await setup((response) => {
       response.writeHead(200, { 'content-type': 'text/event-stream' })

@@ -361,12 +361,14 @@ export const vi: Messages = {
   'memorySaver.compactHint':
     'Lô nhỏ hơn dùng ít bộ nhớ tạm hơn. Toàn bộ mô hình vẫn được giữ trong bộ nhớ và có thể trả lời chậm hơn.',
   'memorySaver.hint':
-    'Trò chuyện văn bản dùng SSD để tiết kiệm RAM. Lần đầu cần 19 GB dung lượng trống, bao gồm bản tải xuống 790 MB.',
+    'Dùng SSD để mô hình chỉ chiếm chừng này bộ nhớ. Vẫn là mô hình đó nhưng trả lời chậm hơn. 10 GB nhanh hơn 5 GB.',
+  'memorySaver.imagesHint': 'Hình ảnh cần 10 GB.',
+  'memorySaver.draftHint': 'Lần đầu sẽ tải xuống {size}.',
+  'memorySaver.dense':
+    'Các tùy chọn 5 GB và 10 GB cần mô hình hỗn hợp chuyên gia (MoE), loại chỉ dùng một phần trọng số cho mỗi từ.',
   'memorySaver.incompatible':
     'Các tùy chọn 5 GB và 10 GB yêu cầu mô hình MLX tương thích không gắn bộ điều hợp.',
   'memorySaver.draft': 'Đang chuẩn bị mô hình nháp…',
-  'memorySaver.pack': 'Đang chuẩn bị bộ nhớ đệm SSD…',
-  'memorySaver.clear': 'Xóa bộ nhớ đệm SSD',
   'modelPanel.thinkingOff': 'Tắt',
   'modelPanel.context': 'Ngữ cảnh',
   'modelPanel.contextHint':

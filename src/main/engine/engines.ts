@@ -70,13 +70,17 @@ export class Engines implements ModelEngines {
     const supported = new Set(main.supportedArchitectures)
     const installable = new Set<string>()
     const images = new Set(main.imageArchitectures)
+    const saver = new Set(main.memorySaverArchitectures)
     for (const extra of this.extras) {
       const ready = extra.getRuntime() !== null
       const extraImages = extra.host().imageArchitectures
+      // Before it is installed, expect what the main engine does: both pin the same MLX.
+      const saves = extra.getRuntime()?.probe.memorySaver ?? saver.size > 0
       for (const architecture of extra.spec.architectures) {
         if (supported.has(architecture)) continue
         ;(ready ? supported : installable).add(architecture)
         if (extraImages?.has(architecture)) images.add(architecture)
+        if (saves) saver.add(architecture)
       }
     }
     // An architecture an installed engine runs is never also waiting for one.
@@ -86,6 +90,7 @@ export class Engines implements ModelEngines {
       supportedArchitectures: supported,
       installableArchitectures: installable,
       imageArchitectures: images,
+      memorySaverArchitectures: saver,
     }
   }
 

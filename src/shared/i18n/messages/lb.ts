@@ -362,12 +362,14 @@ export const lb: Messages = {
   'memorySaver.compactHint':
     'Méi kleng Bléck brauche manner temporäre Späicher. De ganze Modell bleift gelueden an d’Äntwerte kënne méi laang daueren.',
   'memorySaver.hint':
-    'Den Textchat benotzt deng SSD fir RAM ze spueren. Déi éischte Kéier si 19 GB fräi Plaz néideg, dorënner en Download vu 790 MB.',
+    'Benotzt deng SSD, fir datt de Modell nëmmen esou vill Späicher brauch. Et ass deeselwechte Modell mat méi luesen Äntwerten. 10 GB ass méi séier wéi 5 GB.',
+  'memorySaver.imagesHint': 'Biller brauchen 10 GB.',
+  'memorySaver.draftHint': 'Déi éischte Kéier ginn {size} erofgelueden.',
+  'memorySaver.dense':
+    'D’Optioune vu 5 GB an 10 GB brauchen e Mixture-of-Experts-Modell, deen fir all Wuert nëmmen en Deel vu senge Gewiichter benotzt.',
   'memorySaver.incompatible':
     'D’Optioune vu 5 GB an 10 GB brauchen e kompatibele MLX-Modell ouni Adapter.',
   'memorySaver.draft': 'Den Entworfmodell gëtt preparéiert…',
-  'memorySaver.pack': 'Den SSD-Cache gëtt preparéiert…',
-  'memorySaver.clear': 'SSD-Cache läschen',
   'modelPanel.thinkingOff': 'Aus',
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':

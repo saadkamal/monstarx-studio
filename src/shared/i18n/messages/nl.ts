@@ -363,12 +363,14 @@ export const nl: Messages = {
   'memorySaver.compactHint':
     'Kleinere batches gebruiken minder tijdelijk geheugen. Het hele model blijft geladen en antwoorden kunnen langer duren.',
   'memorySaver.hint':
-    'Tekstchat gebruikt je SSD om RAM te besparen. De eerste keer is 19 GB vrije ruimte nodig, inclusief een download van 790 MB.',
+    'Gebruikt je SSD zodat het model maar zoveel geheugen inneemt. Het is hetzelfde model met tragere antwoorden. 10 GB is sneller dan 5 GB.',
+  'memorySaver.imagesHint': 'Afbeeldingen hebben 10 GB nodig.',
+  'memorySaver.draftHint': 'De eerste keer wordt {size} gedownload.',
+  'memorySaver.dense':
+    'De opties van 5 GB en 10 GB vereisen een mixture-of-experts-model, dat voor elk woord maar een deel van zijn gewichten gebruikt.',
   'memorySaver.incompatible':
     'De opties van 5 GB en 10 GB vereisen een compatibel MLX-model zonder adapter.',
   'memorySaver.draft': 'Conceptmodel voorbereiden…',
-  'memorySaver.pack': 'SSD-cache voorbereiden…',
-  'memorySaver.clear': 'SSD-cache wissen',
   'modelPanel.thinkingOff': 'Uit',
   'modelPanel.context': 'Context',
   'modelPanel.contextHint':

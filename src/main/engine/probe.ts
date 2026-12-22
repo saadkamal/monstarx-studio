@@ -12,8 +12,14 @@ export interface EngineProbe {
   imageModelTypes: string[]
   /** GPU memory MLX recommends staying under, or null when it does not say. */
   memoryLimitBytes: number | null
-  memorySaver?: boolean
+  /** The engine can keep a model's experts on the SSD. */
+  memorySaver: boolean
+  /** The `PROBE_VERSION` that saved this answer. */
+  version: number
 }
+
+/** Raise it when the probe learns to tell something new, so saved answers are asked again. */
+export const PROBE_VERSION = 2
 
 /** The first import compiles the engine's bytecode, which can take a while. */
 const PROBE_TIMEOUT_MS = 180_000
@@ -45,6 +51,7 @@ export function parseProbe(output: string): EngineProbe | null {
       mlxLmVersion: String(parsed.mlx_lm ?? ''),
       modelTypes: strings(parsed.model_types),
       memorySaver: parsed.memory_saver === true,
+      version: PROBE_VERSION,
       imageModelTypes: strings(parsed.image_model_types),
       memoryLimitBytes: asNumber(asRecord(parsed.device).max_recommended_working_set_size),
     }

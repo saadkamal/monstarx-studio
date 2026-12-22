@@ -116,35 +116,81 @@ describe('chat template detection', () => {
 })
 
 describe('inspectModel', () => {
-  it('offers Memory Saver only for the supported engine and Qwen expert layout', async () => {
-    const config = {
-      model_type: 'qwen4_moe',
-      quantization: { bits: 4, group_size: 64 },
-      text_config: {
-        hidden_size: 2048,
-        num_hidden_layers: 40,
-        num_experts: 256,
-        num_experts_per_tok: 8,
-        vocab_size: 248320,
-      },
-    }
-    const index = {
-      weight_map: {
-        'model.layers.0.mlp.switch_mlp.up_proj.scales': 'model.safetensors',
-        'model.embed_tokens.scales': 'model.safetensors',
-      },
-    }
-    const file = await mlxModel({ 'config.json': config, 'model.safetensors.index.json': index })
-    const compatible = { ...HOST, memorySaver: true }
-    expect((await inspectModel(file, compatible)).supportsMemorySaver).toBe(true)
-    expect((await inspectModel(file, HOST)).supportsMemorySaver).toBeFalsy()
-    await writeFiles(file, { 'model.safetensors.index.json': {} })
-    expect((await inspectModel(file, compatible)).supportsMemorySaver).toBeFalsy()
-    await writeFiles(file, {
-      'config.json': { ...config, quantization: { bits: 8, group_size: 64 } },
-      'model.safetensors.index.json': index,
+  describe('Memory Saver', () => {
+    const saver: Host = { ...HOST, memorySaverArchitectures: new Set(['qwen3', 'qwen4_moe']) }
+    /** 40 GB of experts in two files, and `restGB` of other weights. */
+    const mixture = (restGB: number, experts = 'mlp.switch_mlp') =>
+      mlxModel({
+        'model.safetensors': safetensors({
+          [`model.layers.0.${experts}.up_proj.weight`]: ['U32', [100, 1000, 50_000]],
+          'model.layers.0.mlp.shared_expert.up_proj.weight': ['U8', [restGB * 1e9]],
+          // Read only when a message has an image.
+          'vision_tower.patch_embed.weight': ['BF16', [5e9]],
+        }),
+        'model-2.safetensors': safetensors({
+          [`model.layers.1.${experts}.up_proj.weight`]: ['U32', [100, 1000, 50_000]],
+        }),
+      })
+
+    it('offers the presets that hold what a mixture of experts keeps in memory', async () => {
+      const presets = async (folder: string, host = saver) =>
+        (await inspectModel(folder, host)).memorySaverPresets
+
+      expect(await presets(await mixture(1))).toEqual([10, 5])
+      expect(await presets(await mixture(1, 'experts.switch_glu'))).toEqual([10, 5])
+      expect(await presets(await mixture(1, 'mlp.experts'))).toEqual([10, 5])
+      expect(await presets(await mixture(4))).toEqual([10])
+      expect(await presets(await mixture(9))).toBeUndefined()
+      // A dense model is told apart from one whose engine cannot help.
+      expect(await presets(await mlxModel())).toEqual([])
+      expect(await presets(await mixture(1), HOST)).toBeUndefined()
+      expect((await inspectModel(await mixture(1), saver)).memorySaverDraftBytes).toBeUndefined()
     })
-    expect((await inspectModel(file, compatible)).supportsMemorySaver).toBeFalsy()
+
+    it('knows the size of the draft for a model of the shape it was made for', async () => {
+      const draft = async (layers: number) => {
+        const folder = await mixture(1)
+        await writeFiles(folder, {
+          'config.json': {
+            model_type: 'qwen3_5_moe',
+            num_hidden_layers: layers,
+            hidden_size: 2048,
+            vocab_size: 248320,
+          },
+        })
+        const host = { ...saver, memorySaverArchitectures: new Set(['qwen3_5_moe']) }
+        const model = await inspectModel(folder, host)
+        expect(model.memorySaverPresets).toEqual([10, 5])
+        expect(model.memorySaverImagesNeedMore).toBeUndefined()
+        return model.memorySaverDraftBytes
+      }
+      expect(await draft(40)).toBe(1_052_514_747)
+      expect(await draft(48)).toBeUndefined()
+    })
+
+    it('offers them for Qwen4 in the format its draft model was made for', async () => {
+      const config = {
+        model_type: 'qwen4_moe',
+        quantization: { bits: 4, group_size: 64 },
+        text_config: {
+          hidden_size: 2048,
+          num_hidden_layers: 40,
+          num_experts: 256,
+          num_experts_per_tok: 8,
+          vocab_size: 248320,
+        },
+      }
+      const folder = await mlxModel({ 'config.json': config })
+      const model = await inspectModel(folder, saver)
+      expect(model.memorySaverPresets).toEqual([10, 5])
+      expect(model.memorySaverDraftBytes).toBe(790_328_424)
+      expect(model.memorySaverImagesNeedMore).toBe(true)
+      expect((await inspectModel(folder, HOST)).memorySaverPresets).toBeUndefined()
+      await writeFiles(folder, {
+        'config.json': { ...config, quantization: { bits: 8, group_size: 64 } },
+      })
+      expect((await inspectModel(folder, saver)).memorySaverPresets).toBeUndefined()
+    })
   })
 
   it('describes an MLX model', async () => {

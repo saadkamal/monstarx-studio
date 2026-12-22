@@ -167,7 +167,7 @@ export class EngineManager {
     switch (event.event) {
       case 'preparing':
         if (this.state.phase === 'loading')
-          this.setState({ ...this.state, memorySaverStage: event.stage })
+          this.setState({ ...this.state, preparingDraft: event.draft })
         return null
       case 'loaded':
         void this.becomeReady(process, target, api, {

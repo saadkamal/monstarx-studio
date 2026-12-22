@@ -44,7 +44,9 @@ describe('settings', () => {
       }).modelParams['/m']
       const expected = value === 5 || value === 10 ? value : undefined
       expect(saved?.memorySaverGB).toBe(expected)
-      expect(toParams(saved, modelInfo({ supportsMemorySaver: true })).memorySaverGB).toBe(expected)
+      expect(toParams(saved, modelInfo({ memorySaverPresets: [10, 5] })).memorySaverGB).toBe(
+        expected,
+      )
       expect(toParams(saved, modelInfo()).memorySaverGB).toBeUndefined()
     }
   })
@@ -67,7 +69,7 @@ describe('settings', () => {
       expect(toParams({ ...params, compactMemory }, modelInfo()).compactMemory).toBeUndefined()
     }
     const both = { ...params, memorySaverGB: 5 }
-    expect(toParams(both, modelInfo({ supportsMemorySaver: true }))).toEqual(
+    expect(toParams(both, modelInfo({ memorySaverPresets: [10, 5] }))).toEqual(
       generationParams({ memorySaverGB: 5 }),
     )
   })

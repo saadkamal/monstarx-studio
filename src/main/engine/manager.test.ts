@@ -14,6 +14,7 @@ import { temporaryFolder } from '../testing'
 import type { EngineRuntime } from './environment'
 import { MlxLauncher } from './launch'
 import { EngineManager, type EngineSource } from './manager'
+import { PROBE_VERSION } from './probe'
 
 const FAKE_ENGINE = `#!/usr/bin/env node
 const http = require('node:http')
@@ -72,7 +73,9 @@ async function fakeRuntime(): Promise<EngineRuntime> {
       mlxLmVersion: '0',
       modelTypes: [],
       imageModelTypes: [],
+      memorySaver: false,
       memoryLimitBytes: null,
+      version: PROBE_VERSION,
     },
   }
 }

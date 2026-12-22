@@ -10,7 +10,8 @@ const PREFIX = '@@mxs '
 
 export type EngineEvent =
   | { event: 'loading' }
-  | { event: 'preparing'; stage: 'draft' | 'pack' }
+  /** Whether it is getting the draft model for Memory Saver, before the model itself. */
+  | { event: 'preparing'; draft: boolean }
   | {
       event: 'loaded'
       seconds: number
@@ -38,9 +39,7 @@ export function parseEngineEvent(line: string): EngineEvent | null {
     case 'loading':
       return { event: 'loading' }
     case 'preparing':
-      return payload.stage === 'draft' || payload.stage === 'pack'
-        ? { event: 'preparing', stage: payload.stage }
-        : null
+      return { event: 'preparing', draft: payload.draft === true }
     case 'loaded':
       return {
         event: 'loaded',
