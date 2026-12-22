@@ -179,7 +179,7 @@ export function SettingsDialog() {
           <EngineSummary
             environment={environment}
             home={app?.homeDir ?? ''}
-            processorChosen={settings.llamaBackend === 'cpu'}
+            choice={settings.llamaBackend}
           />
         }
       >
@@ -477,12 +477,14 @@ function backendLabel(backend: LlamaBackend): string {
 function EngineSummary({
   environment,
   home,
-  processorChosen,
+  choice,
 }: {
   environment: EnvironmentState
   home: string
-  processorChosen: boolean
+  choice: BackendChoice
 }) {
+  // On an ARM PC, Automatic uses the processor without looking for a graphics card.
+  const skipsGraphics = useStudio((state) => state.app?.backends.includes('opencl') ?? false)
   switch (environment.phase) {
     case 'ready':
       if (environment.engine === 'llama') {
@@ -491,19 +493,21 @@ function EngineSummary({
             <p className="selectable">
               {environment.engineVersion} · {backendLabel(environment.backend)}
             </p>
-            <p className="selectable">
-              {environment.devices.length > 0
-                ? environment.devices
-                    .map((device) =>
-                      device.memoryBytes
-                        ? `${device.name} (${formatBytes(device.memoryBytes)})`
-                        : device.name,
-                    )
-                    .join(', ')
-                : processorChosen
-                  ? t('settings.engineProcessorChosen')
-                  : t('settings.engineOnProcessor')}
-            </p>
+            {environment.devices.length > 0 ? (
+              <p className="selectable">
+                {environment.devices
+                  .map((device) =>
+                    device.memoryBytes
+                      ? `${device.name} (${formatBytes(device.memoryBytes)})`
+                      : device.name,
+                  )
+                  .join(', ')}
+              </p>
+            ) : choice === 'cpu' ? (
+              <p>{t('settings.engineProcessorChosen')}</p>
+            ) : skipsGraphics && choice === 'auto' ? null : (
+              <p>{t('settings.engineOnProcessor')}</p>
+            )}
           </>
         )
       }
