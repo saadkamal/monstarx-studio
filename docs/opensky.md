@@ -6,7 +6,7 @@
 2. In Opensky, choose **Connect your own server** and enter the address from Studio’s model panel, usually `http://localhost:8080/v1`. [Opensky’s local setup guide](https://github.com/saadkamal/opensky/blob/main/docs/local.md#monstarx-studio)
 3. Check the model name, save and try “Point to the mute button” when it’s visible. Stay at the keyboard while Opensky is controlling your desktop.
 
-Studio reports image support at `GET /v1/models` under `capabilities.vision`. If you switch models, refresh the connection. For compatible Qwen4 vision models, **Off**, **Smaller batches** and **10 GB** can read screenshots. The **5 GB** preset supports text only.
+Studio reports image support at `GET /v1/models` under `capabilities.vision`. If you switch models, refresh the connection. For compatible Qwen4 vision models, **Off**, **Smaller batches**, **15 GB** and **10 GB** can read screenshots. The **5 GB** preset supports text only.
 
 ## Optional standalone servers
 

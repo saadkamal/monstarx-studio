@@ -172,11 +172,6 @@ jobs:
           echo "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a  $file" | sha256sum --check
           echo "path=$(cygpath -w "$file")" >> "$GITHUB_OUTPUT"
 
-      - name: Use a larger screen
-        shell: pwsh
-        continue-on-error: true
-        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
-
       - name: Build the installer, unsigned
         shell: bash
         run: |

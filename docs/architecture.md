@@ -94,12 +94,12 @@ New architectures often arrive in mlx-lm pull requests before a release, and two
 - **Vulkan** for other NVIDIA cards, and for AMD and Intel cards.
 - **The processor build** otherwise, and on Windows on ARM.
 
-Settings can name a build instead.
+Settings can name a build instead. On ARM that includes the **OpenCL** build for the Adreno graphics of a Snapdragon. Such a PC has one memory for its processor and its graphics chip, so a model's fit counts that memory once.
 
 **Setting it up.** `environment.ts` downloads the chosen build, checks each archive against its checksum and unpacks it with the `tar` that comes with Windows.
 
 - **Checking the card.** `llama-server --list-devices` then says which graphics cards the build can use. A graphics build that finds none, such as CUDA with a driver too old for it, gives way to the next build, down to the processor build, which always runs.
-- **The C++ runtime.** llama.cpp's Windows builds need Microsoft's C++ runtime DLLs, which they do not include and a new Windows may not have. The Windows build of the app carries them (`scripts/vc-runtime.mjs`), and setup puts them beside `llama-server.exe`, where Windows looks first.
+- **The C++ runtime.** llama.cpp's Windows builds need Microsoft's C++ runtime DLLs, which they do not include and a new Windows may not have. The Windows builds of the app carry them for their processor (`scripts/vc-runtime.mjs`), and setup puts them beside `llama-server.exe`, where Windows looks first.
 - **Upgrades.** A build from an earlier version of the app is replaced by this version's at start-up, without asking again.
 
 **Starting it.** `launch.ts` starts `llama-server` for one model:
@@ -145,16 +145,16 @@ When a load fails, `diagnose.ts` turns the engine's output into plain words wher
 
 ### Memory Saver for local models
 
-Studio saves the mode per model and applies it on load or reload. **Smaller batches** keeps the full weights and context window, including when an adapter is attached. It can reduce temporary memory at the cost of throughput. Only the 5 GB and 10 GB presets change which models Studio expects to fit.
+Studio saves the mode per model and applies it on load or reload. **Smaller batches** keeps the full weights and context window, including when an adapter is attached. It can reduce temporary memory at the cost of throughput. Only the 5, 10 and 15 GB presets change which models Studio expects to fit.
 
 - [MLX](../src/main/engine/launch.ts) processes prompts in steps of 256 tokens, limits prefill and decoding to one request each and disables reuse of previous prompts. [The server](../resources/engine/mlx_server.py) limits retained unused buffers to 32 MiB.
 - [llama.cpp](../src/main/engine/llama/launch.ts) limits physical batches to 128 tokens. The logical batch size, context length and KV cache precision stay unchanged.
 
-### The 5 GB and 10 GB presets on Apple silicon
+### The 5, 10 and 15 GB presets on Apple silicon
 
 A mixture-of-experts model spends 85 to 97% of its weights on experts, and each token uses a few of them in each layer. The presets keep the other weights in memory, give the experts what is left of the target, and read the rest from the downloaded safetensors files. There is no second copy and nothing is converted, so the weights are the model's own.
 
-- **Which models.** [Model inspection](../src/main/models/experts.ts) finds the experts by the names mlx-lm gives them, from the file headers alone. It offers a preset when the other weights, 3% of the experts and working memory fit in it.
+- **Which models.** [Model inspection](../src/main/models/experts.ts) finds the experts by the names mlx-lm gives them, from the file headers alone. It offers a preset when the other weights, 3% of the experts and working memory fit in it. The 15 GB preset also has to save memory over the fully loaded model, and to be within what macOS lets a model use.
 - **Loading.** [`experts.py`](../resources/engine/memory_saver/experts.py) lets mlx-lm load the model without reading its weights, and traces each expert array back to its place in a file by identity. It then replaces every layer's expert module. It depends on mlx-lm's shared expert layers and not on an architecture. An architecture with its own expert layers is refused when it loads.
 - **The cache.** Layers whose experts have the same shapes share one block of memory that the CPU fills and the GPU reads. The least used experts, counting recent use more, make room for new ones. Each kind of weight has a block of its own, because MLX copies interleaved weights before it multiplies a sorted batch. [`pager.cpp`](../native/memory-saver/pager.cpp) reads whole pages with several threads and leaves nothing in the file cache.
 - **Reading ahead.** A layer changes its input only a little, so the next layer's router mostly picks the same experts for this layer's input as it will for its own. While the GPU runs a layer, the pager starts to read up to four experts that the next one will probably need. A wrong guess costs some reading and changes nothing else, and what has not been read of it is called off.
@@ -166,7 +166,7 @@ A mixture-of-experts model spends 85 to 97% of its weights on experts, and each 
 
 The bytes are the same, but MLX can pick another routine for a smaller batch of experts and round differently. The difference is about as large as when the full model reads the same prompt in other steps.
 
-**Qwen4** has a [runtime of its own](../resources/engine/memory_saver/runtime.py) on the same cache. It also keeps 11.5 GB of lookup tables on the SSD. The 10 GB preset keeps its image encoder in memory and limits each image to 409,600 pixels. Replies to images decode one token at a time, because undoing a wrong proposal would also need to restore the image positions. The 5 GB preset reads text only. [Benchmark of version 0.5.1](benchmarks/qwen4-memory-saver.md)
+**Qwen4** has a [runtime of its own](../resources/engine/memory_saver/runtime.py) on the same cache. It also keeps 11.5 GB of lookup tables on the SSD. The 10 and 15 GB presets keep its image encoder in memory and limit each image to 409,600 pixels. Replies to images decode one token at a time, because undoing a wrong proposal would also need to restore the image positions. The 5 GB preset reads text only. [Benchmark of version 0.5.1](benchmarks/qwen4-memory-saver.md)
 
 **Models without experts** need all their weights for every token. Reading an 18 GB one from the SSD gave less than one token a second at 10 GB on an M3 Max, so Studio does not offer it.
 
@@ -257,7 +257,7 @@ Arabic sets the page direction to right to left. Spacing uses logical properties
 
 ## Updates
 
-`src/main/updates/manager.ts` is a small state machine over an update source. The real source (`electron.ts`) is electron-updater reading the project's GitHub releases. A Mac build signed with a Developer ID downloads a new version and installs it on restart. macOS refuses to let any other build replace itself, so an unsigned Mac build announces the update and links to the download instead. On Windows the app downloads the new installer, which runs as the app restarts. [releasing.md](releasing.md) covers signing and publishing.
+`src/main/updates/manager.ts` is a small state machine over an update source. The real source (`electron.ts`) is electron-updater reading the project's GitHub releases. A Mac build signed with a Developer ID downloads a new version and installs it on restart. macOS refuses to let any other build replace itself, so an unsigned Mac build announces the update and links to the download instead. On Windows the app downloads the new installer, which runs as the app restarts. The build for ARM reads `latest-arm64.yml` instead of `latest.yml`, so neither build can pick the other's installer. [releasing.md](releasing.md) covers signing and publishing.
 
 ## Storage
 
@@ -267,7 +267,7 @@ Settings are one JSON file and each chat is its own JSON file, all in the app's 
 
 - **Unit tests** (`npm test`) sit next to the code they cover. They use temporary folders and hand-written safetensors and GGUF headers. They use stand-in HTTP servers for the chat service, for Hugging Face and for llama-server; the Hugging Face one can cut a download short, ignore a range request or send damaged bytes. A stand-in engine script covers the engine manager, and stand-in llama.cpp archives cover setting it up. None of them needs Python, llama.cpp or a model.
 - **The llama.cpp check** (`engine/llama/llama.integration.test.ts`) loads a real GGUF model in a real `llama-server` through the engine manager and chats with it through the chat service. It runs when `MXS_LLAMA_SERVER` and `MXS_LLAMA_MODEL` name a build and a small model.
-- **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model: MLX on a Mac, and llama.cpp on Windows, set up through the app. That includes downloading a model from the list, served by a stand-in for Hugging Face. CI runs it on Windows in light and dark, and keeps the screenshots.
+- **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model: MLX on a Mac, and llama.cpp on Windows, set up through the app. That includes downloading a model from the list, served by a stand-in for Hugging Face. CI runs it on Windows in light and dark, and on Windows on ARM with the app installed from its installer, and keeps the screenshots.
 - **The mDNS check** (`network/mdns.interop.test.ts`) announces and browses against Apple's Bonjour on a Mac, in both directions. It runs when `MXS_MDNS_INTEROP` is set.
 - **The download-list check** (`scripts/check-models.py`) confirms that every model in the list loads in its engine, from the model's headers alone, that the list says correctly whether the engine shows it images, and that the engine reads its replies apart: a reply the chat template writes in the model's own format goes through the detokenizer and the reply parser, and its reasoning and answer must come back unchanged, ending on a stop token. The **Model check** workflow runs it on a Mac whenever the list, the engines or the engine server change.
 - **The Memory Saver check** (`scripts/check-memory-saver.py`) compares each listed mixture-of-experts model with and without the presets, on random weights in the model's real shapes. `e2e/memory-saver.mjs` runs one with its real weights in the app. `scripts/check-drafts.py` checks replies with a draft on tiny models. All are run by hand when Memory Saver changes, because they need more memory than the workflow's Mac has.

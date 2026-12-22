@@ -58,7 +58,7 @@ This is set up already. To do it again, for a fork or another company:
 4. **The permission.** On the certificate profile, under Access control (IAM), give that app the role **Artifact Signing Certificate Profile Signer**.
 5. **The workflow.** Put the app's client ID and the tenant ID in the "Sign in to Azure" step of `.github/workflows/release.yml`. Neither is secret.
 
-The Windows build carries Microsoft's C++ runtime for llama.cpp. `node scripts/vc-runtime.mjs` copies it from the Visual Studio installed on the build machine into `build/vcruntime`; the workflow runs it before packaging. To build the installer yourself, unsigned, run it first, on Windows:
+The Windows build carries Microsoft's C++ runtime for llama.cpp. `node scripts/vc-runtime.mjs` copies it from the Visual Studio installed on the build machine into `build/vcruntime`, for that machine's processor or the ones you name (`x64`, `arm64`); the workflow runs it before packaging. To build the installer yourself, unsigned, run it first, on Windows:
 
 ```bash
 npm run build
@@ -78,7 +78,8 @@ Then:
 1. Wait for the **Release** workflow to finish. It refuses to build when the tag and the version in `package.json` disagree.
 2. Open the draft release on GitHub. It holds:
    - the `.dmg` people download, and the `.zip` and `latest-mac.yml` the Mac updater reads;
-   - the Windows installer, `MonstarX-Studio-win-x64.exe`, which is also what the Windows updater downloads, with its block map and `latest.yml`.
+   - the Windows installer, `MonstarX-Studio-win-x64.exe`, which is also what the Windows updater downloads, with its block map and `latest.yml`;
+   - the same for Windows on ARM: `MonstarX-Studio-win-arm64.exe`, its block map and `latest-arm64.yml`. `latest.yml` must not name this installer, because older copies take the first one it lists.
 
    The `.dmg` and the installer have the same names in every release, so [one link](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg) always downloads the newest Mac version and [another](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe) the newest Windows version. One job uploads every file, so the release is never split into two drafts.
 3. Write the release notes and click **Publish release**.
@@ -106,7 +107,7 @@ To build the package, on Windows:
 npm run dist:msstore
 ```
 
-It runs `scripts/vc-runtime.mjs` and `scripts/bundle-llama.mjs win-x64`, then builds `dist/MonstarX-Studio-<version>-x64.appx`. CI builds the same package on every push, as the `windows-store-package` artifact, after running the app end to end with the llama.cpp it ships. The package is not signed: Microsoft signs it when the submission passes.
+It runs `scripts/vc-runtime.mjs x64` and `scripts/bundle-llama.mjs win-x64`, then builds `dist/MonstarX-Studio-<version>-x64.appx`. CI builds the same package on every push, as the `windows-store-package` artifact, after running the app end to end with the llama.cpp it ships. The package is not signed: Microsoft signs it when the submission passes.
 
 To submit, create a submission in Partner Center:
 
