@@ -440,6 +440,9 @@ try {
     .getByRole('button', { name: llama ? 'Choose GGUF file' : 'Choose model folder' })
     .click()
   await page.getByRole('button', { name: 'Load model' }).waitFor()
+  const memorySaver = page.getByLabel('Memory Saver', { exact: true })
+  assert.equal(await memorySaver.inputValue(), '0')
+  await memorySaver.selectOption('compact')
   await shot(page, 'model-card')
 
   if (adapter) {
@@ -518,6 +521,11 @@ try {
   console.log('6. The model panel shows settings, the memory in use and the local API')
   await page.getByRole('button', { name: 'Show model settings' }).click()
   await page.getByText('Local API').waitFor()
+  assert.equal(await memorySaver.inputValue(), 'compact')
+  assert.equal(
+    await page.evaluate(async () => (await window.studio.engine.get()).target.compactMemory),
+    true,
+  )
   // The engine reports what it takes, as Activity Monitor counts it.
   await page.getByText(/^Using [\d.]+ (MB|GB) of memory$/).waitFor({ timeout: 15_000 })
   const contextChoices = await page.getByLabel('Context').locator('option').allTextContents()
@@ -663,6 +671,8 @@ try {
   console.log('13. Settings open')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('dialog').waitFor()
+  assert.doesNotMatch(await page.getByRole('dialog').textContent(), /Opensky|MiniCPM|Whisper/i)
+  assert.equal(await page.evaluate(() => 'opensky' in window.studio), false)
   await shot(page, 'settings')
 
   console.log('   …and lead to the About page and the disclaimer')
@@ -733,6 +743,19 @@ try {
   console.log('15. Unloading ends the engine process')
   assert.equal(enginesFor(model).length, 1, 'one engine should be running')
   await page.getByRole('button', { name: 'Show model settings' }).click()
+  await memorySaver.selectOption('0')
+  await page.getByRole('button', { name: 'Reload', exact: true }).click()
+  await page.waitForFunction(
+    async () => {
+      const state = await window.studio.engine.get()
+      return state.phase === 'ready' && !state.target.compactMemory
+    },
+    null,
+    { timeout: 120_000 },
+  )
+  const showPanel = page.getByRole('button', { name: 'Show model settings' })
+  if (await showPanel.isVisible()) await showPanel.click()
+  assert.equal(await memorySaver.inputValue(), '0')
   await page.getByRole('button', { name: 'Unload' }).click()
   await page.getByText('No model loaded').waitFor()
   await page.getByRole('button', { name: 'Choose model' }).waitFor()
@@ -772,6 +795,7 @@ try {
     assert.ok(!('context_length' in lastRequest), 'other servers get only standard fields')
     await shot(page, 'remote-chat')
     await page.getByRole('button', { name: 'Show model settings' }).click()
+    assert.equal(await memorySaver.count(), 0)
     await page.getByRole('button', { name: 'Disconnect' }).click()
     await page.getByText('No model loaded').waitFor()
   } finally {

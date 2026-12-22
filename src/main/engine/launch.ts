@@ -170,6 +170,20 @@ export function serverArguments(
       '--prompt-cache-size',
       '0',
     )
+  } else if (target.compactMemory) {
+    // Bound prompt work and discard past conversations' KV caches. The
+    // current request still has its full context, including image tokens.
+    args.push(
+      '--compact-memory',
+      '--prefill-step-size',
+      '256',
+      '--prompt-cache-size',
+      '0',
+      '--prompt-concurrency',
+      '1',
+      '--decode-concurrency',
+      '1',
+    )
   }
   if (target.adapter) args.push('--adapter-path', target.adapter.path)
   return args

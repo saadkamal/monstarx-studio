@@ -32,14 +32,6 @@ import type {
   UpdateState,
 } from './types'
 
-export type Companion = 'minicpm' | 'whisper'
-export type CompanionState = 'missing' | 'idle' | 'starting' | 'ready' | 'busy' | 'failed'
-export type CompanionInfo = {
-  state: CompanionState
-  saving: boolean
-  speech?: 'base' | 'base.en' | 'small'
-}
-
 /** Requests from the interface, answered by the app core. */
 export interface IpcCalls {
   'app:info': () => AppInfo
@@ -78,11 +70,6 @@ export interface IpcCalls {
   /** Opens a folder picker for where downloads go; `false` when cancelled. */
   'library:choose-folder': () => boolean
   'library:show-folder': () => void
-
-  'opensky:guide': () => void
-  'opensky:status': (name: Companion) => CompanionInfo
-  'opensky:start': (name: Companion, saving: boolean) => CompanionInfo
-  'opensky:stop': (name: Companion) => CompanionInfo
 
   'engine:get': () => EngineState
   'engine:load': (request: LoadRequest) => void
@@ -188,12 +175,6 @@ export interface StudioApi {
     chooseFolder: Call<'library:choose-folder'>
     showFolder: Call<'library:show-folder'>
     onState: Listen<'library:state'>
-  }
-  opensky: {
-    guide: Call<'opensky:guide'>
-    status: Call<'opensky:status'>
-    start: Call<'opensky:start'>
-    stop: Call<'opensky:stop'>
   }
   engine: {
     get: Call<'engine:get'>

@@ -356,9 +356,13 @@ export const ko: Messages = {
     '모델이 답변하기 전에 추론하게 합니다. 더 느리지만 결과가 더 좋은 경우가 많습니다.',
   'modelPanel.thinkingOn': '켬',
   'memorySaver.label': '메모리 절약',
+  'memorySaver.compact': '작은 배치',
+  'memorySaver.compactHint':
+    '배치가 작으면 임시 메모리를 적게 사용합니다. 전체 모델은 메모리에 그대로 유지되며 답변이 느려질 수 있습니다.',
   'memorySaver.hint':
     '텍스트 채팅은 SSD를 사용해 RAM을 절약합니다. 처음에는 790 MB 다운로드를 포함해 19 GB의 여유 공간이 필요합니다.',
-  'memorySaver.incompatible': '메모리 절약에는 어댑터가 연결되지 않은 호환 MLX 모델이 필요합니다.',
+  'memorySaver.incompatible':
+    '5 GB 및 10 GB 설정에는 어댑터가 연결되지 않은 호환 MLX 모델이 필요합니다.',
   'memorySaver.draft': '초안 모델 준비 중…',
   'memorySaver.pack': 'SSD 캐시 준비 중…',
   'memorySaver.clear': 'SSD 캐시 지우기',

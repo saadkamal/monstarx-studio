@@ -359,10 +359,13 @@ export const ha: Messages = {
     'Yana ba samfurin damar yin nazari kafin ya amsa. Ya fi jinkiri, amma galibi ya fi kyau.',
   'modelPanel.thinkingOn': 'A kunne',
   'memorySaver.label': 'Tanadin ƙwaƙwalwa',
+  'memorySaver.compact': 'Ƙananan rukuni',
+  'memorySaver.compactHint':
+    'Ƙananan rukuni suna amfani da ƙaramin sararin ƙwaƙwalwar wucin gadi. Duk samfurin yana nan a ƙwaƙwalwa kuma amsoshi na iya ɗaukar lokaci.',
   'memorySaver.hint':
     'Hirar rubutu tana amfani da SSD don rage amfani da RAM. Amfani na farko yana buƙatar sarari kyauta na 19 GB, ciki har da sauke 790 MB.',
   'memorySaver.incompatible':
-    'Tanadin ƙwaƙwalwa yana buƙatar samfurin MLX mai jituwa ba tare da adafta ba.',
+    'Zaɓuɓɓukan 5 GB da 10 GB suna buƙatar samfurin MLX mai jituwa ba tare da adafta ba.',
   'memorySaver.draft': 'Ana shirya samfurin daftari…',
   'memorySaver.pack': 'Ana shirya ma’ajiyar wucin gadi ta SSD…',
   'memorySaver.clear': 'Share ma’ajiyar wucin gadi ta SSD',

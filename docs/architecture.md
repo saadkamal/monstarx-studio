@@ -143,11 +143,18 @@ Unloading kills the process. That is deliberate: it is the only way to hand all 
 
 When a load fails, `diagnose.ts` turns the engine's output into plain words where it recognises the failure, and always keeps the original text as details.
 
-### Memory Saver on Apple silicon
+### Memory Saver for local models
+
+Studio saves the mode per model and applies it on load or reload. **Smaller batches** keeps the full weights and context window, including when an adapter is attached. It can reduce temporary memory at the cost of throughput. Only the Qwen4 SSD presets change which models Studio expects to fit.
+
+- [MLX](../src/main/engine/launch.ts) processes prompts in steps of 256 tokens, limits prefill and decoding to one request each and disables reuse of previous prompts. [The server](../resources/engine/mlx_server.py) limits retained unused buffers to 32 MiB.
+- [llama.cpp](../src/main/engine/llama/launch.ts) limits physical batches to 128 tokens. The logical batch size, context length and KV cache precision stay unchanged.
+
+### Qwen4 SSD presets on Apple silicon
 
 For compatible 4-bit MLX Qwen4 35B-A3B models, the launcher passes the selected 5 GB or 10 GB engine target to the Mac server. On first load, Studio packs the existing quantized expert weights, scales and biases into a per-model SSD cache. Both presets reuse it. The runtime reads the experts selected by Qwen’s router into RAM and reduces how many it keeps there when macOS reports memory pressure. [Model inspection](../src/main/models/inspect.ts) · [Expert paging and memory budget](../resources/engine/memory_saver/paging.py)
 
-The 10 GB preset can keep Qwen4’s image encoder and multimodal attention when the checkpoint includes the vision weights. The processor limits each image to 409,600 pixels. Requests with image embeddings decode one token at a time because speculative rollback would also need to restore the image positions. The 5 GB preset keeps the text path. The [Opensky guide](opensky.md) describes the separate, optional MiniCPM and Whisper processes.
+The 10 GB preset can keep Qwen4’s image encoder and multimodal attention when the checkpoint includes the vision weights. The processor limits each image to 409,600 pixels. Requests with image embeddings decode one token at a time because speculative rollback would also need to restore the image positions. The 5 GB preset keeps the text path.
 
 For text, a small draft model proposes tokens. Qwen checks the proposals before returning them through chat or the local API. The two presets use the same target weights. The benchmark records both the process footprint and RAM occupied by model files, which explains how its peak estimate relates to the footprint shown in Studio. [Generation runtime](../resources/engine/memory_saver/runtime.py) · [Benchmark method and per-question results](benchmarks/qwen4-memory-saver.md)
 

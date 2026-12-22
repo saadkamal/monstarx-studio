@@ -7,7 +7,8 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 
-import type { Companion, CompanionState } from '@shared/ipc'
+type Companion = 'minicpm' | 'whisper'
+type CompanionState = 'missing' | 'idle' | 'starting' | 'ready' | 'busy' | 'failed'
 
 const host = '127.0.0.1'
 function whisperModel(cwd: string): 'base.en' | 'base' | 'small' {

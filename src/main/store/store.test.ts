@@ -49,6 +49,29 @@ describe('settings', () => {
     }
   })
 
+  it('keeps smaller batches per local model without changing the context or reply limit', () => {
+    const params = generationParams({ compactMemory: true })
+    const saved = normalizeSettings({ modelParams: { '/m': params } }).modelParams['/m']
+    expect(saved).toEqual(params)
+    for (const format of ['mlx', 'gguf'] as const) {
+      expect(toParams(saved, modelInfo({ format }))).toEqual(params)
+    }
+    for (const model of [
+      modelInfo({ format: 'remote' }),
+      modelInfo({ format: 'unknown' }),
+      modelInfo({ missing: true }),
+    ]) {
+      expect(toParams(saved, model).compactMemory).toBeUndefined()
+    }
+    for (const compactMemory of ['true', 1, false, null]) {
+      expect(toParams({ ...params, compactMemory }, modelInfo()).compactMemory).toBeUndefined()
+    }
+    const both = { ...params, memorySaverGB: 5 }
+    expect(toParams(both, modelInfo({ supportsMemorySaver: true }))).toEqual(
+      generationParams({ memorySaverGB: 5 }),
+    )
+  })
+
   it('keep generation settings saved before thinking limits existed', () => {
     const { thinkingLimit: _absent, ...older } = generationParams({ replyLength: 4096 })
     const loaded = normalizeSettings({ modelParams: { '/m': older } })

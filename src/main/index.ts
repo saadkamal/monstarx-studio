@@ -13,6 +13,7 @@ import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import { yourModels } from '@shared/models'
 import { matchesLocal } from '@shared/openrouter'
+import { memorySaverSettings } from '@shared/params'
 import { reportLink } from '@shared/report'
 import type {
   AppInfo,
@@ -40,7 +41,6 @@ import { MAIN_ENGINE } from './engine/catalog'
 import { Engines } from './engine/engines'
 import type { GraphicsCard } from './engine/llama/backend'
 import { EngineManager } from './engine/manager'
-import { LocalCompanion } from './engine/opensky'
 import { engineKindFor, LlamaEngines, type ModelEngines } from './engine/platform'
 import { asRecord, pathExists } from './files'
 import { registerIpcHandlers, sendToWindow } from './ipc'
@@ -400,7 +400,7 @@ async function start(): Promise<void> {
     const generation = toParams(raw, target.model)
     chat.stopAll()
     await engine.load(
-      generation.memorySaverGB ? { ...target, memorySaverGB: generation.memorySaverGB } : target,
+      { ...target, ...memorySaverSettings(generation) },
       generation,
       engines.forModel(target.model),
     )
@@ -489,14 +489,6 @@ async function start(): Promise<void> {
       message: t('topBar.modelFailed', { model: known?.name ?? modelPath }),
       detail: error instanceof Error ? error.message : String(error),
     })
-  }
-
-  const mini = new LocalCompanion('minicpm')
-  const whisper = new LocalCompanion('whisper')
-  function companion(name: string) {
-    if (!store && name === 'minicpm') return mini
-    if (!store && name === 'whisper') return whisper
-    throw Error('Unknown local service.')
   }
 
   registerIpcHandlers(
@@ -649,24 +641,6 @@ async function start(): Promise<void> {
       'library:show-folder': async () => {
         await mkdir(modelsFolder(), { recursive: true })
         await shell.openPath(modelsFolder())
-      },
-
-      'opensky:guide': async () => {
-        if (!store)
-          await shell.openExternal(
-            'https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md',
-          )
-      },
-      'opensky:status': (name) => companion(name).info(),
-      'opensky:start': async (name, saving) => {
-        const service = companion(name)
-        await service.start(saving === true)
-        return service.info()
-      },
-      'opensky:stop': (name) => {
-        const service = companion(name)
-        service.stop()
-        return service.info()
       },
 
       'engine:get': () => engine.getState(),
@@ -851,8 +825,6 @@ async function start(): Promise<void> {
     if (process.platform !== 'darwin' && !settings.get().menuBar) app.quit()
   })
   app.on('before-quit', () => {
-    mini.stop()
-    whisper.stop()
     hostedChat.stopAll()
     chat.stopAll()
     presence.leave()

@@ -240,6 +240,28 @@ describe('engine command line', () => {
     })
     expect(args).toContain('--watch-parent')
     expect(value('--thinking-budget')).toBe('0')
+    expect(args).not.toContain('--compact-memory')
+    expect(args).not.toContain('--prefill-step-size')
+
+    const compact = serverArguments(
+      '/app/mlx_server.py',
+      { model, adapter, compactMemory: true },
+      params,
+      api,
+    )
+    expect(compact).toContain('--compact-memory')
+    expect(compact).not.toContain('--memory-saver-gb')
+    expect(compact).not.toContain('--memory-saver-cache')
+    for (const [flag, expected] of Object.entries({
+      '--adapter-path': '/adapters/tuned',
+      '--context-length': '8192',
+      '--prefill-step-size': '256',
+      '--prompt-cache-size': '0',
+      '--prompt-concurrency': '1',
+      '--decode-concurrency': '1',
+    })) {
+      expect(compact[compact.indexOf(flag) + 1]).toBe(expected)
+    }
   })
 
   it('starts the paged engine only for an explicitly selected compatible model', () => {
@@ -261,6 +283,7 @@ describe('engine command line', () => {
         '--prompt-cache-size',
         '0',
       ])
+      expect(args).not.toContain('--compact-memory')
       expect(() =>
         serverArguments(
           '/app/server',

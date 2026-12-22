@@ -355,9 +355,13 @@ export const et: Messages = {
   'modelPanel.thinkingHint': 'Laseb mudelil enne vastamist arutleda. Aeglasem, sageli parem.',
   'modelPanel.thinkingOn': 'Sees',
   'memorySaver.label': 'Mälusääst',
+  'memorySaver.compact': 'Väiksemad partiid',
+  'memorySaver.compactHint':
+    'Väiksemad partiid vajavad vähem ajutist mälu. Kogu mudel jääb mällu ja vastamine võib võtta kauem aega.',
   'memorySaver.hint':
     'Tekstivestlus kasutab muutmälu säästmiseks SSD-d. Esimesel korral on vaja 19 GB vaba ruumi, sealhulgas 790 MB allalaadimiseks.',
-  'memorySaver.incompatible': 'Mälusääst vajab ühilduvat MLX-mudelit ilma adapterita.',
+  'memorySaver.incompatible':
+    '5 GB ja 10 GB valikud nõuavad ühilduvat MLX-mudelit ilma adapterita.',
   'memorySaver.draft': 'Mustandmudeli ettevalmistamine…',
   'memorySaver.pack': 'SSD vahemälu ettevalmistamine…',
   'memorySaver.clear': 'Tühjenda SSD vahemälu',

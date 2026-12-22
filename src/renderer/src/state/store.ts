@@ -636,7 +636,12 @@ export function updateParams(model: ModelInfo, patch: Partial<GenerationParams>)
 
 export function resetParams(model: ModelInfo): void {
   const systemPrompt = paramsFor(model, get().settings).systemPrompt
-  updateParams(model, { ...reconcileParams(model, undefined), memorySaverGB: 0, systemPrompt })
+  updateParams(model, {
+    ...reconcileParams(model, undefined),
+    memorySaverGB: 0,
+    compactMemory: false,
+    systemPrompt,
+  })
 }
 
 // --- Settings and layout ------------------------------------------------------

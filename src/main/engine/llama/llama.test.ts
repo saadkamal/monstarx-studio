@@ -180,6 +180,18 @@ describe('the llama-server command line', () => {
     expect(JSON.parse(value('--chat-template-kwargs') ?? '')).toEqual({ enable_thinking: true })
     expect(args).not.toContain('--lora')
     expect(args).not.toContain('--api-key')
+    expect(args).not.toContain('--ubatch-size')
+  })
+
+  it('reduces temporary buffers without changing the context, projector or precision', () => {
+    const params = generationParams()
+    const target = { model: thinking, adapter: null }
+    const normal = llamaArguments(target, params, 1234, 'test')
+    const compact = llamaArguments({ ...target, compactMemory: true }, params, 1234, 'test')
+    const index = compact.indexOf('--ubatch-size')
+    expect(index).toBeGreaterThan(0)
+    expect(compact.splice(index, 2)).toEqual(['--ubatch-size', '128'])
+    expect(compact).toEqual(normal)
   })
 
   it('adds an adapter', () => {

@@ -620,14 +620,10 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
           {!model.missing && <ModelFacts model={model} listed={listed} budget={budget} />}
         </div>
 
-        {model.supportsMemorySaver && (
-          <div className="border-edge border-t px-5 py-3">
-            <MemorySaverField
-              target={target}
-              canClear={engine.phase !== 'ready' || engine.target.model.path !== model.path}
-            />
-          </div>
-        )}
+        <MemorySaverField
+          target={target}
+          canClear={engine.phase !== 'ready' || engine.target.model.path !== model.path}
+        />
         {(model.format === 'mlx' || model.format === 'gguf') && <AdapterRow adapter={adapter} />}
 
         {(issues.length > 0 || failure || model.needsEngineSetup) && (
@@ -683,7 +679,7 @@ function ModelFacts({
 }) {
   const abilities = [
     model.capabilities.reasoning && t('modelReview.supportsThinking'),
-    !budget && model.capabilities.vision && t('modelReview.supportsImages'),
+    budget !== 5 && model.capabilities.vision && t('modelReview.supportsImages'),
     model.capabilities.tools && t('modelReview.supportsTools'),
   ].filter(Boolean)
   const fit = budget ? memoryFit(budget * 1e9, model.memory?.limitBytes ?? null) : model.memory

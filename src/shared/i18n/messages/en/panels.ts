@@ -188,10 +188,13 @@ export const panels = {
   'modelPanel.thinkingHint': 'Lets the model reason before it answers. Slower, often better.',
   'modelPanel.thinkingOn': 'On',
   'memorySaver.label': 'Memory Saver',
+  'memorySaver.compact': 'Smaller batches',
+  'memorySaver.compactHint':
+    'Smaller batches use less temporary memory. The full model stays loaded and replies may take longer.',
   'memorySaver.hint':
     'Both presets use your SSD to save RAM. Choose 10 GB for images or 5 GB for text only. First use needs 19 GB free, including a 790 MB download.',
   'memorySaver.incompatible':
-    'Memory Saver requires a compatible MLX model with no adapter attached.',
+    'The 5 GB and 10 GB presets require a compatible MLX model without an adapter.',
   'memorySaver.draft': 'Preparing the draft model…',
   'memorySaver.pack': 'Preparing the SSD cache…',
   'memorySaver.clear': 'Clear SSD cache',

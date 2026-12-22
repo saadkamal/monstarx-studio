@@ -1,4 +1,4 @@
-// Headless launch, including Linux. Uses the same owner and lifecycle as Studio.
+// Optional standalone servers, including on Linux. No Studio app is required.
 import { LocalCompanion } from '../src/main/engine/opensky.ts'
 
 const runtime = new LocalCompanion(process.argv[2])

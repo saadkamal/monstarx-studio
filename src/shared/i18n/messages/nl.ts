@@ -359,9 +359,13 @@ export const nl: Messages = {
   'modelPanel.thinkingHint': 'Laat het model nadenken voordat het antwoordt. Trager, vaak beter.',
   'modelPanel.thinkingOn': 'Aan',
   'memorySaver.label': 'Geheugen besparen',
+  'memorySaver.compact': 'Kleinere batches',
+  'memorySaver.compactHint':
+    'Kleinere batches gebruiken minder tijdelijk geheugen. Het hele model blijft geladen en antwoorden kunnen langer duren.',
   'memorySaver.hint':
     'Tekstchat gebruikt je SSD om RAM te besparen. De eerste keer is 19 GB vrije ruimte nodig, inclusief een download van 790 MB.',
-  'memorySaver.incompatible': 'Geheugen besparen vereist een compatibel MLX-model zonder adapter.',
+  'memorySaver.incompatible':
+    'De opties van 5 GB en 10 GB vereisen een compatibel MLX-model zonder adapter.',
   'memorySaver.draft': 'Conceptmodel voorbereiden…',
   'memorySaver.pack': 'SSD-cache voorbereiden…',
   'memorySaver.clear': 'SSD-cache wissen',

@@ -471,7 +471,9 @@ def load_target(path, pack_dir, stack, small):
     def quantized(name, module):
         if not hasattr(module, "to_quantized") or name + ".scales" not in tensor_names:
             return False
-        return quant.get(name, True)
+        # sanitize() strips the mlx-vlm prefix from weights. The config
+        # still uses it for per-layer overrides such as 8-bit routers.
+        return quant.get(name, quant.get("language_model." + name, True))
 
     nn.quantize(model, group_size=64, bits=4, mode="affine", class_predicate=quantized)
     model.eval()

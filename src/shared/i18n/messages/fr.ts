@@ -362,10 +362,13 @@ export const fr: Messages = {
     'Permet au modèle de réfléchir avant de répondre. Plus lent, souvent meilleur.',
   'modelPanel.thinkingOn': 'Activée',
   'memorySaver.label': 'Économiseur de mémoire',
+  'memorySaver.compact': 'Lots plus petits',
+  'memorySaver.compactHint':
+    'Les petits lots utilisent moins de mémoire temporaire. Le modèle reste chargé en entier et les réponses peuvent prendre plus de temps.',
   'memorySaver.hint':
     'Le chat texte utilise votre SSD pour économiser la RAM. La première utilisation nécessite 19 Go d’espace libre, dont un téléchargement de 790 Mo.',
   'memorySaver.incompatible':
-    'L’économiseur de mémoire nécessite un modèle MLX compatible sans adaptateur.',
+    'Les options 5 Go et 10 Go nécessitent un modèle MLX compatible sans adaptateur.',
   'memorySaver.draft': 'Préparation du modèle de brouillon…',
   'memorySaver.pack': 'Préparation du cache SSD…',
   'memorySaver.clear': 'Vider le cache SSD',

@@ -6,7 +6,6 @@
 import { describeConnections } from '@shared/connections'
 import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
-import type { Companion, CompanionInfo } from '@shared/ipc'
 import { yourModels } from '@shared/models'
 import type {
   BackendChoice,
@@ -174,16 +173,6 @@ export function SettingsDialog() {
         <PortField port={settings.apiPort} />
       </Row>
 
-      {app && !app.store && (
-        <details className="border-edge border-t">
-          <summary className="cursor-pointer px-5 py-4 font-medium">
-            Opensky · MiniCPM Live + Whisper <span className="text-faint">β</span>
-          </summary>
-          <CompanionRow name="minicpm" />
-          <CompanionRow name="whisper" />
-        </details>
-      )}
-
       <Row
         label={t('settings.engine')}
         hint={
@@ -219,91 +208,6 @@ export function SettingsDialog() {
         </Row>
       )}
     </Dialog>
-  )
-}
-
-function CompanionRow({ name }: { name: Companion }) {
-  const api = window.studio.opensky
-  const mini = name === 'minicpm'
-  const port = mini ? 9060 : 8178
-  const [info, setInfo] = useState<CompanionInfo | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [pending, setPending] = useState(false)
-  const state = info?.state
-  const active = state === 'ready' || state === 'starting'
-  useEffect(() => {
-    let current = true
-    const refresh = () =>
-      void api.status(name).then((next) => {
-        if (!current) return
-        setInfo(next)
-        if (next.state === 'ready' || next.state === 'starting') setSaving(next.saving)
-      })
-    refresh()
-    const timer = setInterval(refresh, 2500)
-    return () => {
-      current = false
-      clearInterval(timer)
-    }
-  }, [name, api])
-  async function toggle() {
-    if (pending) return
-    if (state === 'missing') {
-      await api.guide()
-      return
-    }
-    setPending(true)
-    try {
-      setInfo(await (active ? api.stop(name) : api.start(name, saving)))
-    } finally {
-      setPending(false)
-    }
-  }
-  const error =
-    state === 'busy'
-      ? t('engine.error.portTaken.message', { port })
-      : state === 'failed'
-        ? t('engine.error.crashed.message')
-        : null
-  return (
-    <Row
-      label={mini ? 'MiniCPM-o 4.5 · Q4_K_M' : `Whisper · ${info?.speech ?? 'base'}`}
-      hint={
-        <div className="flex flex-col gap-2">
-          <span className="selectable">
-            {state === 'missing'
-              ? `${t('settings.engineMissing')} ${mini ? '6.8 GB' : info?.speech === 'small' ? '488 MB' : '148 MB'}`
-              : `127.0.0.1:${port}`}
-          </span>
-          {mini && state !== 'missing' && (
-            <div className="flex items-center gap-2">
-              <Switch
-                label={t('memorySaver.label')}
-                checked={saving}
-                disabled={pending || active}
-                onChange={setSaving}
-              />
-              {t('memorySaver.label')} · {saving ? '4K · Q8' : '8K · F16'}
-            </div>
-          )}
-          {error && <span role="alert">{error}</span>}
-        </div>
-      }
-    >
-      {info && (
-        <Button disabled={pending} onClick={() => void toggle()}>
-          {pending ? (
-            <Spinner />
-          ) : state === 'missing' ? (
-            `${t('engineSetup.start')} ↗`
-          ) : active ? (
-            t('modelPanel.unload')
-          ) : (
-            t('modelReview.load')
-          )}
-        </Button>
-      )}
-    </Row>
   )
 }
 
