@@ -1,7 +1,7 @@
 // Real-checkpoint test for the 4-bit MLX Qwen4-35B-A3B on Apple silicon.
 // Set MXS_E2E_MODEL and MXS_E2E_PYTHON as in smoke.mjs. First use needs 19 GB.
 import assert from 'node:assert/strict'
-import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -15,6 +15,13 @@ const data = await mkdtemp(join(tmpdir(), 'studio-saver-test-'))
 const appPath = process.env.MXS_E2E_APP
 let app
 try {
+  // An existing draft cache keeps the isolated test offline. The engine
+  // still verifies each file before using it.
+  if (process.env.MXS_E2E_DRAFT) {
+    await cp(process.env.MXS_E2E_DRAFT, join(data, 'engine', 'memory-saver', 'draft'), {
+      recursive: true,
+    })
+  }
   await writeFile(
     join(data, 'settings.json'),
     JSON.stringify({
@@ -54,6 +61,8 @@ try {
   await pick()
   const preset = page.getByLabel('Memory Saver', { exact: true })
   assert.equal(await preset.inputValue(), '0')
+  await preset.selectOption('compact')
+  await page.getByText(/Smaller batches use less temporary memory/).waitFor()
   await preset.selectOption('5')
   await page.getByRole('button', { name: 'Load model' }).click()
   const engineWhen = async (predicate) => {
@@ -72,7 +81,13 @@ try {
       (state) => state.phase === 'ready' && state.target.memorySaverGB === gb,
     )
     console.log('Ready', gb, 'GB in', engine.loadSeconds, 's')
-    assert.equal(engine.acceptsImages, false)
+    assert.equal(engine.target.compactMemory, undefined)
+    if (gb === 5) assert.equal(engine.acceptsImages, false)
+    const response = await fetch(`${engine.api.baseUrl}/models`)
+    assert.equal(response.status, 200)
+    const { capabilities } = (await response.json()).data[0]
+    assert.equal(capabilities.vision, engine.acceptsImages)
+    assert.equal(capabilities.memory_saver_gb, gb)
     return engine
   }
   const first = await ready(5)

@@ -7,7 +7,7 @@
  */
 
 import { IMAGE_DATA_URL } from '@shared/attachments'
-import { reconcileParams } from '@shared/params'
+import { memorySaverSettings, reconcileParams } from '@shared/params'
 import type {
   ChatRequest,
   ContentPart,
@@ -106,7 +106,7 @@ export function toLoadRequest(raw: unknown): Omit<LoadRequest, 'params'> & { par
 export function toParams(raw: unknown, model: ModelInfo): GenerationParams {
   const record = asRecord(raw)
   const reasoning = asRecord(record.reasoning)
-  const saved: Partial<GenerationParams> = {}
+  const saved: Partial<GenerationParams> = memorySaverSettings(record)
   if (typeof reasoning.enabled === 'boolean') {
     saved.reasoning = {
       enabled: reasoning.enabled,
@@ -117,8 +117,6 @@ export function toParams(raw: unknown, model: ModelInfo): GenerationParams {
     const value = record[key]
     if (typeof value === 'number' && Number.isFinite(value)) saved[key] = value
   }
-  if (record.memorySaverGB === 5 || record.memorySaverGB === 10)
-    saved.memorySaverGB = record.memorySaverGB
   if (typeof record.systemPrompt === 'string') saved.systemPrompt = record.systemPrompt
   const { thinkingLimit } = record
   if (thinkingLimit === null) saved.thinkingLimit = null

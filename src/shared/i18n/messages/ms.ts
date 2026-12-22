@@ -361,9 +361,13 @@ export const ms: Messages = {
     'Membolehkan model menaakul sebelum menjawab. Lebih perlahan, selalunya lebih baik.',
   'modelPanel.thinkingOn': 'Hidup',
   'memorySaver.label': 'Penjimat memori',
+  'memorySaver.compact': 'Kelompok lebih kecil',
+  'memorySaver.compactHint':
+    'Kelompok lebih kecil menggunakan kurang memori sementara. Seluruh model kekal dimuatkan dan balasan mungkin mengambil masa lebih lama.',
   'memorySaver.hint':
     'Sembang teks menggunakan SSD untuk menjimatkan RAM. Penggunaan pertama memerlukan 19 GB ruang kosong, termasuk muat turun 790 MB.',
-  'memorySaver.incompatible': 'Penjimat memori memerlukan model MLX yang serasi tanpa penyesuai.',
+  'memorySaver.incompatible':
+    'Pilihan 5 GB dan 10 GB memerlukan model MLX yang serasi tanpa penyesuai.',
   'memorySaver.draft': 'Menyediakan model draf…',
   'memorySaver.pack': 'Menyediakan cache SSD…',
   'memorySaver.clear': 'Kosongkan cache SSD',

@@ -359,9 +359,13 @@ export const ja: Messages = {
     '応答の前にモデルに推論させます。時間はかかりますが、多くの場合、結果が良くなります。',
   'modelPanel.thinkingOn': 'オン',
   'memorySaver.label': 'メモリ節約',
+  'memorySaver.compact': '小さいバッチ',
+  'memorySaver.compactHint':
+    'バッチを小さくすると一時メモリの使用量が減ります。モデル全体は読み込まれたままで、応答に時間がかかる場合があります。',
   'memorySaver.hint':
     'テキストチャットは SSD を使って RAM を節約します。初回は 790 MB のダウンロードを含め、19 GB の空き容量が必要です。',
-  'memorySaver.incompatible': 'メモリ節約には、アダプターを取り外した対応 MLX モデルが必要です。',
+  'memorySaver.incompatible':
+    '5 GB と 10 GB の設定には、アダプターを外した対応 MLX モデルが必要です。',
   'memorySaver.draft': 'ドラフトモデルを準備中…',
   'memorySaver.pack': 'SSD キャッシュを準備中…',
   'memorySaver.clear': 'SSD キャッシュを消去',

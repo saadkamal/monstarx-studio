@@ -69,6 +69,7 @@ def _own_args():
     p = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     p.add_argument("--memory-saver-gb", type=int, choices=[5, 10])
     p.add_argument("--memory-saver-cache")
+    p.add_argument("--compact-memory", action="store_true")
     p.add_argument("--model-id", default=None)
     p.add_argument("--context-length", type=int, default=0)
     p.add_argument("--thinking-budget", type=int, default=0)
@@ -326,6 +327,10 @@ def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None
             load(self, model_path, OWN.memory_saver_gb, OWN.memory_saver_cache, emit)
             result = None
         else:
+            if OWN.compact_memory:
+                # Limit unused Metal buffers retained for reuse. Active weights
+                # and the current request's KV cache are outside this limit.
+                mx.set_cache_limit(32 * 1024 * 1024)
             result = _orig_real_load(self, model_path, adapter_path, draft_model_path)
     except BaseException as e:  # noqa: BLE001 - report every failure to the app
         logging.exception("The model could not be loaded")
@@ -395,7 +400,7 @@ def _chat_request_with_limit(self):
         isinstance(m.get("content"), list) and any(p.get("type") == "image_url" for p in m["content"] if isinstance(p, dict))
         for m in request.messages
     ):
-        raise ValueError("This model needs 10 GB Memory Saver with vision weights, or Memory Saver off, for images.")
+        raise ValueError("Images require vision weights and Memory Saver set to Off, Smaller batches, or 10 GB.")
     limit = self.body.get("context_length")
     if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0:
         request.context_length = limit

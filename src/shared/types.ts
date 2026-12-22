@@ -81,7 +81,7 @@ export interface ModelInfo {
   memory: { fit: MemoryFit; limitBytes: number } | null
   /** The model runs on an engine version that is installed the first time it loads. */
   needsEngineSetup: boolean
-  /** This local checkpoint and engine support SSD-backed text generation. */
+  /** This checkpoint and engine support the additional 5 GB and 10 GB SSD presets. */
   supportsMemorySaver?: boolean
   hasMemorySaverCache?: boolean
   /** Nothing is at `path` any more: moved, deleted, or on a drive that is not connected. */
@@ -118,9 +118,15 @@ export interface ReasoningChoice {
 
 export type MemorySaverGB = 0 | 5 | 10
 
-export interface GenerationParams {
-  /** Model-loading preference, in decimal GB. Absent in older settings. */
+/** Per-model choices applied when the engine starts. Off omits both fields. */
+export interface MemorySaverSettings {
+  /** Smaller temporary buffers, keeping the full weights and context. */
+  compactMemory?: boolean
+  /** SSD-backed expert paging, in decimal GB, on compatible MLX models only. */
   memorySaverGB?: MemorySaverGB
+}
+
+export interface GenerationParams extends MemorySaverSettings {
   reasoning: ReasoningChoice
   /** Most tokens the prompt and the reply may use together. */
   contextLength: number
@@ -192,8 +198,7 @@ export type EnvironmentState =
     ))
   | { phase: 'failed'; error: AppError }
 
-export interface LoadTarget {
-  memorySaverGB?: MemorySaverGB
+export interface LoadTarget extends MemorySaverSettings {
   model: ModelInfo
   adapter: AdapterInfo | null
 }

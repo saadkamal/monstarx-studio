@@ -225,6 +225,9 @@ export function llamaArguments(
     '--chat-template-kwargs',
     JSON.stringify(templateArguments(reasoning, params.reasoning)),
   ]
+  // Reduce the physical compute buffers without truncating the logical
+  // prompt batch, shortening context or requiring a quantized KV cache.
+  if (target.compactMemory) args.push('--ubatch-size', '128')
   if (target.model.projectorPath) args.push('--mmproj', target.model.projectorPath)
   if (target.adapter) args.push('--lora', target.adapter.path)
   return args

@@ -87,12 +87,6 @@ const api: StudioApi = {
     showFolder: call('library:show-folder'),
     onState: listen('library:state'),
   },
-  opensky: {
-    guide: call('opensky:guide'),
-    status: call('opensky:status'),
-    start: call('opensky:start'),
-    stop: call('opensky:stop'),
-  },
   engine: {
     get: call('engine:get'),
     load: call('engine:load'),

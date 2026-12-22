@@ -1,12 +1,29 @@
 /** Defaults and limits for generation settings. */
 
 import { defaultReasoning, reconcileReasoning } from './reasoning'
-import type { GenerationParams, ModelInfo } from './types'
+import type { GenerationParams, MemorySaverSettings, ModelInfo } from './types'
 
 export const MIN_CONTEXT_LENGTH = 2048
 export const DEFAULT_CONTEXT_LENGTH = 16_384
 export const DEFAULT_REPLY_LENGTH = 8192
 export const MIN_REPLY_LENGTH = 64
+
+export function canReduceMemory(model: ModelInfo): boolean {
+  return !model.remote && !model.missing && (model.format === 'mlx' || model.format === 'gguf')
+}
+
+/** Read one mode from saved settings or IPC. Keep existing SSD presets intact. */
+export function memorySaverSettings(
+  input: { memorySaverGB?: unknown; compactMemory?: unknown },
+  model?: ModelInfo,
+): MemorySaverSettings {
+  if (model && !canReduceMemory(model)) return {}
+  const gb = input.memorySaverGB
+  if (gb === 5 || gb === 10) {
+    return !model || model.supportsMemorySaver ? { memorySaverGB: gb } : {}
+  }
+  return input.compactMemory === true ? { compactMemory: true } : {}
+}
 
 const SMALLEST_CONTEXT_OPTION = 4096
 /** The largest context offered for a model that does not state its limit. */
@@ -86,9 +103,7 @@ export function reconcileParams(
   )
   const replyLength = clamp(Math.round(merged.replyLength), MIN_REPLY_LENGTH, contextLength)
   return {
-    ...(model.supportsMemorySaver && (merged.memorySaverGB === 5 || merged.memorySaverGB === 10)
-      ? { memorySaverGB: merged.memorySaverGB }
-      : {}),
+    ...memorySaverSettings(merged, model),
     reasoning: reconcileReasoning(model.capabilities.reasoning, merged.reasoning),
     contextLength,
     replyLength,

@@ -361,9 +361,13 @@ export const sw: Messages = {
     'Huruhusu modeli itafakari kabla ya kujibu. Ni polepole zaidi, lakini mara nyingi ni bora.',
   'modelPanel.thinkingOn': 'Washa',
   'memorySaver.label': 'Kuokoa kumbukumbu',
+  'memorySaver.compact': 'Makundi madogo',
+  'memorySaver.compactHint':
+    'Makundi madogo hutumia kumbukumbu ndogo ya muda. Modeli nzima hubaki kwenye kumbukumbu na majibu yanaweza kuchukua muda zaidi.',
   'memorySaver.hint':
     'Gumzo la maandishi hutumia SSD kuokoa RAM. Matumizi ya kwanza yanahitaji nafasi ya GB 19, ikijumuisha upakuaji wa MB 790.',
-  'memorySaver.incompatible': 'Kipengele hiki kinahitaji modeli ya MLX inayooana bila adapta.',
+  'memorySaver.incompatible':
+    'Chaguo za GB 5 na GB 10 zinahitaji modeli ya MLX inayooana bila adapta.',
   'memorySaver.draft': 'Inatayarisha modeli ya rasimu…',
   'memorySaver.pack': 'Inatayarisha akiba ya SSD…',
   'memorySaver.clear': 'Futa akiba ya SSD',

@@ -2,6 +2,7 @@
 
 import { isAbsolute } from 'node:path'
 import { isLocaleCode } from '@shared/i18n/locales'
+import { memorySaverSettings } from '@shared/params'
 import type {
   BackendChoice,
   GenerationParams,
@@ -225,9 +226,7 @@ function normalizeParams(raw: unknown): GenerationParams | null {
   // Settings saved before thinking limits existed have none, which means no limit.
   const thinkingLimit = asNumber(record.thinkingLimit)
   return {
-    ...(record.memorySaverGB === 5 || record.memorySaverGB === 10
-      ? { memorySaverGB: record.memorySaverGB }
-      : {}),
+    ...memorySaverSettings(record),
     reasoning: choice,
     contextLength,
     replyLength,

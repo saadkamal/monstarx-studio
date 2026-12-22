@@ -14,6 +14,12 @@ Here you pick a model, add an adapter if you have one, and chat.
 
 > **For experiment and research only.** MonstarX Studio runs whatever model you give it, including models whose safety behaviour has been removed. You are responsible for the models you run and for what you do with them. Read the [disclaimer](DISCLAIMER.md) before you use it.
 
+## Memory Saver for local models
+
+On a local MLX or GGUF model’s card, choose **Memory Saver → Smaller batches**, then **Load model**. If the model is already running, open its settings, change the selection and click **Reload**. Studio remembers your choice for each model. The default is **Off**.
+
+Smaller batches reduce the temporary memory used to process prompts. The full model still needs to fit in memory. Savings vary by model and prompt, and replies may take longer. This mode keeps your context length, works with adapters and needs no extra downloads.
+
 ## Memory Saver for Qwen4 35B
 
 Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 48 GB Apple M3 Max, the **10 GB preset reduced estimated peak memory by 71%** and decoded at least 30 tokens/s on **86 of 100 fresh chats**. The **5 GB preset reduced peak memory by 85%**, with a longer wait for replies. Studio reads expert weights from SSD as Qwen needs them and uses the original 4-bit MLX weights at both settings.
@@ -26,15 +32,9 @@ Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 4
 
 Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md)
 
-On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. Both presets work for text chat and the local API. Since 0.7.0, **10 GB** also accepts images with compatible Qwen4 weights. Choose **Off** for adapters. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
+On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. Both presets work for text chat and the local API. Since 0.7.0, **10 GB** also accepts images with compatible Qwen4 weights. For adapters, choose **Off** or **Smaller batches**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
 
-First use needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
-
-## Use Studio with Opensky
-
-[Opensky](https://github.com/saadkamal/opensky) is my open-source experiment in controlling a desktop by voice or text. Load a vision model in Studio, choose **MonstarX Studio** in Opensky and try “Point to the mute button.” I measured a median of **1.77 seconds** to mark a control on seven sample screenshots with Qwen4 on my M3 Max.
-
-I also added two optional local servers in 0.7.0. **Whisper** turns speech into commands. **MiniCPM-o 4.5** can follow a changing screen and answer spoken questions on its own. MiniCPM’s Memory Saver releases the model when you disconnect. [Setup, memory use and test results](docs/opensky.md)
+The first use of either SSD preset needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
 
 ## Chat with OpenRouter or compare two models
 
@@ -121,6 +121,8 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 
 The port is in Settings. If it is taken when a model loads, the app picks a free one and shows it in the model panel.
 
+[Opensky](docs/opensky.md) runs independently. To use a Studio vision model with it, connect to this API from Opensky.
+
 ### From other computers
 
 Turn on **Share on this network** in Settings to let other computers use the loaded model. Settings then shows this computer's address, such as `http://studio.local:8090`, and an access key. Another MonstarX Studio finds it by itself under **Choose a model → Connect to a server**, with the model's controls as they are here; any other app uses it as an OpenAI API with the key as a Bearer token:
@@ -186,7 +188,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server` and `llama-server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
 - To find updates, a copy from GitHub contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store instead.
-- Studio downloads the models you choose from Hugging Face. The first Memory Saver load also downloads its companion draft model. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
+- Studio downloads the models you choose from Hugging Face. The 5 GB and 10 GB Qwen4 presets share a draft model that downloads on first use. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
 
 The app collects no data about you; [PRIVACY.md](PRIVACY.md) lists everything it connects to.
 
@@ -216,4 +218,4 @@ MonstarX Studio is an open-source project created by **Saad Kamal** ([GitHub](ht
 
 MonstarX Studio builds on [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) by Apple's machine-learning research team, [llama.cpp](https://github.com/ggml-org/llama.cpp) by ggml-org, [uv](https://github.com/astral-sh/uv) by Astral, and [Electron](https://www.electronjs.org).
 
-Memory Saver uses the Qwen target model to verify proposals from RadixArk’s draft model. [DFlash2 draft model](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)
+The Qwen4 SSD presets use the Qwen target model to verify proposals from RadixArk’s draft model. [DFlash2 draft model](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)

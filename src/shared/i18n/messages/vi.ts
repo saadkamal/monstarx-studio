@@ -357,10 +357,13 @@ export const vi: Messages = {
     'Cho phép mô hình suy luận trước khi trả lời. Chậm hơn, nhưng thường tốt hơn.',
   'modelPanel.thinkingOn': 'Bật',
   'memorySaver.label': 'Tiết kiệm bộ nhớ',
+  'memorySaver.compact': 'Lô nhỏ hơn',
+  'memorySaver.compactHint':
+    'Lô nhỏ hơn dùng ít bộ nhớ tạm hơn. Toàn bộ mô hình vẫn được giữ trong bộ nhớ và có thể trả lời chậm hơn.',
   'memorySaver.hint':
     'Trò chuyện văn bản dùng SSD để tiết kiệm RAM. Lần đầu cần 19 GB dung lượng trống, bao gồm bản tải xuống 790 MB.',
   'memorySaver.incompatible':
-    'Chế độ tiết kiệm bộ nhớ cần một mô hình MLX tương thích không gắn bộ điều hợp.',
+    'Các tùy chọn 5 GB và 10 GB yêu cầu mô hình MLX tương thích không gắn bộ điều hợp.',
   'memorySaver.draft': 'Đang chuẩn bị mô hình nháp…',
   'memorySaver.pack': 'Đang chuẩn bị bộ nhớ đệm SSD…',
   'memorySaver.clear': 'Xóa bộ nhớ đệm SSD',

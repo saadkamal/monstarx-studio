@@ -350,9 +350,12 @@ export const ar: Messages = {
   'modelPanel.thinkingHint': 'يتيح للنموذج أن يفكّر قبل أن يجيب. أبطأ، لكنه أفضل في الغالب.',
   'modelPanel.thinkingOn': 'تشغيل',
   'memorySaver.label': 'توفير الذاكرة',
+  'memorySaver.compact': 'دفعات أصغر',
+  'memorySaver.compactHint':
+    'تستخدم الدفعات الأصغر ذاكرة مؤقتة أقل. يبقى النموذج كاملاً في الذاكرة وقد تستغرق الردود وقتًا أطول.',
   'memorySaver.hint':
     'تستخدم المحادثة النصية قرص SSD لتوفير الذاكرة. يتطلب الاستخدام الأول مساحة خالية قدرها 19 غيغابايت، تشمل تنزيلاً بحجم 790 ميغابايت.',
-  'memorySaver.incompatible': 'يتطلب توفير الذاكرة نموذج MLX متوافقًا دون محوّل مرفق.',
+  'memorySaver.incompatible': 'يتطلب الخياران 5 و10 غيغابايت نموذج MLX متوافقًا من دون محوّل.',
   'memorySaver.draft': 'جارٍ تجهيز نموذج المسودة…',
   'memorySaver.pack': 'جارٍ تجهيز ذاكرة SSD المؤقتة…',
   'memorySaver.clear': 'مسح ذاكرة SSD المؤقتة',

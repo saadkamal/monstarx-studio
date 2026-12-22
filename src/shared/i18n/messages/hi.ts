@@ -349,9 +349,12 @@ export const hi: Messages = {
   'modelPanel.thinkingHint': 'मॉडल को जवाब देने से पहले सोचने देता है। धीमा, पर अक्सर बेहतर।',
   'modelPanel.thinkingOn': 'चालू',
   'memorySaver.label': 'मेमोरी की बचत',
+  'memorySaver.compact': 'छोटे बैच',
+  'memorySaver.compactHint':
+    'छोटे बैच कम अस्थायी मेमोरी इस्तेमाल करते हैं। पूरा मॉडल लोड रहता है और जवाब आने में ज़्यादा समय लग सकता है।',
   'memorySaver.hint':
     'टेक्स्ट चैट RAM बचाने के लिए SSD का उपयोग करती है। पहली बार 19 GB खाली जगह चाहिए, जिसमें 790 MB का डाउनलोड शामिल है।',
-  'memorySaver.incompatible': 'मेमोरी की बचत के लिए बिना अडैप्टर का संगत MLX मॉडल चाहिए।',
+  'memorySaver.incompatible': '5 GB और 10 GB के विकल्पों के लिए बिना अडैप्टर वाला संगत MLX मॉडल चाहिए।',
   'memorySaver.draft': 'ड्राफ़्ट मॉडल तैयार हो रहा है…',
   'memorySaver.pack': 'SSD कैश तैयार हो रहा है…',
   'memorySaver.clear': 'SSD कैश साफ़ करें',
