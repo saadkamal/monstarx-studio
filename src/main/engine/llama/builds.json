@@ -31,6 +31,13 @@
       ]
     },
     "win32-arm64": {
+      "opencl": [
+        {
+          "name": "llama-b12977-bin-win-opencl-adreno-arm64.zip",
+          "sizeBytes": 14637073,
+          "sha256": "10087b29ce4b7ea665cc3f4e2f869c5d27cbb5f88a2969e9fd5899d4ad420257"
+        }
+      ],
       "vulkan": [
         {
           "name": "llama-b12977-bin-win-vulkan-arm64.zip",

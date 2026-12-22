@@ -1,7 +1,7 @@
 /** Defaults and limits for generation settings. */
 
 import { defaultReasoning, reconcileReasoning } from './reasoning'
-import type { GenerationParams, MemorySaverSettings, ModelInfo } from './types'
+import type { GenerationParams, MemorySaverPreset, MemorySaverSettings, ModelInfo } from './types'
 
 export const MIN_CONTEXT_LENGTH = 2048
 export const DEFAULT_CONTEXT_LENGTH = 16_384
@@ -12,6 +12,13 @@ export function canReduceMemory(model: ModelInfo): boolean {
   return !model.remote && !model.missing && (model.format === 'mlx' || model.format === 'gguf')
 }
 
+/** The Memory Saver presets, the largest first. */
+export const MEMORY_SAVER_PRESETS: readonly MemorySaverPreset[] = [15, 10, 5]
+
+export function isMemorySaverPreset(value: unknown): value is MemorySaverPreset {
+  return MEMORY_SAVER_PRESETS.some((gb) => gb === value)
+}
+
 /** Read one mode from saved settings or IPC. Keep existing SSD presets intact. */
 export function memorySaverSettings(
   input: { memorySaverGB?: unknown; compactMemory?: unknown },
@@ -19,7 +26,7 @@ export function memorySaverSettings(
 ): MemorySaverSettings {
   if (model && !canReduceMemory(model)) return {}
   const gb = input.memorySaverGB
-  if (gb === 5 || gb === 10) {
+  if (isMemorySaverPreset(gb)) {
     return !model || model.memorySaverPresets?.includes(gb) ? { memorySaverGB: gb } : {}
   }
   return input.compactMemory === true ? { compactMemory: true } : {}

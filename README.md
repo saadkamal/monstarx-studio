@@ -16,25 +16,29 @@ Here you pick a model, add an adapter if you have one, and chat.
 
 ## Memory Saver for local models
 
-Run large models in **5 GB or 10 GB of memory** on an Apple silicon Mac. Memory Saver works with mixture-of-experts models, which use only a few of their experts for each word. Studio keeps the rest of the model in memory and reads experts from your SSD as they are needed. The weights are the ones you downloaded, so the answers keep their quality. Replies are slower.
+Run large models in **5, 10 or 15 GB of memory** on an Apple silicon Mac, and keep the rest for your other apps. Memory Saver works with mixture-of-experts models, which use only a few of their experts for each word. Studio keeps the rest of the model in memory and reads experts from your SSD as they are needed. The weights are the ones you downloaded, so the answers keep their quality. Replies are slower.
 
-On the model’s card, choose **Memory Saver → 10 GB** or **5 GB**, then **Load model**. 10 GB is faster. These models in Studio’s list work with both: Qwen4 35B-A3B, Inkling 2 Mini, Gemma 4 26B-A4B, gpt-oss 20B and 120B, Flint, Nemotron 3.5 Lightning, Qwen3.6 35B-A3B, GLM-4.7 Flash, Qwen3 Coder Next and LFM2 24B-A2B. So do other MLX mixture-of-experts models you open from a folder, when what stays in memory fits.
+On the model’s card, choose a size under **Memory Saver**, then **Load model**. More memory makes replies faster. These models in Studio’s list work with 5 GB and 10 GB: Qwen4 35B-A3B, Inkling 2 Mini, Gemma 4 26B-A4B, gpt-oss 20B and 120B, Flint, Nemotron 3.5 Lightning, Qwen3.6 35B-A3B, GLM-4.7 Flash, Qwen3 Coder Next and LFM2 24B-A2B. So do other MLX mixture-of-experts models you open from a folder, when what stays in memory fits.
+
+Studio offers **15 GB** when the model would take more than that without Memory Saver, and your Mac can give a model that much. A Mac with 24 GB of memory can. For gpt-oss 20B and LFM2 24B-A2B, the full model already needs less.
 
 A model that is not a mixture of experts uses all its weights for every word. Reading those from an SSD takes about a second per word or longer, so Studio does not offer these presets for them.
 
 #### How fast are replies?
 
-| Model          | 10 GB | 5 GB | Draft model |
-| -------------- | ----: | ---: | ----------: |
-| Gemma 4 26B    |    87 |   24 |      859 MB |
-| Qwen3.6 35B    |    48 |   20 |     1.05 GB |
-| gpt-oss 20B    |    44 |   10 |           – |
-| Qwen4 35B      |    36 |   20 |      790 MB |
-| Inkling 2 Mini |    27 |   11 |      990 MB |
+| Model          | 15 GB | 10 GB | 5 GB | Draft model |
+| -------------- | ----: | ----: | ---: | ----------: |
+| Gemma 4 26B    |     – |    87 |   24 |      859 MB |
+| Qwen3.6 35B    |     – |    48 |   20 |     1.05 GB |
+| gpt-oss 20B    |     – |    44 |   10 |           – |
+| Qwen4 35B      |    50 |    36 |   20 |      790 MB |
+| Inkling 2 Mini |    50 |    27 |   11 |      990 MB |
 
-These are approximate tokens per second on a 48 GB Apple M3 Max, averaged over four short questions with replies of up to 200 tokens. Your speed depends on your Mac, its SSD and the text. A weak charger or other apps that use the SSD can halve it.
+These are approximate tokens per second on a 48 GB Apple M3 Max, averaged over four short questions with replies of up to 200 tokens. Gemma 4 26B and Qwen3.6 35B have not been timed at 15 GB yet, and gpt-oss 20B does not need it. Your speed depends on your Mac, its SSD and the text. A weak charger or other apps that use the SSD can halve it.
 
-A draft model is a small model that guesses the next words. The large one checks several guesses at once, which takes less time than writing them one by one, and keeps only those it would have written itself. Studio downloads the draft when you first load the model at 10 GB or 5 GB. After that you can chat offline.
+Long texts take time to read before the reply starts. At 15 GB, about 9,000 tokens took Qwen4 35B 33 seconds and Inkling 2 Mini 38 seconds.
+
+A draft model is a small model that guesses the next words. The large one checks several guesses at once, which takes less time than writing them one by one, and keeps only those it would have written itself. Studio downloads the draft when you first load the model with one of these sizes. After that you can chat offline.
 
 ### Smaller batches
 
@@ -54,7 +58,7 @@ Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 4
 
 Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md) These results are from version 0.5.1. Later versions keep the experts in memory differently, and have not been measured on the full question set.
 
-On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. Both presets work for text chat and the local API. Since 0.7.0, **10 GB** also accepts images with compatible Qwen4 weights. For adapters, choose **Off** or **Smaller batches**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
+On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **15 GB**, **10 GB** or **5 GB** under **Memory Saver**, then click **Load model**. All three work for text chat and the local API. **10 GB** and **15 GB** also accept images with compatible Qwen4 weights. For adapters, choose **Off** or **Smaller batches**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
 
 Versions up to 0.8.0 also kept an 18 GB copy of the experts on your SSD. Studio no longer needs it and deletes it when it starts.
 
@@ -85,7 +89,7 @@ Local chat works offline. In a hosted chat or comparison, OpenRouter and its pro
 
 ## Status
 
-This is an early version. It runs on Macs with Apple silicon and macOS 14 or later, through MLX, and on 64-bit Windows 10 and 11, through llama.cpp.
+This is an early version. It runs on Macs with Apple silicon and macOS 14 or later, through MLX, and on 64-bit Windows 10 and 11, through llama.cpp. The Windows build for ARM processors is new in 0.10.0.
 
 ## Get it from the app stores
 
@@ -110,14 +114,18 @@ You need a Mac with Apple silicon and macOS 14 Sonoma or later.
 
 ## Get started on Windows
 
-You need 64-bit Windows 10 or 11 on an Intel or AMD processor. A graphics card makes models much faster: NVIDIA cards run on CUDA, and AMD and Intel cards on Vulkan. Without one, models run on the processor.
+You need 64-bit Windows 10 or 11 on an Intel or AMD processor, or Windows 11 on a Snapdragon processor. A graphics card makes models much faster: NVIDIA cards run on CUDA, and AMD and Intel cards on Vulkan. Without one, models run on the processor.
 
-1. [Download MonstarX Studio for Windows](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe) and run it. The installer is signed by Monstar Lab Pte Ltd. It installs for your user account, without asking for an administrator, and opens. If Windows SmartScreen says it protected your PC, click **More info**, then **Run anyway**.
+Windows shows which processor you have under **Settings → System → About**.
+
+1. Download MonstarX Studio [for Intel and AMD processors](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe) or [for Snapdragon and other ARM processors](https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-arm64.exe), and run it. The installer is signed by Monstar Lab Pte Ltd. It installs for your user account, without asking for an administrator, and opens. If Windows SmartScreen says it protected your PC, click **More info**, then **Run anyway**.
 1. Read the short notice about what the app is for and click **I understand**.
 1. Click **Set up engine**. This downloads llama.cpp for your graphics card: about 40 MB for Vulkan or the processor, and about 660 MB for CUDA, which includes NVIDIA's libraries.
 1. Click **Download** next to a model in the list, then **Open** when it is done. Or click **Choose GGUF file** and pick a `.gguf` model, such as one LM Studio downloaded. For a model split into parts, pick the first. A model that reads images needs its `mmproj` file in the same folder.
 1. Optionally click **Add adapter** and pick a LoRA adapter in GGUF form.
 1. Click **Load model**, then start typing.
+
+On a Snapdragon PC, models run on the processor. To try its Adreno graphics chip, choose **OpenCL (Adreno)** under **Settings → Graphics**. The ARM version is new. It passed its tests on an ARM server, but its speed and the Adreno engine have not been measured on a Snapdragon PC yet.
 
 On Windows the context is set aside when a model loads, so a longer context takes effect when you reload it. The model panel offers the reload when you choose one.
 
@@ -210,7 +218,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server` and `llama-server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
 - To find updates, a copy from GitHub contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store instead.
-- Studio downloads the models you choose from Hugging Face. For some models, the 5 GB and 10 GB presets download a draft model on first use. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
+- Studio downloads the models you choose from Hugging Face. For some models, Memory Saver’s 5, 10 and 15 GB presets download a draft model on first use. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
 
 The app collects no data about you; [PRIVACY.md](PRIVACY.md) lists everything it connects to.
 
@@ -222,7 +230,7 @@ To report a vulnerability, please open a private security advisory on GitHub ins
 - **Scanned documents:** PDF pages as images, for models that read them.
 - **Engine versions per model:** choose any mlx-lm release, commit or pull request for a model. Today the app picks one for the architectures that need it.
 - **Faster generation for more models.** Memory Saver uses draft models where there is one that helps. A fully loaded model does not use one yet.
-- **Windows on ARM:** a build for Snapdragon PCs. Today's installer is for Intel and AMD processors.
+- **Memory Saver sizes on Windows,** starting with Snapdragon PCs, whose graphics chip shares the computer's memory.
 - **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Local API:** an on/off switch, an origin allow-list and a list of recent requests.
 

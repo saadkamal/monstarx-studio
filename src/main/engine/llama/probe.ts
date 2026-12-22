@@ -20,9 +20,10 @@ const PROBE_TIMEOUT_MS = 60_000
 
 /**
  * Device names as llama.cpp's backends list them: `CUDA0`, `Vulkan1`,
- * `MTL0`. Others, such as `BLAS` and `CPU`, are not graphics cards.
+ * `MTL0`, and `GPUOpenCL` without a number. Others, such as `BLAS` and `CPU`,
+ * are not graphics cards.
  */
-const GPU_DEVICE = /^(CUDA|Vulkan|MTL|ROCm|SYCL|OpenCL)\d+$/
+const GPU_DEVICE = /^((CUDA|Vulkan|MTL|ROCm|SYCL)\d+|GPUOpenCL)$/
 
 export async function probeLlama(serverPath: string): Promise<LlamaProbe> {
   const version = await run(serverPath, ['--version'], { timeoutMs: PROBE_TIMEOUT_MS })

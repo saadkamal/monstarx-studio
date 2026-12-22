@@ -192,13 +192,13 @@ export const panels = {
   'memorySaver.compactHint':
     'Smaller batches use less temporary memory. The full model stays loaded and replies may take longer.',
   'memorySaver.hint':
-    'Uses your SSD so the model takes this much memory. It is the same model with slower replies. 10 GB is faster than 5 GB.',
+    'Uses your SSD so the model takes this much memory. It is the same model with slower replies. More memory makes it faster.',
   'memorySaver.imagesHint': 'Images need 10 GB.',
   'memorySaver.draftHint': 'First use downloads {size}.',
   'memorySaver.dense':
-    'The 5 GB and 10 GB presets need a mixture-of-experts model, which uses only part of its weights for each word.',
+    'The 5 GB, 10 GB and 15 GB presets need a mixture-of-experts model, which uses only part of its weights for each word.',
   'memorySaver.incompatible':
-    'The 5 GB and 10 GB presets require a compatible MLX model without an adapter.',
+    'The 5 GB, 10 GB and 15 GB presets require a compatible MLX model without an adapter.',
   'memorySaver.draft': 'Preparing the draft model…',
   'modelPanel.thinkingOff': 'Off',
   'modelPanel.context': 'Context',

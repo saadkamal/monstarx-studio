@@ -362,13 +362,13 @@ export const lb: Messages = {
   'memorySaver.compactHint':
     'Méi kleng Bléck brauche manner temporäre Späicher. De ganze Modell bleift gelueden an d’Äntwerte kënne méi laang daueren.',
   'memorySaver.hint':
-    'Benotzt deng SSD, fir datt de Modell nëmmen esou vill Späicher brauch. Et ass deeselwechte Modell mat méi luesen Äntwerten. 10 GB ass méi séier wéi 5 GB.',
+    'Benotzt deng SSD, fir datt de Modell nëmmen esou vill Späicher brauch. Et ass deeselwechte Modell mat méi luesen Äntwerten. Mat méi Späicher geet et méi séier.',
   'memorySaver.imagesHint': 'Biller brauchen 10 GB.',
   'memorySaver.draftHint': 'Déi éischte Kéier ginn {size} erofgelueden.',
   'memorySaver.dense':
-    'D’Optioune vu 5 GB an 10 GB brauchen e Mixture-of-Experts-Modell, deen fir all Wuert nëmmen en Deel vu senge Gewiichter benotzt.',
+    'D’Optioune vu 5 GB, 10 GB an 15 GB brauchen e Mixture-of-Experts-Modell, deen fir all Wuert nëmmen en Deel vu senge Gewiichter benotzt.',
   'memorySaver.incompatible':
-    'D’Optioune vu 5 GB an 10 GB brauchen e kompatibele MLX-Modell ouni Adapter.',
+    'D’Optioune vu 5 GB, 10 GB an 15 GB brauchen e kompatibele MLX-Modell ouni Adapter.',
   'memorySaver.draft': 'Den Entworfmodell gëtt preparéiert…',
   'modelPanel.thinkingOff': 'Aus',
   'modelPanel.context': 'Kontext',

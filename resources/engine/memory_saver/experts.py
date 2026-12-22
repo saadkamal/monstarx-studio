@@ -52,7 +52,7 @@ KEEP = 300
 REPLY_TOKENS = 1024
 SPARE = 256 * MIB
 # Larger steps read a prompt faster and take more memory from the experts.
-PROMPT_STEP = {5: 512, 10: 1024}
+PROMPT_STEP = {5: 512, 10: 1024, 15: 1024}
 # Longer than any chat.
 MOST_TOKENS = 1 << 22
 TOO_LONG = (

@@ -7,6 +7,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { chmod, copyFile, mkdir, writeFile } from 'node:fs/promises'
+import { totalmem } from 'node:os'
 import { join } from 'node:path'
 import type { EnvironmentState } from '@shared/types'
 import { describe, expect, it } from 'vitest'
@@ -17,10 +18,12 @@ import { LlamaEnvironment } from './environment'
 /** Reports a graphics card unless the archive it came in was the CUDA build. */
 const FAKE_SERVER = `#!/usr/bin/env node
 const cuda = __dirname.includes('cuda')
+const opencl = __dirname.includes('opencl')
 if (process.argv.includes('--version')) console.error('version: 1.1.1-dev (build 12977, commit 1579b0254)')
 if (process.argv.includes('--list-devices')) {
   console.log('Available devices:')
-  if (!cuda) console.log('  Vulkan0: AMD Radeon RX 7900 XT (20464 MiB, 20000 MiB free)')
+  if (opencl) console.log('  GPUOpenCL: Qualcomm(R) Adreno(TM) X1-85 GPU (1024 MiB, 512 MiB free)')
+  else if (!cuda) console.log('  Vulkan0: AMD Radeon RX 7900 XT (20464 MiB, 20000 MiB free)')
 }
 `
 
@@ -57,7 +60,8 @@ async function environment(
     cards?: GraphicsCard[]
     root?: string
     bundled?: string
-    choice?: 'auto' | 'cpu'
+    choice?: 'auto' | 'cpu' | 'opencl'
+    arch?: string
   } = {},
 ) {
   const root = options.root ?? (await temporaryFolder())
@@ -71,7 +75,7 @@ async function environment(
     bundled: options.bundled ? { serverPath: options.bundled, backend: 'vulkan' } : null,
     onState: (state) => states.push(state),
     platform: 'win32',
-    arch: 'x64',
+    arch: options.arch ?? 'x64',
     retryDelayMs: 1,
     download: async (url, destination, { onProgress }) => {
       downloads.push(url.slice(url.lastIndexOf('/') + 1))
@@ -135,6 +139,19 @@ describe.skipIf(process.platform === 'win32')('installing llama.cpp', () => {
     await llama.detect()
     await expect.poll(() => llama.getState().phase, { timeout: 10_000 }).toBe('ready')
     expect(llama.getState()).toMatchObject({ backend: 'cpu', engineVersion: 'llama.cpp 1.1.1' })
+  })
+
+  it('counts the memory of an ARM PC once, for its graphics chip and the processor', async () => {
+    const { llama, downloads } = await environment({ arch: 'arm64', cards: [], choice: 'opencl' })
+    await llama.install()
+    expect(downloads).toEqual(['llama-b12977-bin-win-opencl-adreno-arm64.zip'])
+    expect(llama.getState()).toMatchObject({
+      backend: 'opencl',
+      devices: [{ name: 'Qualcomm(R) Adreno(TM) X1-85 GPU' }],
+    })
+    const { memoryLimitBytes, memorySpillBytes } = llama.host()
+    expect(memoryLimitBytes).toBe(1024 * 1024 * 1024)
+    expect((memoryLimitBytes ?? 0) + (memorySpillBytes ?? 0)).toBe(Math.round(totalmem() * 0.7))
   })
 
   it('stops at a failed download instead of trying a smaller build', async () => {

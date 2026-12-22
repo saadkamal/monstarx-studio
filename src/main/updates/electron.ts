@@ -14,14 +14,26 @@ import type { UpdateEvents, UpdateSource } from './manager'
  */
 const TEST_FEED = process.env.MONSTARX_STUDIO_UPDATE_FEED
 
+/**
+ * The Windows build for ARM reads a file of its own. Copies for Intel and AMD
+ * processors read `latest.yml`, and older ones take the first installer in it.
+ */
+const CHANNEL =
+  process.platform === 'win32' && process.arch === 'arm64' ? { channel: 'latest-arm64' } : {}
+
 export function createUpdateSource(installsItself: boolean): UpdateSource {
   // A build that cannot install an update should not download one either.
   autoUpdater.autoDownload = installsItself
   autoUpdater.autoInstallOnAppQuit = installsItself
   autoUpdater.setFeedURL(
     TEST_FEED
-      ? { provider: 'generic', url: TEST_FEED }
-      : { provider: 'github', owner: ABOUT.repository.owner, repo: ABOUT.repository.name },
+      ? { provider: 'generic', url: TEST_FEED, ...CHANNEL }
+      : {
+          provider: 'github',
+          owner: ABOUT.repository.owner,
+          repo: ABOUT.repository.name,
+          ...CHANNEL,
+        },
   )
 
   return {

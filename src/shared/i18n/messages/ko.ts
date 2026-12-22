@@ -360,13 +360,13 @@ export const ko: Messages = {
   'memorySaver.compactHint':
     '배치가 작으면 임시 메모리를 적게 사용합니다. 전체 모델은 메모리에 그대로 유지되며 답변이 느려질 수 있습니다.',
   'memorySaver.hint':
-    'SSD를 사용해 모델이 차지하는 메모리를 이 크기로 유지합니다. 모델은 같지만 답변이 느려집니다. 10 GB가 5 GB보다 빠릅니다.',
+    'SSD를 사용해 모델이 차지하는 메모리를 이 크기로 유지합니다. 모델은 같지만 답변이 느려집니다. 메모리를 늘릴수록 빨라집니다.',
   'memorySaver.imagesHint': '이미지에는 10 GB가 필요합니다.',
   'memorySaver.draftHint': '처음 사용할 때 {size}를 다운로드합니다.',
   'memorySaver.dense':
-    '5 GB 및 10 GB 설정에는 단어마다 가중치의 일부만 사용하는 전문가 혼합(MoE) 모델이 필요합니다.',
+    '5 GB, 10 GB 및 15 GB 설정에는 단어마다 가중치의 일부만 사용하는 전문가 혼합(MoE) 모델이 필요합니다.',
   'memorySaver.incompatible':
-    '5 GB 및 10 GB 설정에는 어댑터가 연결되지 않은 호환 MLX 모델이 필요합니다.',
+    '5 GB, 10 GB 및 15 GB 설정에는 어댑터가 연결되지 않은 호환 MLX 모델이 필요합니다.',
   'memorySaver.draft': '초안 모델 준비 중…',
   'modelPanel.thinkingOff': '끔',
   'modelPanel.context': '컨텍스트',

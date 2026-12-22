@@ -3,7 +3,7 @@
 // pinned checksum, and lays out what llama-server needs in
 // build/llama/<target>, where electron-builder.msstore.yml picks it up:
 //
-//   node scripts/bundle-llama.mjs win-x64     (on Windows, after scripts/vc-runtime.mjs)
+//   node scripts/bundle-llama.mjs win-x64     (on Windows, after scripts/vc-runtime.mjs x64)
 //
 // That is the Vulkan build, which also runs on the processor when there is
 // no graphics card, with Microsoft's C++ runtime beside it. It goes to
@@ -98,7 +98,7 @@ function layOutWindows(from, to) {
       file.toLowerCase() === 'llama-server.exe' || (/\.dll$/i.test(file) && !otherTools.test(file))
     if (keep) copyFileSync(join(from, file), join(to, file))
   }
-  const runtime = join(root, 'build', 'vcruntime')
-  if (!existsSync(runtime)) throw new Error('Run node scripts/vc-runtime.mjs first.')
+  const runtime = join(root, 'build', 'vcruntime', 'x64')
+  if (!existsSync(runtime)) throw new Error('Run node scripts/vc-runtime.mjs x64 first.')
   for (const file of readdirSync(runtime)) copyFileSync(join(runtime, file), join(to, file))
 }

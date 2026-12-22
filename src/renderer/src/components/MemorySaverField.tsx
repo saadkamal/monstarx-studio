@@ -1,7 +1,7 @@
 import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
-import { canReduceMemory } from '@shared/params'
-import type { LoadTarget, MemorySaverSettings, ModelInfo } from '@shared/types'
+import { canReduceMemory, MEMORY_SAVER_PRESETS } from '@shared/params'
+import type { LoadTarget, MemorySaverGB, MemorySaverSettings, ModelInfo } from '@shared/types'
 import { useId } from 'react'
 import { reloadModel, updateParams } from '../state/store'
 import { useParams } from './Composer'
@@ -14,9 +14,9 @@ function selection(settings: MemorySaverSettings) {
   return settings.compactMemory ? 'compact' : String(settings.memorySaverGB ?? 0)
 }
 
-function saverHint(model: ModelInfo) {
+function saverHint(model: ModelInfo, gb: MemorySaverGB) {
   const hints = [t('memorySaver.hint')]
-  if (model.memorySaverImagesNeedMore) hints.push(t('memorySaver.imagesHint'))
+  if (gb === 5 && model.memorySaverImagesNeedMore) hints.push(t('memorySaver.imagesHint'))
   if (model.memorySaverDraftBytes) {
     hints.push(t('memorySaver.draftHint', { size: formatBytes(model.memorySaverDraftBytes) }))
   }
@@ -38,7 +38,7 @@ export function MemorySaverField({
   const hint = params.memorySaverGB
     ? adapter
       ? t('memorySaver.incompatible')
-      : saverHint(model)
+      : saverHint(model, params.memorySaverGB)
     : t('memorySaver.compactHint')
   // Someone looking for a preset on a large model without one is told why.
   const dense = model.memorySaverPresets?.length === 0 && model.sizeBytes > DENSE_BYTES
@@ -56,7 +56,7 @@ export function MemorySaverField({
             const next = event.target.value
             updateParams(model, {
               compactMemory: next === 'compact',
-              memorySaverGB: next === '10' ? 10 : next === '5' ? 5 : 0,
+              memorySaverGB: MEMORY_SAVER_PRESETS.find((gb) => String(gb) === next) ?? 0,
             })
           }}
         >

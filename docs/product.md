@@ -1,6 +1,6 @@
 # Product overview
 
-This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Features marked **New** are in 0.9.0.
+This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Features marked **New** are in 0.10.0.
 
 ## At a glance
 
@@ -8,7 +8,7 @@ This guide describes MonstarX Studio for the website, the landing page and other
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **What it is** | A free, open-source app for running AI models on your own Mac or Windows PC. Download a model, load it, chat. It also serves the model to your other apps and to other computers on your network.                                                                                                                                             |
 | **Price**      | Free local chat with no account. Optional hosted models use OpenRouter billing. MIT licence.                                                                                                                                                                                                                                                  |
-| **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone.                                                                                                                                                |
+| **Runs on**    | Macs with Apple silicon (M1 or later), macOS 14 Sonoma or later, through MLX. 64-bit Windows 10 and 11 PCs, through llama.cpp, on NVIDIA, AMD and Intel graphics cards or the processor alone, and on ARM PCs.                                                                                                                                |
 | **Models**     | 30 popular models from 13 makers, ready to download, plus any MLX model (on a Mac) or GGUF model (on Windows) you already have.                                                                                                                                                                                                               |
 | **Languages**  | 26, including Arabic laid out right to left.                                                                                                                                                                                                                                                                                                  |
 | **Made by**    | Saad Kamal at Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)).                                                                                                                                                                                                                                                                     |
@@ -24,13 +24,13 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 ## Memory Saver
 
-**New – Run large models in 5 GB or 10 GB of memory.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **48**, gpt-oss 20B **44** and Qwen4 35B **36**. All 11 mixture-of-experts models in Studio’s list work with both presets, and so do most others in MLX format.
+**Run large models in 5 or 10 GB of memory. New – or in 15 GB, for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **48**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen4 35B and Inkling 2 Mini wrote about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
 
 A model that is not a mixture of experts needs all its weights for every word. Its card says why the presets are not offered.
 
-**New – Faster replies with draft models.** For Gemma 4 26B, Qwen3.6 35B, Qwen4 35B and Inkling 2 Mini, a small model guesses the next words and the large one checks several at once. It keeps only what it would have written itself. The draft model is 790 MB to 1.05 GB and downloads on first use. The model’s card shows the size.
+**Faster replies with draft models.** For Gemma 4 26B, Qwen3.6 35B, Qwen4 35B and Inkling 2 Mini, a small model guesses the next words and the large one checks several at once. It keeps only what it would have written itself. The draft model is 790 MB to 1.05 GB and downloads on first use. The model’s card shows the size.
 
-**New – Quicker follow-up messages.** The experts stay in memory for five minutes after a reply, so the next message starts sooner. They are released earlier when macOS runs short of memory.
+**Quicker follow-up messages.** The experts stay in memory for five minutes after a reply, so the next message starts sooner. They are released earlier when macOS runs short of memory.
 
 ### Memory Saver for Qwen4 35B
 
@@ -44,15 +44,15 @@ A model that is not a mixture of experts needs all its weights for every word. I
 | 10 GB              |               9.77 GB |            38.2 |                     3.02 s |          90/100 |
 | 5 GB               |               4.99 GB |            22.2 |                     4.54 s |          87/100 |
 
-Choose **10 GB** for a balance of memory and speed. It reached 30 decode tokens/s on 86 of the 100 fresh chats. Choose **5 GB** to leave the most RAM available. It used **85%** less estimated peak memory than fully loaded, with a longer wait for the first token. **Off** gave the fastest replies and supports attached adapters. The 10 GB preset also reads images, which need some extra memory. The 5 GB preset is for text only.
+Choose **10 GB** for a balance of memory and speed. It reached 30 decode tokens/s on 86 of the 100 fresh chats. Choose **5 GB** to leave the most RAM available. It used **85%** less estimated peak memory than fully loaded, with a longer wait for the first token. **Off** gave the fastest replies and supports attached adapters. The 10 GB and 15 GB presets also read images, which need some extra memory. The 5 GB preset is for text only.
 
 All three modes used the same stock 4-bit MLX checkpoint and answered the same 50 GSM8K math questions and 50 MMLU multiple-choice questions, with thinking off and an internal SSD. Time to first token starts after model load. The scores cover final answers on this sample. [Tested checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209) · [Benchmark and signed desktop checks](benchmarks/qwen4-memory-saver.md) · [Per-question results](benchmarks/qwen4-memory-saver.json) These results are from version 0.5.1. Later versions keep the experts in memory differently, and have not been measured on the full question set.
 
 #### How do I turn it on?
 
-Open **Qwen4 35B-A3B** from Studio’s model list. Choose **10 GB** or **5 GB** under **Memory Saver**, then click **Load model**. The setting applies to chat and the local API. To switch presets, change the setting and click **Reload**.
+Open **Qwen4 35B-A3B** from Studio’s model list. Choose **15 GB**, **10 GB** or **5 GB** under **Memory Saver**, then click **Load model**. The setting applies to chat and the local API. To switch presets, change the setting and click **Reload**.
 
-The Mac model download is **32.2 GB**. First use of either preset also downloads a **790 MB** draft model that proposes tokens for Qwen to check. After that you can chat locally without an internet connection. Versions up to 0.8.0 kept an 18 GB copy of the experts as well. Studio no longer needs it and deletes it when it starts.
+The Mac model download is **32.2 GB**. First use of any of these presets also downloads a **790 MB** draft model that proposes tokens for Qwen to check. After that you can chat locally without an internet connection. Versions up to 0.8.0 kept an 18 GB copy of the experts as well. Studio no longer needs it and deletes it when it starts.
 
 ## OpenRouter chat and local model comparisons
 
@@ -83,6 +83,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 ### Getting started
 
 - **Windows.** MonstarX Studio runs on 64-bit Windows 10 and 11, with the same window, chats, controls, sharing and background mode as on a Mac. It installs for your user account, without an administrator.
+- **New – Windows on ARM.** A build of its own for PCs with a Snapdragon processor, such as recent Surface models. Models run on the processor. Settings also offer an engine for its Adreno graphics.
 - **The right engine for your graphics card.** On Windows, setup downloads llama.cpp for the card it finds: CUDA for an NVIDIA card, Vulkan for AMD and Intel cards, or the processor build without one. If a card's build cannot use it, setup falls back by itself. Settings can name a build instead.
 - **One-click engine setup on a Mac.** The first launch downloads Python and a pinned build of Apple's MLX engine, about 520 MB once installed, into the app's own folder. No terminal, no Python knowledge needed. Developers can point the app at their own Python environment instead.
 - **Signed and notarized by Apple.** It opens without a warning, and updates install themselves.
@@ -101,7 +102,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
 - **Smaller batches.** Every local MLX and GGUF model can use **Memory Saver → Smaller batches**, including models with adapters. Studio remembers the choice for each model. This reduces temporary memory during prompt processing and keeps the selected context length. The model still needs to fit, and replies may take longer.
-- **New – 5 GB and 10 GB presets for every mixture-of-experts model.** The catalogue keeps these models in view when their fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver](#memory-saver)
+- **5 GB and 10 GB presets for every mixture-of-experts model,** and **New – 15 GB** for those that need more than that when fully loaded. The catalogue keeps these models in view when their fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver](#memory-saver)
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
 
 ### Chatting
@@ -149,7 +150,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 
 - **Local chats and files stay on your computer.** OpenRouter receives the hosted side of any chat or comparison you explicitly start. You can also connect to a model on another computer. Then your messages and files go to that computer, and if it is another MonstarX Studio, so does your computer's name, so its owner can see who is connected.
 - **A privacy policy**, [PRIVACY.md](../PRIVACY.md), linked from the About window. The app collects no data; the policy lists everything it connects to.
-- **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download your chosen models from Hugging Face. For some models, the 5 GB and 10 GB presets download a draft model on first use. Update checks can be turned off.
+- **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download your chosen models from Hugging Face. For some models, the 5, 10 and 15 GB presets download a draft model on first use. Update checks can be turned off.
 - **The window is sandboxed.** The part of the app that shows replies and opens files has no access to the computer or the network. Replies are shown as Markdown, never as raw HTML.
 - **The app reads only folders you chose**, in a file dialog or from your list of models.
 - **The engine is pinned:** on a Mac, its installer by version and checksum and the engine itself by exact commit; on Windows, each llama.cpp build by its checksum. On Windows the engine listens on a private port with a key only the app knows.
@@ -203,8 +204,8 @@ MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id684615597
 ## Requirements
 
 - **A Mac with Apple silicon** (M1 or later) and **macOS 14 Sonoma or later**, which the MLX engine needs.
-- **Or a PC with 64-bit Windows 10 or 11** and an Intel or AMD processor. A graphics card makes models much faster: an NVIDIA card from the GeForce 16 and RTX 20 series on runs on CUDA with a recent driver; other NVIDIA cards, and AMD and Intel cards, run on Vulkan. Without one, models run on the processor.
-- **Which models will run on my Mac?** Studio estimates fit before you download. For a fully loaded model, allow roughly its download size in RAM plus space for the conversation. An 8 GB Mac can run small models such as Qwen3.5 2B. For mixture-of-experts models such as Qwen4 35B-A3B, Memory Saver also offers 5 GB and 10 GB engine memory targets. Allow extra RAM for macOS and other apps. [Memory Saver](#memory-saver)
+- **Or a PC with 64-bit Windows 10 or 11** and an Intel or AMD processor, or Windows 11 and a Snapdragon processor. A graphics card makes models much faster: an NVIDIA card from the GeForce 16 and RTX 20 series on runs on CUDA with a recent driver; other NVIDIA cards, and AMD and Intel cards, run on Vulkan. Without one, models run on the processor.
+- **Which models will run on my Mac?** Studio estimates fit before you download. For a fully loaded model, allow roughly its download size in RAM plus space for the conversation. An 8 GB Mac can run small models such as Qwen3.5 2B. For mixture-of-experts models such as Qwen4 35B-A3B, Memory Saver also offers 5, 10 and 15 GB engine memory targets. Allow extra RAM for macOS and other apps. [Memory Saver](#memory-saver)
 - **On Windows, the graphics card's memory decides what runs fast.** A model that fits in it runs at full speed; a larger one runs partly on the processor, from system memory. The app marks each model as fitting, partly on the processor, or too large.
 - **Disk space** for the engine (about 520 MB on a Mac; on Windows about 40 MB, or about 660 MB to download for CUDA) and for each model you download.
 
@@ -220,7 +221,7 @@ MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id684615597
 
 ## Coming next
 
-- **Windows on ARM:** a build for Snapdragon PCs.
+- **Memory Saver sizes on Windows,** starting with Snapdragon PCs.
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral, through mlx-vlm.
 - **Scanned documents:** PDF pages read as images, for models that read them.
 - **Faster replies for more models.** Memory Saver uses draft models where there is one that helps. A fully loaded model does not use one yet.
@@ -233,16 +234,16 @@ MonstarX Studio contains no model. It runs whatever model you give it, including
 
 ## Notes for accuracy
 
-- **Memory Saver.** The 5 GB and 10 GB labels are engine memory targets. macOS and other apps need RAM too. Performance on 16 GB and 24 GB Macs needs a separate measurement. The published results cover text on the stock Qwen4 35B-A3B checkpoint, and the measured speeds are for generation after the first token.
+- **Memory Saver.** The 5, 10 and 15 GB labels are engine memory targets. macOS and other apps need RAM too. Performance on 16 GB and 24 GB Macs needs a separate measurement. The published results cover text on the stock Qwen4 35B-A3B checkpoint, and the measured speeds are for generation after the first token.
 - **Translations:** the 25 languages other than English were translated by machine and have not been reviewed by native speakers yet.
 - **"Free" and "open source"** are exact: MIT licence, no paid Studio tier, and no account for local chat. Hosted inference uses the user’s OpenRouter account and rates.
 - **"Private":** describe local chats as running on your computer. OpenRouter chat and comparisons send content to the hosted provider. Downloads, update checks and the network features use the internet or the local network.
 - **Network sharing** is meant for trusted networks such as a home or office. The traffic is not encrypted, and the product should not be described as secure for use across the internet.
-- **Windows** is new in 0.4.0. Until the installer is signed, Windows SmartScreen asks people to confirm before it runs; say "runs on Windows 10 and 11", and check whether the installer is signed before calling it trusted. It runs on Intel and AMD processors, not yet on ARM.
+- **Windows** is new in 0.4.0. Until the installer is signed, Windows SmartScreen asks people to confirm before it runs; say "runs on Windows 10 and 11", and check whether the installer is signed before calling it trusted. The build for ARM processors is new in 0.10.0. It was tested on an ARM server without Adreno graphics, so do not quote speeds for Snapdragon PCs yet.
 
 ## Visuals
 
-The [Memory Saver chart](images/qwen4-memory-saver.png) compares estimated peak memory and decode speed for the three presets. Pair it with the caption “Stock Qwen4 35B-A3B on a 48 GB Apple M3 Max, 100 fresh text chats per preset” and the [accessible data tables](benchmarks/qwen4-memory-saver.md).
+The [Memory Saver chart](images/qwen4-memory-saver.png) compares estimated peak memory and decode speed for Off, 10 GB and 5 GB. Pair it with the caption “Stock Qwen4 35B-A3B on a 48 GB Apple M3 Max, 100 fresh text chats per preset” and the [accessible data tables](benchmarks/qwen4-memory-saver.md).
 
 The repository has two screenshots: [a chat with a model and an adapter loaded](images/chat-light.png) and [the model card, with an adapter checked against its base model](images/model-card-light.png). Worth capturing for the page, in light and dark, with real models loaded:
 
@@ -259,7 +260,8 @@ The repository has two screenshots: [a chat with a model and an adapter loaded](
 ## Links
 
 - Download for Mac: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-mac-arm64.dmg
-- Download for Windows: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe
+- Download for Windows on Intel and AMD: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-x64.exe
+- Download for Windows on ARM: https://github.com/saadkamal/monstarx-studio/releases/latest/download/MonstarX-Studio-win-arm64.exe
 - Source code: https://github.com/saadkamal/monstarx-studio
 - Releases and release notes: https://github.com/saadkamal/monstarx-studio/releases
 - Report a problem: https://github.com/saadkamal/monstarx-studio/issues

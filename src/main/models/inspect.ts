@@ -27,7 +27,7 @@ import {
   readTextFile,
 } from '../files'
 import { draftBytes } from './drafts'
-import { saverPresets } from './experts'
+import { presetsWithRoom, saverPresets } from './experts'
 import { inspectGgufModel, isGgufFile } from './inspect-gguf'
 import { describeMemory } from './memory'
 import { displayName } from './name'
@@ -176,7 +176,12 @@ export async function inspectModel(modelPath: string, host: Host): Promise<Model
       }
     }
     if (info.architecture && host.memorySaverArchitectures?.has(info.architecture)) {
-      const presets = await readSaverPresets(info.architecture, config, safetensors)
+      const presets = await readSaverPresets(
+        info.architecture,
+        config,
+        safetensors,
+        host.memoryLimitBytes,
+      )
       if (presets) info.memorySaverPresets = presets
       if (presets?.length) {
         info.memorySaverDraftBytes = draftBytes(info.architecture, config)
@@ -197,19 +202,27 @@ async function readSaverPresets(
   architecture: string,
   config: Record<string, unknown>,
   safetensors: FolderEntry[],
+  limitBytes: number | null,
 ): Promise<MemorySaverPreset[] | null> {
   // A model that brings its own code does not have to use mlx-lm's expert layers.
   if (config.model_file) return null
-  if (QWEN4.has(architecture)) return runsQwen4Saver(config) ? [10, 5] : null
+  if (QWEN4.has(architecture)) {
+    return runsQwen4Saver(config) ? presetsWithRoom(0, QWEN4_BYTES, limitBytes) : null
+  }
   try {
     const headers = await Promise.all(safetensors.map((file) => readSafetensorsHeader(file.path)))
-    return saverPresets(headers.map((header) => header.tensors))
+    return saverPresets(
+      headers.map((header) => header.tensors),
+      limitBytes,
+    )
   } catch {
     return null // Loading the model reports the file that cannot be read.
   }
 }
 
 const QWEN4: ReadonlySet<string> = new Set(['qwen4_exp', 'qwen4_moe'])
+/** The weights of the one Qwen4 model that Memory Saver runs. */
+const QWEN4_BYTES = 32e9
 
 /**
  * Qwen4 also keeps large lookup tables outside its experts. The engine reads

@@ -363,13 +363,13 @@ export const nl: Messages = {
   'memorySaver.compactHint':
     'Kleinere batches gebruiken minder tijdelijk geheugen. Het hele model blijft geladen en antwoorden kunnen langer duren.',
   'memorySaver.hint':
-    'Gebruikt je SSD zodat het model maar zoveel geheugen inneemt. Het is hetzelfde model met tragere antwoorden. 10 GB is sneller dan 5 GB.',
+    'Gebruikt je SSD zodat het model maar zoveel geheugen inneemt. Het is hetzelfde model met tragere antwoorden. Met meer geheugen gaat het sneller.',
   'memorySaver.imagesHint': 'Afbeeldingen hebben 10 GB nodig.',
   'memorySaver.draftHint': 'De eerste keer wordt {size} gedownload.',
   'memorySaver.dense':
-    'De opties van 5 GB en 10 GB vereisen een mixture-of-experts-model, dat voor elk woord maar een deel van zijn gewichten gebruikt.',
+    'De opties van 5 GB, 10 GB en 15 GB vereisen een mixture-of-experts-model, dat voor elk woord maar een deel van zijn gewichten gebruikt.',
   'memorySaver.incompatible':
-    'De opties van 5 GB en 10 GB vereisen een compatibel MLX-model zonder adapter.',
+    'De opties van 5 GB, 10 GB en 15 GB vereisen een compatibel MLX-model zonder adapter.',
   'memorySaver.draft': 'Conceptmodel voorbereiden…',
   'modelPanel.thinkingOff': 'Uit',
   'modelPanel.context': 'Context',

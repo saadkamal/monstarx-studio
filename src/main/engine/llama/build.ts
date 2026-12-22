@@ -40,7 +40,7 @@ export function availableBackends(
   arch: string = process.arch,
 ): LlamaBackend[] {
   const builds = DOWNLOADS[`${platform}-${arch}`] ?? {}
-  const order: LlamaBackend[] = ['metal', 'cuda', 'vulkan', 'cpu']
+  const order: LlamaBackend[] = ['metal', 'cuda', 'opencl', 'vulkan', 'cpu']
   return order.filter((backend) => builds[backend] !== undefined)
 }
 

@@ -71,14 +71,14 @@ win:
   icon: build/icon-windows.png
   # llama.cpp, which runs the models on Windows, is downloaded by the app for
   # the computer's graphics card, so one installer serves every PC with an
-  # Intel or AMD processor. A build for Windows on ARM can follow.
+  # Intel or AMD processor. `--arm64` on the command line builds the one for
+  # Windows on ARM instead.
   target:
     - target: nsis
-      arch: x64
   # Microsoft's C++ runtime, which llama.cpp's Windows builds need beside
-  # them and do not include. scripts/vc-runtime.mjs puts it in build/vcruntime.
+  # them and do not include. scripts/vc-runtime.mjs puts it there.
   extraResources:
-    - from: build/vcruntime
+    - from: build/vcruntime/${arch}
       to: vcruntime
       filter:
         - "*.dll"

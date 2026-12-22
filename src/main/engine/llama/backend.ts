@@ -55,7 +55,8 @@ export function chooseBackends(
   const wanted: LlamaBackend[] = []
   if (cards.some(runsCuda)) wanted.push('cuda')
   // On ARM, llama.cpp's processor build is faster than its Vulkan build on the
-  // graphics chips those computers have.
+  // graphics chips those computers have. Its OpenCL build for the Adreno chip in
+  // a Snapdragon can be chosen in Settings.
   if (arch !== 'arm64' && cards.some(hasGraphicsCard)) wanted.push('vulkan')
   wanted.push('cpu')
   return wanted.filter((backend) => available.includes(backend))
