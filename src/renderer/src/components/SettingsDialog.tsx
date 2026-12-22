@@ -463,6 +463,8 @@ function backendLabel(backend: LlamaBackend): string {
   switch (backend) {
     case 'cuda':
       return 'CUDA (NVIDIA)'
+    case 'opencl':
+      return 'OpenCL (Adreno)'
     case 'vulkan':
       return 'Vulkan'
     case 'metal':

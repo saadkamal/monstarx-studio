@@ -94,7 +94,7 @@ jobs:
         shell: bash
         run: |
           node scripts/vc-runtime.mjs
-          npx electron-builder --win --publish never
+          npx electron-builder --win --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
@@ -139,6 +139,81 @@ jobs:
           name: windows-store-package
           path: dist/*.appx
           if-no-files-found: error
+
+  # The same for a PC with an ARM processor, on one. It has no Adreno graphics,
+  # so the app runs llama.cpp's processor build here too.
+  windows-arm:
+    name: Windows app on ARM, end to end, and its installer
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      - name: Cache the test model
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/models
+          key: gguf-qwen3-0.6b-q4_k_m-50968a44
+      - name: Fetch the test model
+        id: model
+        shell: bash
+        run: |
+          file="$(cygpath -u "$RUNNER_TEMP")/models/Qwen3-0.6B-Q4_K_M.gguf"
+          mkdir -p "$(dirname "$file")"
+          if [ ! -f "$file" ]; then
+            curl -sSfL -o "$file" https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf
+          fi
+          echo "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a  $file" | sha256sum --check
+          echo "path=$(cygpath -w "$file")" >> "$GITHUB_OUTPUT"
+
+      - name: Use a larger screen
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: Build the installer, unsigned
+        shell: bash
+        run: |
+          node scripts/vc-runtime.mjs
+          npx electron-builder --win --arm64 --publish never
+          mv dist/latest.yml dist/latest-arm64.yml
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Install it, as a person would
+        shell: pwsh
+        run: |
+          Start-Process -Wait dist/MonstarX-Studio-win-arm64.exe -ArgumentList '/S'
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'MonstarX Studio.exe' | Select-Object -First 1
+          if (-not $app) { throw 'The installer did not install the app.' }
+          "MXS_E2E_APP=$($app.FullName)" >> $env:GITHUB_ENV
+
+      # The installed app sets up llama.cpp's build for ARM itself.
+      - name: End-to-end test of the installed app
+        run: node e2e/smoke.mjs
+        env:
+          MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-arm-screenshots
+          path: e2e/shots
+          if-no-files-found: ignore
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-arm-installer
+          path: |
+            dist/*.exe
+            dist/latest-arm64.yml
 
   mac-app-store:
     name: Mac App Store build, in its sandbox

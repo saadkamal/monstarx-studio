@@ -51,12 +51,15 @@ describe('choosing a llama.cpp build', () => {
   it('follows a choice made in Settings, with the processor to fall back on', () => {
     expect(chooseBackends('vulkan', [NVIDIA_RTX_4070], 'win32', 'x64')).toEqual(['vulkan', 'cpu'])
     expect(chooseBackends('cpu', [AMD], 'win32', 'x64')).toEqual(['cpu'])
+    expect(chooseBackends('opencl', [], 'win32', 'arm64')).toEqual(['opencl', 'cpu'])
+    expect(chooseBackends('opencl', [AMD], 'win32', 'x64')).toEqual(['vulkan', 'cpu'])
     // CUDA has no ARM build for Windows here: the choice falls back to the best there is.
     expect(chooseBackends('cuda', [], 'win32', 'arm64')).toEqual(['cpu'])
   })
 
   it('has a pinned download for every backend it offers', () => {
     expect(availableBackends('win32', 'x64')).toEqual(['cuda', 'vulkan', 'cpu'])
+    expect(availableBackends('win32', 'arm64')).toEqual(['opencl', 'vulkan', 'cpu'])
     expect(availableBackends('linux', 'x64')).toEqual([])
     const cuda = llamaDownload('cuda', 'win32', 'x64')
     expect(cuda?.archives.map((archive) => archive.name)).toEqual([
@@ -91,6 +94,7 @@ describe('what llama-server prints', () => {
         '  Vulkan0: NVIDIA GeForce RTX 4070 (12282 MiB, 11034 MiB free)',
         '  CUDA1: NVIDIA RTX A2000 (6144 MiB, 6000 MiB free)',
         '  MTL0: Apple M3 Max (38338 MiB, 38338 MiB free)',
+        '  GPUOpenCL: Qualcomm(R) Adreno(TM) X1-85 GPU (15803 MiB, 14779 MiB free)',
         '  BLAS: Accelerate (0 MiB, 0 MiB free)',
       ].join('\n'),
     )
@@ -98,6 +102,7 @@ describe('what llama-server prints', () => {
       { name: 'NVIDIA GeForce RTX 4070', memoryBytes: 12282 * 1024 * 1024 },
       { name: 'NVIDIA RTX A2000', memoryBytes: 6144 * 1024 * 1024 },
       { name: 'Apple M3 Max', memoryBytes: 38338 * 1024 * 1024 },
+      { name: 'Qualcomm(R) Adreno(TM) X1-85 GPU', memoryBytes: 15803 * 1024 * 1024 },
     ])
   })
 
@@ -230,6 +235,7 @@ describe('the environment llama-server starts with', () => {
     expect(windows).toEqual({
       PATH: 'C:\\Windows',
       APPDATA: 'C:\\Data\\engine\\llama\\settings',
+      GGML_OPENCL_KERNEL_CACHE_DIR: join('C:\\Data\\engine\\llama\\settings', 'opencl'),
       CUDA_CACHE_PATH: join('C:\\Users\\me\\AppData\\Roaming', 'NVIDIA', 'ComputeCache'),
     })
     expect(

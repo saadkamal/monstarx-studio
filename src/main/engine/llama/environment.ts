@@ -133,7 +133,14 @@ export class LlamaEnvironment implements EngineSource {
     )
     // A Mac's GPU shares its memory with the system: there is nothing to spill into.
     if (installed.backend === 'metal') return { ...base, memoryLimitBytes: gpuBytes || null }
+    const systemBytes = Math.round(totalmem() * SYSTEM_SHARE)
     if (gpuBytes > 0) {
+      // The graphics chip of an ARM PC works in system memory. So what does not
+      // fit on it goes to the same memory, and both together get one share.
+      if (this.target.arch === 'arm64') {
+        const memoryLimitBytes = Math.min(gpuBytes, systemBytes)
+        return { ...base, memoryLimitBytes, memorySpillBytes: systemBytes - memoryLimitBytes }
+      }
       return {
         ...base,
         memoryLimitBytes: gpuBytes,
@@ -142,7 +149,7 @@ export class LlamaEnvironment implements EngineSource {
     }
     return {
       ...base,
-      memoryLimitBytes: Math.round(totalmem() * SYSTEM_SHARE),
+      memoryLimitBytes: systemBytes,
       memoryIsSystem: true,
     }
   }
@@ -375,7 +382,7 @@ function bundledId(backend: LlamaBackend): string {
 async function readMarker(folder: string): Promise<Installed | null> {
   const record = asRecord(await readJsonFile(join(folder, MARKER)))
   const probe = asRecord(record.probe)
-  const backends: LlamaBackend[] = ['cuda', 'vulkan', 'cpu', 'metal']
+  const backends: LlamaBackend[] = ['cuda', 'opencl', 'vulkan', 'cpu', 'metal']
   const backend = backends.find((candidate) => candidate === record.backend)
   if (
     typeof record.id !== 'string' ||

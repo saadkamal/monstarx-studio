@@ -237,8 +237,9 @@ export function llamaArguments(
  * The environment llama-server starts with: the app's own, without the
  * `LLAMA_*` and `GGML_*` variables a developer may have set, which llama.cpp
  * reads as settings. Its settings folder is an empty one, so a config.ini
- * kept for another copy of llama.cpp changes nothing here either. NVIDIA's
- * cache of compiled GPU code stays where it was.
+ * kept for another copy of llama.cpp changes nothing here either. The OpenCL
+ * build keeps its compiled GPU code there too. NVIDIA's cache of it stays where
+ * it was.
  */
 export function engineEnvironment(
   settingsFolder: string,
@@ -253,6 +254,7 @@ export function engineEnvironment(
     return {
       ...kept,
       APPDATA: settingsFolder,
+      GGML_OPENCL_KERNEL_CACHE_DIR: join(settingsFolder, 'opencl'),
       ...(appData && !environment.CUDA_CACHE_PATH
         ? { CUDA_CACHE_PATH: join(appData, 'NVIDIA', 'ComputeCache') }
         : {}),

@@ -97,7 +97,7 @@ jobs:
       - run: npm run build
 
       # llama.cpp's Windows builds need Microsoft's C++ runtime beside them.
-      - run: node scripts/vc-runtime.mjs
+      - run: node scripts/vc-runtime.mjs x64 arm64
 
       # Azure Artifact Signing holds the key and no secret is stored here: GitHub
       # vouches for this run, and Azure lets it sign. These IDs are not secret.
@@ -109,8 +109,17 @@ jobs:
           tenant-id: 911a5e56-2473-4b68-b317-45d0ed8cee71
           allow-no-subscriptions: true
 
+      # Copies on ARM look for updates in a file of their own. Each run writes
+      # latest.yml for the installer it built.
       - name: Package and sign
-        run: npx electron-builder --win --config electron-builder.signed.yml --publish never
+        shell: bash
+        run: |
+          npx electron-builder --win --arm64 --config electron-builder.signed.yml --publish never
+          mv dist/latest.yml dist/latest-arm64.yml
+          npx electron-builder --win --x64 --config electron-builder.signed.yml --publish never
+          grep -q 'MonstarX-Studio-win-arm64.exe' dist/latest-arm64.yml
+          grep -q 'MonstarX-Studio-win-x64.exe' dist/latest.yml
+          ! grep -q arm64 dist/latest.yml
 
       # A signed copy refuses an update its publisher has not signed, so a build
       # that is not properly signed must never reach a release.
@@ -118,7 +127,9 @@ jobs:
         shell: pwsh
         run: |
           $publisher = 'Monstar Lab Pte Ltd'
-          $files = @(Get-Item dist/MonstarX-Studio-win-x64.exe, 'dist/win-unpacked/MonstarX Studio.exe' -ErrorAction Stop)
+          $folders = 'dist/win-unpacked', 'dist/win-arm64-unpacked'
+          $files = @(Get-Item dist/MonstarX-Studio-win-x64.exe, dist/MonstarX-Studio-win-arm64.exe -ErrorAction Stop)
+          $files += @(Get-Item ($folders | ForEach-Object { "$_/MonstarX Studio.exe" }) -ErrorAction Stop)
           foreach ($file in $files) {
             $signature = Get-AuthenticodeSignature $file.FullName
             Write-Host "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
@@ -133,8 +144,14 @@ jobs:
               throw "$($file.Name) has no timestamp."
             }
           }
-          if (-not (Select-String -Quiet -SimpleMatch $publisher dist/win-unpacked/resources/app-update.yml)) {
-            throw "The app would not check who signed its updates: app-update.yml does not name $publisher."
+          foreach ($folder in $folders) {
+            if (-not (Select-String -Quiet -SimpleMatch $publisher "$folder/resources/app-update.yml")) {
+              throw "The app would not check who signed its updates: app-update.yml in $folder does not name $publisher."
+            }
+            # llama.cpp does not start without it on a new Windows.
+            if (-not (Test-Path "$folder/resources/vcruntime/vcruntime140.dll")) {
+              throw "The C++ runtime is missing in $folder."
+            }
           }
 
       - uses: actions/upload-artifact@v4
@@ -145,6 +162,7 @@ jobs:
             dist/MonstarX-Studio-*.exe
             dist/*.exe.blockmap
             dist/latest.yml
+            dist/latest-arm64.yml
 
   # One job uploads everything, so a release never splits into two drafts, as
   # parallel uploads from electron-builder did.

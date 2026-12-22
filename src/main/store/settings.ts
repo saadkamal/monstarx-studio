@@ -154,7 +154,14 @@ export function normalizeSettings(raw: unknown): Settings {
   }
 }
 
-const BACKEND_CHOICES: readonly BackendChoice[] = ['auto', 'cuda', 'vulkan', 'cpu', 'metal']
+const BACKEND_CHOICES: readonly BackendChoice[] = [
+  'auto',
+  'cuda',
+  'opencl',
+  'vulkan',
+  'cpu',
+  'metal',
+]
 
 function normalizeStartupModel(raw: unknown): StartupModel | null {
   const record = asRecord(raw)
