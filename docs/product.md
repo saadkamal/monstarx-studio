@@ -24,7 +24,7 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 ## Memory Saver
 
-**Run large models in 5, 10 or 15 GB of memory.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **48**, gpt-oss 20B **44** and Qwen4 35B **36**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
+**Run large models in 5 or 10 GB of memory. New – or in 15 GB, for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **48**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen4 35B and Inkling 2 Mini wrote about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
 
 A model that is not a mixture of experts needs all its weights for every word. Its card says why the presets are not offered.
 
@@ -102,7 +102,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
 - **Smaller batches.** Every local MLX and GGUF model can use **Memory Saver → Smaller batches**, including models with adapters. Studio remembers the choice for each model. This reduces temporary memory during prompt processing and keeps the selected context length. The model still needs to fit, and replies may take longer.
-- **5, 10 and 15 GB presets for every mixture-of-experts model.** The catalogue keeps these models in view when their fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver](#memory-saver)
+- **5 GB and 10 GB presets for every mixture-of-experts model,** and **New – 15 GB** for those that need more than that when fully loaded. The catalogue keeps these models in view when their fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver](#memory-saver)
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
 
 ### Chatting
