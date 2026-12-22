@@ -154,6 +154,15 @@ describe.skipIf(process.platform === 'win32')('installing llama.cpp', () => {
     expect((memoryLimitBytes ?? 0) + (memorySpillBytes ?? 0)).toBe(Math.round(totalmem() * 0.7))
   })
 
+  it('replaces the build for another processor by itself', async () => {
+    const x64 = await environment({ cards: [] })
+    await x64.llama.install()
+    const arm = await environment({ root: x64.root, arch: 'arm64', cards: [] })
+    await arm.llama.detect()
+    await expect.poll(() => arm.llama.getState().phase, { timeout: 10_000 }).toBe('ready')
+    expect(arm.downloads).toEqual(['llama-b12977-bin-win-cpu-arm64.zip'])
+  })
+
   it('stops at a failed download instead of trying a smaller build', async () => {
     const { llama, downloads } = await environment({ fails: true })
     await llama.install()

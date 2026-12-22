@@ -1,6 +1,6 @@
 # Product overview
 
-This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Features marked **New** are in 0.10.0.
+This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Features marked **New** are in 0.10.1.
 
 ## At a glance
 
@@ -239,7 +239,7 @@ MonstarX Studio contains no model. It runs whatever model you give it, including
 - **"Free" and "open source"** are exact: MIT licence, no paid Studio tier, and no account for local chat. Hosted inference uses the user’s OpenRouter account and rates.
 - **"Private":** describe local chats as running on your computer. OpenRouter chat and comparisons send content to the hosted provider. Downloads, update checks and the network features use the internet or the local network.
 - **Network sharing** is meant for trusted networks such as a home or office. The traffic is not encrypted, and the product should not be described as secure for use across the internet.
-- **Windows** is new in 0.4.0. Until the installer is signed, Windows SmartScreen asks people to confirm before it runs; say "runs on Windows 10 and 11", and check whether the installer is signed before calling it trusted. The build for ARM processors is new in 0.10.0. It was tested on an ARM server without Adreno graphics, so do not quote speeds for Snapdragon PCs yet.
+- **Windows** is new in 0.4.0. Until the installer is signed, Windows SmartScreen asks people to confirm before it runs; say "runs on Windows 10 and 11", and check whether the installer is signed before calling it trusted. The build for ARM processors is new in 0.10.1. It was tested on an ARM server without Adreno graphics, so do not quote speeds for Snapdragon PCs yet.
 
 ## Visuals
 
