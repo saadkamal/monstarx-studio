@@ -346,11 +346,13 @@ export const zhCN: Messages = {
   'memorySaver.compact': '减小批次',
   'memorySaver.compactHint': '减小批次可以减少临时内存占用。模型仍会完整加载，回复可能会变慢。',
   'memorySaver.hint':
-    '文字聊天使用 SSD 来节省内存。首次使用需要 19 GB 可用空间，其中包括 790 MB 的下载。',
+    '使用 SSD，让模型只占用这么多内存。模型不变，但回复较慢。10 GB 比 5 GB 更快。',
+  'memorySaver.imagesHint': '图片需要 10 GB。',
+  'memorySaver.draftHint': '首次使用会下载 {size}。',
+  'memorySaver.dense':
+    '5 GB 和 10 GB 预设需要混合专家（MoE）模型，这类模型处理每个词时只使用部分权重。',
   'memorySaver.incompatible': '5 GB 和 10 GB 预设需要使用未连接适配器的兼容 MLX 模型。',
   'memorySaver.draft': '正在准备草稿模型…',
-  'memorySaver.pack': '正在准备 SSD 缓存…',
-  'memorySaver.clear': '清除 SSD 缓存',
   'modelPanel.thinkingOff': '关闭',
   'modelPanel.context': '上下文',
   'modelPanel.contextHint': '模型一次能看到多少对话内容。数值越大，占用内存越多。',

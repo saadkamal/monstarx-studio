@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { temporaryFolder, writeFiles } from '../testing'
 import { type EngineSpec, MAIN_ENGINE } from './catalog'
 import { Engines } from './engines'
-import type { EngineProbe } from './probe'
+import { type EngineProbe, PROBE_VERSION } from './probe'
 
 const EXTRA: EngineSpec = {
   id: 'mlx-lm-extra',
@@ -18,14 +18,20 @@ const EXTRA: EngineSpec = {
 }
 
 /** Makes an engine look installed: its marker, as the installer writes it last, and its Python. */
-async function install(root: string, spec: EngineSpec, modelTypes: string[]): Promise<void> {
+async function install(
+  root: string,
+  spec: EngineSpec,
+  modelTypes: string[],
+  memorySaver: boolean,
+): Promise<void> {
   const probe: EngineProbe = {
     pythonVersion: '3.12',
     mlxLmVersion: '0.32',
     modelTypes,
     imageModelTypes: [],
-    memorySaver: false,
+    memorySaver,
     memoryLimitBytes: 40e9,
+    version: PROBE_VERSION,
   }
   await writeFiles(join(root, 'environments', spec.id), {
     'installed.json': probe,
@@ -33,10 +39,16 @@ async function install(root: string, spec: EngineSpec, modelTypes: string[]): Pr
   })
 }
 
-async function engines(installed: { main?: string[]; extra?: string[] }): Promise<Engines> {
+async function engines(installed: {
+  main?: string[]
+  extra?: string[]
+  /** The installed engines that can keep experts on the SSD. */
+  savers?: ('main' | 'extra')[]
+}): Promise<Engines> {
   const root = await temporaryFolder()
-  if (installed.main) await install(root, MAIN_ENGINE, installed.main)
-  if (installed.extra) await install(root, EXTRA, installed.extra)
+  const saves = (name: 'main' | 'extra') => installed.savers?.includes(name) ?? false
+  if (installed.main) await install(root, MAIN_ENGINE, installed.main, saves('main'))
+  if (installed.extra) await install(root, EXTRA, installed.extra, saves('extra'))
   const found = new Engines({
     rootDir: root,
     probeScript: 'probe.py',
@@ -50,6 +62,18 @@ async function engines(installed: { main?: string[]; extra?: string[] }): Promis
 }
 
 describe('Engines', () => {
+  it('offers Memory Saver for what an engine that has it runs', async () => {
+    const saver = async (installed: Parameters<typeof engines>[0]) =>
+      [...((await engines(installed)).host().memorySaverArchitectures ?? [])].sort()
+
+    expect(await saver({ main: ['qwen3'] })).toEqual([])
+    // An engine that is not installed yet comes with the same MLX as the main one.
+    expect(await saver({ main: ['qwen3'], savers: ['main'] })).toEqual(['inkling2_loop', 'qwen3'])
+    const both = { main: ['qwen3'], extra: ['inkling2_loop'] }
+    expect(await saver({ ...both, savers: ['main'] })).toEqual(['qwen3'])
+    expect(await saver({ ...both, savers: ['main', 'extra'] })).toEqual(['inkling2_loop', 'qwen3'])
+  })
+
   it('runs on the main engine what it supports, and the rest on the engine made for it', async () => {
     const found = await engines({ main: ['qwen3', 'qwen4_moe'] })
 

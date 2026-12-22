@@ -44,6 +44,9 @@ const OVER_CONTEXT_LIMIT =
 
 type StreamEventBody<T = ChatStreamEvent> = T extends unknown ? Omit<T, 'streamId'> : never
 
+/** What an engine reports inside a reply it had already begun. */
+class ReplyError extends Error {}
+
 export class ReplyStreams {
   private readonly streams = new Map<string, AbortController>()
 
@@ -113,7 +116,7 @@ export class ReplyStreams {
         }
         const chunk = parseChunk(message.data)
         if (!chunk) return
-        if (chunk.error) throw new Error(chunk.error)
+        if (chunk.error) throw new ReplyError(chunk.error)
         if (chunk.usage) meter.usage = chunk.usage
         if (chunk.finishReason) finishReason = chunk.finishReason
         if (chunk.content || chunk.reasoning) {
@@ -133,6 +136,8 @@ export class ReplyStreams {
           type: 'error',
           error: { message: error instanceof Error ? error.message : String(error) },
         })
+      } else if (error instanceof ReplyError) {
+        emit({ type: 'error', error: describeReason(error.message) })
       } else if (host) {
         emit({
           type: 'error',
@@ -294,7 +299,11 @@ async function describeEngineError(response: Response): Promise<AppError> {
   } catch {
     // Not JSON; show the text as it is.
   }
-  reason = reason.trim()
+  return describeReason(reason.trim(), response.status)
+}
+
+/** Shows a short reason as it is, and a long one as details. */
+function describeReason(reason: string, status?: number): AppError {
   const overLimit = OVER_CONTEXT_LIMIT.exec(reason)
   if (overLimit) {
     const [, needed = '', limit = ''] = overLimit
@@ -309,7 +318,7 @@ async function describeEngineError(response: Response): Promise<AppError> {
   return {
     message: t('chat.error.noAnswer.message'),
     hint: t('chat.error.noAnswer.hint'),
-    details: reason || `HTTP ${response.status}`,
+    details: reason || `HTTP ${status}`,
   }
 }
 

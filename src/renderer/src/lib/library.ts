@@ -31,10 +31,10 @@ export function catalogRows(library: LibraryState): { rows: CatalogRow[]; tooLar
       fit:
         memoryFit(model.sizeBytes, library.memoryLimitBytes, library.memorySpillBytes)?.fit ?? null,
     }
-    // This catalogue revision can also run with a 5 GB working set.
+    // A mixture-of-experts model can also run with most of it on the SSD.
     if (
       library.memorySaverAvailable &&
-      model.repo === 'mlx-community/Qwen4-35B-A3B-4bit' &&
+      model.parameters.active !== null &&
       row.fit === 'too-large' &&
       memoryFit(5e9, library.memoryLimitBytes)?.fit === 'fits'
     ) {

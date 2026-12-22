@@ -16,11 +16,33 @@ Here you pick a model, add an adapter if you have one, and chat.
 
 ## Memory Saver for local models
 
+Run large models in **5 GB or 10 GB of memory** on an Apple silicon Mac. Memory Saver works with mixture-of-experts models, which use only a few of their experts for each word. Studio keeps the rest of the model in memory and reads experts from your SSD as they are needed. The weights are the ones you downloaded, so the answers keep their quality. Replies are slower.
+
+On the model’s card, choose **Memory Saver → 10 GB** or **5 GB**, then **Load model**. 10 GB is faster. These models in Studio’s list work with both: Qwen4 35B-A3B, Inkling 2 Mini, Gemma 4 26B-A4B, gpt-oss 20B and 120B, Flint, Nemotron 3.5 Lightning, Qwen3.6 35B-A3B, GLM-4.7 Flash, Qwen3 Coder Next and LFM2 24B-A2B. So do other MLX mixture-of-experts models you open from a folder, when what stays in memory fits.
+
+A model that is not a mixture of experts uses all its weights for every word. Reading those from an SSD takes about a second per word or longer, so Studio does not offer these presets for them.
+
+#### How fast are replies?
+
+| Model          | 10 GB | 5 GB | Draft model |
+| -------------- | ----: | ---: | ----------: |
+| Gemma 4 26B    |    87 |   24 |      859 MB |
+| Qwen3.6 35B    |    48 |   20 |     1.05 GB |
+| gpt-oss 20B    |    44 |   10 |           – |
+| Qwen4 35B      |    36 |   20 |      790 MB |
+| Inkling 2 Mini |    27 |   11 |      990 MB |
+
+These are approximate tokens per second on a 48 GB Apple M3 Max, averaged over four short questions with replies of up to 200 tokens. Your speed depends on your Mac, its SSD and the text. A weak charger or other apps that use the SSD can halve it.
+
+A draft model is a small model that guesses the next words. The large one checks several guesses at once, which takes less time than writing them one by one, and keeps only those it would have written itself. Studio downloads the draft when you first load the model at 10 GB or 5 GB. After that you can chat offline.
+
+### Smaller batches
+
 On a local MLX or GGUF model’s card, choose **Memory Saver → Smaller batches**, then **Load model**. If the model is already running, open its settings, change the selection and click **Reload**. Studio remembers your choice for each model. The default is **Off**.
 
 Smaller batches reduce the temporary memory used to process prompts. The full model still needs to fit in memory. Savings vary by model and prompt, and replies may take longer. This mode keeps your context length, works with adapters and needs no extra downloads.
 
-## Memory Saver for Qwen4 35B
+### Qwen4 35B
 
 Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 48 GB Apple M3 Max, the **10 GB preset reduced estimated peak memory by 71%** and decoded at least 30 tokens/s on **86 of 100 fresh chats**. The **5 GB preset reduced peak memory by 85%**, with a longer wait for replies. Studio reads expert weights from SSD as Qwen needs them and uses the original 4-bit MLX weights at both settings.
 
@@ -30,11 +52,11 @@ Keep more RAM available for other apps while chatting with Qwen4 35B-A3B. On a 4
 | 10 GB              |               9.77 GB |            38.2 |                     3.02 s |          90/100 |
 | 5 GB               |               4.99 GB |            22.2 |                     4.54 s |          87/100 |
 
-Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md)
+Each mode answered the same 50 GSM8K and 50 MMLU questions with thinking off. Decode speed measures generation after the first token. [Benchmark method, per-question results and signed-app tests](docs/benchmarks/qwen4-memory-saver.md) These results are from version 0.5.1. Later versions keep the experts in memory differently, and have not been measured on the full question set.
 
 On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **Memory Saver → 10 GB** or **5 GB**, then click **Load model**. Both presets work for text chat and the local API. Since 0.7.0, **10 GB** also accepts images with compatible Qwen4 weights. For adapters, choose **Off** or **Smaller batches**. [Get the GitHub desktop release](https://github.com/saadkamal/monstarx-studio/releases/latest)
 
-The first use of either SSD preset needs about **19 GB of free SSD space** in addition to the model, including a 790 MB draft model download. After setup you can chat offline. Switch budgets in model settings with **Reload** to reuse the cache. To reclaim the 18 GB expert cache, unload the model, reopen its card and click **Clear SSD cache**. Studio keeps the shared draft for future loads.
+Versions up to 0.8.0 also kept an 18 GB copy of the experts on your SSD. Studio no longer needs it and deletes it when it starts.
 
 ## Chat with OpenRouter or compare two models
 
@@ -188,7 +210,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - The local API listens on `127.0.0.1` only and has no password. Like `mlx_lm.server` and `llama-server`, it answers any program on this computer, and web pages open in your browser can reach it too. An allow-list for this is on the roadmap. Unload the model when you don't want it reachable.
 
 - To find updates, a copy from GitHub contacts GitHub when it starts and every six hours. It sends nothing about you or your models. You can turn this off in Settings. Copies from the Mac App Store and the Microsoft Store are updated by their store instead.
-- Studio downloads the models you choose from Hugging Face. The 5 GB and 10 GB Qwen4 presets share a draft model that downloads on first use. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
+- Studio downloads the models you choose from Hugging Face. For some models, the 5 GB and 10 GB presets download a draft model on first use. Each is pinned to a commit, and every file is checked against its published SHA-256 or Git hash before the model is moved into place.
 
 The app collects no data about you; [PRIVACY.md](PRIVACY.md) lists everything it connects to.
 
@@ -199,7 +221,7 @@ To report a vulnerability, please open a private security advisory on GitHub ins
 - **Images for more models:** Gemma 4, Qwen3.5 and Mistral read images too, through mlx-vlm. Today the app shows images to the models whose mlx-lm code reads them, Qwen4 and Inkling 2.
 - **Scanned documents:** PDF pages as images, for models that read them.
 - **Engine versions per model:** choose any mlx-lm release, commit or pull request for a model. Today the app picks one for the architectures that need it.
-- **Faster generation for more models.** Memory Saver already uses a draft model for Qwen4 35B-A3B.
+- **Faster generation for more models.** Memory Saver uses draft models where there is one that helps. A fully loaded model does not use one yet.
 - **Windows on ARM:** a build for Snapdragon PCs. Today's installer is for Intel and AMD processors.
 - **GGUF models on a Mac,** through llama.cpp next to MLX.
 - **Local API:** an on/off switch, an origin allow-list and a list of recent requests.
@@ -218,4 +240,4 @@ MonstarX Studio is an open-source project created by **Saad Kamal** ([GitHub](ht
 
 MonstarX Studio builds on [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) by Apple's machine-learning research team, [llama.cpp](https://github.com/ggml-org/llama.cpp) by ggml-org, [uv](https://github.com/astral-sh/uv) by Astral, and [Electron](https://www.electronjs.org).
 
-The Qwen4 SSD presets use the Qwen target model to verify proposals from RadixArk’s draft model. [DFlash2 draft model](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)
+Memory Saver’s draft models come from [RadixArk](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) for Qwen4, [incoai](https://huggingface.co/incoai) for Qwen3.6 and Inkling 2 Mini, and [z-lab](https://huggingface.co/z-lab/gemma-4-26B-A4B-it-DFlash) for Gemma 4. They use the [DFlash](https://arxiv.org/html/2602.06036v1) method.

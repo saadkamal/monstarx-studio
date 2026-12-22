@@ -356,11 +356,13 @@ export const da: Messages = {
   'memorySaver.compactHint':
     'Mindre portioner kræver mindre midlertidig hukommelse. Hele modellen forbliver indlæst, og svar kan tage længere tid.',
   'memorySaver.hint':
-    'Tekstchat bruger din SSD til at spare RAM. Første gang kræves 19 GB ledig plads, inklusive en download på 790 MB.',
+    'Bruger din SSD, så modellen kun fylder så meget i hukommelsen. Det er den samme model med langsommere svar. 10 GB er hurtigere end 5 GB.',
+  'memorySaver.imagesHint': 'Billeder kræver 10 GB.',
+  'memorySaver.draftHint': 'Første gang hentes {size}.',
+  'memorySaver.dense':
+    'Valgene 5 GB og 10 GB kræver en mixture-of-experts-model, som kun bruger en del af sine vægte til hvert ord.',
   'memorySaver.incompatible': 'Valgene 5 GB og 10 GB kræver en kompatibel MLX-model uden adapter.',
   'memorySaver.draft': 'Klargør kladdemodellen…',
-  'memorySaver.pack': 'Klargør SSD-cachen…',
-  'memorySaver.clear': 'Ryd SSD-cache',
   'modelPanel.thinkingOff': 'Fra',
   'modelPanel.context': 'Kontekst',
   'modelPanel.contextHint':

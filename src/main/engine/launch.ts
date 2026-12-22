@@ -66,7 +66,8 @@ export class MlxLauncher implements EngineLauncher {
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
       ...(context.target.memorySaverGB
-        ? { env: { ...process.env, MLX_METAL_FAST_SYNCH: '1', HF_HUB_DISABLE_TELEMETRY: '1' } }
+        ? // The CPU and GPU take turns in every layer, and this makes that quicker.
+          { env: { ...process.env, MLX_METAL_FAST_SYNCH: '1', HF_HUB_DISABLE_TELEMETRY: '1' } }
         : {}),
     })
     return watchProcess(
@@ -159,7 +160,8 @@ export function serverArguments(
     JSON.stringify(templateArgs),
   ]
   if (target.memorySaverGB) {
-    if (!target.model.supportsMemorySaver || target.adapter || !saverCache) {
+    const { memorySaverPresets } = target.model
+    if (!memorySaverPresets?.includes(target.memorySaverGB) || target.adapter || !saverCache) {
       throw new Error('Memory Saver requires a compatible local model without an adapter.')
     }
     args.push(

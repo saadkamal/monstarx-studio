@@ -49,13 +49,16 @@ try:
     except Exception:  # noqa: BLE001 - an engine without processors reads text only
         out["image_model_types"] = []
     out["memory_saver"] = False
+    # The versions Memory Saver was checked with: Studio's main engine and its Inkling engine.
     if (sys.version_info[:2] == (3, 12) and out["mlx"] == "0.32.5"
-            and out["mlx_lm"] == "0.32.3.dev28+g9e1accb77"):
+            and out["mlx_lm"] in ("0.32.3.dev28+g9e1accb77", "0.32.3.dev30+gde9a97b30")):
         try:
             from pathlib import Path
             sys.dont_write_bytecode = True  # Never write inside the signed app.
             sys.path.insert(0, str(Path(__file__).resolve().parent))
-            import memory_saver.runtime
+            import memory_saver.experts
+            if out["mlx_lm"].endswith("9e1accb77"):
+                import memory_saver.runtime  # noqa: F401 - only the main engine runs Qwen4
             out["memory_saver"] = True
         except (ImportError, OSError):
             pass  # An incompatible custom environment still runs fully loaded models.

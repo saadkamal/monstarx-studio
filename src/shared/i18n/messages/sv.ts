@@ -361,12 +361,14 @@ export const sv: Messages = {
   'memorySaver.compactHint':
     'Mindre grupper använder mindre tillfälligt minne. Hela modellen är kvar i minnet och svaren kan ta längre tid.',
   'memorySaver.hint':
-    'Textchatten använder din SSD för att spara RAM. Första gången behövs 19 GB ledigt utrymme, inklusive en hämtning på 790 MB.',
+    'Använder din SSD så att modellen bara tar så här mycket minne. Det är samma modell med långsammare svar. 10 GB är snabbare än 5 GB.',
+  'memorySaver.imagesHint': 'Bilder kräver 10 GB.',
+  'memorySaver.draftHint': 'Första gången hämtas {size}.',
+  'memorySaver.dense':
+    'Alternativen 5 GB och 10 GB kräver en mixture-of-experts-modell, som bara använder en del av sina vikter för varje ord.',
   'memorySaver.incompatible':
     'Alternativen 5 GB och 10 GB kräver en kompatibel MLX-modell utan adapter.',
   'memorySaver.draft': 'Förbereder utkastmodellen…',
-  'memorySaver.pack': 'Förbereder SSD-cachen…',
-  'memorySaver.clear': 'Rensa SSD-cachen',
   'modelPanel.thinkingOff': 'Av',
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':

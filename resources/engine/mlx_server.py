@@ -80,6 +80,7 @@ def _own_args():
 
 
 OWN = _own_args()
+OWN.memory_saver_context = lambda: None  # How many tokens fit, once a model is loaded.
 
 
 def _memory(name: str):
@@ -314,17 +315,45 @@ def _add_reply_format(tokenizer) -> None:
         tokenizer._response_format = _HARMONY_REPLY_FORMAT
 
 
+def _config(model_path) -> dict:
+    with open(os.path.join(model_path, "config.json"), encoding="utf-8") as file:
+        return json.load(file)
+
+
 def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None):
     emit("loading", model=model_path, adapter=adapter_path)
     t0 = time.perf_counter()
+    context_bytes_per_token = None
     try:
         if OWN.memory_saver_gb:
             # -I excludes the script directory. Only import Studio's own resources.
             from pathlib import Path
             sys.dont_write_bytecode = True  # The installed app is signed and read-only.
             sys.path.insert(0, str(Path(__file__).resolve().parent))
-            from memory_saver.runtime import load
-            load(self, model_path, OWN.memory_saver_gb, OWN.memory_saver_cache, emit)
+            config = _config(model_path)
+            if config.get("model_type") in ("qwen4_exp", "qwen4_moe"):
+                # It has a runtime of its own, for its large lookup tables.
+                from memory_saver.runtime import load
+                paging = load(
+                    self,
+                    model_path,
+                    OWN.memory_saver_gb,
+                    OWN.memory_saver_cache,
+                    emit,
+                )
+            else:
+                from memory_saver import experts
+                paging = experts.load(
+                    self,
+                    lambda: _orig_real_load(self, model_path, adapter_path, draft_model_path),
+                    OWN.memory_saver_gb,
+                    _cache_bytes_per_token,
+                    config,
+                    OWN.memory_saver_cache,
+                    emit,
+                )
+                context_bytes_per_token = paging.token_bytes
+            OWN.memory_saver_context = paging.context_limit
             result = None
         else:
             if OWN.compact_memory:
@@ -338,7 +367,8 @@ def _load_with_events(self, model_path, adapter_path=None, draft_model_path=None
         # This server exists for one model; without it there is nothing to serve.
         os._exit(1)
     _add_reply_format(self.tokenizer)
-    context_bytes_per_token = None if OWN.memory_saver_gb else _warm_up(self)
+    if not OWN.memory_saver_gb:
+        context_bytes_per_token = _warm_up(self)
     emit(
         "loaded",
         seconds=round(time.perf_counter() - t0, 2),
@@ -493,7 +523,11 @@ def _tokenize_within_limit(self, tokenizer, request, args):
 
     out = tokenize()
     limit = getattr(request, "context_length", None) or OWN.context_length
-    if limit <= 0:
+    saver_limit = OWN.memory_saver_context()
+    saver_limits = saver_limit is not None and (limit <= 0 or saver_limit < limit)
+    if saver_limits:
+        limit = saver_limit
+    elif limit <= 0:
         return out
     # Keep room for a useful reply: the requested length, or a quarter of the window.
     room = min(args.max_tokens, max(256, limit // 4))
@@ -513,6 +547,9 @@ def _tokenize_within_limit(self, tokenizer, request, args):
             request.messages = msgs
             out = tokenize()
     n = len(out[0])
+    if n >= limit and saver_limits:
+        from memory_saver.experts import TOO_LONG
+        raise ValueError(TOO_LONG)
     if n >= limit:
         raise ValueError(
             f"This conversation needs {n:,} tokens but the context limit is {limit:,}. "
@@ -522,6 +559,24 @@ def _tokenize_within_limit(self, tokenizer, request, args):
     if dropped:
         logging.info(f"Context limit {limit:,}: left out {dropped} earlier message(s) to fit")
     return out
+
+
+_orig_handle_completion = S.APIHandler.handle_completion
+
+
+def _completion_that_reports(self, request, stop_words):
+    try:
+        _orig_handle_completion(self, request, stop_words)
+    except MemoryError as e:
+        # The reply had begun, and mlx-lm would end it without a word.
+        error = json.dumps({"error": {"message": str(e)}})
+        if self.stream:
+            self.wfile.write(f"data: {error}\n\n".encode())
+        else:
+            self._headers_buffer = []  # Not sent yet, since the reply is sent whole.
+            self._set_completion_headers(507)
+            self.end_headers()
+            self.wfile.write(error.encode())
 
 
 # --- thinking limit ---------------------------------------------------------
@@ -750,6 +805,7 @@ S.ModelProvider.load = _load_always_default
 S.ModelProvider._load = _load_with_events
 S.APIHandler.handle_models_request = _models
 S.APIHandler.handle_chat_completions = _chat_request_with_limit
+S.APIHandler.handle_completion = _completion_that_reports
 S.ResponseGenerator._tokenize = _tokenize_for_request
 S._make_logits_processors = _logits_processors_with_limit
 S.ResponseGenerator.generate = _generate_with_stats

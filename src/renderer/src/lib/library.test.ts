@@ -46,14 +46,17 @@ describe('catalogRows', () => {
     expect(tooLarge.map((row) => row.model.id)).toEqual(['huge'])
   })
 
-  it('keeps the SSD-capable Qwen download visible on smaller supported Macs', () => {
-    const qwen = {
-      ...catalogModel('qwen4-35b-a3b', 32e9),
-      repo: 'mlx-community/Qwen4-35B-A3B-4bit',
+  it('keeps mixture-of-experts models in view on smaller Macs that have Memory Saver', () => {
+    const experts = { ...catalogModel('moe', 32e9), parameters: { total: 35, active: 3 } }
+    const small = {
+      ...library,
+      catalog: [experts, catalogModel('dense', 32e9)],
+      memoryLimitBytes: 12e9,
     }
-    const small = { ...library, catalog: [qwen], memoryLimitBytes: 12e9 }
-    expect(catalogRows(small).tooLarge).toHaveLength(1)
-    expect(catalogRows({ ...small, memorySaverAvailable: true }).rows[0]?.memorySaver).toBe(true)
+    expect(catalogRows(small).tooLarge).toHaveLength(2)
+    const { rows, tooLarge } = catalogRows({ ...small, memorySaverAvailable: true })
+    expect(rows.map((row) => [row.model.id, row.memorySaver])).toEqual([['moe', true]])
+    expect(tooLarge.map((row) => row.model.id)).toEqual(['dense'])
   })
 
   it('shows every model as fitting when memory is not known yet', () => {

@@ -365,12 +365,14 @@ export const it: Messages = {
   'memorySaver.compactHint':
     'I lotti più piccoli usano meno memoria temporanea. Il modello resta caricato per intero e le risposte possono richiedere più tempo.',
   'memorySaver.hint':
-    'La chat di testo usa l’SSD per risparmiare RAM. Al primo utilizzo servono 19 GB di spazio libero, incluso un download di 790 MB.',
+    'Usa l’SSD perché il modello occupi solo questa memoria. Il modello è lo stesso, con risposte più lente. 10 GB è più veloce di 5 GB.',
+  'memorySaver.imagesHint': 'Le immagini richiedono 10 GB.',
+  'memorySaver.draftHint': 'Al primo utilizzo vengono scaricati {size}.',
+  'memorySaver.dense':
+    'Le opzioni da 5 GB e 10 GB richiedono un modello mixture-of-experts, che usa solo una parte dei suoi pesi per ogni parola.',
   'memorySaver.incompatible':
     'Le opzioni da 5 GB e 10 GB richiedono un modello MLX compatibile senza adattatore.',
   'memorySaver.draft': 'Preparazione del modello di bozza…',
-  'memorySaver.pack': 'Preparazione della cache SSD…',
-  'memorySaver.clear': 'Svuota la cache SSD',
   'modelPanel.thinkingOff': 'Disattivato',
   'modelPanel.context': 'Contesto',
   'modelPanel.contextHint':

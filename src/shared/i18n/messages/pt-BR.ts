@@ -363,12 +363,14 @@ export const ptBR: Messages = {
   'memorySaver.compactHint':
     'Lotes menores usam menos memória temporária. O modelo inteiro continua carregado e as respostas podem demorar mais.',
   'memorySaver.hint':
-    'O chat de texto usa o SSD para economizar RAM. O primeiro uso requer 19 GB livres, incluindo um download de 790 MB.',
+    'Usa o SSD para que o modelo ocupe só esta memória. É o mesmo modelo, com respostas mais lentas. 10 GB é mais rápido que 5 GB.',
+  'memorySaver.imagesHint': 'Imagens precisam de 10 GB.',
+  'memorySaver.draftHint': 'O primeiro uso baixa {size}.',
+  'memorySaver.dense':
+    'As opções de 5 GB e 10 GB exigem um modelo de mistura de especialistas, que usa só parte dos pesos para cada palavra.',
   'memorySaver.incompatible':
     'As opções de 5 GB e 10 GB exigem um modelo MLX compatível sem adaptador.',
   'memorySaver.draft': 'Preparando o modelo de rascunho…',
-  'memorySaver.pack': 'Preparando o cache do SSD…',
-  'memorySaver.clear': 'Limpar o cache do SSD',
   'modelPanel.thinkingOff': 'Desativado',
   'modelPanel.context': 'Contexto',
   'modelPanel.contextHint':

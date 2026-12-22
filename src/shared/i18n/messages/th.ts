@@ -349,11 +349,13 @@ export const th: Messages = {
   'memorySaver.compactHint':
     'การประมวลผลทีละกลุ่มเล็กลงใช้หน่วยความจำชั่วคราวน้อยลง โมเดลทั้งหมดยังคงอยู่ในหน่วยความจำและอาจตอบช้าลง',
   'memorySaver.hint':
-    'แชตข้อความใช้ SSD เพื่อประหยัด RAM การใช้งานครั้งแรกต้องมีพื้นที่ว่าง 19 GB รวมการดาวน์โหลด 790 MB',
+    'ใช้ SSD เพื่อให้โมเดลใช้หน่วยความจำเพียงเท่านี้ เป็นโมเดลเดิมแต่ตอบช้าลง 10 GB เร็วกว่า 5 GB',
+  'memorySaver.imagesHint': 'รูปภาพต้องใช้ 10 GB',
+  'memorySaver.draftHint': 'การใช้งานครั้งแรกจะดาวน์โหลด {size}',
+  'memorySaver.dense':
+    'ตัวเลือก 5 GB และ 10 GB ต้องใช้โมเดลแบบ mixture-of-experts ซึ่งใช้น้ำหนักเพียงบางส่วนสำหรับแต่ละคำ',
   'memorySaver.incompatible': 'ตัวเลือก 5 GB และ 10 GB ต้องใช้โมเดล MLX ที่รองรับโดยไม่เชื่อมต่ออะแดปเตอร์',
   'memorySaver.draft': 'กำลังเตรียมโมเดลร่าง…',
-  'memorySaver.pack': 'กำลังเตรียมแคช SSD…',
-  'memorySaver.clear': 'ล้างแคช SSD',
   'modelPanel.thinkingOff': 'ปิด',
   'modelPanel.context': 'บริบท',
   'modelPanel.contextHint': 'ปริมาณของแชทที่โมเดลมองเห็นได้ในคราวเดียว ยิ่งมากยิ่งใช้หน่วยความจำมาก',

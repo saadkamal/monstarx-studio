@@ -24,6 +24,7 @@ extraResources:
     filter:
       - "*.py"
       - "memory_saver/**/*.py"
+      - "memory_saver/*.json"
       - "memory_saver/LICENSE"
       - "memory_saver/*.so"
   # The images for the icon in the menu bar, drawn by scripts/tray-icons.mjs.

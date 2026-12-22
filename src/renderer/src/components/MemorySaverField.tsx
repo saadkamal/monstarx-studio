@@ -1,24 +1,34 @@
 import { formatBytes } from '@shared/format'
 import { t } from '@shared/i18n'
 import { canReduceMemory } from '@shared/params'
-import type { LoadTarget, MemorySaverSettings } from '@shared/types'
+import type { LoadTarget, MemorySaverSettings, ModelInfo } from '@shared/types'
 import { useId } from 'react'
-import { clearMemorySaverCache, reloadModel, updateParams } from '../state/store'
+import { reloadModel, updateParams } from '../state/store'
 import { useParams } from './Composer'
 import { Button, Select } from './ui'
+
+/** A model this small runs in 10 GB as it is. */
+const DENSE_BYTES = 9e9
 
 function selection(settings: MemorySaverSettings) {
   return settings.compactMemory ? 'compact' : String(settings.memorySaverGB ?? 0)
 }
 
+function saverHint(model: ModelInfo) {
+  const hints = [t('memorySaver.hint')]
+  if (model.memorySaverImagesNeedMore) hints.push(t('memorySaver.imagesHint'))
+  if (model.memorySaverDraftBytes) {
+    hints.push(t('memorySaver.draftHint', { size: formatBytes(model.memorySaverDraftBytes) }))
+  }
+  return hints.join(' ')
+}
+
 export function MemorySaverField({
   target,
   loaded = false,
-  canClear = false,
 }: {
   target: LoadTarget
   loaded?: boolean
-  canClear?: boolean
 }) {
   const { model, adapter } = target
   const params = useParams(model)
@@ -28,8 +38,10 @@ export function MemorySaverField({
   const hint = params.memorySaverGB
     ? adapter
       ? t('memorySaver.incompatible')
-      : t('memorySaver.hint')
+      : saverHint(model)
     : t('memorySaver.compactHint')
+  // Someone looking for a preset on a large model without one is told why.
+  const dense = model.memorySaverPresets?.length === 0 && model.sizeBytes > DENSE_BYTES
   return (
     <section className={loaded ? undefined : 'border-edge border-t px-5 py-3'}>
       <label htmlFor={id} className="mb-1.5 block font-medium text-[13px]">
@@ -50,23 +62,18 @@ export function MemorySaverField({
         >
           <option value={0}>{t('modelPanel.thinkingOff')}</option>
           <option value="compact">{t('memorySaver.compact')}</option>
-          {model.supportsMemorySaver &&
-            [10, 5].map((gb) => (
-              <option key={gb} value={gb} disabled={!!adapter}>
-                {formatBytes(gb * 1e9)}
-              </option>
-            ))}
+          {model.memorySaverPresets?.map((gb) => (
+            <option key={gb} value={gb} disabled={!!adapter}>
+              {formatBytes(gb * 1e9)}
+            </option>
+          ))}
         </Select>
         {loaded && value !== selection(target) && (
           <Button onClick={() => void reloadModel()}>{t('modelPanel.reload')}</Button>
         )}
       </div>
       <p className="mt-1.5 text-[12px] text-soft">{hint}</p>
-      {canClear && model.hasMemorySaverCache && (
-        <Button className="mt-2" onClick={() => void clearMemorySaverCache(model.path)}>
-          {t('memorySaver.clear')}
-        </Button>
-      )}
+      {dense && <p className="mt-1.5 text-[12px] text-soft">{t('memorySaver.dense')}</p>}
     </section>
   )
 }

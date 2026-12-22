@@ -56,7 +56,8 @@ export const MAIN_ENGINE: EngineSpec = {
 export const INKLING_ENGINE: EngineSpec = {
   id: 'mlx-lm-de9a97b3',
   name: 'inkling',
-  additionalRequirements: [],
+  // The version Memory Saver is built for.
+  additionalRequirements: ['mlx==0.32.5'],
   python: '3.12',
   requirement:
     'mlx-lm @ https://github.com/ml-explore/mlx-lm/archive/de9a97b3080b56a8f8de5846c0562c7a84ffba85.zip',

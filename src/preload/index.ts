@@ -71,7 +71,6 @@ const api: StudioApi = {
   models: {
     choose: call('models:choose'),
     inspect: call('models:inspect'),
-    clearMemorySaverCache: call('models:clear-saver-cache'),
     forget: call('models:forget'),
   },
   adapters: {

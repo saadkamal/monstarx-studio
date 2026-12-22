@@ -366,12 +366,14 @@ export const de: Messages = {
   'memorySaver.compactHint':
     'Kleinere Blöcke brauchen weniger Zwischenspeicher. Das ganze Modell bleibt geladen. Antworten können länger dauern.',
   'memorySaver.hint':
-    'Der Textchat nutzt deine SSD, um RAM zu sparen. Beim ersten Laden werden 19 GB freier Speicherplatz benötigt, einschließlich eines Downloads von 790 MB.',
+    'Nutzt deine SSD, damit das Modell nur so viel Arbeitsspeicher belegt. Es ist dasselbe Modell mit langsameren Antworten. 10 GB ist schneller als 5 GB.',
+  'memorySaver.imagesHint': 'Bilder brauchen 10 GB.',
+  'memorySaver.draftHint': 'Beim ersten Laden werden {size} heruntergeladen.',
+  'memorySaver.dense':
+    'Für 5 GB und 10 GB ist ein Mixture-of-Experts-Modell nötig, das für jedes Wort nur einen Teil seiner Gewichte nutzt.',
   'memorySaver.incompatible':
     'Für 5 GB und 10 GB ist ein kompatibles MLX-Modell ohne Adapter erforderlich.',
   'memorySaver.draft': 'Entwurfsmodell wird vorbereitet…',
-  'memorySaver.pack': 'SSD-Cache wird vorbereitet…',
-  'memorySaver.clear': 'SSD-Cache leeren',
   'modelPanel.thinkingOff': 'Aus',
   'modelPanel.context': 'Kontext',
   'modelPanel.contextHint':

@@ -604,11 +604,6 @@ export async function reloadModel(): Promise<void> {
   )
 }
 
-export async function clearMemorySaverCache(modelPath: string): Promise<void> {
-  await attempt(() => studio().models.clearMemorySaverCache(modelPath))
-  await refreshCandidate()
-}
-
 /** Unloads the model, or cancels a load in progress. */
 export async function unloadModel(): Promise<void> {
   set({ panelOpen: false })

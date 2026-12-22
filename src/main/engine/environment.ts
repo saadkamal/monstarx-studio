@@ -18,7 +18,7 @@ import { asNumber, asRecord, pathExists, readJsonFile, writeJsonFile } from '../
 import type { Host } from '../models/inspect'
 import type { EngineSpec } from './catalog'
 import { type EngineLauncher, MlxLauncher } from './launch'
-import { type EngineProbe, probeEngine } from './probe'
+import { type EngineProbe, PROBE_VERSION, probeEngine } from './probe'
 import { CommandError, run } from './run'
 import { ensureUv } from './uv'
 
@@ -92,7 +92,7 @@ export class EngineEnvironment {
     const probe = this.runtime?.probe
     return {
       formats: MLX_FORMATS,
-      memorySaver: probe?.memorySaver === true,
+      memorySaverArchitectures: new Set(probe?.memorySaver ? probe.modelTypes : []),
       memoryLimitBytes: probe?.memoryLimitBytes ?? null,
       supportedArchitectures: probe ? new Set(probe.modelTypes) : null,
       imageArchitectures: probe ? new Set(probe.imageModelTypes) : null,
@@ -110,7 +110,7 @@ export class EngineEnvironment {
       const probe = readProbe(marker.probe)
       if (
         probe &&
-        'memorySaver' in asRecord(marker.probe) &&
+        probe.version === PROBE_VERSION &&
         marker.id === this.options.spec.id &&
         marker.pythonPath === bundled
       ) {
@@ -128,8 +128,8 @@ export class EngineEnvironment {
     const marker = await readJsonFile(this.markerFile)
     const probe = readProbe(marker)
     if (probe && (await pathExists(this.managedPython))) {
-      // A check saved before the engine reported Memory Saver support is run again, once.
-      const current = 'memorySaver' in asRecord(marker) ? probe : await this.probeAgain(probe)
+      // A check saved by an app version that asked for less is run again, once.
+      const current = probe.version === PROBE_VERSION ? probe : await this.probeAgain(probe)
       this.setReady({ pythonPath: this.managedPython, source: 'managed', probe: current })
     } else {
       this.setState({ phase: 'missing' })
@@ -318,6 +318,7 @@ function readProbe(value: unknown): EngineProbe | null {
     mlxLmVersion: record.mlxLmVersion,
     modelTypes: strings(record.modelTypes),
     memorySaver: record.memorySaver === true,
+    version: asNumber(record.version) ?? 1,
     imageModelTypes: strings(record.imageModelTypes),
     memoryLimitBytes: asNumber(record.memoryLimitBytes),
   }

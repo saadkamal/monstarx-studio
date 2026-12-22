@@ -111,7 +111,7 @@ export function ModelView() {
             target={engine.target}
             startedAt={engine.startedAt}
             setup={engine.setup}
-            stage={engine.memorySaverStage}
+            preparingDraft={engine.preparingDraft}
           />
         ) : candidate ? (
           <CandidateCard target={candidate} engine={engine} />
@@ -620,10 +620,7 @@ function CandidateCard({ target, engine }: { target: LoadTarget; engine: EngineS
           {!model.missing && <ModelFacts model={model} listed={listed} budget={budget} />}
         </div>
 
-        <MemorySaverField
-          target={target}
-          canClear={engine.phase !== 'ready' || engine.target.model.path !== model.path}
-        />
+        <MemorySaverField target={target} />
         {(model.format === 'mlx' || model.format === 'gguf') && <AdapterRow adapter={adapter} />}
 
         {(issues.length > 0 || failure || model.needsEngineSetup) && (
@@ -814,13 +811,13 @@ const SETUP_STEPS: Record<InstallStep, () => string> = {
 }
 
 interface LoadingCardProps {
-  stage?: 'draft' | 'pack'
+  preparingDraft?: boolean
   target: LoadTarget
   startedAt: number
   setup: { step: InstallStep; detail: string | null } | null
 }
 
-function LoadingCard({ target, startedAt, setup, stage }: LoadingCardProps) {
+function LoadingCard({ target, startedAt, setup, preparingDraft }: LoadingCardProps) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -834,8 +831,8 @@ function LoadingCard({ target, startedAt, setup, stage }: LoadingCardProps) {
         {describeTarget(target)}
       </h1>
       <p className="mt-1 text-soft tabular-nums">
-        {stage
-          ? t(stage === 'draft' ? 'memorySaver.draft' : 'memorySaver.pack')
+        {preparingDraft
+          ? t('memorySaver.draft')
           : setup
             ? t('modelLoading.engineSetup')
             : t('modelLoading.progress', { size: formatBytes(target.model.sizeBytes) })}

@@ -81,9 +81,15 @@ export interface ModelInfo {
   memory: { fit: MemoryFit; limitBytes: number } | null
   /** The model runs on an engine version that is installed the first time it loads. */
   needsEngineSetup: boolean
-  /** This checkpoint and engine support the additional 5 GB and 10 GB SSD presets. */
-  supportsMemorySaver?: boolean
-  hasMemorySaverCache?: boolean
+  /**
+   * The Memory Saver presets this model runs with here. Empty for a model that
+   * is not a mixture of experts, and absent when the engine cannot tell or help.
+   */
+  memorySaverPresets?: MemorySaverPreset[]
+  /** The size of the draft model that Memory Saver downloads for it, to reply faster. */
+  memorySaverDraftBytes?: number
+  /** Memory Saver has room for this model's images at 10 GB only. */
+  memorySaverImagesNeedMore?: boolean
   /** Nothing is at `path` any more: moved, deleted, or on a drive that is not connected. */
   missing?: boolean
   issues: Issue[]
@@ -116,7 +122,9 @@ export interface ReasoningChoice {
   effort: string | null
 }
 
-export type MemorySaverGB = 0 | 5 | 10
+/** The memory the engine keeps to, in decimal GB. */
+export type MemorySaverPreset = 5 | 10
+export type MemorySaverGB = 0 | MemorySaverPreset
 
 /** Per-model choices applied when the engine starts. Off omits both fields. */
 export interface MemorySaverSettings {
@@ -218,7 +226,8 @@ export type EngineState =
       phase: 'loading'
       target: LoadTarget
       startedAt: number
-      memorySaverStage?: 'draft' | 'pack'
+      /** Set while the draft model for Memory Saver is downloaded or checked. */
+      preparingDraft?: boolean
       /** Set while the engine version this model needs is installed, before it loads. */
       setup: { step: InstallStep; detail: string | null } | null
     }

@@ -1,16 +1,9 @@
 # Copyright © 2026 MLX Contributors
-"""Load Qwen4 text weights and read routed experts into a bounded Metal buffer."""
+"""Load Qwen4 with its experts and its lookup tables left on the SSD."""
 
-import ctypes
 import fcntl
-import hashlib
 import json
-import math
-import mmap
 import os
-import shutil
-import struct
-import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
@@ -19,10 +12,10 @@ import mlx.core as mx
 import mlx.nn as nn
 import numpy as np
 
-from . import _qwen4_ssd_pager, qwen4
+from . import qwen4
+from .experts import Checkpoint, ExpertLayer
+from .system import MIB, safetensors_header
 
-MIB = 1024**2
-LIBC = ctypes.CDLL(None)
 PARTS = ("weight", "scales", "biases")
 DTYPES = {
     "U32": (np.uint32, mx.uint32),
@@ -30,27 +23,6 @@ DTYPES = {
     "F16": (np.float16, mx.float16),
     "F32": (np.float32, mx.float32),
 }
-
-
-class ProcessUsage(ctypes.Structure):
-    # Darwin's rusage_info_v4, from sys/resource.h.
-    _fields_ = [
-        ("uuid", ctypes.c_uint8 * 16),
-        ("cpu_and_pages", ctypes.c_uint64 * 7),
-        ("footprint", ctypes.c_uint64),
-        ("process_and_child_times", ctypes.c_uint64 * 8),
-        ("disk_read", ctypes.c_uint64),
-        ("write_and_cpu_counters", ctypes.c_uint64 * 11),
-        ("peak_footprint", ctypes.c_uint64),
-        ("remaining_counters", ctypes.c_uint64 * 6),
-    ]
-
-    @classmethod
-    def read(cls):
-        usage = cls()
-        if LIBC.proc_pid_rusage(os.getpid(), 4, ctypes.byref(usage)):
-            raise OSError("Could not read process memory usage")
-        return usage
 
 
 @dataclass(frozen=True)
@@ -68,39 +40,17 @@ class Tensor:
         return data
 
 
-def safetensors_header(file):
-    length = struct.unpack("<Q", file.read(8))[0]
-    if length > min(100_000_000, os.fstat(file.fileno()).st_size - 8):
-        raise ValueError("Invalid safetensors header length")
-    return 8 + length, json.loads(file.read(length))
-
-
-def uncached_weights(path, leave_lazy=()):
+def uncached_weights(path, checkpoint=None, leave_lazy=()):
     """Read resident weights without storing a second copy in the file cache."""
-    weights = mx.load(str(path))
-    with open(path, "rb", buffering=0) as file:
-        fd = file.fileno()
-        fcntl.fcntl(fd, fcntl.F_NOCACHE, 1)
-        body, header = safetensors_header(file)
-        length = os.fstat(fd).st_size
-        for name, array in weights.items():
-            if any(part in name for part in leave_lazy) or not array.nbytes:
-                continue
-            start, end = header[name]["data_offsets"]
-            start += body
-            end += body
-            if end - start != array.nbytes:
-                raise ValueError(f"Unexpected safetensors size for {name}")
-            # Large or unaligned reads can populate the macOS file cache even with F_NOCACHE.
-            base = start - start % mmap.PAGESIZE
-            limit = min(length, end + (-end % mmap.PAGESIZE))
-            raw = np.empty(limit - base, dtype=np.uint8)
-            for off in range(0, raw.size, MIB):
-                piece = raw[off : off + MIB]
-                if os.preadv(fd, [piece], base + off) != piece.size:
-                    raise OSError(f"Incomplete weight read for {name}")
-            data = raw[start - base : end - base]
-            weights[name] = mx.array(data).view(array.dtype).reshape(array.shape)
+    checkpoint = checkpoint or Checkpoint()
+    weights = checkpoint.load(str(path))
+    for name, array in weights.items():
+        if any(part in name for part in leave_lazy) or not array.nbytes:
+            continue
+        source = checkpoint.source(array)
+        if source is None:
+            raise ValueError(f"Unexpected safetensors size for {name}")
+        weights[name] = source.read(array)
     return weights
 
 
@@ -113,7 +63,7 @@ def read_index(path, stack):
         for key, meta in header.items():
             if not any(
                 s in key
-                for s in (".switch_mlp.", ".ngram_embedding.", ".embed_tokens.")
+                for s in (".ngram_embedding.", ".embed_tokens.")
             ):
                 continue
             start, stop = meta["data_offsets"]
@@ -223,197 +173,7 @@ def page_embeddings(model, tensors, pool):
         embedding.ngram_embedding = []
 
 
-class ExpertBank:
-    def __init__(self, switch, prefix, tensors):
-        self.switch = switch
-        self.parts = []
-        for name in ("up_proj", "gate_proj", "down_proj"):
-            proj = getattr(switch, name)
-            if (
-                getattr(proj, "mode", None) != "affine"
-                or proj.bits != 4
-                or proj.group_size != 64
-            ):
-                raise ValueError(
-                    "Memory Saver requires four-bit affine experts with group size 64"
-                )
-            for key in PARTS:
-                tensor_name = f"{prefix}.{name}.{key}"
-                if tensor_name not in tensors:
-                    raise ValueError(f"Missing stacked MLX expert tensor {tensor_name}")
-                t = tensors[tensor_name]
-                original = getattr(proj, key)
-                if original.shape != t.shape or original.dtype != DTYPES[t.dtype][1]:
-                    raise ValueError(
-                        f"Checkpoint layout mismatch for {prefix}.{name}.{key}"
-                    )
-                self.parts.append((proj, key, t))
-                delattr(proj, key)
-        self.num_experts = self.parts[0][2].shape[0]
-        self.expert_bytes = sum(t.row_bytes for _, _, t in self.parts)
-        self.packed = None
-        self.arena = None
-        self.layout = tuple((t.shape, t.row_bytes, t.dtype) for _, _, t in self.parts)
-        self.slots = 0
-
-    def follows_in_pack(self, previous):
-        if (
-            self.packed is None
-            or previous.packed is None
-            or self.layout != previous.layout
-        ):
-            return False
-        fd, offset = previous.packed
-        return self.packed == (
-            fd,
-            offset + previous.num_experts * previous.expert_bytes,
-        )
-
-    def __call__(self, x, indices):
-        return self.arena.run(self, x, indices)
-
-    def release(self):
-        if self.arena is not None and self.arena.pending is not None:
-            mx.eval(self.arena.pending)
-            self.arena.pending = None
-        for projection, key, _ in self.parts:
-            if key in projection:
-                delattr(projection, key)
-        self.arena = None
-        self.slots = 0
-
-
-class NativeArena:
-    """One block of shared CPU/Metal memory for compatible expert matrices."""
-
-    def __init__(self, banks, slots, favor_frequency):
-        first = banks[0]
-        capacity = slots * len(banks)
-        pages = math.ceil(capacity * first.expert_bytes / mmap.PAGESIZE) * mmap.PAGESIZE
-        backing = mmap.mmap(-1, pages, flags=mmap.MAP_ANON | mmap.MAP_PRIVATE)
-        storage = mx.from_dlpack(np.frombuffer(backing, dtype=np.uint8), copy=False)
-        fd, offset = first.packed
-        self.reader = _qwen4_ssd_pager.Bank(
-            first.num_experts * len(banks),
-            capacity,
-            storage,
-            [fd],
-            [offset],
-            [first.expert_bytes],
-        )
-        if favor_frequency:
-            self.reader.favor_frequent(len(banks))
-        self.pending = None
-        self.fast_sync = os.environ.get("MLX_METAL_FAST_SYNCH") == "1"
-        offset = 0
-        for part_index, (_, _, tensor) in enumerate(first.parts):
-            host_type, dtype = DTYPES[tensor.dtype]
-            unit = np.dtype(host_type).itemsize
-            if len(tensor.shape) != 3 or offset % unit or first.expert_bytes % unit:
-                raise ValueError(
-                    "Expert matrix layout is incompatible with native paging"
-                )
-            view = mx.as_strided(
-                storage.view(dtype),
-                shape=(capacity, *tensor.shape[1:]),
-                strides=(first.expert_bytes // unit, tensor.shape[-1], 1),
-                offset=offset // unit,
-            )
-            for bank in banks:
-                proj, key, _ = bank.parts[part_index]
-                setattr(proj, key, view)
-            offset += tensor.row_bytes
-
-    def ready_indices(self, indices):
-        if self.pending is None:
-            return indices
-        if self.fast_sync:
-            # The CPU reader writes shared storage outside the MLX array graph.
-            mx.eval(self.pending)
-            return indices
-        return mx.depends(indices, self.pending)
-
-    def run(self, bank, x, indices):
-        indices = self.ready_indices(indices)
-        mapped = _qwen4_ssd_pager.resolve(self.reader, indices, bank.expert_offset)
-        self.pending = bank.switch(x, mapped)
-        return self.pending
-
-
-def write_pack(out, banks):
-    fcntl.fcntl(out.fileno(), fcntl.F_NOCACHE, 1)
-    for bank in banks:
-        for first in range(0, bank.num_experts, 16):
-            count = min(16, bank.num_experts - first)
-            block = np.empty((count, bank.expert_bytes), np.uint8)
-            column = 0
-            for _, _, tensor in bank.parts:
-                size = count * tensor.row_bytes
-                data = os.pread(
-                    tensor.fd, size, tensor.offset + first * tensor.row_bytes
-                )
-                if len(data) != size:
-                    raise OSError("Incomplete source expert")
-                end = column + tensor.row_bytes
-                block[:, column:end] = np.frombuffer(data, np.uint8).reshape(count, -1)
-                column = end
-            out.write(block)
-    out.flush()
-    os.fsync(out.fileno())
-
-
-def pack_experts(folder, banks, stack):
-    folder.mkdir(parents=True, exist_ok=True)
-    parts = [t for bank in banks for _, _, t in bank.parts]
-    stats = {fd: os.fstat(fd) for fd in {t.fd for t in parts}}
-    layout = [
-        (
-            stats[t.fd].st_dev,
-            stats[t.fd].st_ino,
-            stats[t.fd].st_size,
-            stats[t.fd].st_mtime_ns,
-            t.offset,
-            t.shape,
-            t.row_bytes,
-            t.dtype,
-        )
-        for t in parts
-    ]
-    digest = hashlib.sha256(json.dumps(layout).encode()).hexdigest()
-    path = folder / f"experts-v1-{digest}.bin"
-    size = sum(bank.expert_bytes * bank.num_experts for bank in banks)
-    with (folder / "pack.lock").open("ab") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        partial = folder / "experts.partial"
-        # A cancelled first load can leave a partial pack. Only this lock owns it.
-        partial.unlink(missing_ok=True)
-        # An updated checkpoint can reuse the space occupied by its old pack.
-        for old in folder.glob("experts-v1-*.bin"):
-            if old != path:
-                old.unlink(missing_ok=True)
-        if not path.is_file() or path.stat().st_size != size:
-            path.unlink(missing_ok=True)
-            if shutil.disk_usage(folder).free < size:
-                raise OSError(
-                    f"Memory Saver needs {size / 1e9:.1f} GB of free disk space to prepare this model."
-                )
-            try:
-                with partial.open("xb") as out:
-                    write_pack(out, banks)
-                    if out.tell() != size:
-                        raise OSError("Incomplete expert pack")
-                partial.replace(path)
-            finally:
-                partial.unlink(missing_ok=True)
-        packed = stack.enter_context(path.open("rb"))
-    fcntl.fcntl(packed.fileno(), fcntl.F_NOCACHE, 1)
-    offset = 0
-    for bank in banks:
-        bank.packed = (packed.fileno(), offset)
-        offset += bank.num_experts * bank.expert_bytes
-
-
-def load_target(path, pack_dir, stack, small):
+def load_target(path, stack, small):
     config = json.loads((path / "config.json").read_text())
     text = config.get("text_config", config)
     quant = config.get("quantization", {})
@@ -444,8 +204,9 @@ def load_target(path, pack_dir, stack, small):
     if small:
         lazy.append(".embed_tokens.")
     weights = {}
+    checkpoint = Checkpoint()
     for shard in sorted(path.glob("model*.safetensors")):
-        weights.update(uncached_weights(shard, leave_lazy=lazy))
+        weights.update(uncached_weights(shard, checkpoint, leave_lazy=lazy))
     # At 10 GB we can keep the encoder and MLX's multimodal attention in
     # memory. Keep the pager's recurrent layers for exact draft rollback.
     vision = not small and config.get("vision_config") and any(
@@ -486,91 +247,14 @@ def load_target(path, pack_dir, stack, small):
         rows = [tensors["model.embed_tokens." + key] for key in PARTS]
         model.model.embed_tokens = DiskEmbedding([rows], 0, table)
         del table
-    banks = []
-    for i, layer in enumerate(model.layers):
-        bank = ExpertBank(
-            layer.mlp.switch_mlp, f"model.layers.{i}.mlp.switch_mlp", tensors
+    layers = []
+    for layer in model.layers:
+        layer.mlp.switch_mlp = ExpertLayer(
+            layer.mlp.switch_mlp, checkpoint, (layer.mlp, "gate")
         )
-        layer.mlp.switch_mlp = bank
-        banks.append(bank)
+        layers.append(layer.mlp.switch_mlp)
+    if len({layer.layout for layer in layers}) != 1:
+        raise ValueError("Memory Saver requires expert layers of one layout.")
     mx.eval(model.parameters())
     mx.clear_cache()
-    pack_experts(pack_dir, banks, stack)
-    return model, banks, config
-
-
-def memory_pressure():
-    level = ctypes.c_int()
-    size = ctypes.c_size_t(ctypes.sizeof(level))
-    if LIBC.sysctlbyname(
-        b"kern.memorystatus_vm_pressure_level",
-        ctypes.byref(level),
-        ctypes.byref(size),
-        None,
-        0,
-    ):
-        return 1
-    return level.value
-
-
-def release_cache(banks):
-    for bank in banks:
-        bank.release()
-    mx.clear_cache()
-
-
-class WorkingMemory:
-    def __init__(self, banks, gb, top_k):
-        self.banks, self.gb, self.top_k = banks, gb, top_k
-        requested = gb * 10**9
-        recommended = mx.device_info().get("max_recommended_working_set_size")
-        self.limit = min(requested, recommended or requested)
-        self.allocate()
-
-    def allocate(self):
-        self.pressure = memory_pressure()
-        self.next_check = time.monotonic() + 1
-        small = self.gb == 5
-        available = (
-            self.limit - ProcessUsage.read().footprint - (224 if small else 384) * MIB
-        )
-        slots = min(
-            min(b.num_experts for b in self.banks),
-            available // sum(b.expert_bytes for b in self.banks),
-        )
-        if slots < self.top_k:
-            raise MemoryError(
-                "This conversation exceeds the Memory Saver target. Shorten its context or select more memory."
-            )
-        if self.pressure >= 4:
-            slots = self.top_k
-        elif self.pressure >= 2:
-            slots = (slots + self.top_k) // 2
-        self.chunk = slots // self.top_k
-        group = 8 if slots >= 64 and not small else 1
-        start = 0
-        while start < len(self.banks):
-            stop = start + 1
-            while stop < min(start + group, len(self.banks)) and self.banks[
-                stop
-            ].follows_in_pack(self.banks[stop - 1]):
-                stop += 1
-            batch = self.banks[start:stop]
-            arena = NativeArena(batch, slots, small)
-            for i, bank in enumerate(batch):
-                bank.slots = slots
-                bank.expert_offset = i * bank.num_experts
-                bank.arena = arena
-            start = stop
-
-    def check(self):
-        if time.monotonic() < self.next_check:
-            return
-        self.next_check = time.monotonic() + 1
-        pressure = memory_pressure()
-        if (
-            pressure > self.pressure and self.banks[0].slots > self.top_k
-        ) or ProcessUsage.read().footprint > self.limit:
-            release_cache(self.banks)
-            self.allocate()
-        self.pressure = pressure
+    return model, layers, config

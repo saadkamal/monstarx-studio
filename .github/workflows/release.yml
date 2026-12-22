@@ -59,9 +59,11 @@ jobs:
           fi
           npx electron-builder --mac --publish never
 
-      - name: Verify the shipped Memory Saver extension
+      - name: Verify the shipped Memory Saver files
         run: |
-          pager="dist/mac-arm64/MonstarX Studio.app/Contents/Resources/engine/memory_saver/_qwen4_ssd_pager.cpython-312-darwin.so"
+          saver="dist/mac-arm64/MonstarX Studio.app/Contents/Resources/engine/memory_saver"
+          cmp "$saver/drafts.json" resources/engine/memory_saver/drafts.json
+          pager="$saver/_qwen4_ssd_pager.cpython-312-darwin.so"
           lipo "$pager" -verify_arch arm64
           codesign --verify --strict "$pager"
 

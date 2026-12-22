@@ -20,7 +20,7 @@ export function memorySaverSettings(
   if (model && !canReduceMemory(model)) return {}
   const gb = input.memorySaverGB
   if (gb === 5 || gb === 10) {
-    return !model || model.supportsMemorySaver ? { memorySaverGB: gb } : {}
+    return !model || model.memorySaverPresets?.includes(gb) ? { memorySaverGB: gb } : {}
   }
   return input.compactMemory === true ? { compactMemory: true } : {}
 }
