@@ -89,7 +89,7 @@ Local chat works offline. In a hosted chat or comparison, OpenRouter and its pro
 
 ## Status
 
-This is an early version. It runs on Macs with Apple silicon and macOS 14 or later, through MLX, and on 64-bit Windows 10 and 11, through llama.cpp. The Windows build for ARM processors is new in 0.10.0.
+This is an early version. It runs on Macs with Apple silicon and macOS 14 or later, through MLX, and on 64-bit Windows 10 and 11, through llama.cpp. The Windows build for ARM processors is new in 0.10.1.
 
 ## Get it from the app stores
 

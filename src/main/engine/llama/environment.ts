@@ -155,8 +155,8 @@ export class LlamaEnvironment implements EngineSource {
   }
 
   /**
-   * Finds the installed build. One from an earlier version of the app is
-   * replaced by this version's at once, without asking again.
+   * Finds the installed build. One from an earlier version of the app, or from
+   * its version for another processor, is replaced at once, without asking again.
    */
   async detect(): Promise<void> {
     if (this.installing) return
@@ -173,7 +173,9 @@ export class LlamaEnvironment implements EngineSource {
       void this.install()
       return
     }
-    if (marker?.id.startsWith(`${LLAMA_BUILD.tag}-`) && (await pathExists(marker.serverPath))) {
+    const { platform, arch } = this.target
+    const pinned = marker && llamaDownload(marker.backend, platform, arch)
+    if (marker && marker.id === pinned?.id && (await pathExists(marker.serverPath))) {
       this.setReady(marker)
       return
     }
