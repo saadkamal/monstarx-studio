@@ -24,7 +24,7 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 ## Memory Saver
 
-**Run large models in 5 or 10 GB of memory. New – or in 15 GB, for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **48**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen4 35B and Inkling 2 Mini wrote about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
+**Run large models in 5 or 10 GB of memory. New – or in 15 GB, for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **60**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen3.6 35B wrote about **95**, and Qwen4 35B and Inkling 2 Mini about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
 
 A model that is not a mixture of experts needs all its weights for every word. Its card says why the presets are not offered.
 
