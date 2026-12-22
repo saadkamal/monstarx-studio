@@ -356,12 +356,13 @@ export const da: Messages = {
   'memorySaver.compactHint':
     'Mindre portioner kræver mindre midlertidig hukommelse. Hele modellen forbliver indlæst, og svar kan tage længere tid.',
   'memorySaver.hint':
-    'Bruger din SSD, så modellen kun fylder så meget i hukommelsen. Det er den samme model med langsommere svar. 10 GB er hurtigere end 5 GB.',
+    'Bruger din SSD, så modellen kun fylder så meget i hukommelsen. Det er den samme model med langsommere svar. Mere hukommelse giver hurtigere svar.',
   'memorySaver.imagesHint': 'Billeder kræver 10 GB.',
   'memorySaver.draftHint': 'Første gang hentes {size}.',
   'memorySaver.dense':
-    'Valgene 5 GB og 10 GB kræver en mixture-of-experts-model, som kun bruger en del af sine vægte til hvert ord.',
-  'memorySaver.incompatible': 'Valgene 5 GB og 10 GB kræver en kompatibel MLX-model uden adapter.',
+    'Valgene 5 GB, 10 GB og 15 GB kræver en mixture-of-experts-model, som kun bruger en del af sine vægte til hvert ord.',
+  'memorySaver.incompatible':
+    'Valgene 5 GB, 10 GB og 15 GB kræver en kompatibel MLX-model uden adapter.',
   'memorySaver.draft': 'Klargør kladdemodellen…',
   'modelPanel.thinkingOff': 'Fra',
   'modelPanel.context': 'Kontekst',

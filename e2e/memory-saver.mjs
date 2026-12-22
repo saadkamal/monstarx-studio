@@ -133,10 +133,14 @@ try {
     )
   }
   await checkApi(first, 5)
-  await preset.selectOption('10')
-  await page.getByRole('button', { name: 'Reload', exact: true }).click()
-  const second = await ready(10)
-  await checkApi(second, 10)
+  // The largest preset is there only for a model that takes more when it is fully loaded.
+  const presets = await preset.locator('option').evaluateAll((all) => all.map((o) => o.value))
+  const largest = Number(presets.find((value) => Number(value) >= 10))
+  for (const gb of largest === 10 ? [10] : [10, largest]) {
+    await preset.selectOption(String(gb))
+    await page.getByRole('button', { name: 'Reload', exact: true }).click()
+    await checkApi(await ready(gb), gb)
+  }
   const showPanel = page.getByRole('button', { name: 'Show model settings' })
   if (await showPanel.isVisible()) await showPanel.click()
   await page.getByRole('button', { name: 'Unload', exact: true }).click()
@@ -147,9 +151,9 @@ try {
     await page.getByRole('button', { name: 'New chat', exact: true }).first().click()
   }
   await pick()
-  assert.equal(await preset.inputValue(), '10')
+  assert.equal(await preset.inputValue(), String(largest))
   assert.ok((await stat(join(model, 'config.json'))).isFile())
-  console.log('Both presets, switching, persistence and unload passed.')
+  console.log('Every preset up to', largest, 'GB, switching, persistence and unload passed.')
 } finally {
   await app?.close()
   await rm(data, { recursive: true, force: true })

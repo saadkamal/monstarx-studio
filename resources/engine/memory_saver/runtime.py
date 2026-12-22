@@ -20,11 +20,12 @@ from .system import MIB
 from .targets import Qwen4
 
 
-PROMPT_STEP = 128
+# How many tokens of a prompt are read at once, by preset.
+PROMPT_STEP = {5: 128, 10: 128, 15: 512}
 # How far ahead memory is set aside for a reply. A longer one takes it from the experts.
 REPLY_TOKENS = 1024
 # What a prompt step or a proposal takes, by preset.
-RESERVE = {5: 448 * MIB, 10: 576 * MIB}
+RESERVE = {5: 448 * MIB, 10: 576 * MIB, 15: 896 * MIB}
 
 
 def load(provider, model_path, budget, root, emit):
@@ -142,7 +143,7 @@ class PagedGeneration:
                     memory.check(reserve(pos))
                     # Stop where the reply starts, to come back to for the next message.
                     stop = reply if pos < reply else len(prompt)
-                    n = min(PROMPT_STEP, prefill_step_size, stop - pos)
+                    n = min(PROMPT_STEP[self.gb], prefill_step_size, stop - pos)
                     embeddings = None if input_embeddings is None else input_embeddings[None, pos : pos + n]
                     logits = model(prompt[None, pos : pos + n], cache, input_embeddings=embeddings)
                     self.guesses.read(cache, n)

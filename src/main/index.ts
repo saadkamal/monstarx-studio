@@ -12,7 +12,7 @@ import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import { yourModels } from '@shared/models'
 import { matchesLocal } from '@shared/openrouter'
-import { memorySaverSettings } from '@shared/params'
+import { isMemorySaverPreset, memorySaverSettings } from '@shared/params'
 import { reportLink } from '@shared/report'
 import type {
   AppInfo,
@@ -378,7 +378,7 @@ async function start(): Promise<void> {
     const raw = params ?? settings.get().modelParams[target.model.path]
     const budget = asRecord(raw).memorySaverGB
     if (
-      (budget === 5 || budget === 10) &&
+      isMemorySaverPreset(budget) &&
       (!target.model.memorySaverPresets?.includes(budget) || target.adapter)
     ) {
       throw new Error(t('memorySaver.incompatible'))

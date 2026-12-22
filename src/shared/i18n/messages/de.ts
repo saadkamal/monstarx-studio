@@ -366,13 +366,13 @@ export const de: Messages = {
   'memorySaver.compactHint':
     'Kleinere Blöcke brauchen weniger Zwischenspeicher. Das ganze Modell bleibt geladen. Antworten können länger dauern.',
   'memorySaver.hint':
-    'Nutzt deine SSD, damit das Modell nur so viel Arbeitsspeicher belegt. Es ist dasselbe Modell mit langsameren Antworten. 10 GB ist schneller als 5 GB.',
+    'Nutzt deine SSD, damit das Modell nur so viel Arbeitsspeicher belegt. Es ist dasselbe Modell mit langsameren Antworten. Mit mehr Arbeitsspeicher geht es schneller.',
   'memorySaver.imagesHint': 'Bilder brauchen 10 GB.',
   'memorySaver.draftHint': 'Beim ersten Laden werden {size} heruntergeladen.',
   'memorySaver.dense':
-    'Für 5 GB und 10 GB ist ein Mixture-of-Experts-Modell nötig, das für jedes Wort nur einen Teil seiner Gewichte nutzt.',
+    'Für 5 GB, 10 GB und 15 GB ist ein Mixture-of-Experts-Modell nötig, das für jedes Wort nur einen Teil seiner Gewichte nutzt.',
   'memorySaver.incompatible':
-    'Für 5 GB und 10 GB ist ein kompatibles MLX-Modell ohne Adapter erforderlich.',
+    'Für 5 GB, 10 GB und 15 GB ist ein kompatibles MLX-Modell ohne Adapter erforderlich.',
   'memorySaver.draft': 'Entwurfsmodell wird vorbereitet…',
   'modelPanel.thinkingOff': 'Aus',
   'modelPanel.context': 'Kontext',

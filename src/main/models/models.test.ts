@@ -118,17 +118,17 @@ describe('chat template detection', () => {
 describe('inspectModel', () => {
   describe('Memory Saver', () => {
     const saver: Host = { ...HOST, memorySaverArchitectures: new Set(['qwen3', 'qwen4_moe']) }
-    /** 40 GB of experts in two files, and `restGB` of other weights. */
-    const mixture = (restGB: number, experts = 'mlp.switch_mlp') =>
+    /** Experts in two files, and `restGB` of other weights. */
+    const mixture = (restGB: number, experts = 'mlp.switch_mlp', expertsGB = 40) =>
       mlxModel({
         'model.safetensors': safetensors({
-          [`model.layers.0.${experts}.up_proj.weight`]: ['U32', [100, 1000, 50_000]],
+          [`model.layers.0.${experts}.up_proj.weight`]: ['U32', [100, 1000, expertsGB * 1250]],
           'model.layers.0.mlp.shared_expert.up_proj.weight': ['U8', [restGB * 1e9]],
           // Read only when a message has an image.
           'vision_tower.patch_embed.weight': ['BF16', [5e9]],
         }),
         'model-2.safetensors': safetensors({
-          [`model.layers.1.${experts}.up_proj.weight`]: ['U32', [100, 1000, 50_000]],
+          [`model.layers.1.${experts}.up_proj.weight`]: ['U32', [100, 1000, expertsGB * 1250]],
         }),
       })
 
@@ -136,15 +136,30 @@ describe('inspectModel', () => {
       const presets = async (folder: string, host = saver) =>
         (await inspectModel(folder, host)).memorySaverPresets
 
-      expect(await presets(await mixture(1))).toEqual([10, 5])
-      expect(await presets(await mixture(1, 'experts.switch_glu'))).toEqual([10, 5])
-      expect(await presets(await mixture(1, 'mlp.experts'))).toEqual([10, 5])
-      expect(await presets(await mixture(4))).toEqual([10])
-      expect(await presets(await mixture(9))).toBeUndefined()
+      expect(await presets(await mixture(1))).toEqual([15, 10, 5])
+      expect(await presets(await mixture(1, 'experts.switch_glu'))).toEqual([15, 10, 5])
+      expect(await presets(await mixture(1, 'mlp.experts'))).toEqual([15, 10, 5])
+      expect(await presets(await mixture(4))).toEqual([15, 10])
+      expect(await presets(await mixture(9))).toEqual([15])
+      expect(await presets(await mixture(14))).toBeUndefined()
       // A dense model is told apart from one whose engine cannot help.
       expect(await presets(await mlxModel())).toEqual([])
       expect(await presets(await mixture(1), HOST)).toBeUndefined()
       expect((await inspectModel(await mixture(1), saver)).memorySaverDraftBytes).toBeUndefined()
+    })
+
+    it('offers 15 GB where it saves memory and the Mac has that much for a model', async () => {
+      const presets = async (folder: string, memoryLimitBytes: number | null) =>
+        (await inspectModel(folder, { ...saver, memoryLimitBytes })).memorySaverPresets
+
+      const large = await mixture(1)
+      expect(await presets(large, 12e9)).toEqual([10, 5])
+      expect(await presets(large, 15e9)).toEqual([15, 10, 5])
+      expect(await presets(large, null)).toEqual([15, 10, 5])
+      // Fully loaded, these take 14.5 and 15.5 GB with their working memory.
+      expect(await presets(await mixture(1, undefined, 12), 40e9)).toEqual([10, 5])
+      expect(await presets(await mixture(1, undefined, 13), 40e9)).toEqual([15, 10, 5])
+      expect(await presets(await mixture(9), 12e9)).toBeUndefined()
     })
 
     it('knows the size of the draft for a model of the shape it was made for', async () => {
@@ -160,7 +175,7 @@ describe('inspectModel', () => {
         })
         const host = { ...saver, memorySaverArchitectures: new Set(['qwen3_5_moe']) }
         const model = await inspectModel(folder, host)
-        expect(model.memorySaverPresets).toEqual([10, 5])
+        expect(model.memorySaverPresets).toEqual([15, 10, 5])
         expect(model.memorySaverImagesNeedMore).toBeUndefined()
         return model.memorySaverDraftBytes
       }
@@ -182,9 +197,11 @@ describe('inspectModel', () => {
       }
       const folder = await mlxModel({ 'config.json': config })
       const model = await inspectModel(folder, saver)
-      expect(model.memorySaverPresets).toEqual([10, 5])
+      expect(model.memorySaverPresets).toEqual([15, 10, 5])
       expect(model.memorySaverDraftBytes).toBe(790_328_424)
       expect(model.memorySaverImagesNeedMore).toBe(true)
+      const small = await inspectModel(folder, { ...saver, memoryLimitBytes: 12e9 })
+      expect(small.memorySaverPresets).toEqual([10, 5])
       expect((await inspectModel(folder, HOST)).memorySaverPresets).toBeUndefined()
       await writeFiles(folder, {
         'config.json': { ...config, quantization: { bits: 8, group_size: 64 } },

@@ -363,13 +363,13 @@ export const ha: Messages = {
   'memorySaver.compactHint':
     'Ƙananan rukuni suna amfani da ƙaramin sararin ƙwaƙwalwar wucin gadi. Duk samfurin yana nan a ƙwaƙwalwa kuma amsoshi na iya ɗaukar lokaci.',
   'memorySaver.hint':
-    'Yana amfani da SSD domin samfurin ya ɗauki wannan adadin ƙwaƙwalwa kawai. Samfurin iri ɗaya ne amma amsoshi sun fi jinkiri. 10 GB ya fi 5 GB sauri.',
+    'Yana amfani da SSD domin samfurin ya ɗauki wannan adadin ƙwaƙwalwa kawai. Samfurin iri ɗaya ne amma amsoshi sun fi jinkiri. Ƙarin ƙwaƙwalwa yana sa amsoshi su fi sauri.',
   'memorySaver.imagesHint': 'Hotuna suna buƙatar 10 GB.',
   'memorySaver.draftHint': 'Amfani na farko yana sauke {size}.',
   'memorySaver.dense':
-    'Zaɓuɓɓukan 5 GB da 10 GB suna buƙatar samfurin mixture-of-experts, wanda ke amfani da wani ɓangare na nauyinsa kawai ga kowace kalma.',
+    'Zaɓuɓɓukan 5 GB, 10 GB da 15 GB suna buƙatar samfurin mixture-of-experts, wanda ke amfani da wani ɓangare na nauyinsa kawai ga kowace kalma.',
   'memorySaver.incompatible':
-    'Zaɓuɓɓukan 5 GB da 10 GB suna buƙatar samfurin MLX mai jituwa ba tare da adafta ba.',
+    'Zaɓuɓɓukan 5 GB, 10 GB da 15 GB suna buƙatar samfurin MLX mai jituwa ba tare da adafta ba.',
   'memorySaver.draft': 'Ana shirya samfurin daftari…',
   'modelPanel.thinkingOff': 'A kashe',
   'modelPanel.context': 'Mahalli',

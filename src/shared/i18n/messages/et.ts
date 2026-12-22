@@ -359,13 +359,13 @@ export const et: Messages = {
   'memorySaver.compactHint':
     'Väiksemad partiid vajavad vähem ajutist mälu. Kogu mudel jääb mällu ja vastamine võib võtta kauem aega.',
   'memorySaver.hint':
-    'Kasutab SSD-d, et mudel võtaks mälust vaid nii palju. Mudel on sama, kuid vastused on aeglasemad. 10 GB on kiirem kui 5 GB.',
+    'Kasutab SSD-d, et mudel võtaks mälust vaid nii palju. Mudel on sama, kuid vastused on aeglasemad. Rohkema mäluga on vastused kiiremad.',
   'memorySaver.imagesHint': 'Pildid vajavad 10 GB.',
   'memorySaver.draftHint': 'Esimesel korral laaditakse alla {size}.',
   'memorySaver.dense':
-    '5 GB ja 10 GB valikud vajavad ekspertide segu (mixture-of-experts) mudelit, mis kasutab iga sõna jaoks vaid osa oma kaaludest.',
+    '5 GB, 10 GB ja 15 GB valikud vajavad ekspertide segu (mixture-of-experts) mudelit, mis kasutab iga sõna jaoks vaid osa oma kaaludest.',
   'memorySaver.incompatible':
-    '5 GB ja 10 GB valikud nõuavad ühilduvat MLX-mudelit ilma adapterita.',
+    '5 GB, 10 GB ja 15 GB valikud nõuavad ühilduvat MLX-mudelit ilma adapterita.',
   'memorySaver.draft': 'Mustandmudeli ettevalmistamine…',
   'modelPanel.thinkingOff': 'Väljas',
   'modelPanel.context': 'Kontekst',

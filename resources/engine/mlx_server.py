@@ -67,7 +67,7 @@ def emit(event: str, **fields) -> None:
 def _own_args():
     # No abbreviations: argparse would otherwise read "--model" as "--model-id".
     p = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-    p.add_argument("--memory-saver-gb", type=int, choices=[5, 10])
+    p.add_argument("--memory-saver-gb", type=int, choices=[5, 10, 15])
     p.add_argument("--memory-saver-cache")
     p.add_argument("--compact-memory", action="store_true")
     p.add_argument("--model-id", default=None)
@@ -430,7 +430,7 @@ def _chat_request_with_limit(self):
         isinstance(m.get("content"), list) and any(p.get("type") == "image_url" for p in m["content"] if isinstance(p, dict))
         for m in request.messages
     ):
-        raise ValueError("Images require vision weights and Memory Saver set to Off, Smaller batches, or 10 GB.")
+        raise ValueError("Images require vision weights and Memory Saver set to Off, Smaller batches, or at least 10 GB.")
     limit = self.body.get("context_length")
     if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0:
         request.context_length = limit

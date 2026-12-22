@@ -88,7 +88,7 @@ export interface ModelInfo {
   memorySaverPresets?: MemorySaverPreset[]
   /** The size of the draft model that Memory Saver downloads for it, to reply faster. */
   memorySaverDraftBytes?: number
-  /** Memory Saver has room for this model's images at 10 GB only. */
+  /** The 5 GB preset has no room for this model's images. */
   memorySaverImagesNeedMore?: boolean
   /** Nothing is at `path` any more: moved, deleted, or on a drive that is not connected. */
   missing?: boolean
@@ -123,7 +123,7 @@ export interface ReasoningChoice {
 }
 
 /** The memory the engine keeps to, in decimal GB. */
-export type MemorySaverPreset = 5 | 10
+export type MemorySaverPreset = 5 | 10 | 15
 export type MemorySaverGB = 0 | MemorySaverPreset
 
 /** Per-model choices applied when the engine starts. Off omits both fields. */
@@ -159,10 +159,11 @@ export interface GenerationParams extends MemorySaverSettings {
 export type EngineKind = 'mlx' | 'llama'
 
 /**
- * What llama.cpp computes with: NVIDIA's CUDA, Vulkan for any graphics card,
- * the processor alone, or Metal on a Mac.
+ * What llama.cpp computes with: NVIDIA's CUDA, OpenCL for the Adreno graphics
+ * in a Snapdragon PC, Vulkan for any graphics card, the processor alone, or
+ * Metal on a Mac.
  */
-export type LlamaBackend = 'cuda' | 'vulkan' | 'cpu' | 'metal'
+export type LlamaBackend = 'cuda' | 'opencl' | 'vulkan' | 'cpu' | 'metal'
 
 /** Which llama.cpp build to use: the best one for this computer's graphics card, or a chosen one. */
 export type BackendChoice = 'auto' | LlamaBackend

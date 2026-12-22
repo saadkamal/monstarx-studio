@@ -361,13 +361,13 @@ export const sv: Messages = {
   'memorySaver.compactHint':
     'Mindre grupper använder mindre tillfälligt minne. Hela modellen är kvar i minnet och svaren kan ta längre tid.',
   'memorySaver.hint':
-    'Använder din SSD så att modellen bara tar så här mycket minne. Det är samma modell med långsammare svar. 10 GB är snabbare än 5 GB.',
+    'Använder din SSD så att modellen bara tar så här mycket minne. Det är samma modell med långsammare svar. Med mer minne går det snabbare.',
   'memorySaver.imagesHint': 'Bilder kräver 10 GB.',
   'memorySaver.draftHint': 'Första gången hämtas {size}.',
   'memorySaver.dense':
-    'Alternativen 5 GB och 10 GB kräver en mixture-of-experts-modell, som bara använder en del av sina vikter för varje ord.',
+    'Alternativen 5 GB, 10 GB och 15 GB kräver en mixture-of-experts-modell, som bara använder en del av sina vikter för varje ord.',
   'memorySaver.incompatible':
-    'Alternativen 5 GB och 10 GB kräver en kompatibel MLX-modell utan adapter.',
+    'Alternativen 5 GB, 10 GB och 15 GB kräver en kompatibel MLX-modell utan adapter.',
   'memorySaver.draft': 'Förbereder utkastmodellen…',
   'modelPanel.thinkingOff': 'Av',
   'modelPanel.context': 'Kontext',

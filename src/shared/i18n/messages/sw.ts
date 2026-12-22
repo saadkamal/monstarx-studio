@@ -365,13 +365,13 @@ export const sw: Messages = {
   'memorySaver.compactHint':
     'Makundi madogo hutumia kumbukumbu ndogo ya muda. Modeli nzima hubaki kwenye kumbukumbu na majibu yanaweza kuchukua muda zaidi.',
   'memorySaver.hint':
-    'Hutumia SSD ili modeli ichukue kumbukumbu hii tu. Ni modeli ileile yenye majibu ya polepole. GB 10 ni haraka kuliko GB 5.',
+    'Hutumia SSD ili modeli ichukue kumbukumbu hii tu. Ni modeli ileile yenye majibu ya polepole. Kumbukumbu zaidi hufanya majibu yawe ya haraka zaidi.',
   'memorySaver.imagesHint': 'Picha zinahitaji GB 10.',
   'memorySaver.draftHint': 'Matumizi ya kwanza hupakua {size}.',
   'memorySaver.dense':
-    'Chaguo za GB 5 na GB 10 zinahitaji modeli ya mixture-of-experts, ambayo hutumia sehemu tu ya uzito wake kwa kila neno.',
+    'Chaguo za GB 5, GB 10 na GB 15 zinahitaji modeli ya mixture-of-experts, ambayo hutumia sehemu tu ya uzito wake kwa kila neno.',
   'memorySaver.incompatible':
-    'Chaguo za GB 5 na GB 10 zinahitaji modeli ya MLX inayooana bila adapta.',
+    'Chaguo za GB 5, GB 10 na GB 15 zinahitaji modeli ya MLX inayooana bila adapta.',
   'memorySaver.draft': 'Inatayarisha modeli ya rasimu…',
   'modelPanel.thinkingOff': 'Zima',
   'modelPanel.context': 'Muktadha',

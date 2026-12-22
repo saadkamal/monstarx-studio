@@ -19,7 +19,7 @@ from mlx_lm.layers.rope import initialize_rope
 WINDOW = 2048
 # What a pass through the large model takes before its first token, in tokens, by
 # preset. With less memory, every token waits longer for the SSD.
-PASS = {5: 1, 10: 2.5}
+PASS = {5: 1, 10: 2.5, 15: 4}
 KINDS = {"DFlashDraftModel", "DFlash2DraftModel"}
 # Copies of the large model's own weights, which some drafts come with.
 SHARED = {"embed_tokens.weight", "lm_head.weight"}

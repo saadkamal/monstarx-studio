@@ -363,13 +363,13 @@ export const mt: Messages = {
   'memorySaver.compactHint':
     'Gruppi iżgħar jużaw inqas memorja temporanja. Il-mudell kollu jibqa’ mgħobbi u t-tweġibiet jistgħu jieħdu aktar ħin.',
   'memorySaver.hint':
-    'Juża l-SSD biex il-mudell jieħu din il-memorja biss. Huwa l-istess mudell b’tweġibiet aktar bil-mod. 10 GB huwa aktar mgħaġġel minn 5 GB.',
+    'Juża l-SSD biex il-mudell jieħu din il-memorja biss. Huwa l-istess mudell b’tweġibiet aktar bil-mod. B’aktar memorja, it-tweġibiet ikunu aktar mgħaġġla.',
   'memorySaver.imagesHint': 'L-immaġnijiet jeħtieġu 10 GB.',
   'memorySaver.draftHint': 'L-ewwel użu jniżżel {size}.',
   'memorySaver.dense':
-    'L-għażliet ta’ 5 GB u 10 GB jeħtieġu mudell mixture-of-experts, li juża parti biss mill-piżijiet tiegħu għal kull kelma.',
+    'L-għażliet ta’ 5 GB, 10 GB u 15 GB jeħtieġu mudell mixture-of-experts, li juża parti biss mill-piżijiet tiegħu għal kull kelma.',
   'memorySaver.incompatible':
-    'L-għażliet ta’ 5 GB u 10 GB jeħtieġu mudell MLX kompatibbli mingħajr adapter.',
+    'L-għażliet ta’ 5 GB, 10 GB u 15 GB jeħtieġu mudell MLX kompatibbli mingħajr adapter.',
   'memorySaver.draft': 'Qed jitħejja l-mudell tal-abbozz…',
   'modelPanel.thinkingOff': 'Mitfi',
   'modelPanel.context': 'Kuntest',

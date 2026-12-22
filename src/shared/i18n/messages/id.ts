@@ -360,13 +360,13 @@ export const id: Messages = {
   'memorySaver.compactHint':
     'Batch yang lebih kecil mengurangi penggunaan memori sementara. Seluruh model tetap dimuat dan balasan mungkin lebih lama.',
   'memorySaver.hint':
-    'Menggunakan SSD agar model hanya memakai memori sebesar ini. Modelnya sama, tetapi balasan lebih lambat. 10 GB lebih cepat daripada 5 GB.',
+    'Menggunakan SSD agar model hanya memakai memori sebesar ini. Modelnya sama, tetapi balasan lebih lambat. Makin besar memorinya, makin cepat balasannya.',
   'memorySaver.imagesHint': 'Gambar memerlukan 10 GB.',
   'memorySaver.draftHint': 'Penggunaan pertama mengunduh {size}.',
   'memorySaver.dense':
-    'Pilihan 5 GB dan 10 GB memerlukan model mixture-of-experts, yang hanya memakai sebagian bobotnya untuk setiap kata.',
+    'Pilihan 5 GB, 10 GB dan 15 GB memerlukan model mixture-of-experts, yang hanya memakai sebagian bobotnya untuk setiap kata.',
   'memorySaver.incompatible':
-    'Pilihan 5 GB dan 10 GB memerlukan model MLX yang kompatibel tanpa adaptor.',
+    'Pilihan 5 GB, 10 GB dan 15 GB memerlukan model MLX yang kompatibel tanpa adaptor.',
   'memorySaver.draft': 'Menyiapkan model draf…',
   'modelPanel.thinkingOff': 'Nonaktif',
   'modelPanel.context': 'Konteks',

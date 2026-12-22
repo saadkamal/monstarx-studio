@@ -38,13 +38,13 @@ describe('settings', () => {
   })
 
   it('round-trips supported Memory Saver presets and clears Off and invalid values', () => {
-    for (const value of [5, 10, 0, 6, '5', null]) {
+    for (const value of [5, 10, 15, 0, 6, '5', null]) {
       const saved = normalizeSettings({
         modelParams: { '/m': { ...generationParams(), memorySaverGB: value } },
       }).modelParams['/m']
-      const expected = value === 5 || value === 10 ? value : undefined
+      const expected = value === 5 || value === 10 || value === 15 ? value : undefined
       expect(saved?.memorySaverGB).toBe(expected)
-      expect(toParams(saved, modelInfo({ memorySaverPresets: [10, 5] })).memorySaverGB).toBe(
+      expect(toParams(saved, modelInfo({ memorySaverPresets: [15, 10, 5] })).memorySaverGB).toBe(
         expected,
       )
       expect(toParams(saved, modelInfo()).memorySaverGB).toBeUndefined()

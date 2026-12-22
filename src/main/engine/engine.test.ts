@@ -270,9 +270,9 @@ describe('engine command line', () => {
   })
 
   it('starts the paged engine only for an explicitly selected compatible model', () => {
-    const compatible = modelInfo({ ...model, memorySaverPresets: [10, 5] })
+    const compatible = modelInfo({ ...model, memorySaverPresets: [15, 10, 5] })
     const ordinary = { model: compatible, adapter: null }
-    for (const gb of [5, 10] as const) {
+    for (const gb of [5, 10, 15] as const) {
       const args = serverArguments(
         '/app/server',
         { ...ordinary, memorySaverGB: gb },

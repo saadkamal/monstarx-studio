@@ -361,13 +361,13 @@ export const es: Messages = {
   'memorySaver.compactHint':
     'Los lotes más pequeños usan menos memoria temporal. El modelo completo sigue cargado y las respuestas pueden tardar más.',
   'memorySaver.hint':
-    'Usa tu SSD para que el modelo ocupe solo esta memoria. Es el mismo modelo con respuestas más lentas. 10 GB es más rápido que 5 GB.',
+    'Usa tu SSD para que el modelo ocupe solo esta memoria. Es el mismo modelo con respuestas más lentas. Con más memoria responde más rápido.',
   'memorySaver.imagesHint': 'Las imágenes necesitan 10 GB.',
   'memorySaver.draftHint': 'La primera vez se descargan {size}.',
   'memorySaver.dense':
-    'Las opciones de 5 GB y 10 GB necesitan un modelo de mezcla de expertos, que usa solo parte de sus pesos para cada palabra.',
+    'Las opciones de 5 GB, 10 GB y 15 GB necesitan un modelo de mezcla de expertos, que usa solo parte de sus pesos para cada palabra.',
   'memorySaver.incompatible':
-    'Las opciones de 5 GB y 10 GB requieren un modelo MLX compatible sin adaptador.',
+    'Las opciones de 5 GB, 10 GB y 15 GB requieren un modelo MLX compatible sin adaptador.',
   'memorySaver.draft': 'Preparando el modelo de borrador…',
   'modelPanel.thinkingOff': 'Desactivado',
   'modelPanel.context': 'Contexto',
