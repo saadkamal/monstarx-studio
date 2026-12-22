@@ -29,14 +29,14 @@ A model that is not a mixture of experts uses all its weights for every word. Re
 | Model          | 15 GB | 10 GB | 5 GB | Draft model |
 | -------------- | ----: | ----: | ---: | ----------: |
 | Gemma 4 26B    |     – |    87 |   24 |      859 MB |
-| Qwen3.6 35B    |     – |    48 |   20 |     1.05 GB |
+| Qwen3.6 35B    |    95 |    60 |   24 |     1.05 GB |
 | gpt-oss 20B    |     – |    44 |   10 |           – |
 | Qwen4 35B      |    50 |    36 |   20 |      790 MB |
 | Inkling 2 Mini |    50 |    27 |   11 |      990 MB |
 
-These are approximate tokens per second on a 48 GB Apple M3 Max, averaged over four short questions with replies of up to 200 tokens. Gemma 4 26B and Qwen3.6 35B have not been timed at 15 GB yet, and gpt-oss 20B does not need it. Your speed depends on your Mac, its SSD and the text. A weak charger or other apps that use the SSD can halve it.
+These are approximate tokens per second on a 48 GB Apple M3 Max, averaged over four short questions with replies of up to 200 tokens. Gemma 4 26B has not been timed at 15 GB yet, and gpt-oss 20B does not need it. Your speed depends on your Mac, its SSD and the text. A weak charger or other apps that use the SSD can halve it.
 
-Long texts take time to read before the reply starts. At 15 GB, about 9,000 tokens took Qwen4 35B 33 seconds and Inkling 2 Mini 38 seconds.
+Long texts take time to read before the reply starts. At 15 GB, about 9,000 tokens took Qwen3.6 35B 17 seconds, Qwen4 35B 33 seconds and Inkling 2 Mini 38 seconds.
 
 A draft model is a small model that guesses the next words. The large one checks several guesses at once, which takes less time than writing them one by one, and keeps only those it would have written itself. Studio downloads the draft when you first load the model with one of these sizes. After that you can chat offline.
 
