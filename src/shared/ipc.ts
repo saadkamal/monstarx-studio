@@ -9,11 +9,18 @@
 import type { Report } from './report'
 import type {
   AdapterInfo,
+  AgentAnswer,
+  AgentRequest,
+  AgentUndoResult,
   AppInfo,
   Chat,
   ChatRequest,
   ChatStreamEvent,
   ChatSummary,
+  Connector,
+  ConnectorDraft,
+  DocumentRead,
+  DocumentRequest,
   EditableSettings,
   EngineState,
   EnvironmentState,
@@ -86,6 +93,30 @@ export interface IpcCalls {
   'openrouter:start': (modelId: string, request: ChatRequest, streamId: string) => string
   'chat:stop': (streamId: string) => void
 
+  /** Folders the user chose for the agent before, the most recent first. */
+  'agent:folders': () => string[]
+  /** Opens a folder picker; `null` when cancelled. */
+  'agent:choose-folder': () => string | null
+  /** Makes an empty folder for a chat that has none of its own. */
+  'agent:new-folder': () => string
+  /** Starts a reply that works in a folder; `chat:event`s carry its stream id. */
+  'agent:start': (request: AgentRequest) => void
+  'agent:answer': (streamId: string, stepId: string, answer: AgentAnswer) => void
+  /** Puts back the files a reply changed. */
+  'agent:undo': (chatId: string, messageId: string, folder: string) => AgentUndoResult
+  /** Shows a file in one of the agent's folders in Finder or Explorer. */
+  'agent:show': (folder: string, path: string) => void
+  /** The text of a document from an `agent:document` event. */
+  'agent:document-read': (id: string, result: DocumentRead) => void
+
+  'connectors:list': () => Connector[]
+  /** Null when the user did not let its program start. */
+  'connectors:save': (draft: ConnectorDraft) => Connector[] | null
+  'connectors:enable': (id: string, enabled: boolean) => Connector[]
+  'connectors:delete': (id: string) => Connector[]
+  /** Connects to it and lists its tools; `signIn` opens the browser first. */
+  'connectors:check': (id: string, options: { signIn: boolean }) => Connector[]
+
   'chats:list': () => ChatSummary[]
   'chats:get': (id: string) => Chat | null
   'chats:save': (chat: Chat) => void
@@ -124,6 +155,8 @@ export interface IpcEvents {
   'engine:memory': number | null
   'library:state': LibraryState
   'chat:event': ChatStreamEvent
+  /** The agent reads a document whose text the window has to take out. */
+  'agent:document': DocumentRequest
   'settings:changed': Settings
   'updates:state': UpdateState
   'menu:command': MenuCommand
@@ -194,6 +227,24 @@ export interface StudioApi {
     start: Call<'chat:start'>
     stop: Call<'chat:stop'>
     onEvent: Listen<'chat:event'>
+  }
+  agent: {
+    folders: Call<'agent:folders'>
+    chooseFolder: Call<'agent:choose-folder'>
+    newFolder: Call<'agent:new-folder'>
+    start: Call<'agent:start'>
+    answer: Call<'agent:answer'>
+    undo: Call<'agent:undo'>
+    show: Call<'agent:show'>
+    documentRead: Call<'agent:document-read'>
+    onDocument: Listen<'agent:document'>
+  }
+  connectors: {
+    list: Call<'connectors:list'>
+    save: Call<'connectors:save'>
+    enable: Call<'connectors:enable'>
+    delete: Call<'connectors:delete'>
+    check: Call<'connectors:check'>
   }
   chats: {
     list: Call<'chats:list'>

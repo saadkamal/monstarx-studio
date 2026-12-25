@@ -295,6 +295,60 @@ describe('chats', () => {
     expect(restored?.messages[0]).not.toHaveProperty('attachments.0.extra')
     expect(restored?.messages[1]).not.toHaveProperty('attachments')
   })
+
+  it('keep what an agent did, with steps cut off by a quit shown as stopped', () => {
+    const step = {
+      kind: 'step',
+      id: 's1',
+      step: 'command',
+      subject: 'make',
+      access: 'folder',
+      status: 'done',
+      output: 'ok',
+      changes: [{ path: 'a.txt', kind: 'created', added: 1, removed: 0, diff: '+a' }],
+      seconds: 2,
+    }
+    const restored = normalizeChat({
+      id: 'abc',
+      agent: { folder: '/work', mode: 'anything' },
+      messages: [
+        {
+          id: '1',
+          role: 'assistant',
+          content: 'Done.',
+          agent: {
+            items: [
+              { kind: 'text', text: 'First', extra: true },
+              { kind: 'thinking', text: 'Hm', seconds: 1 },
+              { kind: 'compacted' },
+              step,
+              { ...step, id: 's2', status: 'asking', access: 'everything' },
+              { ...step, step: 'unknown' },
+              { ...step, changes: ['junk', { path: 'a', kind: 'unknown' }] },
+            ],
+            leaf: 'leaf',
+            changedFiles: 1,
+            folder: '/before',
+            left: ['a.txt'],
+            partial: true,
+          },
+        },
+      ],
+    })
+    const { access: _none, ...rest } = step
+    expect(restored?.agent).toEqual({ folder: '/work', mode: 'ask' })
+    expect(restored?.messages[0]).toMatchObject({
+      agent: { leaf: 'leaf', changedFiles: 1, folder: '/before', left: ['a.txt'], partial: true },
+    })
+    expect(restored?.messages[0]).toHaveProperty('agent.items', [
+      { kind: 'text', text: 'First' },
+      { kind: 'thinking', text: 'Hm', seconds: 1 },
+      { kind: 'compacted' },
+      step,
+      { ...rest, id: 's2', status: 'stopped' },
+      { ...step, changes: [] },
+    ])
+  })
 })
 
 describe('input from the interface', () => {

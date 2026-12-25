@@ -11,6 +11,8 @@ function resource(folder: string, name: string): string {
     : join(app.getAppPath(), 'resources', folder, name)
 }
 
+const HARNESS_IN_SOURCE = 'node_modules/@earendil-works/pi-coding-agent/dist/bundle/index.js'
+
 export const paths = {
   settingsFile: () => join(app.getPath('userData'), 'settings.json'),
   openRouterKey: () => join(app.getPath('userData'), 'openrouter-key.json'),
@@ -19,6 +21,17 @@ export const paths = {
   bookmarksFile: () => join(app.getPath('userData'), 'bookmarks.json'),
   /** Access keys for sharing and for servers elsewhere, encrypted with the keychain. */
   accessKeysFile: () => join(app.getPath('userData'), 'access-keys.json'),
+  /** What agent chats keep: conversations, copies for undoing, downloads of their commands. */
+  agentFolder: () => join(app.getPath('userData'), 'agent'),
+  /** Where folders for agent chats without one of their own are made. */
+  agentHome: () => join(app.getPath('home'), 'MonstarX Studio'),
+  /** The agent's own process, built beside this one. */
+  agentProcess: () => join(__dirname, 'agent.js'),
+  /** The agent harness, which ships beside the app; see scripts/bundle-agent.mjs. */
+  agentHarness: () =>
+    app.isPackaged
+      ? join(process.resourcesPath, 'agent', 'harness', 'index.js')
+      : join(app.getAppPath(), HARNESS_IN_SOURCE),
   /** Tools, Python and engine environments the app installs. */
   engineFolder: () => join(app.getPath('userData'), 'engine'),
   /** Where downloaded models go unless Settings name another folder. */

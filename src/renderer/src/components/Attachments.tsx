@@ -29,7 +29,7 @@ import { Dialog, IconButton, Spinner } from './ui'
 // --- In the composer ------------------------------------------------------------
 
 /** The files waiting to be sent with the message being written. */
-export function PendingFiles({ files, draftKey }: { files: PendingFile[]; draftKey: string }) {
+export function PendingFiles({ files }: { files: PendingFile[] }) {
   if (files.length === 0) return null
   return (
     <ul className="flex flex-wrap gap-2 px-3 pt-3">
@@ -47,7 +47,7 @@ export function PendingFiles({ files, draftKey }: { files: PendingFile[]; draftK
             type="button"
             aria-label={t('composer.removeFile', { name: file.name })}
             title={t('composer.removeFile', { name: file.name })}
-            onClick={() => removePendingFile(draftKey, file.id)}
+            onClick={() => removePendingFile(file.id)}
             className="-top-1.5 -end-1.5 absolute flex size-5 items-center justify-center rounded-full border border-edge bg-raised text-soft opacity-0 shadow-float transition-opacity duration-150 hover:text-ink focus-visible:opacity-100 group-hover/chip:opacity-100"
           >
             <X size={11} strokeWidth={2.5} />

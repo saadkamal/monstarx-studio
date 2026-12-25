@@ -436,6 +436,26 @@ describe('the API in front of llama-server', () => {
     expect(sent?.body.max_tokens).toBe(36)
   })
 
+  it('refuses rather than leaves out turns, when asked to keep them all', async () => {
+    const { url, requests } = await standIn()
+    const ask = (length: number) =>
+      post(url, {
+        messages: [
+          { role: 'user', content: Array.from({ length }, () => 'word').join(' ') },
+          { role: 'assistant', content: 'Yes.' },
+          { role: 'user', content: 'Go on.' },
+        ],
+        keep_all_turns: true,
+      })
+    expect((await ask(30)).status).toBe(200)
+    const sent = requests.find((request) => request.path === '/v1/chat/completions')
+    expect(sent?.body.messages).toHaveLength(3)
+    expect(sent?.body).not.toHaveProperty('keep_all_turns')
+    const refused = await ask(55)
+    expect(refused.status).toBe(400)
+    expect(await refused.text()).toContain('needs 74 tokens but the context limit is 64')
+  })
+
   it('refuses a message that could never fit, in the words the app recognises', async () => {
     const { url, requests } = await standIn()
     const reply = await post(url, {

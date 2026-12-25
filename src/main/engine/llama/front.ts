@@ -16,6 +16,9 @@
  *   without one gets the default the model was loaded with, as with MLX. The
  *   default lives here rather than in llama-server, where a request could
  *   not turn it off.
+ * - `keep_all_turns`: refuses a conversation that does not fit instead of
+ *   leaving out its oldest turns. An agent shortens its conversation itself,
+ *   and would lose track of its work without them.
  * - `continue_last_message`: llama.cpp always continues a final assistant
  *   message, so it is simply dropped.
  *
@@ -73,6 +76,14 @@ class Refusal extends Error {
   ) {
     super(message)
   }
+}
+
+/** In the words the MLX engine uses, which the app recognises. */
+function tooLong(needed: number, limit: number): Refusal {
+  return new Refusal(
+    400,
+    `This conversation needs ${needed.toLocaleString('en-US')} tokens but the context limit is ${limit.toLocaleString('en-US')}. Start a new chat, shorten the message or raise the context limit.`,
+  )
 }
 
 export class LlamaFront {
@@ -155,6 +166,7 @@ export class LlamaFront {
       context_length: contextLength,
       thinking_budget: thinkingBudget,
       continue_last_message: _continue,
+      keep_all_turns: keepAllTurns,
       ...rest
     } = body
     const upstream: Record<string, unknown> = { ...rest, model: this.options.modelId }
@@ -172,7 +184,8 @@ export class LlamaFront {
       requested !== null && requested > 0 ? requested : this.options.contextSize,
       this.options.contextSize,
     )
-    if (Array.isArray(upstream.messages)) await this.fitContext(upstream, limit)
+    if (Array.isArray(upstream.messages))
+      await this.fitContext(upstream, limit, keepAllTurns === true)
 
     const wantsProgress = upstream.return_progress === true
     if (upstream.stream === true) upstream.return_progress = true
@@ -188,7 +201,11 @@ export class LlamaFront {
    * requested reply length or a quarter of the limit, whichever is less, and
    * at least 256 tokens. Mirrors `_tokenize_within_limit` in mlx_server.py.
    */
-  private async fitContext(body: Record<string, unknown>, limit: number): Promise<void> {
+  private async fitContext(
+    body: Record<string, unknown>,
+    limit: number,
+    keepAllTurns: boolean,
+  ): Promise<void> {
     let messages = body.messages as Message[]
     const reply =
       asWholeNumber(body.max_tokens) ??
@@ -200,6 +217,7 @@ export class LlamaFront {
     // Counting failed, for example on a template the engine cannot apply
     // without images; the engine still refuses what does not fit.
     if (count === null) return
+    if (keepAllTurns && count + room > limit) throw tooLong(count + room, limit)
     let dropped = 0
     while (count + room > limit) {
       const shorter = withoutOldestTurn(messages)
@@ -210,12 +228,7 @@ export class LlamaFront {
       if (recount === null) break
       count = recount
     }
-    if (count >= limit) {
-      throw new Refusal(
-        400,
-        `This conversation needs ${count.toLocaleString('en-US')} tokens but the context limit is ${limit.toLocaleString('en-US')}. Start a new chat, shorten the message or raise the context limit.`,
-      )
-    }
+    if (count >= limit) throw tooLong(count, limit)
     if (dropped > 0) body.messages = messages
     body.max_tokens = Math.min(reply, limit - count)
     delete body.max_completion_tokens
@@ -379,8 +392,8 @@ export function withoutOldestTurn(messages: Message[]): Message[] | null {
 }
 
 /**
- * Passes on an error from llama-server. A conversation too long for the
- * context gets the words the MLX engine uses, which the app recognises.
+ * Passes on an error from llama-server, with one about a conversation that is
+ * too long in the app's own words.
  */
 async function relayError(
   answer: IncomingMessage,
@@ -395,11 +408,7 @@ async function relayError(
     const needed = asNumber(error.n_prompt_tokens)
     const limit = asNumber(error.n_ctx)
     if (needed !== null && limit !== null) {
-      sendError(
-        response,
-        400,
-        `This conversation needs ${needed.toLocaleString('en-US')} tokens but the context limit is ${limit.toLocaleString('en-US')}. Start a new chat, shorten the message or raise the context limit.`,
-      )
+      sendError(response, 400, tooLong(needed, limit).message)
       return
     }
   }

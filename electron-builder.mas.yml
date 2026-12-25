@@ -9,8 +9,9 @@
 # other when one configuration extends another, so the package's target is
 # named on the command line (--mac mas) instead of here.
 extends: ./electron-builder.yml
-# Every file readable by everyone: the store installs the app as root.
-afterPack: scripts/readable.mjs
+# Leaves out what agents run on, and makes every file readable by everyone:
+# the store installs the app as root.
+afterPack: scripts/store-pack.mjs
 
 mas:
   # The sandbox the Mac App Store requires, and what the app may do in it.

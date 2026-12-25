@@ -27,6 +27,12 @@ extraResources:
       - "memory_saver/*.json"
       - "memory_saver/LICENSE"
       - "memory_saver/*.so"
+  # What agents run on, with its licences, put there by scripts/bundle-agent.mjs.
+  # The store configurations take it out again.
+  - from: build/agent
+    to: agent
+    filter:
+      - "**/*"
   # The images for the icon in the menu bar, drawn by scripts/tray-icons.mjs.
   - from: resources/tray
     to: tray

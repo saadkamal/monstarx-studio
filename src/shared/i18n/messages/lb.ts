@@ -851,4 +851,143 @@ export const lb: Messages = {
   'reasoning.effort.high': 'Héich',
   'reasoning.effort.xhigh': 'Ganz héich',
   'reasoning.effort.max': 'Maximal',
+
+  // Chats in which the model works as an agent.
+  'agent.pill': 'Agent',
+  'agent.menuTitle': "Loosst de Modell d'Aarbecht maachen",
+  'agent.menuBody':
+    'An engem Dossier, deen Dir auswielt, liest e Fichieren, schreift an organiséiert se, féiert Kommandoen aus a benotzt Är Connecteuren.',
+  'agent.chooseFolder': 'Dossier auswielen…',
+  'agent.newFolder': 'Mat engem eidelen Dossier ufänken',
+  'agent.recentFolders': 'Rezent Dossieren',
+  'agent.connectors': 'Connecteuren…',
+  'agent.turnOff': 'Ausschalten',
+  'agent.noTools':
+    '{model} ka keng Tools benotzen an dofir net als Agent schaffen. Wielt e Modell aus, deen dat kann.',
+  'agent.mode.label': 'Wéini den Agent freet',
+  'agent.mode.ask': "Fir d'éischt froen",
+  'agent.mode.askHint':
+    'Dir gesitt all Ännerung an all Kommando am Viraus, an näischt geschitt ouni Är Erlaabnes.',
+  'agent.mode.auto': 'Eleng schaffen',
+  'agent.mode.autoHint':
+    "Den Agent ännert Fichieren a féiert Kommandoen am Dossier aus, ouni ze froen. Bei allem, wat doriwwer erausgeet, freet e fir d'éischt.",
+  'agent.mode.autoHintCommands':
+    'Den Agent ännert Fichieren am Dossier, ouni ze froen. Virun all Kommando freet en.',
+  'agent.empty.title': 'Wat ass ze maachen?',
+  'agent.empty.body':
+    "{model} schafft am Dossier „{folder}“. Dir gesitt all Schrëtt a kënnt d'Ännerunge réckgängeg maachen.",
+  'agent.empty.context':
+    'Dëse Modell huet elo Plaz fir {count} Tokens. Mat méi schafft en Agent besser.',
+  'agent.empty.raise': '{count} benotzen',
+  'agent.sentTo': 'Wat en am Dossier liest, gëtt un {place} geschéckt, wou dëse Modell leeft.',
+  'agent.placeholder': 'Beschreift eng Aufgab',
+  'agent.contextHint':
+    '{used} vun {limit} Tokens benotzt. Wann en Chat méi laang gëtt wéi de Kontext, gi seng eeler Deeler zesummegefaasst.',
+  'agent.step.read': 'Liesen',
+  'agent.step.list': 'Oplëschten',
+  'agent.step.search': 'Sichen',
+  'agent.step.write': 'Schreiwen',
+  'agent.step.edit': 'Beaarbechten',
+  'agent.step.move': 'Verréckelen',
+  'agent.step.delete': 'Läschen',
+  'agent.step.folder': 'Neien Dossier',
+  'agent.step.sum': 'Rechnen',
+  'agent.step.command': 'Ausféieren',
+  'agent.status.preparing': 'Gëtt geschriwwen',
+  'agent.status.asking': 'Waart op Iech',
+  'agent.status.running': 'Leeft',
+  'agent.status.done': 'Fäerdeg',
+  'agent.status.failed': 'Feelgeschloen',
+  'agent.status.refused': 'Net erlaabt',
+  'agent.status.stopped': 'Gestoppt',
+  'agent.step.noOutput': 'Keen Output',
+  'agent.step.notShown': 'Den Inhalt gëtt net gewisen: en ass keen Text oder ze grouss.',
+  'agent.writing': 'Den nächste Schrëtt gëtt geschriwwen, {count} Tokens',
+  'agent.compacted': 'Eeler Deeler vun dësem Chat goufen zesummegefaasst, fir Plaz ze maachen.',
+  'agent.ask.change': 'Dës Ännerung erlaben?',
+  'agent.ask.command': 'Dëse Kommando ausféieren?',
+  'agent.ask.connector': '{connector} benotzen?',
+  'agent.ask.reachFolder':
+    'E kann nëmmen an dësem Dossier Fichieren änneren an huet keen Internetzougang.',
+  'agent.ask.reachInternet':
+    'E benotzt den Internet a kann nëmmen an dësem Dossier Fichieren änneren.',
+  'agent.ask.reachAll': 'En huet op dësem Computer Zougang zu allem, wouzou Dir och Zougang hutt.',
+  'agent.ask.allow': 'Erlaben',
+  'agent.ask.always': 'Ëmmer an dësem Chat',
+  'agent.ask.alwaysChanges':
+    'Erlaabt fir de Rescht vun dësem Chat all Ännerung u Fichieren an dësem Dossier',
+  'agent.ask.alwaysCommands':
+    'Erlaabt fir de Rescht vun dësem Chat all Kommando, deen net méi wäit geet wéi dësen',
+  'agent.ask.alwaysThis': 'Erlaabt fir de Rescht vun dësem Chat genee dat',
+  'agent.ask.alwaysTool':
+    'Erlaabt fir de Rescht vun dësem Chat dëst Tool, egal wat vun him gefrot gëtt',
+  'agent.ask.no': 'Net erlaben',
+  'agent.changed': 'Geännert Fichieren: {count}',
+  'agent.undo': 'Réckgängeg maachen',
+  'agent.undone': "D'Ännerunge goufe réckgängeg gemaach",
+  'agent.undoSkipped': 'Net zréckgesat, well se an der Tëschenzäit geännert goufen: {files}',
+  'agent.replaced.trash': 'Wat virdru do war, läit am Pabeierkuerf: {name}',
+  'agent.replaced.recycleBin': 'Wat virdru do war, läit am Pabeierkuerf: {name}',
+  'agent.replaced.folder': 'Wat virdru do war, läit elo am Dossier {name}',
+  'agent.undoPartial':
+    'Vun e puer Fichiere konnt keng Kopie gespäichert ginn, dofir kann net alles réckgängeg gemaach ginn.',
+  'agent.undoFirst':
+    "Maacht fir d'éischt d'Ännerunge vun dëser Äntwert réckgängeg oder schreift eng nei Noriicht.",
+  'agent.notify.asking': 'Den Agent brauch Är Erlaabnes',
+  'agent.notify.done': 'Den Agent ass fäerdeg',
+  'agent.error.folderTooWide':
+    'En Agent kann an dësem Dossier net schaffen, well Systemfichieren, Schlësselen oder all Är Fichieren dra sinn. Wielt en Dossier aus, an deem nëmmen dat ass, wat den Agent brauch.',
+  'agent.error.folderGone': 'Dësen Dossier gëtt et net méi: {folder}',
+  'agent.error.busy': 'Den Agent schafft nach an dësem Chat.',
+  'agent.error.nothingToUndo': 'Et gëtt näischt méi réckgängeg ze maachen.',
+  'agent.undoneFolder': 'Réckgängeg gemaachten Ännerungen {time}',
+  'agent.error.ended':
+    'Den Agent gouf onerwaart gestoppt. Schéckt eng Noriicht, fir weiderzemaachen.',
+  'dialog.chooseAgentFolder.title': 'Dossier auswielen, an deem den Agent schaffe soll',
+  'dialog.startProgram.title': 'Dëse Programm fir den Agent starten?',
+  'dialog.startProgram.body':
+    'E start all Kéier, wann en Agent schafft, a kann op dësem Computer alles maachen, wat Dir och kënnt. Fuert nëmme virun, wann Dir wësst, wat et ass.',
+  'dialog.startProgram.button': 'Starten',
+  'connectors.title': 'Connecteuren',
+  'connectors.hint':
+    'Déngschter a Programmer, déi dem Agent méi Tools ginn, z. B. fir Notizen, Kalenner oder Code-Hosting. Alles, wat MCP, de Model Context Protocol, schwätzt, fonctionéiert.',
+  'connectors.add': 'Derbäisetzen…',
+  'connectors.tools': 'Tools: {count}',
+  'connectors.connecting': 'Verbindung gëtt opgebaut…',
+  'connectors.needsSignIn': 'Dir musst Iech umellen.',
+  'connectors.signIn': 'Umellen…',
+  'connectors.finishInBrowser': "Schléisst d'Umeldung am Browser of.",
+  'connectors.check': 'Nach eng Kéier kontrolléieren',
+  'connectors.edit': '{name} beaarbechten',
+  'connectors.remove': 'Ewechhuelen',
+  'connectors.addTitle': 'Connecteur derbäisetzen',
+  'connectors.editTitle': 'Connecteur beaarbechten',
+  'connectors.name': 'Numm',
+  'connectors.kind': 'Typ',
+  'connectors.web': 'Déngscht um Internet',
+  'connectors.program': 'Programm op dësem Computer',
+  'connectors.address': 'Adress',
+  'connectors.command': 'Kommando',
+  'connectors.commandHint': 'Esou, wéi Dir en an engem Terminal géift aginn.',
+  'connectors.keys': 'Schlësselen',
+  'connectors.keysHintWeb':
+    'Nëmme wann den Déngscht se verlaangt. Si ginn als Header geschéckt a verschlësselt gespäichert. En Déngscht mat eegener Umeldung geet amplaz am Browser op.',
+  'connectors.keysHintProgram':
+    'Nëmme wann de Programm se verlaangt. E kritt se als Ëmgéigendsvariabelen, a si gi verschlësselt gespäichert.',
+  'connectors.addKey': 'Schlëssel derbäisetzen',
+  'connectors.keyName': 'Numm vum Schlëssel',
+  'connectors.keyValue': 'Wäert',
+  'connectors.keySaved': 'Gespäichert',
+  'connectors.removeKey': '{name} ewechhuelen',
+  'connectors.trustWeb':
+    'Den Agent kann dat, wat e liest, un dësen Déngscht schécken. Setzt nëmmen Déngschter derbäi, deenen Dir vertraut.',
+  'connectors.trustProgram':
+    'De Programm kann op dësem Computer alles maachen, wat Dir och kënnt. Setzt nëmme Programmer derbäi, deenen Dir vertraut.',
+  'connectors.save': 'Späicheren',
+  'connectors.error.name': 'Gitt dem Connecteur en Numm.',
+  'connectors.error.address': 'Gitt déi komplett Adress an, ugefaange mat https://',
+  'connectors.error.program': 'Gitt de Kommando an, deen de Programm start.',
+  'connectors.error.secret':
+    '„{name}“ kann net benotzt ginn. Préift, ob am Numm oder am Wäert Leerzeechen oder Zeilenëmbréch sinn.',
+  'connectors.error.timeout': "D'Äntwert huet ze laang gedauert.",
 }

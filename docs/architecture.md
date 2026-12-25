@@ -24,6 +24,8 @@ A Mac with Apple silicon runs models with [mlx-lm](https://github.com/ml-explore
 | App core  | `src/main`                       | Model inspection, engine lifecycle, chat streaming, storage. |
 | Engine    | `resources/engine`, or llama.cpp | Holds the model and generates text.                          |
 
+An agent chat adds a fourth, the agent's own process, described under [Agent chats](#agent-chats).
+
 `src/shared` holds the types and pure functions that both the interface and the app core use. `src/preload` is the bridge between them.
 
 ## Trust boundaries
@@ -200,6 +202,39 @@ Stopping a reply aborts the HTTP request. The engine stops generating when the c
 
 Other apps use the same engine through its OpenAI-compatible API. They get the defaults the model was loaded with.
 
+## Agent chats
+
+In an agent chat (`chat.agent` holds its folder and mode) the model works through tools: it reads and changes files, runs commands and uses connectors, over as many turns as the job takes. `src/main/agent` has all of it.
+
+```
+Interface ──agent:start──▶ AgentService ──fork──▶ agent process ──HTTP──▶ engine, server or OpenRouter
+          ◀──chat:event──   (app core)  ◀─events─ harness + tools ─spawn─▶ commands (sandboxed on a Mac)
+```
+
+**The process.** `service.ts` gives a chat a process of its own (`launch.ts`, an Electron utility process running `process.ts`), so a command that hangs or a crash in it touches neither the app nor the chat. The process keeps the conversation open between messages. It ends after ten minutes without one, when another chat needs the memory, or four seconds after a stop it ignored. Quitting ends its commands first, and waits up to three seconds for what they changed to be noted. `protocol.ts` lists every message between the two sides.
+
+**The harness.** The loop that calls the model, runs its tools, retries, and shortens a long conversation is an open-source agent harness, as its tools for reading, editing and commands are ones many models know. It is a development dependency that ships as a resource beside the app: `scripts/bundle-agent.mjs` lays out its bundle and the licences of everything in it, and `runner.ts` loads it only when an agent starts. `runner.ts` is the only file that knows how it works. It is given no settings from the folder, no keys through files, and none of its own network features.
+
+**Tools** (`tools.ts`). Each of the harness's tools is wrapped, and the app adds its own for listing, searching, moving, deleting and exact sums, which small models get wrong. Tools run one at a time. Every path goes through `guard.ts`, which resolves links and refuses what leads out of the folder and any change to Git's own files. A path that was fine when it was checked could lead elsewhere a moment later, if a program swaps a folder for a link. So on a Mac, `inside.ts` goes into the file's folder first, checks where it has arrived, and opens the file by its bare name without following links. An edit is worked out first, shown, and then written exactly as it was shown, and refused when the file has changed while the user was asked. A command runs in a process group of its own (`command.ts`), so what it started ends with it.
+
+**Permission** (`permissions.ts`). A tool that changes something waits until the app core passes on the user's answer. What asks depends on the chat's mode. Connectors always ask, in both modes: even a tool that only reads tells its service what was asked. The card shows control characters and those that turn text around as codes, so a command cannot look like another one. "Always in this chat" lives in the process's memory only, and covers all file changes, or commands with the same reach, or exactly one command or connector tool.
+
+**The sandbox** (`sandbox.ts`). On a Mac, a command runs under `sandbox-exec` with a profile that refuses everything it does not list. It may write in the folder and in temporary and cache folders, read the system and the user's language tools but not the rest of the home folder, and reach only this computer. It cannot use the keychain, read other apps' settings, or change what decides which programs Git runs: its hooks and its configuration. The model can ask for `internet` or `full` access for one command, which the user has to allow. Windows has nothing equivalent, so there each command asks. On every system, `environment.ts` gives commands the user's `PATH` and little else.
+
+**Undo** (`changes.ts`). Before a file first changes in a reply, a copy goes to `agent/chats/<chat>/changes/<reply>` in the data folder. A command can change anything in the folder, so before the first one in a reply, the whole folder is noted and copied, as clones that take no space on a Mac's disk. Undo puts back a file only if it is still as the agent left it; the others stay in the record, so that undoing them can be tried again. What was there goes to the Trash first, in one folder, because a file the user saved while a command ran looks the same as one the command changed. On a disk without a Trash that folder stays where it is. Folders of generated files, such as `node_modules` or Rust's `target`, and `.git` are not copied. If `.git` itself disappears, the reply says that not everything can be undone. Editing or retrying a message whose reply changed files asks for the undo first, so the chat and the folder stay in step.
+
+**The conversation.** The harness keeps its own record of each chat, with every tool call and result, and the chat file keeps what the user sees. A reply stores the point in the record where it ended, so going on after an edit or a restart continues from the right place. A chat it has no record of, such as one that started without the agent, is handed over as text.
+
+**Context.** The engines normally leave out the oldest turns of a conversation that is too long. An agent would lose track of its work, so its requests carry `keep_all_turns`: the engine then refuses instead, and the harness summarises the earlier parts and tries again.
+
+**Documents** (`documents.ts`). When the agent reads a PDF or Office file, the interface takes the text out, as it does for [attachments](#attachments), because those parsers belong in its sandbox and the agent's process is not in one.
+
+**Connectors** (`connectors.ts`) speak the Model Context Protocol, over HTTPS or as a program on this computer. Their keys and sign-ins are encrypted and never go back to the interface. The interface shows text from models, so it alone cannot add a program: the app core shows the command in a system dialog first. Programs start in a folder of their own, not in the chat's, where `npx` for one would run what it finds. Up to 25 tools in all are offered to the model at once; with more, it searches for the ones it needs.
+
+**Models.** An agent needs a model that calls tools: the chat template says so for a local one, LM Studio, Ollama and another MonstarX Studio say it for theirs, and OpenRouter's catalogue lists it.
+
+The app stores do not allow an app to run commands a model writes. Their copies hide agents, refuse the calls in the app core, and leave the harness out (`scripts/store-pack.mjs`).
+
 ## Network mode
 
 `src/main/network` lets the app use a model on another computer, and share the one loaded here.
@@ -268,6 +303,7 @@ Settings are one JSON file and each chat is its own JSON file, all in the app's 
 - **Unit tests** (`npm test`) sit next to the code they cover. They use temporary folders and hand-written safetensors and GGUF headers. They use stand-in HTTP servers for the chat service, for Hugging Face and for llama-server; the Hugging Face one can cut a download short, ignore a range request or send damaged bytes. A stand-in engine script covers the engine manager, and stand-in llama.cpp archives cover setting it up. None of them needs Python, llama.cpp or a model.
 - **The llama.cpp check** (`engine/llama/llama.integration.test.ts`) loads a real GGUF model in a real `llama-server` through the engine manager and chats with it through the chat service. It runs when `MXS_LLAMA_SERVER` and `MXS_LLAMA_MODEL` name a build and a small model.
 - **The end-to-end test** (`e2e/smoke.mjs`) drives the built app with Playwright through its main flow, with a real engine and a real model: MLX on a Mac, and llama.cpp on Windows, set up through the app. That includes downloading a model from the list, served by a stand-in for Hugging Face. CI runs it on Windows in light and dark, and on Windows on ARM with the app installed from its installer, and keeps the screenshots.
+- **The agent tests** (`src/main/agent/*.test.ts`) run the real harness against a scripted model and a scripted connector. On a Mac they also try real commands in the real sandbox. `e2e/agent.mjs` drives agent chats in the built app the same way, with no engine, and CI runs it on a Mac and on Windows.
 - **The mDNS check** (`network/mdns.interop.test.ts`) announces and browses against Apple's Bonjour on a Mac, in both directions. It runs when `MXS_MDNS_INTEROP` is set.
 - **The download-list check** (`scripts/check-models.py`) confirms that every model in the list loads in its engine, from the model's headers alone, that the list says correctly whether the engine shows it images, and that the engine reads its replies apart: a reply the chat template writes in the model's own format goes through the detokenizer and the reply parser, and its reasoning and answer must come back unchanged, ending on a stop token. The **Model check** workflow runs it on a Mac whenever the list, the engines or the engine server change.
 - **The Memory Saver check** (`scripts/check-memory-saver.py`) compares each listed mixture-of-experts model with and without the presets, on random weights in the model's real shapes. `e2e/memory-saver.mjs` runs one with its real weights in the app. `scripts/check-drafts.py` checks replies with a draft on tiny models. All are run by hand when Memory Saver changes, because they need more memory than the workflow's Mac has.

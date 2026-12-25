@@ -7,6 +7,8 @@
 # named on the command line (--win appx) instead of here, where it would join
 # the installer's.
 extends: ./electron-builder.yml
+# Leaves out what agents run on.
+afterPack: scripts/store-pack.mjs
 
 win:
   # A store app may not download programs, so this one ships llama.cpp:

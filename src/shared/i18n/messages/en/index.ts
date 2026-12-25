@@ -6,9 +6,10 @@
  * `chooser.title`, not `chooseAModel`.
  */
 
+import { agent } from './agent'
 import { chat } from './chat'
 import { common } from './common'
 import { core } from './core'
 import { panels } from './panels'
 
-export const en = { ...common, ...chat, ...panels, ...core } as const
+export const en = { ...common, ...chat, ...agent, ...panels, ...core } as const

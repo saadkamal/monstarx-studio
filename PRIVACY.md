@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: 22 December 2026_
+_Last updated: 26 December 2026_
 
 MonstarX Studio runs AI models on your own computer. It is made by Saad Kamal and Monstar Lab Pte Ltd ([monstarx.com](https://monstarx.com)), with the project's contributors. In this policy, "we" means them.
 
@@ -12,6 +12,8 @@ This policy covers every copy of the app: from GitHub, from the Mac App Store an
 
 Studio saves chat history and settings in its data folder on your computer and downloads models to the folder you choose. Models run on your computer, so what you write to them and what they reply stays there, unless you use one of the network features below. Removing the app's data folder deletes it all; your models stay in the models folder until you delete them.
 
+When you let a model work as an agent, it reads and changes files in the folder you choose. What it reads becomes part of the chat: it stays on your computer with a local model, and goes where the model runs with any other. Studio keeps a record of each agent chat and, for 30 days, copies of the files it changed so you can undo the changes. Deleting the chat deletes both. Undoing moves what it replaces to the Trash, or the Recycle Bin on Windows, where it stays until you empty it.
+
 ## What the app connects to
 
 The app connects to other computers only for the following, and only when you use them.
@@ -22,6 +24,9 @@ The app connects to other computers only for the following, and only when you us
 - **Programs on your computer**, through the local API. While a model is loaded, the app answers programs on this computer at `127.0.0.1`. Other computers cannot reach it.
 - **Other computers on your network**, when you turn on sharing. Computers that have the access key you give them can then use the loaded model; their requests are answered and not saved. While sharing is on, the app announces itself on your local network so those computers can find it, with your computer's name.
 - **A model on another computer**, when you connect to one. Your messages and attached files then go to that computer to be answered. If it runs MonstarX Studio, it also learns your computer's name, so its owner can see who is connected.
+
+- **Connectors**, when you add them in Settings for agents to use. Studio connects to each one that is turned on when an agent starts work, and when you check it in Settings. A connector receives what the agent sends it, which can include text from your files and chats. The agent asks you before it uses a connector's tool, and shows you what it is about to send. You can allow a tool for the rest of a chat. Its provider's privacy policy covers what happens there. Studio encrypts the keys and sign-ins using your operating system.
+- **Whatever a command connects to**, when an agent runs one that uses the internet and you allow it.
 
 ## Reporting a reply
 

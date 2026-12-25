@@ -94,15 +94,20 @@ describe('addresses', () => {
 })
 
 describe('servers', () => {
-  it('tell LM Studio by its own API, with context sizes and image models', async () => {
+  it('tell LM Studio by its own API, with context sizes, image models and tools', async () => {
     const port = await standIn(
       routes({
         '/v1/models': { data: [{ id: 'qwen3-vl' }, { id: 'nomic-embed' }, { id: 'phi-4' }] },
         '/api/v0/models': {
           data: [
-            { id: 'qwen3-vl', type: 'vlm', max_context_length: 262_144 },
+            {
+              id: 'qwen3-vl',
+              type: 'vlm',
+              max_context_length: 262_144,
+              capabilities: ['tool_use'],
+            },
             { id: 'nomic-embed', type: 'embeddings' },
-            { id: 'phi-4', type: 'llm', max_context_length: 16_384 },
+            { id: 'phi-4', type: 'llm', max_context_length: 16_384, capabilities: [] },
           ],
         },
       }),
@@ -110,8 +115,22 @@ describe('servers', () => {
     const server = await probeAt(at(port), null)
     expect(server.kind).toBe('lmstudio')
     expect(server.models).toEqual([
-      { id: 'qwen3-vl', name: 'qwen3-vl', contextWindow: 262_144, acceptsImages: true, peer: null },
-      { id: 'phi-4', name: 'phi-4', contextWindow: 16_384, acceptsImages: false, peer: null },
+      {
+        id: 'qwen3-vl',
+        name: 'qwen3-vl',
+        contextWindow: 262_144,
+        acceptsImages: true,
+        tools: true,
+        peer: null,
+      },
+      {
+        id: 'phi-4',
+        name: 'phi-4',
+        contextWindow: 16_384,
+        acceptsImages: false,
+        tools: false,
+        peer: null,
+      },
     ])
   })
 
@@ -122,7 +141,7 @@ describe('servers', () => {
       else if (path === '/api/version') json(response, { version: '0.13.0' })
       else if (path === '/api/show' && JSON.parse(body).model === 'gemma3:4b') {
         json(response, {
-          capabilities: ['completion', 'vision'],
+          capabilities: ['completion', 'vision', 'tools'],
           model_info: { 'gemma3.context_length': 131_072 },
         })
       } else json(response, {}, 404)
@@ -134,6 +153,7 @@ describe('servers', () => {
     expect(entry.acceptsImages).toBe(false)
     expect(await describeOllamaModel(server, entry, null)).toMatchObject({
       acceptsImages: true,
+      tools: true,
       contextWindow: 131_072,
     })
   })

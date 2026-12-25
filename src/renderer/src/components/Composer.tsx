@@ -22,6 +22,7 @@ import {
   paramsFor,
   selectAcceptsImages,
   selectActiveChat,
+  selectAgentProblem,
   selectDraftKey,
   selectStreamingChatId,
   sendMessage,
@@ -32,6 +33,7 @@ import {
   updateParams,
   useStudio,
 } from '../state/store'
+import { AgentPill } from './AgentControls'
 import { AttachNotes, PendingFiles } from './Attachments'
 import { MenuItem, Popover, StatusDot } from './ui'
 
@@ -65,6 +67,7 @@ export function Composer({ target }: { target: LoadTarget }) {
   const files = useStudio((state) => state.pendingFiles[draftKey]) ?? NO_FILES
   const problems = useStudio((state) => state.attachProblems)
   const acceptsImages = useStudio(selectAcceptsImages)
+  const agentProblem = useStudio(selectAgentProblem)
   const reading = files.some((file) => file.attachment === null)
   const imagesNotRead = !acceptsImages && files.some((file) => file.attachment?.kind === 'image')
   const filesTokens = files.reduce(
@@ -88,7 +91,11 @@ export function Composer({ target }: { target: LoadTarget }) {
   const change = (value: string) => setDraft(draftKey, value)
 
   const canSend =
-    (text.trim() !== '' || files.length > 0) && !reading && !imagesNotRead && streamingId === null
+    (text.trim() !== '' || files.length > 0) &&
+    !reading &&
+    !imagesNotRead &&
+    !agentProblem &&
+    streamingId === null
   const submit = () => {
     if (!canSend) return
     void sendMessage(text)
@@ -110,14 +117,19 @@ export function Composer({ target }: { target: LoadTarget }) {
 
   return (
     <div className="rounded-[20px] border border-edge bg-raised shadow-float transition-colors focus-within:border-faint">
-      <PendingFiles files={files} draftKey={draftKey} />
+      <PendingFiles files={files} />
       <AttachNotes problems={problems} imagesNotRead={imagesNotRead} />
+      {agentProblem && (
+        <p role="status" className="px-4 pt-3 text-[13px] text-warn">
+          {agentProblem}
+        </p>
+      )}
       <textarea
         ref={field}
         rows={1}
         dir="auto"
         aria-label={t('composer.label')}
-        placeholder={t('composer.placeholder')}
+        placeholder={chat?.agent ? t('agent.placeholder') : t('composer.placeholder')}
         className="selectable block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-[1.55] outline-none"
         value={text}
         onChange={(event) => change(event.target.value)}
@@ -164,12 +176,15 @@ export function Composer({ target }: { target: LoadTarget }) {
             <ThinkingControl model={model} choice={params.reasoning} />
           </>
         )}
-        <div className="flex-1" />
+        <AgentPill className={PILL} />
+        {/* It takes up the slack, and nothing when there is none. */}
+        <div className="min-w-0 flex-1" />
         {!route && (
           <ContextMeter
             used={tokensInContext(chat?.messages ?? [])}
             files={filesTokens}
             limit={params.contextLength}
+            summarises={chat?.agent !== undefined}
           />
         )}
         {streamingHere ? (
@@ -290,19 +305,23 @@ function ContextMeter({
   used,
   files,
   limit,
+  summarises,
 }: {
   used: number | null
   files: number
   limit: number
+  /** An agent shortens a long conversation, where other chats leave out its beginning. */
+  summarises: boolean
 }) {
   const total = (used ?? 0) + files
   const share = Math.min(total / limit, 1)
   const nearlyFull = share > CONTEXT_NEARLY_FULL
-  const hint = t('composer.contextHint', { used: formatCount(total), limit: formatCount(limit) })
+  const amounts = { used: formatCount(total), limit: formatCount(limit) }
+  const hint = summarises ? t('agent.contextHint', amounts) : t('composer.contextHint', amounts)
   return (
     <div
       className={clsx(
-        'me-1.5 flex items-center gap-1.5 text-[12px] tabular-nums',
+        'me-1.5 flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12px] tabular-nums',
         nearlyFull ? 'text-warn' : 'text-faint',
       )}
       title={
@@ -347,7 +366,7 @@ interface RoundButtonProps {
   children: React.ReactNode
 }
 
-function RoundButton({ label, disabled = false, onClick, children }: RoundButtonProps) {
+export function RoundButton({ label, disabled = false, onClick, children }: RoundButtonProps) {
   return (
     <button
       type="button"

@@ -28,6 +28,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -180,6 +181,18 @@ async function run() {
     // Downloads go to its container, and Settings say so, not "~/Models".
     await settings.getByText(`~/Library/Containers/${BUNDLE_ID}/Data/Models`).waitFor()
     await shot(page, 'sandbox-engine')
+
+    // The stores do not let an app run commands: no agents, and nothing they run on.
+    assert.equal(await settings.getByText('Connectors', { exact: true }).count(), 0)
+    assert.equal(existsSync(join(app, 'Contents', 'Resources', 'agent')), false)
+    const refused = await page.evaluate(() =>
+      Promise.allSettled([
+        window.studio.agent.newFolder(),
+        window.studio.agent.start({}),
+        window.studio.connectors.save({}),
+      ]).then((results) => results.map((result) => String(result.reason))),
+    )
+    for (const reason of refused) assert.match(reason, /not part of the store version/)
     await page.keyboard.press('Escape')
   } catch (error) {
     await shot(page, 'sandbox-failure')

@@ -35,6 +35,8 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 
 After building, run `node e2e/openrouter.mjs` to exercise the hosted chat UI against a simulated OpenRouter service. Set the same model and Python variables to include side-by-side comparisons with a real local model.
 
+For a change to agents, run `node e2e/agent.mjs` after building. It drives agent chats in the app with a scripted model, so it needs no engine. Set `MXS_E2E_APP` to a packaged app's executable to test that instead, which also covers the files `scripts/bundle-agent.mjs` lays out.
+
 For a change to Memory Saver, compare the listed mixture-of-experts models with and without it. The script downloads no weights, and takes the Python of the engine the models are listed for:
 
 ```bash

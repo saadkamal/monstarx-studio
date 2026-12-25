@@ -10,7 +10,16 @@ import clsx from 'clsx'
 import { ChevronRight, Flag, Pencil, RefreshCw } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { continueReply, editMessage, regenerateReply, sendReport, useStudio } from '../state/store'
+import { isOpen } from '../lib/agent'
+import {
+  continueReply,
+  editMessage,
+  regenerateReply,
+  selectStreamingChatId,
+  sendReport,
+  useStudio,
+} from '../state/store'
+import { AgentItems, ChangedFiles } from './AgentSteps'
 import { MessageAttachments } from './Attachments'
 import { Markdown } from './Markdown'
 import { Button, CopyButton, Dialog, ErrorNote, IconButton, useCopy } from './ui'
@@ -91,9 +100,7 @@ function MessageEditor({ message, onClose }: { message: UserMessage; onClose: ()
   }, [])
 
   const submit = () => {
-    if (!canSend) return
-    onClose()
-    void editMessage(message.id, text)
+    if (canSend && editMessage(message.id, text)) onClose()
   }
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
@@ -147,7 +154,10 @@ function AssistantReply({
         : undefined
   })
   const live = message.status === 'streaming' && stream !== null
-  const waiting = live && message.content === '' && message.reasoning === ''
+  // While a step of an agent shows that it runs or waits, nothing else has to.
+  const stepShows = isOpen(message.agent?.items.at(-1))
+  const waiting = live && message.content === '' && message.reasoning === '' && !stepShows
+  const busy = useStudio((state) => selectStreamingChatId(state) !== null)
   // Continuing a reply is this app's own; other servers on the network cannot.
   const canContinue = useStudio(
     (state) =>
@@ -158,24 +168,35 @@ function AssistantReply({
 
   return (
     <article className="group/message animate-fade-in">
+      {message.agent && (
+        <AgentItems
+          message={message}
+          thinking={(text, seconds) => (
+            <Thinking text={text} seconds={seconds} thinkingNow={false} startedAt={null} />
+          )}
+        />
+      )}
       {message.reasoning !== '' && (
         <Thinking
-          message={message}
+          text={message.reasoning}
+          seconds={message.reasoningSeconds}
           thinkingNow={live && message.content === ''}
           startedAt={stream?.reasoningStartedAt ?? null}
         />
       )}
       {message.content !== '' && <Markdown text={message.content} />}
-      {waiting && <Waiting reading={stream.reading} />}
+      {waiting && <Waiting reading={stream.reading} writing={stream.writing} />}
       {message.status === 'failed' && message.error && (
         <ErrorNote error={message.error} className={clsx(message.content !== '' && 'mt-3')} />
       )}
+      {!live && <ChangedFiles message={message} busy={busy} />}
       {!live && (
         <div className="mt-1.5 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-faint">
           {isLast &&
             canContinue &&
             !message.lane &&
             !message.greeting &&
+            !message.agent &&
             message.finishReason === 'length' &&
             message.content !== '' && (
               <Button className="me-1" disabled={!canAsk} onClick={() => void continueReply()}>
@@ -299,22 +320,23 @@ function ReportDialog({
 }
 
 interface ThinkingProps {
-  message: AssistantMessage
+  text: string
+  seconds: number | null
   thinkingNow: boolean
   /** When thinking began, on the `performance.now()` clock. */
   startedAt: number | null
 }
 
 /** The model's reasoning, folded into one line until it is opened. */
-function Thinking({ message, thinkingNow, startedAt }: ThinkingProps) {
+function Thinking({ text, seconds, thinkingNow, startedAt }: ThinkingProps) {
   const [open, setOpen] = useState(false)
   const elapsed = useElapsedSeconds(thinkingNow ? startedAt : null)
   const label = thinkingNow
     ? elapsed >= 1
       ? t('message.thinkingFor', { duration: formatSeconds(elapsed) })
       : t('message.thinking')
-    : message.reasoningSeconds !== null
-      ? t('message.thoughtFor', { duration: formatSeconds(message.reasoningSeconds) })
+    : seconds !== null
+      ? t('message.thoughtFor', { duration: formatSeconds(seconds) })
       : t('message.thoughts')
 
   return (
@@ -336,7 +358,7 @@ function Thinking({ message, thinkingNow, startedAt }: ThinkingProps) {
       </button>
       {open && (
         <div className="mt-1.5 animate-fade-in border-edge border-s-2 ps-3.5">
-          <Markdown text={message.reasoning} quiet />
+          <Markdown text={text} quiet />
         </div>
       )}
     </div>
@@ -344,7 +366,18 @@ function Thinking({ message, thinkingNow, startedAt }: ThinkingProps) {
 }
 
 /** Shown from sending until the first token arrives. */
-function Waiting({ reading }: { reading: { processed: number; total: number } | null }) {
+function Waiting({
+  reading,
+  writing,
+}: {
+  reading: { processed: number; total: number } | null
+  writing: number | null
+}) {
+  if (writing !== null) {
+    return (
+      <p className="shimmer text-[13px]">{t('agent.writing', { count: formatCount(writing) })}</p>
+    )
+  }
   if (reading && reading.total > 0) {
     return (
       <p className="shimmer text-[13px]">

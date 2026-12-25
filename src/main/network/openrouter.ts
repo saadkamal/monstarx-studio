@@ -1,10 +1,13 @@
 import { rm } from 'node:fs/promises'
+import { hostedCanUseTools } from '@shared/agent'
 import { t } from '@shared/i18n'
 import { hostedModel } from '@shared/openrouter'
 import type { OpenRouterModel } from '@shared/types'
+import type { ModelRoute } from '../agent/protocol'
+import { openRouterRoute } from '../agent/route'
 import { buildCompletionBody } from '../chat/request'
 import { asNumber, asRecord, readJsonFile, writeJsonFile } from '../files'
-import { toChatRequest } from '../validate'
+import { toChatRequest, toParams } from '../validate'
 import type { SecretCodec } from './keys'
 
 const API = 'https://openrouter.ai/api/v1'
@@ -146,11 +149,23 @@ export class OpenRouter {
     return models
   }
 
-  async completion(id: string, raw: unknown, signal: AbortSignal): Promise<Response> {
+  private async select(id: string, signal?: AbortSignal): Promise<OpenRouterModel> {
     await this.changes
     if (!this.catalogue.has(id)) await this.models(signal)
     const selected = this.catalogue.get(id)
     if (!selected) throw new Error(t('router.unavailable'))
+    return selected
+  }
+
+  /** What the agent's process needs to use a model itself, the key included. */
+  async route(id: string, raw: unknown): Promise<ModelRoute> {
+    const selected = await this.select(id)
+    if (!hostedCanUseTools(selected)) throw new Error(t('agent.noTools', { model: selected.name }))
+    return openRouterRoute(selected, API, this.credential(), toParams(raw, hostedModel(selected)))
+  }
+
+  async completion(id: string, raw: unknown, signal: AbortSignal): Promise<Response> {
+    const selected = await this.select(id, signal)
     const model = hostedModel(selected)
     const request = toChatRequest(raw, model)
     const body = buildCompletionBody(request, model, id, {

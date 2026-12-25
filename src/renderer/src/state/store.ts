@@ -7,6 +7,7 @@
  */
 
 import { ABOUT } from '@shared/about'
+import { canUseTools, hostedCanUseTools } from '@shared/agent'
 import { isImage, MAX_ATTACHMENTS } from '@shared/attachments'
 import {
   DEFAULT_LOCALE,
@@ -28,9 +29,11 @@ import type {
   Attachment,
   BackendChoice,
   Chat,
+  ChatMessage,
   ChatRequest,
   ChatStreamEvent,
   ChatSummary,
+  Connector,
   EngineState,
   EnvironmentState,
   FoundServer,
@@ -49,7 +52,20 @@ import type {
   UpdateState,
 } from '@shared/types'
 import { create } from 'zustand'
-import { AttachmentError, type AttachmentProblem, readAttachment } from '../lib/attachments'
+import {
+  agentHistory,
+  endedWork,
+  hasOpenChanges,
+  NO_WORK,
+  splitContent,
+  withItems,
+} from '../lib/agent'
+import {
+  AttachmentError,
+  type AttachmentProblem,
+  documentText,
+  readAttachment,
+} from '../lib/attachments'
 import {
   createAssistantMessage,
   createChat,
@@ -67,6 +83,8 @@ interface ActiveStream {
   reasoningStartedAt: number | null
   /** Progress through a long prompt, before the first token. */
   reading: { processed: number; total: number } | null
+  /** Tokens of the step the agent's model is writing, which shows once it is complete. */
+  writing: number | null
   stopRequested: boolean
 }
 
@@ -131,6 +149,8 @@ export interface StudioState {
   pendingFiles: Record<string, PendingFile[]>
   /** Why the files attached last could not all be, until more are attached or a message is sent. */
   attachProblems: AttachProblem[]
+  /** What gives the agent more tools, once Settings has asked for the list. */
+  connectors: Connector[] | null
 }
 
 const EMPTY_SETTINGS: Settings = {
@@ -180,6 +200,7 @@ export const useStudio = create<StudioState>(() => ({
   loginItem: null,
   pendingFiles: {},
   attachProblems: [],
+  connectors: null,
 }))
 
 const get = useStudio.getState
@@ -224,6 +245,31 @@ export function selectIsStreamingHere(state: StudioState): boolean {
 
 export function selectStreamingChatId(state: StudioState): string | null {
   return Object.values(state.streams)[0]?.chatId ?? null
+}
+
+/** Why the open chat's model cannot work as an agent, though the chat asks it to. */
+export function selectAgentProblem(state: StudioState): string | null {
+  const chat = selectActiveChat(state)
+  if (!chat?.agent) return null
+  const model = agentModel(state, chat)
+  return model && !model.able ? t('agent.noTools', { model: model.name }) : null
+}
+
+/**
+ * The model an agent chat would use, whether it can, and where everything the
+ * agent reads is sent when it is not on this computer. Null while there is none.
+ */
+export function agentModel(
+  state: StudioState,
+  chat: Chat | null,
+): { name: string; able: boolean; sentTo: string | null } | null {
+  if (chat?.openRouter) {
+    const { model } = chat.openRouter
+    return { name: model.name, able: hostedCanUseTools(model), sentTo: 'OpenRouter' }
+  }
+  if (state.engine.phase !== 'ready') return null
+  const { model } = state.engine.target
+  return { name: model.name, able: canUseTools(model), sentTo: model.remote?.host ?? null }
 }
 
 export function canSendInChat(state: StudioState): boolean {
@@ -363,6 +409,9 @@ export async function startStudio(): Promise<() => void> {
     api.library.onState((library) => set({ library })),
     api.settings.onChange(onSettingsChanged),
     api.chat.onEvent(onChatEvent),
+    api.agent.onDocument(({ id, name, data }) => {
+      void documentText(name, data).then((result) => api.agent.documentRead(id, result))
+    }),
     api.updates.onState((updates) => set({ updates })),
     api.network.onShareState((state) => {
       const { share } = get()
@@ -777,7 +826,7 @@ export async function deleteChat(id: string): Promise<void> {
   await attempt(() => studio().chats.delete(id))
 }
 
-function storeChat(chat: Chat): void {
+export function storeChat(chat: Chat): void {
   const state = get()
   // A chat that holds only a greeting stays in memory until the user writes in it,
   // so loading a model never adds an empty chat to the list.
@@ -831,7 +880,7 @@ export async function sendMessage(text: string): Promise<void> {
   const state = get()
   const attachments = selectDraftAttachments(state)
   if (!attachments || (!content && attachments.length === 0)) return
-  if (selectStreamingChatId(state) || !canSendInChat(state)) return
+  if (selectStreamingChatId(state) || !canSendInChat(state) || selectAgentProblem(state)) return
   const now = Date.now()
   // A message of files alone is named after the first of them.
   const label = content || (attachments[0]?.name ?? '')
@@ -874,9 +923,9 @@ export function attachFiles(files: File[]): void {
   accepted.forEach((file, index) => {
     const id = added[index]?.id ?? ''
     readAttachment(file, { images }).then(
-      (attachment) => updatePendingFile(key, id, attachment),
+      (attachment) => changePendingFile(id, (file) => [{ ...file, attachment }]),
       (error: unknown) => {
-        removePendingFile(key, id)
+        changePendingFile(id, () => [])
         const problem = error instanceof AttachmentError ? error.problem : 'unreadable'
         set({ attachProblems: [...get().attachProblems, { name: file.name, problem }] })
       },
@@ -884,24 +933,18 @@ export function attachFiles(files: File[]): void {
   })
 }
 
-export function removePendingFile(key: string, id: string): void {
-  const { pendingFiles } = get()
-  const files = pendingFiles[key]
-  if (!files) return
-  set({ pendingFiles: { ...pendingFiles, [key]: files.filter((file) => file.id !== id) } })
+export function removePendingFile(id: string): void {
+  changePendingFile(id, () => [])
 }
 
-function updatePendingFile(key: string, id: string, attachment: Attachment): void {
+/** Changes a file in whichever draft it is now, or nothing when it was removed or sent meanwhile. */
+function changePendingFile(id: string, change: (file: PendingFile) => PendingFile[]): void {
   const { pendingFiles } = get()
-  const files = pendingFiles[key]
-  // The file was removed, or its message sent, while it was being read.
-  if (!files?.some((file) => file.id === id)) return
-  set({
-    pendingFiles: {
-      ...pendingFiles,
-      [key]: files.map((file) => (file.id === id ? { ...file, attachment } : file)),
-    },
-  })
+  const draft = Object.entries(pendingFiles).find(([, files]) => files.some((f) => f.id === id))
+  if (!draft) return
+  const [key, files] = draft
+  const changed = files.flatMap((file) => (file.id === id ? change(file) : [file]))
+  set({ pendingFiles: { ...pendingFiles, [key]: changed } })
 }
 
 export function dismissAttachProblems(): void {
@@ -933,6 +976,7 @@ function maybeGreet(): void {
   )
     return
   const open = selectActiveChat(state)
+  if (open?.agent) return
   if (state.drafts[selectDraftKey(state)] || state.pendingFiles[selectDraftKey(state)]?.length)
     return
   // A chat with a conversation in it is left alone; one with only an earlier greeting gets a new one.
@@ -963,22 +1007,44 @@ function greetingParams(model: ModelInfo, settings: Settings): GenerationParams 
   }
 }
 
-/** Replaces a message and everything after it, then asks for a new reply. The message keeps its files. */
-export async function editMessage(messageId: string, text: string): Promise<void> {
+/**
+ * Replaces a message and everything after it, then asks for a new reply. The
+ * message keeps its files. Gives whether it went ahead.
+ */
+export function editMessage(messageId: string, text: string): boolean {
   const content = text.trim()
   const state = get()
   const chat = selectActiveChat(state)
-  if (!chat || selectStreamingChatId(state) || !canSendInChat(state)) return
+  if (!chat || selectStreamingChatId(state) || !canSendInChat(state)) return false
   const index = chat.messages.findIndex((message) => message.id === messageId)
   const original = chat.messages[index]
-  if (original?.role !== 'user') return
+  if (original?.role !== 'user') return false
   const attachments = original.attachments ?? []
-  if (!content && attachments.length === 0) return
+  if (!content && attachments.length === 0) return false
+  if (!agentCanStart(state) || !canDrop(chat.messages.slice(index))) return false
   const kept = chat.messages.slice(0, index)
-  await startReply({
+  void startReply({
     ...chat,
     messages: [...kept, createUserMessage(content, Date.now(), attachments)],
   })
+  return true
+}
+
+/** Whether the model can work as the chat asks it to. Says why when it cannot. */
+function agentCanStart(state: StudioState): boolean {
+  const problem = selectAgentProblem(state)
+  if (problem) showNotice(problem)
+  return problem === null
+}
+
+/**
+ * Whether replies may be replaced. Files an agent changed would stay changed
+ * with nothing left to undo them by, so that comes first.
+ */
+function canDrop(messages: ChatMessage[]): boolean {
+  if (!messages.some(hasOpenChanges)) return true
+  showNotice(t('agent.undoFirst'))
+  return false
 }
 
 type Lane = NonNullable<AssistantMessage['lane']>
@@ -997,13 +1063,19 @@ export async function regenerateReply(messageId: string): Promise<void> {
   const original = chat.messages[index]
   if (
     original?.role !== 'assistant' ||
-    chat.messages.slice(index + 1).some((m) => m.role === 'user')
+    chat.messages.slice(index + 1).some((m) => m.role === 'user') ||
+    !agentCanStart(state) ||
+    !canDrop([original])
   )
     return
-  const reply = { ...createAssistantMessage(Date.now()), lane: original.lane }
+  const reply = { ...createReply(chat, Date.now()), lane: original.lane }
   const history = chat.messages.slice(0, index)
   const next = { ...chat, messages: chat.messages.map((m) => (m.id === original.id ? reply : m)) }
   selectReplyChat(next)
+  if (chat.agent) {
+    await launchAgent(next, reply, history)
+    return
+  }
   await launchReply(chat.id, reply, {
     messages: toRequestMessages(history, imagesFor(chat, reply.lane), reply.lane),
   })
@@ -1016,6 +1088,14 @@ function imagesFor(chat: Chat, lane?: Lane): boolean {
     : engine.phase === 'ready' && engine.acceptsImages
 }
 
+/** An empty reply, which knows from the start which folder it works in. */
+function createReply({ agent, openRouter }: Chat, now: number): AssistantMessage {
+  const reply = createAssistantMessage(now)
+  return agent && !openRouter?.local
+    ? { ...reply, agent: { ...NO_WORK, folder: agent.folder } }
+    : reply
+}
+
 async function startReply(chat: Chat): Promise<void> {
   const route = chat.openRouter
   const lanes: (Lane | undefined)[] = route
@@ -1025,9 +1105,16 @@ async function startReply(chat: Chat): Promise<void> {
     : [undefined]
   const now = Date.now()
   const replies = lanes.map((lane) => ({
-    ...createAssistantMessage(now),
+    ...createReply(chat, now),
     ...(lane ? { lane } : {}),
   }))
+  const [first] = replies
+  if (chat.agent && first && !route?.local) {
+    const next = { ...chat, updatedAt: now, messages: [...chat.messages, first] }
+    selectReplyChat(next)
+    await launchAgent(next, first, chat.messages)
+    return
+  }
   selectReplyChat({ ...chat, updatedAt: now, messages: [...chat.messages, ...replies] })
   await Promise.all(
     replies.map((reply) =>
@@ -1070,6 +1157,54 @@ export async function continueReply(): Promise<void> {
   })
 }
 
+/** Has the agent write a reply, with every message before it for it to go on from. */
+async function launchAgent(
+  chat: Chat,
+  reply: AssistantMessage,
+  before: ChatMessage[],
+): Promise<void> {
+  const { agent: setup, openRouter: route } = chat
+  const asked = before.at(-1)
+  if (!setup || asked?.role !== 'user') return
+  const state = get()
+  const streamId = openStream(chat.id, reply.id)
+  try {
+    const model = route
+      ? hostedModel(route.model)
+      : state.engine.phase === 'ready'
+        ? state.engine.target.model
+        : null
+    if (!model) throw new Error(t('chat.error.noModel.message'))
+    await studio().agent.start({
+      streamId,
+      chatId: chat.id,
+      messageId: reply.id,
+      setup,
+      openRouterModel: route?.model.id ?? null,
+      history: agentHistory(before.slice(0, -1)),
+      ...splitContent(asked, imagesFor(chat, reply.lane)),
+      params: paramsFor(model, state.settings),
+    })
+  } catch (error) {
+    finishReply(streamId, { status: 'failed', error: { message: errorMessage(error) } })
+  }
+}
+
+function openStream(chatId: string, messageId: string): string {
+  const streamId = crypto.randomUUID()
+  const stream: ActiveStream = {
+    streamId,
+    chatId,
+    messageId,
+    reasoningStartedAt: null,
+    reading: null,
+    writing: null,
+    stopRequested: false,
+  }
+  set({ streams: { ...get().streams, [streamId]: stream } })
+  return streamId
+}
+
 async function launchReply(
   chatId: string,
   reply: AssistantMessage,
@@ -1077,16 +1212,7 @@ async function launchReply(
 ): Promise<void> {
   const state = get()
   const route = state.openChats[chatId]?.openRouter
-  const streamId = crypto.randomUUID()
-  const stream: ActiveStream = {
-    streamId,
-    chatId,
-    messageId: reply.id,
-    reasoningStartedAt: null,
-    reading: null,
-    stopRequested: false,
-  }
-  set({ streams: { ...state.streams, [streamId]: stream } })
+  const streamId = openStream(chatId, reply.id)
   try {
     if (reply.lane === 'openrouter' && route) {
       await studio().openRouter.start(
@@ -1144,12 +1270,26 @@ function onChatEvent(event: ChatStreamEvent): void {
   const id = event.streamId
   switch (event.type) {
     case 'reading':
-      set({
-        streams: {
-          ...get().streams,
-          [id]: { ...stream, reading: { processed: event.processed, total: event.total } },
-        },
+      changeStream(id, { reading: { processed: event.processed, total: event.total } })
+      break
+    case 'writing':
+      changeStream(id, { reading: null, writing: event.tokens })
+      break
+    case 'agent-items':
+      flushDelta(id)
+      changeStream(id, {
+        reading: null,
+        writing: null,
+        ...(event.settled ? { reasoningStartedAt: null } : {}),
       })
+      changeReply(id, (message) => withItems(message, event))
+      saveSoon(stream.chatId)
+      break
+    case 'agent-result':
+      changeReply(id, (message) => ({
+        ...message,
+        agent: { ...(message.agent ?? NO_WORK), ...event.result },
+      }))
       break
     case 'delta': {
       const delta = pendingDeltas.get(id) ?? { content: '', reasoning: '' }
@@ -1179,6 +1319,38 @@ function onChatEvent(event: ChatStreamEvent): void {
   }
 }
 
+function changeStream(id: string, patch: Partial<ActiveStream>): void {
+  const { streams } = get()
+  const stream = streams[id]
+  if (stream) set({ streams: { ...streams, [id]: { ...stream, ...patch } } })
+}
+
+/** Changes the reply a stream is writing, on screen only. */
+function changeReply(id: string, change: (message: AssistantMessage) => AssistantMessage): void {
+  const state = get()
+  const stream = state.streams[id]
+  const chat = stream && state.openChats[stream.chatId]
+  const message = chat?.messages.find((other) => other.id === stream?.messageId)
+  if (!chat || message?.role !== 'assistant') return
+  set({ openChats: { ...state.openChats, [chat.id]: replaceMessage(chat, change(message)) } })
+}
+
+const SAVE_WORK_EVERY_MS = 3000
+let saveWaits = false
+
+/** An agent can work for an hour, so what it has done is saved on the way. */
+function saveSoon(chatId: string): void {
+  if (saveWaits) return
+  saveWaits = true
+  setTimeout(() => {
+    saveWaits = false
+    const chat = get().openChats[chatId]
+    if (chat && selectStreamingChatId(get()) === chatId) {
+      void attempt(() => studio().chats.save(chat))
+    }
+  }, SAVE_WORK_EVERY_MS)
+}
+
 function flushDelta(id: string): void {
   const delta = pendingDeltas.get(id)
   pendingDeltas.delete(id)
@@ -1204,7 +1376,10 @@ function flushDelta(id: string): void {
   }
   set({
     openChats: { ...state.openChats, [chat.id]: replaceMessage(chat, updated) },
-    streams: { ...state.streams, [id]: { ...stream, reasoningStartedAt, reading: null } },
+    streams: {
+      ...state.streams,
+      [id]: { ...stream, reasoningStartedAt, reading: null, writing: null },
+    },
   })
 }
 
@@ -1223,14 +1398,19 @@ function finishReply(id: string, result: Partial<AssistantMessage>): void {
     (stream.reasoningStartedAt !== null
       ? (performance.now() - stream.reasoningStartedAt) / 1000
       : null)
-  const finished: AssistantMessage = { ...message, reasoningSeconds, ...result }
+  const finished: AssistantMessage = {
+    ...message,
+    ...(message.agent ? { agent: endedWork(message.agent) } : {}),
+    reasoningSeconds,
+    ...result,
+  }
   storeChat({ ...replaceMessage(chat, finished), updatedAt: Date.now() })
 }
 
 // --- Errors -------------------------------------------------------------------
 
 /** Runs a call to the app core; a failure becomes a notice instead of an unhandled rejection. */
-async function attempt<T>(action: () => Promise<T>): Promise<T | null> {
+export async function attempt<T>(action: () => Promise<T>): Promise<T | null> {
   try {
     return await action()
   } catch (error) {

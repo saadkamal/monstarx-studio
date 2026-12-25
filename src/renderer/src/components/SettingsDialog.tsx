@@ -9,6 +9,7 @@ import { t } from '@shared/i18n'
 import { yourModels } from '@shared/models'
 import type {
   BackendChoice,
+  Connector,
   EnvironmentState,
   LlamaBackend,
   Settings,
@@ -18,6 +19,7 @@ import type {
 } from '@shared/types'
 import { type ReactNode, useEffect, useState } from 'react'
 import { tildePath } from '../lib/describe'
+import { selectAgentsAvailable } from '../state/agent'
 import {
   checkForUpdates,
   chooseModelsFolder,
@@ -42,6 +44,7 @@ import {
   useStudio,
 } from '../state/store'
 import { ClientList } from './Connections'
+import { ConnectorForm, ConnectorList } from './Connectors'
 import { LanguagePicker } from './LanguagePicker'
 import {
   Button,
@@ -74,11 +77,22 @@ export function SettingsDialog() {
   const app = useStudio((state) => state.app)
   const updates = useStudio((state) => state.updates)
   const library = useStudio((state) => state.library)
+  const agents = useStudio(selectAgentsAvailable)
+  /** The connector being changed, or null for a new one; undefined while the list shows. */
+  const [connector, setConnector] = useState<Connector | null | undefined>()
   const downloading = Object.values(library?.downloads ?? {}).some(
     (download) => download.phase === 'downloading' || download.phase === 'waiting',
   )
 
+  // Settings opened again begin with the list.
+  useEffect(() => {
+    if (!open) setConnector(undefined)
+  }, [open])
+
   if (!open) return null
+  if (connector !== undefined) {
+    return <ConnectorForm connector={connector} onClose={() => setConnector(undefined)} />
+  }
   return (
     <Dialog title={t('settings.title')} onClose={closeSettings}>
       <Row label={t('settings.appearance')}>
@@ -97,6 +111,8 @@ export function SettingsDialog() {
       </Row>
 
       <ShareRow enabled={settings.shareOnNetwork} />
+
+      {agents && <ConnectorList onEdit={setConnector} />}
 
       {library && (
         <Row

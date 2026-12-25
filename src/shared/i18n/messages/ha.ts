@@ -848,4 +848,143 @@ export const ha: Messages = {
   'reasoning.effort.high': 'Babba',
   'reasoning.effort.xhigh': 'Babba sosai',
   'reasoning.effort.max': 'Mafi girma',
+
+  // Chats in which the model works as an agent.
+  'agent.pill': 'Wakili',
+  'agent.menuTitle': 'Bari samfurin ya yi aikin',
+  'agent.menuBody':
+    'A babban fayil ɗin da ka zaɓa, yana karanta fayiloli, yana rubuta su yana kuma tsara su, yana gudanar da umarni, kuma yana amfani da mahaɗanka.',
+  'agent.chooseFolder': 'Zaɓi babban fayil…',
+  'agent.newFolder': 'Fara da babban fayil marar komai',
+  'agent.recentFolders': 'Manyan fayiloli na baya-bayan nan',
+  'agent.connectors': 'Mahaɗai…',
+  'agent.turnOff': 'Kashe',
+  'agent.noTools':
+    '{model} ba zai iya amfani da kayan aiki ba, don haka ba zai iya aiki a matsayin wakili ba. Zaɓi samfurin da zai iya.',
+  'agent.mode.label': 'Lokacin da wakilin ke tambaya',
+  'agent.mode.ask': 'Tambaya kafin aiki',
+  'agent.mode.askHint':
+    'Kana ganin kowane canji da kowane umarni, kuma kana ba da izini, kafin a aiwatar da shi.',
+  'agent.mode.auto': 'Aiki da kansa',
+  'agent.mode.autoHint':
+    'Yana canza fayiloli yana kuma gudanar da umarni a babban fayil ɗin ba tare da tambaya ba. Yana tambaya kafin ya yi duk wani abu da ya wuce nan.',
+  'agent.mode.autoHintCommands':
+    'Yana canza fayiloli a babban fayil ɗin ba tare da tambaya ba. Yana tambaya kafin kowane umarni.',
+  'agent.empty.title': 'Me ake so a yi?',
+  'agent.empty.body':
+    '{model} yana aiki a “{folder}”. Kana ganin kowane mataki, kuma za ka iya warware abin da ya canza.',
+  'agent.empty.context':
+    'Yanzu wannan samfurin yana da wurin token {count}. Wakili ya fi yin aiki da kyau idan akwai ƙarin wuri.',
+  'agent.empty.raise': 'Yi amfani da {count}',
+  'agent.sentTo':
+    'Ana aika abin da yake karantawa a babban fayil ɗin zuwa {place}, inda wannan samfurin ke aiki.',
+  'agent.placeholder': 'Bayyana aikin da za a yi',
+  'agent.contextHint':
+    'Ana amfani da token {used} cikin {limit}. Idan taɗi ya zarce mahallin, ana taƙaita sassansa na farko.',
+  'agent.step.read': 'Karanta',
+  'agent.step.list': 'Jera',
+  'agent.step.search': 'Nemo',
+  'agent.step.write': 'Rubuta',
+  'agent.step.edit': 'Gyara',
+  'agent.step.move': 'Matsar da',
+  'agent.step.delete': 'Goge',
+  'agent.step.folder': 'Sabon babban fayil',
+  'agent.step.sum': 'Lissafa',
+  'agent.step.command': 'Gudanar da',
+  'agent.status.preparing': 'Ana rubutawa',
+  'agent.status.asking': 'Ana jiranka',
+  'agent.status.running': 'Ana aiwatarwa',
+  'agent.status.done': 'An gama',
+  'agent.status.failed': 'An kasa',
+  'agent.status.refused': 'Ba a ba da izini ba',
+  'agent.status.stopped': 'An dakatar',
+  'agent.step.noOutput': 'Babu fitarwa',
+  'agent.step.notShown':
+    'Ba a nuna abin da ke ciki ba: ba rubutu ba ne, ko kuma ya yi girma da yawa.',
+  'agent.writing': 'Ana rubuta mataki na gaba, token {count}',
+  'agent.compacted': 'An taƙaita sassan farko na wannan taɗin don samar da wuri.',
+  'agent.ask.change': 'A ba da izinin wannan canjin?',
+  'agent.ask.command': 'A gudanar da wannan umarnin?',
+  'agent.ask.connector': 'A yi amfani da {connector}?',
+  'agent.ask.reachFolder':
+    'Zai iya canza fayiloli a wannan babban fayil kawai, kuma ba shi da damar shiga intanet.',
+  'agent.ask.reachInternet':
+    'Yana amfani da intanet, kuma zai iya canza fayiloli a wannan babban fayil kawai.',
+  'agent.ask.reachAll': 'Zai iya isa ga duk abin da kake iya isa gare shi a wannan kwamfutar.',
+  'agent.ask.allow': 'Ba da izini',
+  'agent.ask.always': 'Kullum a wannan taɗin',
+  'agent.ask.alwaysChanges':
+    'Yana ba da izinin kowane canjin fayil a wannan babban fayil har ƙarshen wannan taɗin',
+  'agent.ask.alwaysCommands':
+    'Yana ba da izinin duk umarnin da bai wuce iyakar wannan ba har ƙarshen wannan taɗin',
+  'agent.ask.alwaysThis': 'Yana ba da izinin wannan kaɗai har ƙarshen wannan taɗin',
+  'agent.ask.alwaysTool':
+    'Yana ba da izinin wannan kayan aikin, ko me aka nemi ya yi, har ƙarshen wannan taɗin',
+  'agent.ask.no': 'Kada a ba da izini',
+  'agent.changed': 'Fayilolin da aka canza: {count}',
+  'agent.undo': 'Warware',
+  'agent.undone': 'An warware canje-canjen',
+  'agent.undoSkipped': 'An bar su yadda suke, saboda sun sake canzawa daga baya: {files}',
+  'agent.replaced.trash': 'Abin da yake wurin kafin yanzu yana cikin Shara: {name}',
+  'agent.replaced.recycleBin': 'Abin da yake wurin kafin yanzu yana cikin Recycle Bin: {name}',
+  'agent.replaced.folder': 'Abin da yake wurin kafin yanzu yana cikin babban fayil ɗin {name}',
+  'agent.undoPartial':
+    'Ba a iya ajiye kwafin wasu fayiloli ba, don haka ba komai ne za a iya warwarewa ba.',
+  'agent.undoFirst': 'Fara da warware abin da wannan amsar ta canza, ko rubuta sabon saƙo.',
+  'agent.notify.asking': 'Wakilin yana buƙatar izininka',
+  'agent.notify.done': 'Wakilin ya gama',
+  'agent.error.folderTooWide':
+    'Wakili ba zai iya aiki a wannan babban fayil ba, domin yana ɗauke da fayilolin tsarin kwamfuta, maɓallai ko duk abin da kake da shi. Zaɓi babban fayil mai ɗauke da abin da wakilin ke buƙata kawai.',
+  'agent.error.folderGone': 'Wannan babban fayil ba ya wurin yanzu: {folder}',
+  'agent.error.busy': 'Wakilin yana kan aiki a wannan taɗin har yanzu.',
+  'agent.error.nothingToUndo': 'Babu sauran abin da za a warware.',
+  'agent.undoneFolder': 'Canje-canjen da aka warware {time}',
+  'agent.error.ended': 'Wakilin ya tsaya ba zato ba tsammani. Aika saƙo don ci gaba.',
+  'dialog.chooseAgentFolder.title': 'Zaɓi babban fayil da wakilin zai yi aiki a ciki',
+  'dialog.startProgram.title': 'A fara wannan manhajar don wakilin?',
+  'dialog.startProgram.body':
+    'Tana farawa duk lokacin da wakili yake aiki, kuma za ta iya yin duk abin da kake iya yi a wannan kwamfutar. Ci gaba kawai idan ka san mece ce.',
+  'dialog.startProgram.button': 'Fara',
+  'connectors.title': 'Mahaɗai',
+  'connectors.hint':
+    'Sabis da manhajojin da ke ba wakilin ƙarin kayan aiki, kamar rubuce-rubucenka, kalanda ko wurin ajiyar lambarka. Duk wanda ke amfani da MCP, wato Model Context Protocol, zai yi aiki.',
+  'connectors.add': 'Ƙara…',
+  'connectors.tools': 'Kayan aiki: {count}',
+  'connectors.connecting': 'Ana haɗawa…',
+  'connectors.needsSignIn': 'Yana buƙatar ka shiga asusunka.',
+  'connectors.signIn': 'Shiga…',
+  'connectors.finishInBrowser': 'Kammala shiga a burauzarka.',
+  'connectors.check': 'Sake dubawa',
+  'connectors.edit': 'Gyara {name}',
+  'connectors.remove': 'Cire',
+  'connectors.addTitle': 'Ƙara mahaɗi',
+  'connectors.editTitle': 'Gyara mahaɗin',
+  'connectors.name': 'Suna',
+  'connectors.kind': 'Nauʼi',
+  'connectors.web': 'Sabis a yanar gizo',
+  'connectors.program': 'Manhaja a wannan kwamfutar',
+  'connectors.address': 'Adireshi',
+  'connectors.command': 'Umarni',
+  'connectors.commandHint': 'Kamar yadda za ka rubuta shi a terminal.',
+  'connectors.keys': 'Maɓallai',
+  'connectors.keysHintWeb':
+    'Sai idan sabis ɗin ya buƙace su: ana aika su a matsayin header. Sabis mai hanyar shiga ta kansa zai buɗe a burauzarka maimakon haka. Ana ajiye su a rufaffen tsari.',
+  'connectors.keysHintProgram':
+    'Sai idan manhajar ta buƙace su: ana ba ta su a matsayin environment variables. Ana ajiye su a rufaffen tsari.',
+  'connectors.addKey': 'Ƙara maɓalli',
+  'connectors.keyName': 'Sunan maɓallin',
+  'connectors.keyValue': 'Ƙima',
+  'connectors.keySaved': 'An ajiye',
+  'connectors.removeKey': 'Cire {name}',
+  'connectors.trustWeb':
+    'Wakilin zai iya aika abin da yake karantawa zuwa wannan sabis. Ƙara sabis ɗin da ka amince da su kawai.',
+  'connectors.trustProgram':
+    'Manhajar za ta iya yin duk abin da kake iya yi a wannan kwamfutar. Ƙara manhajojin da ka amince da su kawai.',
+  'connectors.save': 'Ajiye',
+  'connectors.error.name': 'Ba wa mahaɗin suna.',
+  'connectors.error.address': 'Rubuta cikakken adireshin, wanda ya fara da https://',
+  'connectors.error.program': 'Rubuta umarnin da ke buɗe manhajar.',
+  'connectors.error.secret':
+    'Ba za a iya amfani da “{name}” ba. Duba ko akwai sarari ko sabon layi a sunansa da ƙimarsa.',
+  'connectors.error.timeout': 'Bai amsa a kan lokaci ba.',
 }

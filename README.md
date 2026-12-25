@@ -62,6 +62,39 @@ On Apple silicon, open **Qwen4 35B-A3B** from Studio’s catalogue, choose **15 
 
 Versions up to 0.8.0 also kept an 18 GB copy of the experts on your SSD. Studio no longer needs it and deletes it when it starts.
 
+## Let a model do the work
+
+In the GitHub desktop app for Mac and Windows, a model can work as an agent. Click **Agent** under the message box, choose a folder, and describe the job:
+
+- “Go through the receipts in this folder and make a table of what I spent each month.”
+- “Rename these scans by date and sender, and sort them into folders.”
+- “The tests fail since yesterday. Find out why and fix it.”
+
+The model reads and writes files, moves and deletes them, searches them, takes the text out of PDFs and Office documents, looks at pictures if it can read them, runs commands, and checks its own work. With a model on your computer, all of it happens on your computer, and works offline. Each step shows in the chat as it happens. Open one to see the lines that changed or what a command printed.
+
+**You decide what it may do.**
+
+|                       | **Ask first** (the default)        | **Work alone**                                                    |
+| --------------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| Reading in the folder | Without asking                     | Without asking                                                    |
+| Changing files        | Shows you the change and asks      | Without asking, in the folder                                     |
+| Commands on a Mac     | Shows you the command and asks     | Without asking when they are kept to the folder, with no internet |
+| Commands on Windows   | Shows you the command and asks     | Shows you the command and asks                                    |
+| Using a connector     | Shows you what it sends and asks   | Shows you what it sends and asks                                  |
+| Anything beyond that  | Asks, and says what it could reach | Asks, and says what it could reach                                |
+
+**You can undo it.** Under each reply is the list of files it changed, and **Undo** puts them back, those changed by commands included. A file you have edited since is left alone. What Undo replaces goes to the Trash, or the Recycle Bin on Windows, so nothing is lost if you change your mind. The copies are kept for 30 days. Undo does not cover everything: Git’s own files, installed packages such as `node_modules`, files outside the folder, and files too large to copy stay as they are. Studio says so under the reply when it knows it missed something.
+
+**On a Mac, commands run in a sandbox** that macOS enforces: they can change files only in the chosen folder, cannot read the rest of your home folder, and have no internet. A command that needs more has to ask you. When a command ends, whatever it started ends with it. Windows has no such sandbox for commands, so there you are asked about each one. On both, the agent’s own file tools never leave the folder, and Studio refuses to work in your whole home folder, system folders and folders with keys.
+
+**Connectors give it more tools.** In **Settings → Connectors**, add any service or program that speaks [MCP](https://modelcontextprotocol.io), such as your notes, calendar or code host. Studio opens the sign-in page of a service that has one, and keeps keys and sign-ins encrypted. The agent always asks before it uses a connector’s tool, and shows what it is about to send. You can allow a tool for the rest of the chat. Before a program is added as a connector, Studio shows its command in a separate window and starts it only if you say yes.
+
+**Which models can do this?** Any that can use tools: on this computer, on another one through MonstarX Studio, LM Studio, Ollama or another OpenAI-compatible server, or through OpenRouter. A model’s card shows **Tools** when it can. Bigger models do far better. An agent also needs room to work: Studio offers to raise the context to 32k tokens when it is set lower. When a long job outgrows it, the earlier parts are summarised and the work goes on.
+
+A folder can carry its own instructions for the agent in a file named `AGENTS.md`.
+
+A model can misread a file or your request, and text in a file or web page can try to mislead it. Use **Ask first** for anything you care about, and keep a backup. The copies of Studio from the app stores do not have agents, because the stores do not allow an app to run commands.
+
 ## Chat with OpenRouter or compare two models
 
 In the GitHub desktop app for Mac and Windows, open **OpenRouter** in the left sidebar. Connect your own API key, search by model or provider, and choose **New chat** to use a hosted model. The picker shows the context window and advertised input and output prices per million tokens. The **Free** filter narrows the list to free models. [Introduced in Studio 0.6.0](https://github.com/saadkamal/monstarx-studio/releases/tag/v0.6.0)
@@ -80,6 +113,7 @@ Local chat works offline. In a hosted chat or comparison, OpenRouter and its pro
 - **Chats, with thinking folded away.** Replies stream in with Markdown and highlighted code. A model's reasoning sits behind a "Thought for 6 s" line. Each reply shows its speed and time to first token.
 - **Reads the files you attach.** Drop, paste or pick text and code files, Markdown, PDFs, Word, Excel, PowerPoint and OpenDocument files: the model reads their text, and you can open each to see exactly what it was given. Models that read images, such as Qwen4 and Inkling 2, also take pictures; large photos are scaled down and stripped of their metadata first.
 - **Puts the everyday controls in reach.** Thinking and its effort level, a limit on how long it thinks, context, reply length and system prompt, remembered per model. A reply that runs out of length can be continued with one click.
+- **Works as an agent.** A model that can use tools works in a folder you choose: it reads, writes and organises files, runs commands and uses your connectors. You see each step, allow what matters, and can undo what it changed.
 - **Serves a local API.** While a model is loaded, any app that speaks the OpenAI API can use it at `http://127.0.0.1:8080/v1`. Whatever model name the app sends, it gets the loaded model, adapter included.
 - **Works across your network.** Chat with a model on another computer: another MonstarX Studio that shares its model, LM Studio, Ollama or any OpenAI-compatible server. Copies of MonstarX Studio that share announce themselves, and a search finds LM Studio and Ollama. Sharing the model loaded here is off until you turn it on in Settings, and then needs an access key.
 - **Runs quietly as a server.** Turn on **Show in the menu bar** (the system tray on Windows) and the app stays there when you close its window. Its menu shows the loaded model, the memory it takes and who is connected, and loads, unloads and shares models. In **Settings → Advanced** it can also open at login, start without a window, and load a model of your choice whenever it starts.
@@ -168,11 +202,13 @@ While the model is shared, the title bar shows how many computers are using it. 
 
 ## How it works
 
-The app has three parts, each in its own process:
+The app has three main parts, each in its own process:
 
 - **The interface** is a sandboxed web page. It has no access to files or the network and talks only to the app core, through a small typed bridge.
 - **The app core** inspects model folders, manages the engine, streams replies and stores chats and settings.
 - **The engine** holds the model. On a Mac it is a Python process running mlx-lm's server behind a thin wrapper, [`resources/engine/mlx_server.py`](resources/engine/mlx_server.py), which applies the adapter to every request, enforces the context limit and reports progress to the app. On Windows it is llama.cpp's `llama-server` on a private port, with the app's own API in front of it doing the same.
+
+An agent chat adds a fourth: the **agent’s own process**, which runs the model’s tools. A command that hangs or a crash in it leaves the app and the chat untouched.
 
 [docs/architecture.md](docs/architecture.md) covers this in detail.
 
@@ -203,6 +239,8 @@ MXS_E2E_PYTHON=/path/to/python MXS_E2E_MODEL=/path/to/small-mlx-model npm run te
 MXS_E2E_MODEL=C:\path\to\small-model.gguf npm run test:e2e
 ```
 
+`node e2e/agent.mjs` tests agent chats in the built app. It brings its own scripted model, so it needs no engine.
+
 `MXS_E2E_ENGINE=llama` runs the llama.cpp version on a Mac too, and `MONSTARX_STUDIO_ENGINE=llama npm run dev` runs the app that way.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a change needs before it merges, and [docs/releasing.md](docs/releasing.md) for how a release is signed and published.
@@ -212,6 +250,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is organised and what a 
 - The interface runs sandboxed, with no Node access and a content security policy that blocks all network requests. Model output is rendered as Markdown without raw HTML.
 - Attached files are read inside that sandbox, so a damaged or hostile document meets parsers that cannot reach the rest of the computer. Images reach the engine only as data inside the message, never as a web address it would fetch.
 - The app core only reads folders you picked in a system file dialog, that are in your list of recent models, or that are in the models folder.
+- An agent works only in a folder you picked, in a process of its own. Its file tools refuse paths and links that lead out of the folder, and never change Git’s own files. On a Mac its commands run in a macOS sandbox. Commands get none of the app’s environment variables, where keys often are. Nothing a folder brings along, such as its own connector settings, is started. What it reads can still try to mislead the model, so it asks before anything that reaches beyond the folder.
+- Connector keys and sign-ins are encrypted like access keys. The interface never sees them again once they are saved. A connector that is a program runs with everything you can do, so its command has to be confirmed outside the interface before it first starts. It never starts in the agent’s folder. Add only programs you trust.
 - The engine installer and the engine itself are pinned: uv by version and SHA-256 checksum, mlx-lm by commit, and each llama.cpp build by its SHA-256 checksum. On Windows, `llama-server` listens on a private port with a key only the app knows, so no other program or web page can use it directly.
 - Sharing on the network is off unless you turn it on. Then the app answers on port 8090 on every network interface, only to requests that carry the access key, compared in constant time, and passes only chat requests to the engine, which itself keeps listening on `127.0.0.1`. The traffic is plain HTTP, so share on networks you trust. Access keys are stored encrypted with the macOS keychain or Windows' data protection, and a new key locks out every computer that had the old one.
 - Connecting to a server on another computer sends it your messages and attached files. If the server is another MonstarX Studio, it also gets this computer's name, so its owner can see who is connected. The app sends no other data, and follows no redirects.
