@@ -29,6 +29,7 @@ import {
   readlinkSync,
   renameSync,
   rmdirSync,
+  type Stats,
   statSync,
   symlinkSync,
   unlinkSync,
@@ -66,6 +67,20 @@ function workingFolder(): string {
     return process.cwd()
   } catch {
     return '/' // it was deleted
+  }
+}
+
+/**
+ * What is at a path, a link as the link it is. Nothing is there either when
+ * something on the way to it is no folder any more, or a link in a circle.
+ */
+export function infoOf(full: string): Stats | undefined {
+  try {
+    return lstatSync(full, { throwIfNoEntry: false })
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException
+    if (code === 'ENOTDIR' || code === 'ELOOP') return undefined
+    throw error
   }
 }
 
@@ -169,7 +184,7 @@ export const chmodInside = (full: string, mode: number): void =>
 export function makeFolderInside(root: string, full: string): string[] {
   const missing: string[] = []
   for (let at = full; at !== root && at !== dirname(at); at = dirname(at)) {
-    if (lstatSync(at, { throwIfNoEntry: false })) break
+    if (infoOf(at)) break
     missing.unshift(at)
   }
   for (const folder of missing) from(folder, (path) => mkdirSync(path))

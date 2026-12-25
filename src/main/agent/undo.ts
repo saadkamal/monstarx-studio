@@ -7,7 +7,7 @@
  * command changed.
  */
 
-import { existsSync, lstatSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import type { AgentUndoResult } from '@shared/types'
@@ -18,6 +18,7 @@ import {
   copyIn,
   deleteFolderInside,
   deleteInside,
+  infoOf,
   linkInside,
   makeFolderInside,
   moveInside,
@@ -54,7 +55,7 @@ async function finish(store: string): Promise<void> {
   const root = record?.root ?? folder?.root
   if (root === undefined || !(folder || record?.open.length)) return
   // On a disk that is not connected now, everything would seem to be gone.
-  if (!lstatSync(root, { throwIfNoEntry: false })?.isDirectory()) return
+  if (!infoOf(root)?.isDirectory()) return
   const empty: ChangeRecord = {
     root,
     files: [],
@@ -141,9 +142,19 @@ export async function undoChanges(
   const others: Item[] = []
   for (const [path, entry] of record.files) {
     const full = fullOf(path)
-    const item = await itemOf(store, path, full ?? '', entry)
-    if (!full) others.push({ ...item, state: 'kept' })
-    else items.set(path, item)
+    const stays: Item = {
+      path,
+      full: '',
+      entry,
+      state: 'kept',
+      now: null,
+      inTheWay: false,
+      aside: null,
+    }
+    // One in a folder that nobody may look into any more must not keep the rest from being undone.
+    const item = full ? await itemOf(store, path, full, entry).catch(() => stays) : stays
+    if (item.full) items.set(path, item)
+    else others.push(item)
   }
   const groups = together(items)
   await writeRecord(store, { ...record, aside: basename(aside) })
@@ -216,14 +227,14 @@ export async function undoChanges(
     const full = fullOf(path)
     if (!full) continue
     if (!isThere(full)) attempt(() => makeFolderInside(folder, full))
-    if (lstatSync(full, { throwIfNoEntry: false })?.isDirectory() && !windows) {
+    if (infoOf(full)?.isDirectory() && !windows) {
       attempt(() => chmodInside(full, mode))
     }
   }
   for (const { full, entry, state, now } of items.values()) {
     const { before, after, mode } = entry
     if (windows || state !== 'done' || typeof before !== 'object' || !('copy' in before)) continue
-    const info = lstatSync(full, { throwIfNoEntry: false })
+    const info = infoOf(full)
     // Its content was not changed, or changed back, but others may read it now.
     if (!info || now !== after || mode === before.mode || permissions(info) !== mode) continue
     attempt(() => chmodInside(full, before.mode))
@@ -236,16 +247,17 @@ export async function undoChanges(
     ...kept.map(({ path, entry }): [string, Entry] => [path, entry]),
     ...lost.map(({ path }): [string, Entry] => [path, { before: 'unknown', after: null }]),
   ]
-  // What the user saved in between was never the agent's, so it is handed over too.
-  const names = new Set(skipped.map(([path]) => path))
+  // What the user saved in between was never the agent's, so it is handed over in any case.
   const waiting = record.others.filter(([path, copy]) => {
-    if (names.has(path)) return true
-    attempt(() => {
-      const place = unused(asideOf(path))
-      makeFolderInside(folder, dirname(place))
-      copyIn(join(store, copy), place)
-    })
-    return false
+    // Where its folder was, there may be a file now.
+    const places = [asideOf(path), join(aside, basename(path))]
+    return !places.some((place) =>
+      attempt(() => {
+        const free = unused(place)
+        makeFolderInside(folder, dirname(free))
+        copyIn(join(store, copy), free)
+      }),
+    )
   })
 
   let replaced: AgentUndoResult['replaced']
@@ -257,7 +269,8 @@ export async function undoChanges(
     )
     replaced = { name: basename(aside), trashed }
   }
-  if (skipped.length === 0) await rm(store, { recursive: true, force: true })
+  if (skipped.length === 0 && waiting.length === 0)
+    await rm(store, { recursive: true, force: true })
   else {
     const rest = { ...record, files: skipped, made: left, others: waiting }
     await writeRecord(store, { ...rest, gone: [], modes: [], aside: null })
@@ -265,7 +278,7 @@ export async function undoChanges(
   }
   return {
     restored,
-    skipped: skipped.map(([path]) => path),
+    skipped: [...new Set([...skipped, ...waiting].map(([path]) => path))],
     ...(replaced ? { replaced } : {}),
   }
 }
@@ -273,7 +286,7 @@ export async function undoChanges(
 /** Looks at a file that is to be undone. */
 async function itemOf(store: string, path: string, full: string, entry: Entry): Promise<Item> {
   const { before, after } = entry
-  const info = full ? lstatSync(full, { throwIfNoEntry: false }) : undefined
+  const info = infoOf(full)
   const there = info !== undefined && isExactly(full, info.isSymbolicLink())
   const now = there ? await contentOf(full) : null
   const was = typeof before === 'object' ? await contentBefore(store, before) : null
@@ -332,16 +345,18 @@ function together(items: Map<string, Item>): Set<Item[]> {
   return new Set(groupOf.values())
 }
 
-/** Does something that is not worth giving up for when it fails. */
-function attempt(run: () => unknown, quietly = false): void {
+/** Does something that is not worth giving up for when it fails, and says whether it went well. */
+function attempt(run: () => unknown, quietly = false): boolean {
   try {
     run()
+    return true
   } catch (error) {
     if (!quietly) console.error('A part of a change could not be undone:', error)
+    return false
   }
 }
 
-const isThere = (full: string): boolean => lstatSync(full, { throwIfNoEntry: false }) !== undefined
+const isThere = (full: string): boolean => infoOf(full) !== undefined
 
 /** The path, or one like it, where nothing is yet. */
 function unused(full: string): string {

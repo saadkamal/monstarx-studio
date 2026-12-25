@@ -15,12 +15,12 @@
  * the middle, or the computer does, the rest is found out later.
  */
 
-import { existsSync, lstatSync, realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { lstat, mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { basename, dirname, join, sep } from 'node:path'
 import type { FileChange } from '@shared/types'
 import { cloneAll } from './clone'
-import { copyOut, deleteInside } from './inside'
+import { copyOut, deleteInside, infoOf } from './inside'
 import {
   contentOf,
   hashOf,
@@ -322,6 +322,11 @@ export class ReplyChanges {
 
     const moves = await this.findMoves(changed)
     const targets = new Set(moves.values())
+    for (const [path, old] of before) {
+      // Without a copy, its permissions are not put back.
+      const now = old.copy === null && files.get(moves.get(path) ?? path)
+      if (now && permissions(now) !== permissions(old)) this.partial = true
+    }
     const first = new Set<string>()
     const noted: Change[] = []
     const there = changed.flatMap(({ path, now }): [string, Seen][] => (now ? [[path, now]] : []))
@@ -354,7 +359,7 @@ export class ReplyChanges {
       if (now) found.files.set(path, now)
     }
     for (const path of this.seenFolders.keys()) {
-      const info = lstatSync(this.full(path), { throwIfNoEntry: false })
+      const info = infoOf(this.full(path))
       if (info?.isDirectory()) found.folders.set(path, permissions(info))
     }
   }

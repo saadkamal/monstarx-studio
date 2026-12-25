@@ -20,6 +20,7 @@ import { isHook } from './git'
 import { type FolderGuard, isWithin, PathError } from './guard'
 import {
   deleteInside,
+  infoOf,
   makeFolderInside,
   moveInside,
   readInside,
@@ -144,7 +145,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
   /** The path of a file to write or edit, which may not be there yet. */
   const fileToChange = (path: string): string => {
     const full = guard.toChange(path)
-    const info = lstatSync(full, { throwIfNoEntry: false })
+    const info = infoOf(full)
     if (info?.isDirectory()) throw new PathError(`"${path}" is a folder.`)
     if (info && !info.isFile()) throw new PathError(`"${path}" is not an ordinary file.`)
     guard.checkName(full)
@@ -186,7 +187,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
   const tools: ToolDefinition[] = [
     wrap(described(read), async (callId, input, signal, onUpdate, context) => {
       const full = guard.toRead(input.path)
-      const info = lstatSync(full, { throwIfNoEntry: false })
+      const info = infoOf(full)
       if (info?.isDirectory()) {
         throw new PathError(`"${input.path}" is a folder. Use list_files to see what is in it.`)
       }
@@ -340,7 +341,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
         if (renamed) target = join(dirname(source), name)
         else {
           if (there?.isDirectory()) target = guard.toChange(join(target, basename(source)))
-          if (lstatSync(target, { throwIfNoEntry: false })) {
+          if (infoOf(target)) {
             throw new Error(`"${guard.show(target)}" already exists.`)
           }
           if (isWithin(source, target)) throw new Error('A folder cannot go into itself.')
@@ -484,7 +485,7 @@ function commandTool(harness: typeof Harness, host: ToolHost): ToolDefinition {
         })
 
   const limits = sandbox
-    ? ' It can read and change files only in the folder you work in, and has no internet. If a command needs the internet, such as installing packages, set access to "internet". If it needs anything else on the computer, such as git init, git clone, another app or files elsewhere, set access to "full". Both ask the user first, so use them only when needed, and give the reason.'
+    ? ' It can read and change files only in the folder you work in, and has no internet. If a command needs the internet, such as installing packages, set access to "internet". If it needs anything else on the computer, such as git init, git clone, git gc, another app or files elsewhere, set access to "full". Both ask the user first, so use them only when needed, and give the reason.'
     : ' The user is asked before it runs, so give the reason.'
   return {
     ...base,

@@ -5,10 +5,11 @@
  * the check, so a link inside the folder cannot lead a tool out of it.
  */
 
-import { lstatSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { readdirSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { GIT_NAMES, mayBeRepository } from './git'
+import { infoOf } from './inside'
 
 /** A path the agent may not use, in words for the model. */
 export class PathError extends Error {}
@@ -67,7 +68,7 @@ export class FolderGuard {
   /** The same for moving or deleting, where a link is the thing itself, not what it leads to. */
   toMove(path: string): string {
     const full = this.locate(path)
-    const isLink = lstatSync(full, { throwIfNoEntry: false })?.isSymbolicLink()
+    const isLink = infoOf(full)?.isSymbolicLink()
     if (!isLink) return this.toChange(path)
     return this.changeable(path, join(this.follow(path, dirname(full)), basename(full)))
   }
@@ -131,7 +132,7 @@ export class FolderGuard {
 
   /** The path itself, or in the folder that of a file whose name only looks different. */
   private nearest(full: string): string {
-    if (!isWithin(this.root, full) || lstatSync(full, { throwIfNoEntry: false })) return full
+    if (!isWithin(this.root, full) || infoOf(full)) return full
     const wanted = plainly(basename(full))
     try {
       const alike = readdirSync(dirname(full)).filter((name) => plainly(name) === wanted)
@@ -145,7 +146,7 @@ export class FolderGuard {
   private follow(path: string, full: string): string {
     let existing = full
     for (;;) {
-      const info = lstatSync(existing, { throwIfNoEntry: false })
+      const info = infoOf(existing)
       if (info) break
       const parent = dirname(existing)
       if (parent === existing) break

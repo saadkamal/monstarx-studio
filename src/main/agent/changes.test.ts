@@ -9,7 +9,6 @@ import {
   readlinkSync,
   realpathSync,
   renameSync,
-  rmdirSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -49,6 +48,8 @@ const patch = (path: string, before: string, after: string) =>
     ...(after ? after.split('\n').map((line) => `+${line}`) : []),
   ].join('\n')
 
+/** How many random runs of each kind. More find more, and take longer. */
+const SEEDS = Number(process.env.MXS_UNDO_SEEDS ?? 15)
 const at = (path: string) => join(folder, ...path.split('/'))
 const read = (path: string) => readFileSync(at(path), 'utf8')
 function put(path: string, text: string): void {
@@ -719,67 +720,188 @@ describe('names and permissions', () => {
   })
 })
 
-/** Anything at all, many times: undoing always gives back exactly what there was. */
+describe('a folder that became something else', () => {
+  it('is put back with what the agent and the user had in it', async () => {
+    put('data/report.txt', 'first')
+    const before = all()
+    await edit('data/report.txt', 'by the agent')
+    put('data/report.txt', 'by the user')
+    await command(() => {
+      rmSync(at('data'), { recursive: true })
+      put('data', 'built')
+    })
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(all()).toEqual(before)
+    expect(Object.values(trashed).sort()).toEqual(['built', 'by the user'])
+  })
+
+  it.skipIf(process.platform === 'win32')('even a link in a circle', async () => {
+    put('data/report.txt', 'first')
+    const before = all()
+    await edit('data/report.txt', 'by the agent')
+    await command(() => {
+      rmSync(at('data'), { recursive: true })
+      symlinkSync('data', at('data'))
+    })
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(all()).toEqual(before)
+  })
+})
+
+/** Anything at all, many times. */
 describe('at random', () => {
   /** The same numbers every time, from a seed. */
   const numbers = (seed: number) => () => {
     seed = (seed * 48271) % 2147483647
     return seed / 2147483647
   }
-  const PLACES = ['a', 'b', 'c', 'd/a', 'd/b', 'd/e/a', 'f/a', 'f/b']
+  const posix = process.platform !== 'win32'
+  const FILES = ['a', 'b', 'd', 'd/a', 'd/b', 'd/e', 'd/e/a', 'f/a', 'f/b']
+  const FOLDERS = ['d', 'd/e', 'f', 'g']
 
-  it.each([true, false])(
-    'with copies: %s',
-    async (copies) => {
-      for (let seed = 1; seed <= 15; seed += 1) {
-        const next = numbers(seed)
-        const pick = <T>(from: T[]): T => from[Math.floor(next() * from.length)] as T
-        rmSync(folder, { recursive: true })
-        rmSync(store, { recursive: true, force: true })
-        mkdirSync(folder)
-        for (const place of PLACES) if (next() < 0.6) put(place, `${place} at first`)
-        if (next() < 0.5) mkdirSync(at('empty'))
-        const before = all()
-        changes = new ReplyChanges(folder, store, patch)
-        if (!copies) withoutCopies()
+  /** Everything there is, with links as links and permissions. */
+  const state = () =>
+    Object.fromEntries(
+      readdirSync(folder, { recursive: true, withFileTypes: true })
+        .map((entry): [string, string] => {
+          const full = join(entry.parentPath, entry.name)
+          const path = full.slice(folder.length + 1).replaceAll('\\', '/')
+          if (entry.isSymbolicLink()) return [path, `-> ${readlinkSync(full)}`]
+          const mode = posix ? (statSync(full).mode & 0o777).toString(8) : ''
+          return [path, `${mode} ${entry.isDirectory() ? '/' : readFileSync(full, 'utf8')}`]
+        })
+        .sort(([a], [b]) => (a < b ? -1 : 1)),
+    )
 
-        let count = 0
-        const files = () => Object.keys(all()).filter((path) => all()[path] !== '/')
-        const free = () => PLACES.filter((place) => !existsSync(at(place)))
-        const act = () => {
-          count += 1
-          const what = pick(copies ? ['write', 'delete', 'move', 'move', 'tidy'] : ['move', 'new'])
-          const [file, place] = [pick(files()), pick(free())]
-          if (what === 'write') put(pick(PLACES), `${count}`)
-          if (what === 'new' && place) put(place, `${count}`)
-          if (what === 'delete' && file) rmSync(at(file))
-          if (what === 'move' && file && place) {
-            mkdirSync(join(at(place), '..'), { recursive: true })
-            renameSync(at(file), at(place))
-          }
-          if (what === 'tidy') {
-            for (const name of ['d/e', 'd', 'f', 'empty']) {
-              if (existsSync(at(name)) && readdirSync(at(name)).length === 0) rmdirSync(at(name))
+  /** Whether this is a file, and not by way of a link. */
+  const isFile = (path: string) => {
+    try {
+      return realpathSync.native(at(path)) === at(path) && statSync(at(path)).isFile()
+    } catch {
+      return false
+    }
+  }
+
+  /** Something a command, or a person, does. It may not work out, as is usual. */
+  const act = (next: () => number, text: string, only?: string[]) => {
+    const pick = <T>(from: T[]): T => from[Math.floor(next() * from.length)] as T
+    const [one, two, inside] = [pick(FILES), pick([...FILES, ...FOLDERS]), pick(FOLDERS)]
+    const all = ['write', 'write', 'delete', 'move', 'move', 'clear', 'folder', 'link', 'mode']
+    try {
+      switch (pick(only ?? all)) {
+        case 'write':
+          return put(one, text)
+        case 'delete':
+          return unlinkSync(at(one))
+        case 'move':
+          mkdirSync(join(at(two), '..'), { recursive: true })
+          if (only && existsSync(at(two))) return
+          return renameSync(at(pick([one, inside])), at(two))
+        case 'clear':
+          return rmSync(at(two), { recursive: true })
+        case 'folder':
+          return mkdirSync(at(inside), { recursive: true })
+        case 'link':
+          return posix ? symlinkSync(one, at(two)) : undefined
+        case 'mode':
+          return posix ? chmodSync(at(two), pick([0o700, 0o755, 0o777])) : undefined
+      }
+    } catch {
+      // There was nothing, or something else.
+    }
+  }
+
+  const start = (next: () => number, copies: boolean) => {
+    rmSync(folder, { recursive: true, force: true })
+    rmSync(store, { recursive: true, force: true })
+    mkdirSync(folder)
+    trashed = {}
+    for (let left = 8; left > 0; left -= 1) act(next, `${left} at first`)
+    changes = new ReplyChanges(folder, store, patch)
+    if (!copies) withoutCopies()
+  }
+
+  for (const copies of [true, false]) {
+    it(
+      `what there was comes back exactly, ${copies ? 'with' : 'without'} copies`,
+      async () => {
+        for (let seed = 1; seed <= SEEDS; seed += 1) {
+          const next = numbers(seed)
+          start(next, copies)
+          const before = state()
+          const acts = () => {
+            for (let left = Math.floor(next() * 5); left >= 0; left -= 1) {
+              act(next, `${seed} ${left}`, copies ? undefined : ['move', 'folder'])
             }
+          }
+          for (let step = 0; step < 5; step += 1) {
+            const path = FILES[Math.floor(next() * FILES.length)] ?? 'a'
+            if (next() < 0.7) await command(acts)
+            else if (copies && isFile(path)) await edit(path, `edit ${step}`)
+          }
+          if (next() < 0.3) {
+            // It ends in the middle of a last command.
+            await changes.lookOver()
+            await changes.commandStarts()
+            acts()
+            expect((await savedChanges(store)).partial, `seed ${seed}`).toBe(false)
+          } else {
+            expect((await changes.summary()).partial, `seed ${seed}`).toBe(false)
+            await changes.finish()
+          }
+          expect((await undo()).skipped, `seed ${seed}`).toEqual([])
+          expect(state(), `seed ${seed}`).toEqual(before)
+        }
+      },
+      60_000 + SEEDS * 1000,
+    )
+  }
+
+  it(
+    'nothing the user saved is ever lost',
+    async () => {
+      for (let seed = 1; seed <= SEEDS; seed += 1) {
+        const next = numbers(seed)
+        start(next, true)
+        /** What the user saved, as long as they did not replace it themselves. */
+        const mine = new Set<string>()
+        const save = (text: string) => {
+          const path = FILES[Math.floor(next() * FILES.length)] ?? 'a'
+          try {
+            const old = existsSync(at(path)) ? read(path) : ''
+            put(path, text)
+            mine.delete(old)
+            mine.add(text)
+          } catch {
+            // A folder is there, or a file where its folder would be.
           }
         }
         for (let step = 0; step < 5; step += 1) {
-          const kind = next()
-          const [file, place] = [pick(files()), pick(free())]
-          if (kind < 0.6) {
-            await command(() => {
-              for (let left = Math.floor(next() * 5); left >= 0; left -= 1) act()
-            })
-          } else if (kind < 0.8 && file && place) await move(file, place)
-          else if (place) await edit(place, `edit ${step}`)
+          if (next() < 0.7) save(`mine ${step}`)
+          await command(() => {
+            for (let left = Math.floor(next() * 4); left >= 0; left -= 1) {
+              act(next, `${step} ${left}`)
+            }
+          })
         }
-        const { partial } = await changes.summary()
-        expect(partial, `seed ${seed}`).toBe(false)
+        if (next() < 0.5) save('mine at last')
         await changes.finish()
-        expect((await undo()).skipped, `seed ${seed}`).toEqual([])
-        expect(all(), `seed ${seed}`).toEqual(before)
+        await undo()
+        // What could not be put back, such as where a link is now, can be tried again.
+        const kept = existsSync(store)
+          ? readdirSync(store).filter((name) => /^\d+$/.test(name))
+          : []
+        const left = [
+          ...Object.values(state()),
+          ...Object.values(trashed),
+          ...kept.map((name) => readFileSync(join(store, name), 'utf8')),
+        ].join('\n')
+        const lost = [...mine].filter((text) => !new RegExp(`${text}$`, 'm').test(left))
+        expect(lost, `seed ${seed}`).toEqual([])
       }
     },
-    60_000,
+    60_000 + SEEDS * 1000,
   )
 })
