@@ -101,14 +101,14 @@ describe('ConnectorStore', () => {
     id: null,
     name: 'My Notes',
     target: web(),
-    secrets: [{ name: 'Authorization', value: 'Bearer abc' }],
+    secrets: [{ name: 'Authorization', value: 'Bearer top-secret' }],
     ...over,
   })
 
   it('keeps secrets to itself, encrypted on disk', async () => {
     const store = make()
     const id = store.save(draft())
-    store.setSignIn(`${id}|https://notes.example/mcp`, { token: 'xyz' })
+    store.setSignIn(`${id}|https://notes.example/mcp`, { token: 'sign-in-token' })
     store.setSignIn(`${id}|https://old.example/mcp`, { token: 'old' })
     store.setSignIn(`${id}|https://old.example/mcp`, null)
     // An agent may still be using one that was deleted.
@@ -116,19 +116,19 @@ describe('ConnectorStore', () => {
     expect(store.list()).toMatchObject([
       { id, name: 'My Notes', enabled: true, secrets: ['Authorization'], check: null },
     ])
-    expect(JSON.stringify(store.list())).not.toContain('abc')
+    expect(JSON.stringify(store.list())).not.toContain('top-secret')
     await store.flush()
     const saved = readFileSync(join(base, 'connectors.json'), 'utf8')
-    expect(saved).not.toContain('abc')
-    expect(saved).not.toContain('xyz')
+    expect(saved).not.toContain('top-secret')
+    expect(saved).not.toContain('sign-in-token')
 
     const later = make()
     await later.load()
     expect(later.launches()).toMatchObject([
-      { id, name: 'my_notes', title: 'My Notes', secrets: { Authorization: 'Bearer abc' } },
+      { id, name: 'my_notes', title: 'My Notes', secrets: { Authorization: 'Bearer top-secret' } },
     ])
     expect(JSON.parse(later.signIns())).toEqual({
-      [`${id}|https://notes.example/mcp`]: { token: 'xyz' },
+      [`${id}|https://notes.example/mcp`]: { token: 'sign-in-token' },
     })
     later.delete(id)
     expect(later.signIns()).toBe('')
@@ -151,7 +151,7 @@ describe('ConnectorStore', () => {
     const id = store.save(draft())
     const kept = { name: 'Authorization', value: null }
     store.save(draft({ id, name: 'Renamed', secrets: [kept] }))
-    expect(store.launches()[0]).toMatchObject({ secrets: { Authorization: 'Bearer abc' } })
+    expect(store.launches()[0]).toMatchObject({ secrets: { Authorization: 'Bearer top-secret' } })
     store.save(draft({ id, target: web('https://elsewhere.example/mcp'), secrets: [kept] }))
     expect(store.launches()[0]?.secrets).toEqual({})
   })
