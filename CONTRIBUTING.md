@@ -47,6 +47,12 @@ For a change to draft models or to how Memory Saver uses them, also check that w
 python -I scripts/check-drafts.py
 ```
 
+For a change to how Memory Saver takes and gives back memory, check that it still counts it right. This takes seconds and about 2 GB of memory:
+
+```bash
+python -I scripts/check-expert-memory.py
+```
+
 Then test the app with a real one, such as the 4-bit MLX Inkling 2 Mini or Qwen4 35B-A3B. Point `MXS_E2E_MODEL` at its folder, set `MXS_E2E_PYTHON` as above, and run `node e2e/memory-saver.mjs` after building. The test loads both presets in an isolated Studio profile.
 
 For a change that reads or writes files, starts a process or opens a connection, also run the Mac App Store build in its sandbox, which blocks those unless the app has the right to them. It ships its own MLX engine, which `scripts/bundle-mlx.mjs` builds, and needs a small MLX model, such as `mlx-community/Qwen3-0.6B-4bit`:
