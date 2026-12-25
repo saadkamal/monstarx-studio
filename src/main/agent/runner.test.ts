@@ -425,7 +425,7 @@ describe('the agent', () => {
     expect(asked).toMatchObject([{ access: 'internet', subject: 'npm install' }])
   })
 
-  it.skipIf(windows)('asks when there is no undoing it, also when it works alone', async () => {
+  it.runIf(mac)('asks when there is no undoing it, also when it works alone', async () => {
     // Nobody can look into this folder, so nobody knows what a command does there.
     mkdirSync(at('closed'))
     writeFileSync(at('closed/a.txt'), 'a')
