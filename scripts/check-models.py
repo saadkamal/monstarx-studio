@@ -15,7 +15,9 @@ by token through the detokenizer and the reply parser, with the app's
 changes from resources/engine/mlx_server.py. The reasoning and the answer must
 come back apart and unchanged, with no special tokens left in them, and the
 reply must end on a token the engine stops at. A model whose reasoning would
-show up in its answer, or whose replies would never end, fails here.
+show up in its answer, or whose replies would never end, fails here. The
+engine must also read a tool call the way the template writes it, or have no
+parser for the model's tool calls at all, which the model's line then says.
 
 Run it with the Python of the engine the models are listed for:
 
@@ -27,6 +29,7 @@ It prints one line per model and exits with 1 if any failed.
 import argparse
 import fnmatch
 import json
+import os
 import struct
 import sys
 import tempfile
@@ -116,9 +119,10 @@ def check(entry: dict) -> str:
         if images != entry["capabilities"]["vision"]:
             raise ValueError(f"the list says vision is {entry['capabilities']['vision']}, the engine says {images}")
         replies = check_replies(tokenizer, thinks=entry["capabilities"]["thinking"])
+        calls = check_tool_calls(tokenizer)
         tensors = sum(len(t) for t in specs.values())
         reads = "text and images" if images else "text"
-        return f"{tensors} tensors, prompt of {len(tokenizer.encode(prompt))} tokens, reads {reads}, {replies}"
+        return f"{tensors} tensors, prompt of {len(tokenizer.encode(prompt))} tokens, reads {reads}, {replies}, {calls}"
 
 
 # --- replies ------------------------------------------------------------------
@@ -235,6 +239,44 @@ def check_replies(tokenizer, thinks: bool) -> str:
     if thinks and "reasoning" not in checked:
         raise ValueError("the list says it thinks, but the engine reads no reasoning in its replies")
     return "reads reasoning and answers apart" if "reasoning" in checked else "reads answers"
+
+
+TOOL = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Writes a file.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Where to"},
+                "lines": {"type": "array", "description": "What", "items": {"type": "string"}},
+            },
+            "required": ["path", "lines"],
+        },
+    },
+}
+ARGUMENTS = {"path": 'my "new" file.txt', "lines": ["{one}", "two's"]}
+
+
+def check_tool_calls(tokenizer) -> str:
+    """Checks that the engine reads a tool call as the chat template writes it."""
+    if not tokenizer.has_tool_calling:
+        return "reads no tool calls"
+    call = {"id": "abcdefghi", "type": "function", "function": {"name": "write_file", "arguments": ARGUMENTS}}
+    message = {"role": "assistant", "content": "", "tool_calls": [call]}
+    prompt = tokenizer.apply_chat_template([QUESTION], add_generation_prompt=True, tokenize=False, tools=[TOOL])
+    full = tokenizer.apply_chat_template([QUESTION, message], tokenize=False, tools=[TOOL])
+    # A template may open a thinking block for a new reply and leave it out of a past one.
+    reply = full[len(os.path.commonprefix([prompt, full])) :]
+    if "write_file" not in reply:
+        return "tool calls not checked, since the template writes none back"
+    read, _ = engine_reads(tokenizer, tokenizer.encode(prompt), reply)
+    calls = [tokenizer.tool_parser(text, [TOOL]) for text in read.tool_calls]
+    calls = [call for parsed in calls for call in (parsed if isinstance(parsed, list) else [parsed])]
+    if [(call["name"], call["arguments"]) for call in calls] != [("write_file", ARGUMENTS)]:
+        raise ValueError(f"a tool call comes out as {calls!r} ({reply!r})")
+    return "reads tool calls"
 
 
 def takes_images(config: dict) -> bool:

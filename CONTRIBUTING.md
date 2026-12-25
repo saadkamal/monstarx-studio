@@ -63,6 +63,12 @@ npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
 MXS_E2E_MODEL=/path/to/small-mlx-model node e2e/sandbox.mjs
 ```
 
+For a change to how the engine reads replies or requests, check that tool calls still work, whole, broken and cut off. This takes seconds and no model, with the Python of each engine:
+
+```bash
+python -I scripts/check-tool-calls.py
+```
+
 `npm run format` fixes formatting and import order.
 
 A change people will notice also goes into [docs/product.md](docs/product.md), the list of everything the app does that the website is written from. Mark what is new in the coming release as **New**, and take the mark off what was new in the release before.
