@@ -505,10 +505,10 @@ export class ReplyChanges {
     if (old.kind === 'folder') return old.ino === now.ino
     if (old.kind === 'link') return old.link === now.link
     if (old.size !== now.size) return false
-    const sameTime = old.mtimeMs === now.mtimeMs
-    if (!old.copy) return sameTime && old.ino === now.ino
+    const seemsSame = old.ino === now.ino && old.mtimeMs === now.mtimeMs
+    if (!old.copy) return seemsSame
     if (permissions(old) !== permissions(now)) return false
-    if (sameTime && old.ctimeMs === now.ctimeMs && !old.recent) return true
+    if (seemsSame && old.ctimeMs === now.ctimeMs && !old.recent) return true
     return this.stillAs(old.copy, this.full(path)) // perhaps only touched
   }
 

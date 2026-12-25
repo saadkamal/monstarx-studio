@@ -40,8 +40,13 @@ export function isSkipped(name: string, beside: { name: string }[]): boolean {
 /** Larger files are named but not shown. */
 export const MAX_DIFF_FILE_BYTES = 512 * 1024
 
-/** Some disks note times only to the second or two. A change so shortly after another shows nowhere. */
-const SAME_TIME_MS = 3000
+/**
+ * A change so shortly after another may leave a file with the same times.
+ * Windows moves its clock on only every 16 ms, and some disks note times only
+ * to the second or two.
+ */
+const CLOCK_TICK_MS = 100
+const DISK_TICK_MS = 3000
 
 /** A version of a file: its text, or null for that where it cannot be shown. Null when there is no file. */
 export type Version = { text: string | null } | null
@@ -68,6 +73,7 @@ export const permissions = ({ mode }: { mode: number }) => (windows ? 0 : mode &
 /** What is at a path; null when there is nothing. */
 export async function look(full: string): Promise<Seen | null> {
   try {
+    const asked = Date.now()
     const info = await lstat(full)
     const { ino, size, mtimeMs, ctimeMs, mode } = info
     const seen = { ino, size, mtimeMs, ctimeMs, mode }
@@ -75,7 +81,7 @@ export async function look(full: string): Promise<Seen | null> {
     if (info.isDirectory()) return { kind: 'folder', ...seen }
     if (!info.isFile()) return null
     const toTheSecond = mtimeMs % 1000 === 0 && ctimeMs % 1000 === 0
-    const recent = toTheSecond && Date.now() - Math.max(mtimeMs, ctimeMs) < SAME_TIME_MS
+    const recent = asked - Math.max(mtimeMs, ctimeMs) < (toTheSecond ? DISK_TICK_MS : CLOCK_TICK_MS)
     return { kind: 'file', ...seen, ...(recent ? { recent } : {}) }
   } catch {
     return null

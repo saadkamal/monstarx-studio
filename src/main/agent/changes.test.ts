@@ -18,9 +18,21 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ReplyChanges } from './changes'
 import { savedChanges, undoChanges } from './undo'
+
+/** The time the disk gives every file while the clock stands still, or null when it runs. */
+const clock = vi.hoisted(() => ({ still: null as number | null }))
+vi.mock('node:fs/promises', async (original) => {
+  const actual = await original<typeof import('node:fs/promises')>()
+  const lstat = async (path: string) => {
+    const info = await actual.lstat(path)
+    if (clock.still === null) return info
+    return Object.assign(info, { mtimeMs: clock.still, ctimeMs: clock.still })
+  }
+  return { ...actual, lstat }
+})
 
 let base: string
 let folder: string
@@ -514,6 +526,44 @@ describe('what someone else saves', () => {
     expect((await undo()).skipped.sort()).toEqual(['a.mov', 'b.mov'])
     expect([read('a.mov'), read('b.mov')]).toEqual(['mine', 'film a'])
   })
+})
+
+describe('between two ticks of the clock', () => {
+  // Windows moves its clock on only every 16 ms, and a disk may note only seconds.
+  const times = { 'of the computer': 1_798_235_526_199.25, 'of the disk': 1_798_235_526_000 }
+  for (const [whose, time] of Object.entries(times)) {
+    describe(whose, () => {
+      beforeEach(() => {
+        clock.still = time
+        vi.spyOn(Date, 'now').mockReturnValue(time + 10)
+      })
+      afterEach(() => {
+        clock.still = null
+        vi.restoreAllMocks()
+      })
+
+      it('a change to as many letters is found and undone', async () => {
+        expect(await command(() => put('notes.txt', 'two'))).toMatchObject([
+          { path: 'notes.txt', kind: 'changed' },
+        ])
+        await changes.finish()
+        expect((await undo()).skipped).toEqual([])
+        expect(read('notes.txt')).toBe('one')
+      })
+
+      it('so is a file of the same size put in its place', async () => {
+        for (const file of ['a', 'b', 'c']) put(`${file}.mov`, `film ${file}`)
+        const before = all()
+        await command(() => {
+          renameSync(at('b.mov'), at('c.mov'))
+          renameSync(at('a.mov'), at('b.mov'))
+        })
+        await changes.finish()
+        expect((await undo()).skipped).toEqual([])
+        expect(all()).toEqual(before)
+      })
+    })
+  }
 })
 
 describe('when it ends in the middle', () => {
