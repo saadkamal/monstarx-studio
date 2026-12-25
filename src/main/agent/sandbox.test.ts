@@ -29,7 +29,8 @@ beforeEach(() => {
     return join(base, name)
   }
   options = {
-    folder: folder('work "1"'),
+    // Quotes must not end the path in the profile. Windows, without the sandbox, allows no such name.
+    folder: folder(process.platform === 'win32' ? 'work 1' : 'work "1"'),
     temp: folder('temp'),
     cache: folder('cache'),
     home: folder('home'),
