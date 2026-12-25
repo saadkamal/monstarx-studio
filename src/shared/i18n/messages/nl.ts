@@ -902,6 +902,8 @@ export const nl: Messages = {
     'Het kan alleen bestanden in deze map wijzigen en heeft geen toegang tot internet.',
   'agent.ask.reachInternet': 'Het gebruikt internet en kan alleen bestanden in deze map wijzigen.',
   'agent.ask.reachAll': 'Het kan overal bij waar jij op deze computer ook bij kunt.',
+  'agent.ask.gitHook':
+    'Git voert dit bestand uit zichzelf uit, bijvoorbeeld bij een commit. Sta het alleen toe als je weet wat het doet.',
   'agent.ask.allow': 'Sta toe',
   'agent.ask.always': 'Altijd in deze chat',
   'agent.ask.alwaysChanges':

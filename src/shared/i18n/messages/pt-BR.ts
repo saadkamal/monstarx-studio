@@ -898,6 +898,8 @@ export const ptBR: Messages = {
   'agent.ask.reachFolder': 'Ele só pode alterar arquivos nesta pasta e não tem acesso à internet.',
   'agent.ask.reachInternet': 'Ele usa a internet e só pode alterar arquivos nesta pasta.',
   'agent.ask.reachAll': 'Ele pode acessar tudo o que você pode acessar neste computador.',
+  'agent.ask.gitHook':
+    'O Git executa este arquivo por conta própria, por exemplo quando você faz um commit. Permita só se souber o que ele faz.',
   'agent.ask.allow': 'Permitir',
   'agent.ask.always': 'Sempre nesta conversa',
   'agent.ask.alwaysChanges':

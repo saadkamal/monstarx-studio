@@ -899,6 +899,8 @@ export const id: Messages = {
   'agent.ask.reachInternet':
     'Perintah ini menggunakan internet, dan hanya dapat mengubah file di folder ini.',
   'agent.ask.reachAll': 'Perintah ini dapat mengakses semua yang dapat Anda akses di komputer ini.',
+  'agent.ask.gitHook':
+    'Git menjalankan file ini dengan sendirinya, misalnya saat Anda melakukan commit. Izinkan hanya jika Anda tahu apa yang dilakukannya.',
   'agent.ask.allow': 'Izinkan',
   'agent.ask.always': 'Selalu di obrolan ini',
   'agent.ask.alwaysChanges':

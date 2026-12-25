@@ -905,6 +905,8 @@ export const ms: Messages = {
     'Perintah ini menggunakan internet, dan hanya boleh mengubah fail dalam folder ini.',
   'agent.ask.reachAll':
     'Perintah ini boleh mencapai semua yang boleh anda capai pada komputer ini.',
+  'agent.ask.gitHook':
+    'Git menjalankan fail ini dengan sendirinya, contohnya apabila anda membuat commit. Benarkan hanya jika anda tahu apa yang dilakukannya.',
   'agent.ask.allow': 'Benarkan',
   'agent.ask.always': 'Sentiasa dalam sembang ini',
   'agent.ask.alwaysChanges':

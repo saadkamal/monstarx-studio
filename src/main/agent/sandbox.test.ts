@@ -17,7 +17,8 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { gitFolderElsewhere, SANDBOX_EXEC, type SandboxOptions, sandboxProfile } from './sandbox'
+import { gitFolderElsewhere } from './git'
+import { type Repositories, SANDBOX_EXEC, type SandboxOptions, sandboxProfile } from './sandbox'
 
 let base: string
 let options: SandboxOptions
@@ -33,6 +34,7 @@ beforeEach(() => {
     folder: folder(process.platform === 'win32' ? 'work 1' : 'work "1"'),
     temp: folder('temp'),
     cache: folder('cache'),
+    output: folder('output'),
     home: folder('home'),
     systemTemp: realpathSync.native(tmpdir()),
   }
@@ -42,8 +44,13 @@ beforeEach(() => {
 afterEach(() => rmSync(base, { recursive: true, force: true }))
 
 /** Runs a command as the agent would, and gives what it printed, errors included. */
-function run(command: string, access: 'folder' | 'internet' = 'folder'): Promise<string> {
-  const args = ['-p', sandboxProfile(options, access), '/bin/bash', '-c', `{ ${command}\n} 2>&1`]
+function run(
+  command: string,
+  access: 'folder' | 'internet' = 'folder',
+  found?: Repositories,
+): Promise<string> {
+  const profile = sandboxProfile(options, access, found)
+  const args = ['-p', profile, '/bin/bash', '-c', `{ ${command}\n} 2>&1`]
   const env = { ...process.env, HOME: options.home }
   const how = { cwd: options.folder, timeout: 20_000, env }
   return new Promise((resolve) => {
@@ -87,6 +94,60 @@ describe.skipIf(process.platform !== 'darwin')('a command in the sandbox', () =>
     expect(readdirSync(join(options.folder, 'sub'))).toEqual([])
   })
 
+  it('cannot make a repository of its own, in which Git would run what it says', async () => {
+    execFileSync('git', ['init', '-q'], { cwd: options.folder })
+    const remote = join(options.folder, '.git', 'refs', 'remotes', 'x')
+    mkdirSync(remote, { recursive: true })
+    writeFileSync(join(remote, 'HEAD'), 'ref: refs/heads/main\n')
+    const isRepository = (name: string) => existsSync(join(options.folder, name, 'HEAD'))
+    const made = 'objects refs && echo "ref: refs/heads/main"'
+    await run(`mkdir a && cd a && mkdir ${made} > HEAD; echo "[core]" > config`)
+    await run(`mkdir b && cd b && mkdir ${made} > head`)
+    await run(`mkdir c && cd c && mkdir ${made} > "$TMPDIR/HEAD"; mv "$TMPDIR/HEAD" .`)
+    await run(`mkdir d && cd d && mkdir ${made} > other; ln other HEAD; ln -s other HEAD`)
+    await run('/bin/cp -R .git e')
+    await run('/bin/cp -Rc .git f')
+    await run('/bin/mv .git/refs/remotes/x g')
+    await run('/bin/mv .git h')
+    expect(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].filter(isRepository)).toEqual([])
+    await run('mkdir project.git; mkdir -p .git/modules/x; mkdir .git/rebase-merge')
+    expect(existsSync(join(options.folder, 'project.git'))).toBe(false)
+    expect(readdirSync(join(options.folder, '.git'))).not.toContain('rebase-merge')
+    expect(existsSync(join(options.folder, '.git', 'modules', 'x'))).toBe(false)
+  }, 30_000)
+
+  it('cannot name programs for repositories that are in the folder already', async () => {
+    const nested = join(options.folder, 'nested')
+    const bare = join(options.folder, 'bare')
+    execFileSync('git', ['init', '-q', '--bare', bare])
+    for (const folder of [options.folder, nested]) {
+      execFileSync('git', ['init', '-q', folder])
+      execFileSync('git', ['-C', folder, 'config', 'core.hooksPath', '.husky/_'])
+      mkdirSync(join(folder, '.husky', '_'), { recursive: true })
+    }
+    const found = { worktrees: [nested], bare: [bare] }
+    await run(
+      `for each in . nested; do
+        echo bad > $each/.husky/pre-commit; echo bad > $each/.husky/_/pre-commit
+        /bin/mv $each/.husky $each/away && mkdir $each/.husky; echo bad > $each/.husky/pre-commit
+      done
+      /bin/mv nested other && mkdir -p nested/.husky
+      echo bad >> bare/config; echo bad > bare/hooks/post-update; /bin/mv bare/hooks bare/x`,
+      'folder',
+      found,
+    )
+    for (const folder of [options.folder, nested]) {
+      expect(readdirSync(join(folder, '.husky'))).toEqual(['_'])
+      expect(readdirSync(join(folder, '.husky', '_'))).toEqual([])
+    }
+    expect(readFileSync(join(bare, 'config'), 'utf8')).not.toContain('bad')
+    expect(existsSync(join(bare, 'hooks', 'post-update'))).toBe(false)
+    // The same names are nothing special elsewhere.
+    expect(
+      await run('mkdir hooks && echo a > hooks/a && echo b > config && cat hooks/a config'),
+    ).toBe('a\nb')
+  }, 30_000)
+
   it('uses Git as usual, but cannot throw its history away', async () => {
     execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: options.folder })
     const git = 'git -c user.name=T -c user.email=t@example.com -c core.hooksPath=/dev/null'
@@ -95,6 +156,7 @@ describe.skipIf(process.platform !== 'darwin')('a command in the sandbox', () =>
         `${git} add note.txt && ${git} commit -qm One`,
         `git checkout -q -b side && echo more >> note.txt && ${git} commit -qam Two`,
         `git checkout -q main && ${git} merge -q side && git branch -d side`,
+        `git branch config && git branch hooks/a && git checkout -q main`,
         `git mv note.txt renamed.txt && ${git} commit -qm Three && git stash list && echo fine`,
       ].join(' && '),
     )
@@ -114,6 +176,18 @@ describe.skipIf(process.platform !== 'darwin')('a command in the sandbox', () =>
     )
     expect(existsSync(away)).toBe(false)
     expect(lstatSync(options.folder).isDirectory()).toBe(true)
+    // Nor in that of the temporary one, where the next command would write.
+    await run(
+      `/bin/mv '${options.temp}' '${options.folder}/t'; ln -s '${options.home}' '${options.temp}'`,
+    )
+    expect(lstatSync(options.temp).isDirectory()).toBe(true)
+  })
+
+  it('reads long outputs, which it cannot change', async () => {
+    const file = join(options.output, 'long.log')
+    writeFileSync(file, 'all of it\n')
+    expect(await run(`cat '${file}'; echo no > '${file}'`)).toMatch(/^all of it\n.*not permitted/)
+    expect(readFileSync(file, 'utf8')).toBe('all of it\n')
   })
 
   it('does not see the settings, keys or terminals of other programs', async () => {
@@ -144,6 +218,7 @@ describe.skipIf(process.platform !== 'darwin')('a command in the sandbox', () =>
     )
     expect(name).toMatch(/^\/dev\/ttys/)
     expect(await run(`echo hello > ${name}`)).toContain('not permitted')
+    expect(await run(`head -c 1 < ${name}`)).toContain('not permitted')
     other.kill()
   })
 

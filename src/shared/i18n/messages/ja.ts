@@ -906,6 +906,8 @@ export const ja: Messages = {
   'agent.ask.reachInternet':
     'インターネットを使用します。変更できるのはこのフォルダ内のファイルだけです。',
   'agent.ask.reachAll': 'このコンピュータで、ご自身がアクセスできるものすべてにアクセスできます。',
+  'agent.ask.gitHook':
+    'このファイルは、コミットしたときなどに Git が自動的に実行します。何をするファイルかわかる場合にだけ許可してください。',
   'agent.ask.allow': '許可',
   'agent.ask.always': 'このチャットでは常に許可',
   'agent.ask.alwaysChanges':

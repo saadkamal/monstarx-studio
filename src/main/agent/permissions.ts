@@ -1,10 +1,11 @@
 /** When the agent asks before it acts, and what an answer covers. */
 
-import type { AgentMode, CommandAccess } from '@shared/types'
+import type { AgentMode, AgentWarning, CommandAccess } from '@shared/types'
 
 export type Action =
-  | { type: 'files' }
-  | { type: 'command'; access: CommandAccess; command: string }
+  | { type: 'files'; warning?: AgentWarning }
+  | { type: 'command'; access: CommandAccess; command: string; warning?: AgentWarning }
+  /** `tool` includes the connector it belongs to. */
   | { type: 'connector'; tool: string }
 
 /**
@@ -15,7 +16,7 @@ export type Action =
  * which can be anything the agent has read.
  */
 export function asksFirst(action: Action, mode: AgentMode): boolean {
-  if (mode === 'ask') return true
+  if (mode === 'ask' || warningOf(action)) return true
   switch (action.type) {
     case 'files':
       return false
@@ -26,11 +27,21 @@ export function asksFirst(action: Action, mode: AgentMode): boolean {
   }
 }
 
+/** Set when it could do what cannot be undone, or would take effect elsewhere. */
+export const warningOf = (action: Action): AgentWarning | undefined =>
+  action.type === 'connector' ? undefined : action.warning
+
 /**
  * What "allow for this chat" allows from then on. A command that can do
- * anything the user can is only ever allowed word for word.
+ * anything the user can is only ever allowed word for word, and what comes
+ * with a warning is not allowed by an answer that was given without one.
  */
 export function grantFor(action: Action): string {
+  const warning = warningOf(action)
+  return warning ? `${kindOf(action)} (${warning})` : kindOf(action)
+}
+
+function kindOf(action: Action): string {
   switch (action.type) {
     case 'files':
       return 'files'

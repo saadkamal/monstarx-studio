@@ -24,7 +24,7 @@ import { asRecord } from '../files'
 import { ReplyChanges } from './changes'
 import { commandEnvironment } from './environment'
 import { FolderGuard, isWithin } from './guard'
-import { type Action, asksFirst, grantFor } from './permissions'
+import { type Action, asksFirst, grantFor, warningOf } from './permissions'
 import type { Progress } from './progress'
 import { agentPrompt, withNews } from './prompt'
 import type { AgentPrompt, AgentSpace, FromAgent, ModelRoute } from './protocol'
@@ -41,6 +41,7 @@ const CONNECTOR_WAIT_MS = 15_000
 const CONNECTOR_PREFIX = 'mcp__'
 /** These only ask what a connector has, and tell it nothing. */
 const LISTS = new Set(['list_mcp_resources', 'list_mcp_resource_templates'])
+const READ = 'read_mcp_resource'
 
 /** How the app's engines say that a conversation no longer fits. */
 const CONTEXT_FULL = /This conversation needs [\d,]+ tokens but the context limit/
@@ -80,13 +81,14 @@ export class AgentRunner {
     private readonly space: AgentSpace,
     private readonly send: (message: FromAgent) => void,
   ) {
-    this.guard = new FolderGuard(space.folder, [space.temp])
+    this.guard = new FolderGuard(space.folder, [space.temp, space.output])
     this.sandbox =
       process.platform === 'darwin'
         ? {
             folder: this.guard.root,
             temp: space.temp,
             cache: space.cache,
+            output: space.output,
             home: process.env.HOME ?? '/var/empty',
             systemTemp: space.systemTemp,
           }
@@ -225,8 +227,8 @@ export class AgentRunner {
 
   private async loadHarness(): Promise<typeof Harness> {
     if (!this.harness) {
-      const { temp, cache, home, outside } = this.space
-      for (const folder of [temp, cache, home, join(outside, 'temp')]) {
+      const { temp, cache, output, home, outside } = this.space
+      for (const folder of [temp, cache, output, home, join(outside, 'temp')]) {
         mkdirSync(folder, { recursive: true })
       }
       // The harness reads who it is from a package.json, and its files from the
@@ -419,8 +421,8 @@ export class AgentRunner {
         if (!this.reply) throw new Error('The reply has ended.')
         return this.reply.changes
       },
-      allow: (callId, action, shown) => this.allow(callId, action, shown?.changes ?? []),
-      changed: (callId, changes) => this.reply?.transcript.changed(callId, changes),
+      allow: (action, changes) => this.allow(action, changes),
+      changed: (changes) => this.reply?.transcript.changed(changes),
       readDocument: (name, data) =>
         new Promise((resolve) => {
           this.documentCount += 1
@@ -509,11 +511,14 @@ export class AgentRunner {
       if (!CONTEXT_FULL.test(message.errorMessage)) return undefined
       return { message: { ...message, errorMessage: FULL_MARK + message.errorMessage } }
     })
-    pi.on('tool_call', async (event) => {
-      if (OWN_TOOLS.has(event.toolName)) return undefined // these ask for themselves
-      if (LISTS.has(event.toolName)) return undefined
+    pi.on('tool_call', async ({ toolName, input }) => {
+      this.reply?.transcript.given(input)
+      if (OWN_TOOLS.has(toolName)) return undefined // these ask for themselves
+      if (LISTS.has(toolName)) return undefined
+      // One tool reads what any of the connectors has.
+      const tool = toolName === READ ? `${toolName} ${asRecord(input).server}` : toolName
       try {
-        await this.allow(event.toolCallId, { type: 'connector', tool: event.toolName }, [])
+        await this.allow({ type: 'connector', tool })
         return undefined
       } catch (error) {
         return { block: true, reason: describe(error) }
@@ -598,27 +603,30 @@ export class AgentRunner {
 
   // --- Asking -----------------------------------------------------------------
 
-  private async allow(callId: string, action: Action, changes: FileChange[]): Promise<void> {
+  /** Asks about the step being run when that is needed, and tells whether it was. */
+  private async allow(action: Action, changes: FileChange[] = []): Promise<boolean> {
     const { reply } = this
     if (!reply || reply.stopped) throw new Error('The reply was stopped.')
     const grant = grantFor(action)
-    if (asksFirst(action, reply.prompt.mode) && !this.grants.has(grant)) {
-      reply.transcript.asking(callId, changes)
+    const asks = asksFirst(action, reply.prompt.mode) && !this.grants.has(grant)
+    if (asks) {
+      const id = reply.transcript.asking(changes, warningOf(action))
       this.send({ type: 'asking' })
       const answer = await new Promise<AgentAnswer>((resolve) => {
-        reply.questions.set(callId, resolve)
+        reply.questions.set(id, resolve)
       })
-      reply.questions.delete(callId)
+      reply.questions.delete(id)
       if (reply.stopped) throw new Error('The reply was stopped.')
       if (answer === 'no') {
-        reply.transcript.refused(callId)
+        reply.transcript.refused()
         throw new Error(
           'The user did not allow this. Do not try to do it another way. Go on without it, or ask what they would like instead.',
         )
       }
       if (answer === 'always') this.grants.add(grant)
     }
-    reply.transcript.running(callId)
+    reply.transcript.running()
+    return asks
   }
 
   // --- Reporting --------------------------------------------------------------
@@ -630,6 +638,7 @@ export class AgentRunner {
     switch (event.type) {
       case 'turn_start':
         meter.turnStarted()
+        transcript.messageStarts()
         // It was stopped before there was anything to stop.
         if (reply.stopped) void this.session?.abort()
         return
@@ -648,8 +657,8 @@ export class AgentRunner {
         ) {
           meter.token()
           const call = update.partial.content[update.contentIndex]
-          if (call?.type === 'toolCall' && call.id) {
-            transcript.step(call.id, call.name, call.arguments)
+          if (call?.type === 'toolCall' && call.name) {
+            transcript.writes(update.contentIndex, call.id, call.name, call.arguments)
           }
         }
         return
@@ -667,15 +676,14 @@ export class AgentRunner {
         return
       }
       case 'tool_execution_start':
-        transcript.step(event.toolCallId, event.toolName, event.args)
-        if (!ASKS_OR_RUNS.has(event.toolName)) transcript.running(event.toolCallId)
+        transcript.starts(event.toolCallId, event.toolName, event.args)
+        if (!ASKS_OR_RUNS.has(event.toolName)) transcript.running()
         return
       case 'tool_execution_update':
-        transcript.output(event.toolCallId, resultText(event.partialResult))
+        transcript.output(resultText(event.partialResult))
         return
       case 'tool_execution_end':
         transcript.finished(
-          event.toolCallId,
           resultText(event.result),
           !event.isError ? 'done' : reply.stopped ? 'stopped' : 'failed',
         )
@@ -685,14 +693,14 @@ export class AgentRunner {
         else if (event.errorMessage) reply.failure ??= event.errorMessage
         return
       case 'auto_retry_start':
-        transcript.dropLive()
+        transcript.dropMessage()
         return
       default:
     }
   }
 
   private connectorTool(name: string, input: Record<string, unknown>): ConnectorTool | null {
-    if (LISTS.has(name) || name === 'read_mcp_resource') {
+    if (LISTS.has(name) || name === READ) {
       const from = this.space.connectors.find((each) => each.name === input.server)
       return { connector: from?.title ?? '', tool: name }
     }

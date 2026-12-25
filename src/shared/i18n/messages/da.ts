@@ -887,6 +887,8 @@ export const da: Messages = {
   'agent.ask.reachFolder': 'Den kan kun ændre filer i denne mappe og har ingen internetadgang.',
   'agent.ask.reachInternet': 'Den bruger internettet og kan kun ændre filer i denne mappe.',
   'agent.ask.reachAll': 'Den har adgang til alt det på denne computer, som du selv har adgang til.',
+  'agent.ask.gitHook':
+    'Git kører selv denne fil, for eksempel når du laver et commit. Tillad det kun, hvis du ved, hvad den gør.',
   'agent.ask.allow': 'Tillad',
   'agent.ask.always': 'Altid i denne chat',
   'agent.ask.alwaysChanges': 'Tillader alle filændringer i denne mappe i resten af denne chat',

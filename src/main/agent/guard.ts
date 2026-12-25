@@ -8,6 +8,7 @@
 import { lstatSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { GIT_NAMES, mayBeRepository } from './git'
 
 /** A path the agent may not use, in words for the model. */
 export class PathError extends Error {}
@@ -21,12 +22,12 @@ export function isWithin(folder: string, path: string): boolean {
 }
 
 /**
- * Whether this name is, or on this system becomes, `.git`: Windows drops dots
- * and spaces at the end of a name, and what follows a colon.
+ * A name as this system takes it: Windows drops dots and spaces at the end,
+ * and what follows a colon, and most disks do not tell capitals apart.
  */
-function isGit(name: string): boolean {
+function plainName(name: string): string {
   const kept = process.platform === 'win32' ? name.replace(/:.*$/, '').replace(/[. ]+$/, '') : name
-  return kept.toLowerCase() === '.git'
+  return kept.toLowerCase()
 }
 
 /** Models write a plain space or quote where a file's name has a special one, as screenshots do. */
@@ -77,7 +78,13 @@ export class FolderGuard {
       throw new PathError('This is the chosen folder itself. Name a file in it.')
     // Git runs programs named in here, so a change would take effect later, outside the agent.
     const names = relative(this.root, full).split(sep)
-    if (names.some(isGit)) {
+    const isGit = names.some(
+      (name, index) =>
+        plainName(name).endsWith('.git') ||
+        (GIT_NAMES.test(plainName(name)) &&
+          mayBeRepository(join(this.root, ...names.slice(0, index)))),
+    )
+    if (isGit) {
       throw new PathError(
         `"${path}" belongs to Git itself, which you may not change. Use git commands.`,
       )
@@ -87,6 +94,16 @@ export class FolderGuard {
       throw new PathError(`"${path}" is not a name Windows allows.`)
     }
     return full
+  }
+
+  /**
+   * Refuses a name for a file that would make a repository of its folder. Git
+   * takes any with a file called HEAD and two folders in it for one, wherever
+   * it is, and starts what the settings there say.
+   */
+  checkName(full: string): void {
+    if (plainName(basename(full)) !== 'head') return
+    throw new PathError(`"${this.show(full)}": Git uses files with this name. Choose another one.`)
   }
 
   /** A path as shown to the user and the model: relative to the folder, with forward slashes. */

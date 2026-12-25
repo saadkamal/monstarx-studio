@@ -922,6 +922,8 @@ export const fr: Messages = {
   'agent.ask.reachInternet':
     'Elle utilise Internet et ne peut modifier des fichiers que dans ce dossier.',
   'agent.ask.reachAll': 'Elle a accès à tout ce à quoi vous avez accès sur cet ordinateur.',
+  'agent.ask.gitHook':
+    'Git exécute ce fichier de lui-même, par exemple lors d’un commit. Autorisez-le seulement si vous savez ce qu’il fait.',
   'agent.ask.allow': 'Autoriser',
   'agent.ask.always': 'Toujours dans cette conversation',
   'agent.ask.alwaysChanges':

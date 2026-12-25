@@ -11,11 +11,12 @@
 import { isUtf8 } from 'node:buffer'
 import { constants, lstatSync } from 'node:fs'
 import { access, lstat, readdir } from 'node:fs/promises'
-import { basename, dirname, extname, join } from 'node:path'
+import { basename, dirname, extname, join, resolve } from 'node:path'
 import type * as Harness from '@earendil-works/pi-coding-agent'
 import type { CommandAccess, DocumentRead, FileChange } from '@shared/types'
-import { contentOf, isSkipped, type ReplyChanges, type Version, versionOf } from './changes'
-import { commandRunner } from './command'
+import type { Kept, ReplyChanges } from './changes'
+import { commandRunner, sandboxed, unsandboxed } from './command'
+import { isHook } from './git'
 import { type FolderGuard, isWithin, PathError } from './guard'
 import {
   deleteInside,
@@ -25,6 +26,7 @@ import {
   streamInside,
   writeInside,
 } from './inside'
+import { contentOf, isSkipped, type Version, versionOf } from './look'
 import type { Action } from './permissions'
 import { SANDBOX_EXEC, type SandboxOptions, sandboxProfile } from './sandbox'
 import { addUp, calculate } from './sums'
@@ -35,10 +37,13 @@ export interface ToolHost {
   guard: FolderGuard
   /** The record of the reply being written. */
   changes: () => ReplyChanges
-  /** Resolves when the action may go ahead, and rejects with a reason for the model when not. */
-  allow: (callId: string, action: Action, shown?: { changes: FileChange[] }) => Promise<void>
-  /** Shows what a step changed. */
-  changed: (callId: string, changes: FileChange[]) => void
+  /**
+   * Resolves when the step being run may do this, with whether the user was
+   * asked, and rejects with a reason for the model when it may not.
+   */
+  allow: (action: Action, changes?: FileChange[]) => Promise<boolean>
+  /** Shows what the step being run changed. */
+  changed: (changes: FileChange[]) => void
   /** Takes the text out of a PDF or Office file. */
   readDocument: (name: string, data: Uint8Array) => Promise<DocumentRead>
   /** For commands: in the sandbox, and with everything the user has. */
@@ -105,32 +110,34 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
     name: string,
     description: string,
     parameters: ToolDefinition['parameters'],
-    run: (input: Input, callId: string, signal?: AbortSignal) => Promise<string>,
+    run: (input: Input, signal?: AbortSignal) => Promise<string>,
   ): ToolDefinition => ({
     name,
     label: name,
     description,
     parameters,
-    execute: async (callId, input, signal) => text(await run(input as Input, callId, signal)),
+    execute: async (_callId, input, signal) => text(await run(input as Input, signal)),
   })
 
   /** Asks when needed, then makes a change to one file and describes it. */
-  const change = async <T>(
-    callId: string,
-    full: string,
-    later: Version,
-    make: () => T | Promise<T>,
-  ): Promise<T> => {
+  const change = async <T>(kept: Kept, later: Version, make: () => T | Promise<T>): Promise<T> => {
+    const { full } = kept
+    const changes = host.changes()
     const earlier = await versionOf(full)
-    const content = await contentOf(full)
-    const changes = [host.changes().preview(full, earlier, later)]
-    await host.allow(callId, { type: 'files' }, { changes })
-    if ((await contentOf(full)) !== content) {
-      throw new Error('This file has just been changed by someone else. Read it again first.')
+    const warning = later !== null && isHook(full) ? 'hook' : kept.covered ? null : 'noUndo'
+    await host.allow({ type: 'files', ...(warning ? { warning } : {}) }, [
+      changes.preview(full, earlier, later),
+    ])
+    await stillSame([kept])
+    await changes.begin([kept])
+    let result: T
+    try {
+      result = await make()
+    } catch (error) {
+      await changes.failed()
+      throw error
     }
-    await host.changes().before(full)
-    const result = await make()
-    host.changed(callId, [await host.changes().after(full, earlier)])
+    host.changed([await changes.after(full, earlier)])
     return result
   }
 
@@ -140,6 +147,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
     const info = lstatSync(full, { throwIfNoEntry: false })
     if (info?.isDirectory()) throw new PathError(`"${path}" is a folder.`)
     if (info && !info.isFile()) throw new PathError(`"${path}" is not an ordinary file.`)
+    guard.checkName(full)
     return full
   }
 
@@ -241,7 +249,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
         },
         [],
       ),
-      async ({ pattern, path, name, ignore_case }, _callId, signal) => {
+      async ({ pattern, path, name, ignore_case }, signal) => {
         const start = guard.toRead(typeof path === 'string' && path ? path : '.')
         const wanted = typeof name === 'string' && name ? nameMatcher(name) : () => true
         const matches =
@@ -271,6 +279,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
 
     wrap(edit, async (callId, input, signal, onUpdate, context) => {
       const full = fileToChange(input.path)
+      const kept = await host.changes().keep(full)
       // It writes nowhere: the result is shown first, and then written as it was shown.
       let later = ''
       const trial = harness.createEditToolDefinition(cwd, {
@@ -289,7 +298,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
         },
       })
       const result = await trial.execute(callId, input, signal, onUpdate, context)
-      return change(callId, full, { text: later }, () => {
+      return change(kept, { text: later }, () => {
         writeInside(full, later)
         return result
       })
@@ -305,7 +314,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
           writeFile: async (_path, content) => writeInside(full, content),
         },
       })
-      return change(callId, full, { text: input.content }, () =>
+      return change(await host.changes().keep(full), { text: input.content }, () =>
         writer.execute(callId, input, signal, onUpdate, context),
       )
     }),
@@ -314,19 +323,41 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
       'move_file',
       'Move or rename a file or folder. Makes folders as needed. When "to" is a folder that exists, it is moved into it. Never replaces a file.',
       schema({ from: string('What to move'), to: string('Its new path') }, ['from', 'to']),
-      async ({ from, to }, callId) => {
+      async ({ from, to }) => {
         const source = guard.toMove(String(from))
         let target = guard.toMove(String(to))
-        const info = await lstat(source).catch(() => null)
+        const info = lstatSync(source, { bigint: true, throwIfNoEntry: false })
         if (!info) throw new Error(`"${from}" does not exist.`)
-        const there = await lstat(target).catch(() => null)
-        // The same thing under a name that differs only in capitals is not in the way.
-        const same = there?.ino === info.ino && there.dev === info.dev
-        if (there?.isDirectory() && !same) target = guard.toChange(join(target, basename(source)))
-        if (!same && (await lstat(target).catch(() => null))) {
-          throw new Error(`"${guard.show(target)}" already exists.`)
+        const there = lstatSync(target, { bigint: true, throwIfNoEntry: false })
+        // Under a name that differs only in its capitals, most disks find the same file.
+        const name = basename(resolve(guard.root, String(to).trim()))
+        const plain = (each: string) => each.normalize().toLowerCase()
+        const renamed =
+          there?.ino === info.ino &&
+          there.dev === info.dev &&
+          name !== basename(source) &&
+          plain(name) === plain(basename(source))
+        if (renamed) target = join(dirname(source), name)
+        else {
+          if (there?.isDirectory()) target = guard.toChange(join(target, basename(source)))
+          if (lstatSync(target, { throwIfNoEntry: false })) {
+            throw new Error(`"${guard.show(target)}" already exists.`)
+          }
+          if (isWithin(source, target)) throw new Error('A folder cannot go into itself.')
         }
-        if (isWithin(source, target) && !same) throw new Error('A folder cannot go into itself.')
+        if (!info.isDirectory()) guard.checkName(target)
+
+        const changes = host.changes()
+        // A folder of the generated kind goes as a whole, as long as it can be told to be one.
+        const beside = (await readdir(dirname(source))).map((each) => ({ name: each }))
+        const whole = basename(target) === basename(source) && isSkipped(basename(source), beside)
+        const { files, folders } = whole
+          ? { files: [source], folders: [] }
+          : await contentsOf(source)
+        const place = (path: string) => join(target, path.slice(source.length))
+        const kept: Kept[] = []
+        for (const file of files)
+          kept.push(await changes.keep(file), await changes.keep(place(file)))
         const shown: FileChange = {
           path: guard.show(target),
           from: guard.show(source),
@@ -335,21 +366,23 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
           removed: 0,
           diff: null,
         }
-        await host.allow(callId, { type: 'files' }, { changes: [shown] })
-        const files: string[] = []
-        for await (const file of partsOf(source)) files.push(file)
-        const moved = files.map((file) => ({ file, to: join(target, file.slice(source.length)) }))
-        const changes = host.changes()
-        for (const each of moved) {
-          await changes.before(each.file)
-          await changes.before(each.to)
+        const hook = files.some((file) => isHook(place(file)))
+        const action: Action = { type: 'files', ...(hook ? { warning: 'hook' } : {}) }
+        if (await host.allow(action, [shown])) await stillSame(kept)
+        await changes.begin(kept, true)
+        try {
+          makeFolderInside(guard.root, dirname(target))
+          moveInside(guard.root, source, target)
+        } catch (error) {
+          await changes.failed()
+          throw error
         }
-        makeFolderInside(guard.root, dirname(target))
-        moveInside(guard.root, source, target)
-        if (same && info.isDirectory()) await changes.folderCreated(target)
-        const done: FileChange[] = []
-        for (const each of moved) done.push(await changes.moved(each.file, each.to))
-        host.changed(callId, done)
+        host.changed(
+          await changes.moved(
+            new Map(files.map((file) => [file, place(file)])),
+            folders.map(({ path, mode }) => ({ from: path, to: place(path), mode })),
+          ),
+        )
         return `Moved to ${guard.show(target)}.`
       },
     ),
@@ -373,12 +406,12 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
       'delete_file',
       'Delete a file.',
       schema({ path: string('The file to delete') }, ['path']),
-      async ({ path }, callId) => {
+      async ({ path }) => {
         const full = guard.toMove(String(path))
         const info = await lstat(full).catch(() => null)
         if (!info) throw new Error(`"${path}" does not exist.`)
         if (info.isDirectory()) throw new Error('This tool deletes files, not folders.')
-        await change(callId, full, null, () => deleteInside(full))
+        await change(await host.changes().keep(full), null, () => deleteInside(full))
         return `Deleted ${guard.show(full)}.`
       },
     ),
@@ -443,10 +476,10 @@ function commandTool(harness: typeof Harness, host: ToolHost): ToolDefinition {
       : harness.createBashToolDefinition(cwd, {
           ...options,
           operations: commandRunner((command) => {
-            const shell = ['/bin/bash', '-c', command]
-            if (!sandbox || reach === 'full') return shell
+            if (!sandbox || reach === 'full') return unsandboxed(command)
             // Given on the command line, not in a file a command left running could change.
-            return [SANDBOX_EXEC, '-p', sandboxProfile(sandbox, reach), ...shell]
+            const profile = sandboxProfile(sandbox, reach, host.changes().repositories())
+            return sandboxed([SANDBOX_EXEC, '-p', profile], command)
           }),
         })
 
@@ -479,15 +512,24 @@ function commandTool(harness: typeof Harness, host: ToolHost): ToolDefinition {
       const { command, timeout, access: asked } = input as Input
       const wanted: CommandAccess =
         !sandbox || asked === 'full' ? 'full' : asked === 'internet' ? 'internet' : 'folder'
-      await host.allow(callId, { type: 'command', access: wanted, command: String(command) })
+      const changes = host.changes()
+      const warning = (await changes.lookOver()) ? {} : { warning: 'noUndo' as const }
+      const action: Action = {
+        type: 'command',
+        access: wanted,
+        command: String(command),
+        ...warning,
+      }
+      // Someone may have worked in the folder while the question was open.
+      if (await host.allow(action)) await changes.lookOver()
       reach = wanted
-      await host.changes().beforeCommand()
+      await changes.commandStarts()
       try {
         const seconds = typeof timeout === 'number' && timeout > 0 ? timeout : DEFAULT_TIMEOUT_S
         const run = base.execute as ToolDefinition['execute']
         return await run(callId, { command, timeout: seconds }, signal, onUpdate, context)
       } finally {
-        host.changed(callId, await host.changes().afterCommand())
+        host.changed(await changes.afterCommand())
       }
     },
   } as ToolDefinition
@@ -524,22 +566,45 @@ async function searchable(full: string): Promise<string | null> {
 
 /** Every file in a folder that is not of the generated kind, or the file itself. Links are not followed. */
 async function* filesIn(start: string): AsyncGenerator<string> {
-  for await (const full of partsOf(start)) {
-    if ((await lstat(full).catch(() => null))?.isFile()) yield full
+  for await (const { path, folder } of partsOf(start)) {
+    if (!folder && (await lstat(path).catch(() => null))?.isFile()) yield path
   }
 }
 
-/** Everything in a folder, or the file itself: files, links, and folders of the generated kind as a whole. */
-async function* partsOf(start: string): AsyncGenerator<string> {
-  if (!(await lstat(start)).isDirectory()) {
-    yield start
-    return
+/** Makes sure that nobody changed these while the user was asked. */
+async function stillSame(kept: Kept[]): Promise<void> {
+  for (const { full, content } of kept) {
+    if ((await contentOf(full)) === content) continue
+    throw new Error('This file has just been changed by someone else. Read it again first.')
   }
+}
+
+/** What moves with something: its files, and its folders with their permissions. */
+async function contentsOf(
+  start: string,
+): Promise<{ files: string[]; folders: { path: string; mode: number }[] }> {
+  const files: string[] = []
+  const folders: { path: string; mode: number }[] = []
+  for await (const { path, folder } of partsOf(start)) {
+    if (folder) folders.push({ path, mode: (await lstat(path)).mode })
+    else files.push(path)
+  }
+  return { files, folders }
+}
+
+/**
+ * Everything in a folder, itself included, or the file itself. A `folder` is
+ * followed by what is in it; one of the generated kind counts as a file.
+ */
+async function* partsOf(start: string): AsyncGenerator<{ path: string; folder: boolean }> {
+  const folder = (await lstat(start)).isDirectory()
+  yield { path: start, folder }
+  if (!folder) return
   const entries = await readdir(start, { withFileTypes: true }).catch(() => [])
   entries.sort((a, b) => a.name.localeCompare(b.name))
   for (const entry of entries) {
-    const full = join(start, entry.name)
-    if (entry.isDirectory() && !isSkipped(entry.name, entries)) yield* partsOf(full)
-    else yield full
+    const path = join(start, entry.name)
+    if (entry.isDirectory() && !isSkipped(entry.name, entries)) yield* partsOf(path)
+    else yield { path, folder: false }
   }
 }

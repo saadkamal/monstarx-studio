@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   utimesSync,
@@ -52,6 +53,7 @@ class FakeProcess implements AgentPort {
 
 let base: string
 let work: string
+let other: string
 let processes: FakeProcess[]
 let events: ChatStreamEvent[]
 let attention: string[]
@@ -91,7 +93,8 @@ const running = async (chatId: string, number = 1) => {
 beforeEach(async () => {
   base = realpathSync.native(mkdtempSync(join(tmpdir(), 'agent-service-')))
   work = join(base, 'work')
-  mkdirSync(work)
+  other = join(base, 'other')
+  for (const folder of [work, other]) mkdirSync(folder)
   processes = []
   const heard: ChatStreamEvent[] = []
   events = heard
@@ -105,6 +108,7 @@ beforeEach(async () => {
     appData: join(base, 'data'),
   })
   folders.allow(work)
+  folders.allow(other)
   await folders.flush()
   connectors = new ConnectorStore(join(root, 'connectors.json'), {
     available: () => true,
@@ -242,7 +246,7 @@ describe('stopping', () => {
     vi.useRealTimers()
     expect(process.killed).toBe(true)
     await vi.waitFor(() => expect(ofType('done')).toMatchObject([{ stopped: true }]))
-    expect(ofType('agent-result')).toMatchObject([{ result: { leaf: null, partial: true } }])
+    expect(ofType('agent-result')).toMatchObject([{ result: { leaf: null, changedFiles: 0 } }])
   })
 
   it('can be for the model in the app only, or for those of OpenRouter', async () => {
@@ -266,7 +270,10 @@ describe('stopping', () => {
     process.kill = () => {
       setTimeout(() => {
         mkdirSync(copies, { recursive: true })
-        const files = { 'a.txt': { before: 'nothing', after: 'x' } }
+        const files = [
+          ['a.txt', { before: 'nothing', after: 'x' }],
+          ['b.mov', { before: 'unknown', after: null }],
+        ]
         writeFileSync(
           join(copies, 'changes.json'),
           JSON.stringify({ version: 1, root: work, files }),
@@ -276,7 +283,7 @@ describe('stopping', () => {
     }
     await service.close()
     expect(service.working).toBe(false)
-    expect(ofType('agent-result')).toMatchObject([{ result: { changedFiles: 1 } }])
+    expect(ofType('agent-result')).toMatchObject([{ result: { changedFiles: 2, partial: true } }])
     expect(ofType('done')).toMatchObject([{ stopped: true }])
 
     // The same is found out for a chat that was saved while it still worked.
@@ -284,7 +291,7 @@ describe('stopping', () => {
     const agent = { items: [], leaf: null, changedFiles: 0 }
     const saved = { id: 'a', messages: [{ ...message, agent }] } as unknown as Chat
     expect((await service.withChanges(saved)).messages).toMatchObject([
-      { agent: { changedFiles: 1, partial: true } },
+      { agent: { changedFiles: 2, partial: true } },
     ])
   })
 
@@ -326,6 +333,38 @@ describe('a process that ends by itself', () => {
 })
 
 describe('what is kept for a chat', () => {
+  it('is finished for a reply the app did not live to see the end of, but not for one at work', async () => {
+    const store = (reply: string) => join(base, 'data', 'agent', 'chats', 'a', 'changes', reply)
+    writeFileSync(join(work, 'new.txt'), 'made by a command')
+    for (const reply of ['a-message-1', 'crashed']) {
+      mkdirSync(store(reply), { recursive: true })
+      const before = { version: 1, root: work, files: [], folders: [] }
+      writeFileSync(join(store(reply), 'folder.json'), JSON.stringify(before))
+    }
+    await running('a')
+    await service.tidy(() => true)
+    expect(existsSync(join(store('a-message-1'), 'folder.json'))).toBe(true)
+    expect(existsSync(join(store('crashed'), 'folder.json'))).toBe(false)
+    const record = JSON.parse(readFileSync(join(store('crashed'), 'changes.json'), 'utf8'))
+    expect(record.files).toMatchObject([['new.txt', { before: 'nothing' }]])
+  })
+
+  it('keeps downloads apart for each folder, and only while they are used', async () => {
+    const first = await running('a')
+    const cache = (process: { got: ToAgent[] }) => {
+      const [open] = process.got
+      return open?.type === 'open' ? open.space.cache : ''
+    }
+    service.start({ ...request('b'), setup: { folder: other, mode: 'ask' } })
+    await vi.waitFor(() => expect(processes[1]?.types).toContain('prompt'))
+    const second = processes[1] ?? first
+    expect(cache(first)).not.toBe(cache(second))
+    const old = Date.now() / 1000 - 31 * 24 * 3600
+    utimesSync(cache(first), old, old)
+    await service.tidy(() => true)
+    expect([first, second].map((process) => existsSync(cache(process)))).toEqual([false, true])
+  })
+
   it('goes with the chat, and copies go after a month', async () => {
     const process = await running('a')
     const chats = join(base, 'data', 'agent', 'chats')

@@ -6,7 +6,8 @@ import type { AddressInfo } from 'node:net'
 export interface Turn {
   thinking?: string
   text?: string
-  calls?: { name: string; input: Record<string, unknown> }[]
+  /** `id` stands in for one of its own, which a server should never use twice. */
+  calls?: { name: string; input: Record<string, unknown>; id?: string }[]
   finish?: string
   /** An HTTP error instead of an answer. */
   error?: { status: number; message: string }
@@ -18,6 +19,8 @@ export interface Turn {
   promptTokens?: number
   /** Never finishes, until the client goes away. */
   hangs?: boolean
+  /** The connection is lost after what it said so far. */
+  breaks?: boolean
 }
 
 export interface FakeRequest {
@@ -61,13 +64,17 @@ export class FakeModel {
           tool_calls: [
             {
               index,
-              id: `call-${this.requests.length}-${index}`,
+              id: call.id ?? `call-${this.requests.length}-${index}`,
               type: 'function',
               function: { name: call.name, arguments: JSON.stringify(call.input) },
             },
           ],
         })
       })
+      if (turn.breaks) {
+        setTimeout(() => response.destroy(), 100)
+        return
+      }
       send({}, turn.finish ?? (turn.calls ? 'tool_calls' : 'stop'))
       response.write(
         `data: ${JSON.stringify({ id: 'x', object: 'chat.completion.chunk', model: 'fake', choices: [], usage: usage(turn) })}\n\n`,
@@ -194,7 +201,7 @@ export class FakeConnector {
       case 'initialize':
         return {
           protocolVersion: '2025-06-18',
-          capabilities: { tools: {} },
+          capabilities: { tools: {}, resources: {} },
           serverInfo: { name: 'fake', version: '1' },
         }
       case 'tools/list':
@@ -209,6 +216,10 @@ export class FakeConnector {
             { name: 'send_note', description: 'Sends a note.', inputSchema: empty },
           ],
         }
+      case 'resources/list':
+        return { resources: [{ uri: 'note://1', name: 'The first note' }] }
+      case 'resources/read':
+        return { contents: [{ uri: 'note://1', text: `A note from ${this.url}` }] }
       case 'tools/call':
         this.calls.push(params)
         return { content: [{ type: 'text', text: `Result of ${params.name}` }] }

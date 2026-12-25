@@ -32,7 +32,7 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 **You stay in charge.**
 
-- **Ask first** shows every change as the lines that go and come, and every command as it will run, and waits for you. **Work alone** goes ahead inside the folder and asks only for what reaches further.
+- **Ask first** shows every change as the lines that go and come, and every command as it will run, and waits for you. **Work alone** goes ahead inside the folder and asks only for what reaches further or cannot be undone.
 - **Undo** under each reply puts back the files it changed. Work you did since is left alone, and what Undo replaces goes to the Trash.
 - **A sandbox on the Mac.** macOS itself keeps commands to the chosen folder, away from your other files and the internet, unless you allow more. On Windows, each command asks.
 - **Every step is in the chat:** what it read, wrote and ran, and what came back.
@@ -143,7 +143,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **New – Work in a folder.** The model finds, reads, writes, edits, moves and deletes files in a folder you choose, or in a new empty one. It reads PDF, Word, Excel, PowerPoint and OpenDocument files too, and pictures if the model can.
 - **New – Commands.** It runs programs, scripts and tests, and reads what they print. On a Mac, in a sandbox.
 - **New – Ask first or work alone.** Choose for each chat. Allow a step once, or for the rest of the chat.
-- **New – Undo.** Put back what a reply changed, for 30 days. What is replaced goes to the Trash. Git's own files, installed packages and very large files are not covered.
+- **New – Undo.** Put back what a reply changed, for 30 days. What is replaced goes to the Trash. Git's own files and installed packages are not covered, and a very large file can only be moved back. Studio asks before it does something that cannot be undone.
 - **New – Connectors.** Any MCP service or program, with sign-in through the browser. Keys are kept encrypted. A program starts only after you have confirmed its command.
 - **New – Long jobs.** When a job outgrows the model's context, the earlier parts are summarised and the work goes on. A notification says when the agent needs you or is done.
 - **New – Exact sums.** The agent adds up tables with a calculator instead of by itself.

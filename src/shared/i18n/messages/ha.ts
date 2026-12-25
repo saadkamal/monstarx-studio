@@ -911,6 +911,8 @@ export const ha: Messages = {
   'agent.ask.reachInternet':
     'Yana amfani da intanet, kuma zai iya canza fayiloli a wannan babban fayil kawai.',
   'agent.ask.reachAll': 'Zai iya isa ga duk abin da kake iya isa gare shi a wannan kwamfutar.',
+  'agent.ask.gitHook':
+    'Git yana gudanar da wannan fayil da kansa, misali idan ka yi commit. Ba da izini kawai idan ka san abin da yake yi.',
   'agent.ask.allow': 'Ba da izini',
   'agent.ask.always': 'Kullum a wannan taɗin',
   'agent.ask.alwaysChanges':

@@ -1,5 +1,7 @@
 import {
+  chmodSync,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -17,6 +19,7 @@ import {
   copyIn,
   copyOut,
   deleteInside,
+  linkInside,
   makeFolderInside,
   moveInside,
   readInside,
@@ -52,7 +55,7 @@ describe('files in the folder', () => {
     for await (const part of streamInside(full)) parts.push(part as unknown as Buffer)
     expect(Buffer.concat(parts).toString()).toBe('more')
 
-    await copyOut(full, join(base, 'copy'), false)
+    await copyOut(full, join(base, 'copy'))
     expect(readFileSync(join(base, 'copy'), 'utf8')).toBe('more')
     expect(makeFolderInside(folder, join(folder, 'x', 'y'))).toEqual([
       join(folder, 'x'),
@@ -76,14 +79,49 @@ describe('files in the folder', () => {
   })
 })
 
+describe('a file with a second name', () => {
+  it('is changed under the one it is written by, and only there', () => {
+    const [full, other] = [join(folder, 'a.txt'), join(elsewhere, 'file.txt')]
+    linkSync(other, full)
+    if (process.platform !== 'win32') chmodSync(other, 0o600)
+    writeInside(full, 'new')
+    expect(readFileSync(full, 'utf8')).toBe('new')
+    expect(readFileSync(other, 'utf8')).toBe('secret')
+    expect(statSync(full).mode).toBe(statSync(other).mode)
+    expect(readdirSync(folder).sort()).toEqual(['a.txt', 'sub'])
+  })
+})
+
+describe('moving', () => {
+  it('never replaces a file, but changes the capitals of a name', () => {
+    writeFileSync(join(folder, 'a.txt'), 'a')
+    writeFileSync(join(folder, 'b.txt'), 'b')
+    const move = (name: string) => () =>
+      moveInside(folder, join(folder, 'a.txt'), join(folder, name))
+    expect(move('b.txt')).toThrow('already exists')
+    move('A.txt')()
+    expect(readdirSync(folder).sort()).toEqual(['A.txt', 'b.txt', 'sub'])
+    // Two names of one file are two files to whoever sees them.
+    linkSync(join(folder, 'b.txt'), join(folder, 'c.txt'))
+    expect(() => moveInside(folder, join(folder, 'b.txt'), join(folder, 'c.txt'))).toThrow()
+    expect(readdirSync(folder)).toContain('b.txt')
+  })
+})
+
+describe('a link to a folder', () => {
+  it('can be put back by anyone, on Windows too', () => {
+    linkInside(join(folder, 'link'), elsewhere)
+    expect(readFileSync(join(folder, 'link', 'file.txt'), 'utf8')).toBe('secret')
+  })
+})
+
 describe.skipIf(process.platform === 'win32')('a link that leads out of the folder', () => {
   it('is not followed as the file itself', async () => {
     const link = join(folder, 'link.txt')
     symlinkSync(join(elsewhere, 'file.txt'), link)
     await expect(readInside(link)).rejects.toThrow()
     expect(() => writeInside(link, 'x')).toThrow()
-    await expect(copyOut(link, join(base, 'copy'), false)).rejects.toThrow()
-    await expect(copyOut(link, join(base, 'copy'), true)).rejects.toThrow()
+    await expect(copyOut(link, join(base, 'copy'))).rejects.toThrow()
     expect(existsSync(join(base, 'copy'))).toBe(false)
     deleteInside(link)
     expect(readFileSync(join(elsewhere, 'file.txt'), 'utf8')).toBe('secret')

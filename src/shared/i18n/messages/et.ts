@@ -888,6 +888,8 @@ export const et: Messages = {
     'See saab muuta faile ainult selles kaustas ja sellel pole juurdepääsu internetile.',
   'agent.ask.reachInternet': 'See kasutab internetti ja saab muuta faile ainult selles kaustas.',
   'agent.ask.reachAll': 'See pääseb selles arvutis ligi kõigele, millele sinagi.',
+  'agent.ask.gitHook':
+    'Git käivitab selle faili ise, näiteks kui teed commit’i. Luba see ainult siis, kui tead, mida see teeb.',
   'agent.ask.allow': 'Luba',
   'agent.ask.always': 'Alati selles vestluses',
   'agent.ask.alwaysChanges': 'Lubab selle vestluse lõpuni kõik failimuudatused selles kaustas',

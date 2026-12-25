@@ -891,6 +891,8 @@ export const sv: Messages = {
     'Det kan bara ändra filer i den här mappen och har ingen internetåtkomst.',
   'agent.ask.reachInternet': 'Det använder internet och kan bara ändra filer i den här mappen.',
   'agent.ask.reachAll': 'Det kommer åt allt på den här datorn som du själv kommer åt.',
+  'agent.ask.gitHook':
+    'Git kör den här filen av sig självt, till exempel när du gör en commit. Tillåt det bara om du vet vad den gör.',
   'agent.ask.allow': 'Tillåt',
   'agent.ask.always': 'Alltid i den här chatten',
   'agent.ask.alwaysChanges': 'Tillåter alla filändringar i den här mappen under resten av chatten',

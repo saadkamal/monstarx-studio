@@ -884,6 +884,8 @@ export const ko: Messages = {
   'agent.ask.reachFolder': '이 폴더의 파일만 변경할 수 있으며, 인터넷에는 접속할 수 없습니다.',
   'agent.ask.reachInternet': '인터넷을 사용하며, 이 폴더의 파일만 변경할 수 있습니다.',
   'agent.ask.reachAll': '이 컴퓨터에서 사용자가 접근할 수 있는 모든 것에 접근할 수 있습니다.',
+  'agent.ask.gitHook':
+    'Git은 커밋할 때처럼 이 파일을 스스로 실행합니다. 이 파일이 무엇을 하는지 아는 경우에만 허용하세요.',
   'agent.ask.allow': '허용',
   'agent.ask.always': '이 채팅에서 항상 허용',
   'agent.ask.alwaysChanges': '앞으로 이 채팅에서 이 폴더의 모든 파일 변경을 허용합니다',

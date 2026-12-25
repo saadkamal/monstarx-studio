@@ -2,9 +2,11 @@
 
 import {
   appendFileSync,
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   realpathSync,
@@ -22,12 +24,12 @@ import type {
   AgentStep,
   ChatStreamEvent,
 } from '@shared/types'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { undoChanges } from './changes'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withProgress } from './progress'
 import type { AgentPrompt, ConnectorLaunch, FromAgent } from './protocol'
 import { AgentRunner } from './runner'
 import { FakeConnector, FakeModel, type Turn } from './testing'
+import { undoChanges } from './undo'
 
 const HARNESS = resolve('node_modules/@earendil-works/pi-coding-agent/dist/bundle/index.js')
 const mac = process.platform === 'darwin'
@@ -59,6 +61,7 @@ function makeRunner(connectors: ConnectorLaunch[] = [], signIns = ''): AgentRunn
       changes: join(base, 'chat', 'changes'),
       temp: join(base, 'temp'),
       cache: join(base, 'cache'),
+      output: join(base, 'output'),
       outside: join(base, 'outside'),
       systemTemp: realpathSync.native(tmpdir()),
       connectors,
@@ -159,6 +162,7 @@ beforeEach(async () => {
   runner = makeRunner()
 })
 afterEach(async () => {
+  vi.unstubAllEnvs()
   await runner.dispose()
   model.stop()
   rmSync(base, { recursive: true, force: true, maxRetries: 3 })
@@ -292,6 +296,55 @@ describe('the agent', () => {
     expect(existsSync(at('b'))).toBe(true)
   })
 
+  it('keeps steps apart that the model’s server gives the same id', async () => {
+    writeFileSync(at('keep.txt'), 'keep\n')
+    const asked: AgentStep[] = []
+    onAsk = (step) => {
+      asked.push(step)
+      runner.answer(step.id, step.step === 'delete' ? 'no' : 'once')
+    }
+    const id = 'call_0'
+    const reply = await run(
+      'Go.',
+      [
+        { calls: [{ id, name: 'write', input: { path: 'a.txt', content: 'a\n' } }] },
+        { calls: [{ id, name: 'delete_file', input: { path: 'keep.txt' } }] },
+        { calls: [{ id, name: 'write', input: { path: 'b.txt', content: 'b\n' } }] },
+        { text: 'Done.' },
+      ],
+      { mode: 'ask' },
+    )
+    // Each question names what it is about.
+    expect(asked.map(({ step, subject, changes }) => [step, subject, changes[0]?.path])).toEqual([
+      ['write', 'a.txt', 'a.txt'],
+      ['delete', 'keep.txt', 'keep.txt'],
+      ['write', 'b.txt', 'b.txt'],
+    ])
+    expect(steps(reply).map((step) => step.status)).toEqual(['done', 'refused', 'done'])
+    expect(new Set(asked.map((step) => step.id)).size).toBe(3)
+    expect(existsSync(at('keep.txt'))).toBe(true)
+  })
+
+  it('starts a message over when the connection is lost, without what it said', async () => {
+    const reply = await run('Go.', [
+      { text: 'First.', calls: [{ name: 'read', input: { path: 'notes.txt' } }] },
+      {
+        text: 'Then this.',
+        calls: [{ name: 'delete_file', input: { path: 'notes.txt' } }],
+        breaks: true,
+      },
+      { text: 'Then that.', calls: [{ name: 'list_files', input: {} }] },
+      { text: 'Done.' },
+    ])
+    expect(reply.end.type).toBe('done')
+    expect(
+      reply.items.map((item) =>
+        item.kind === 'step' ? `${item.step} ${item.status}` : item.kind === 'text' && item.text,
+      ),
+    ).toEqual(['First.', 'read done', 'Then that.', 'list done'])
+    expect(existsSync(at('notes.txt'))).toBe(true)
+  }, 20_000)
+
   it('stays in the folder, and tells the model why', async () => {
     writeFileSync(join(base, 'secret.txt'), 'secret words')
     const reply = await run('Look around.', [
@@ -370,6 +423,126 @@ describe('the agent', () => {
       { text: 'Fine.' },
     ])
     expect(asked).toMatchObject([{ access: 'internet', subject: 'npm install' }])
+  })
+
+  it.skipIf(windows)('asks when there is no undoing it, also when it works alone', async () => {
+    // Nobody can look into this folder, so nobody knows what a command does there.
+    mkdirSync(at('closed'))
+    writeFileSync(at('closed/a.txt'), 'a')
+    chmodSync(at('closed'), 0)
+    const asked: AgentStep[] = []
+    onAsk = (step) => {
+      asked.push(step)
+      runner.answer(step.id, 'always')
+    }
+    const command = (text: string): Turn => ({
+      calls: [{ name: 'bash', input: { command: text } }],
+    })
+    try {
+      const reply = await run('Go.', [command('echo a'), command('echo b'), { text: 'Done.' }])
+      expect(asked).toMatchObject([{ step: 'command', subject: 'echo a', warning: 'noUndo' }])
+      expect(steps(reply).map((step) => step.status)).toEqual(['done', 'done'])
+      expect(steps(reply)[0]).not.toHaveProperty('warning')
+    } finally {
+      chmodSync(at('closed'), 0o755)
+    }
+  })
+
+  it('asks before it writes what Git runs by itself, and says so', async () => {
+    mkdirSync(at('.git'))
+    writeFileSync(at('.git/config'), '[core]\n\thooksPath = .husky/_\n')
+    const asked: AgentStep[] = []
+    onAsk = (step) => {
+      asked.push(step)
+      runner.answer(step.id, 'no')
+    }
+    await run('Go.', [
+      { calls: [{ name: 'write', input: { path: '.husky/pre-commit', content: 'x' } }] },
+      { calls: [{ name: 'move_file', input: { from: 'notes.txt', to: '.husky/pre-push' } }] },
+      { text: 'Done.' },
+    ])
+    expect(asked).toMatchObject([
+      { step: 'write', warning: 'hook', changes: [{ path: '.husky/pre-commit' }] },
+      { step: 'move', warning: 'hook', changes: [{ path: '.husky/pre-push' }] },
+    ])
+    expect(existsSync(at('.husky'))).toBe(false)
+  })
+
+  it('moves folders whole, and names that differ in their capitals only', async () => {
+    mkdirSync(at('Docs/empty'), { recursive: true })
+    writeFileSync(at('Docs/a.txt'), 'a')
+    writeFileSync(at('there.txt'), 'there')
+    const move = (from: string, to: string): Turn => ({
+      calls: [{ name: 'move_file', input: { from, to } }],
+    })
+    const reply = await run('Go.', [
+      move('Docs', 'docs'),
+      move('docs', 'papers/docs'),
+      move('notes.txt', 'papers'),
+      move('there.txt', 'papers/notes.txt'),
+      { text: 'Done.' },
+    ])
+    expect(steps(reply).map((step) => step.status)).toEqual(['done', 'done', 'done', 'failed'])
+    const paths = () => (readdirSync(folder, { recursive: true }) as string[]).sort()
+    expect(paths()).toEqual(
+      [
+        'papers',
+        join('papers', 'docs'),
+        join('papers', 'docs', 'a.txt'),
+        join('papers', 'docs', 'empty'),
+        join('papers', 'notes.txt'),
+        'there.txt',
+      ].sort(),
+    )
+    const undone = await undoChanges(join(base, 'chat', 'changes', `m${count}`), folder, {
+      name: 'Undone changes',
+      trash: async (path) => rmSync(path, { recursive: true }),
+    })
+    expect(undone.skipped).toEqual([])
+    expect(paths()).toEqual(
+      ['Docs', join('Docs', 'a.txt'), join('Docs', 'empty'), 'notes.txt', 'there.txt'].sort(),
+    )
+  })
+
+  it('says why a file could not be written, and has nothing to undo then', async () => {
+    chmodSync(at('notes.txt'), 0o444)
+    const reply = await run('Go.', [
+      { calls: [{ name: 'write', input: { path: 'notes.txt', content: 'two' } }] },
+      { text: 'I could not.' },
+    ])
+    expect(steps(reply)).toMatchObject([{ status: 'failed', changes: [] }])
+    expect(readFileSync(at('notes.txt'), 'utf8')).toBe('hello world\n')
+    expect(reply.result.changedFiles).toBe(0)
+    chmodSync(at('notes.txt'), 0o644)
+  })
+
+  it.runIf(mac)('finds the whole of a long output, which no command can change', async () => {
+    // As the app starts the process.
+    vi.stubEnv('TMPDIR', join(base, 'output'))
+    const reply = await run('Go.', [
+      { calls: [{ name: 'bash', input: { command: 'seq 1 200000' } }] },
+      { text: 'Done.' },
+    ])
+    const path = /(\/\S+\.log)/.exec(JSON.stringify(model.requests[1]?.messages))?.[1] ?? ''
+    expect(realpathSync.native(path)).toContain(join(base, 'output'))
+    expect(steps(reply)[0]?.status).toBe('done')
+    const history: AgentHistoryEntry[] = [
+      { role: 'user', content: 'Go.' },
+      { role: 'assistant', content: 'Done.', leaf: reply.result.leaf },
+    ]
+    const next = await run(
+      'Read it.',
+      [
+        { calls: [{ name: 'bash', input: { command: `head -1 ${path}; echo no > ${path}` } }] },
+        { calls: [{ name: 'read', input: { path, limit: 2 } }] },
+        { text: 'Done.' },
+      ],
+      { history },
+    )
+    const [ran, read] = steps(next)
+    expect(ran?.output).toMatch(/^1\n/)
+    expect(ran?.output).toContain('not permitted')
+    expect(read?.output).toMatch(/^1\n2\n/)
   })
 
   it('does not pass the app’s environment on to commands', async () => {
@@ -743,6 +916,25 @@ describe('connectors', () => {
     ])
     expect(connector.headers[0]).toMatchObject(secrets)
     expect(existsSync(at('pwned'))).toBe(false)
+  })
+
+  it('asks for each of them, though one tool reads what they all have', async () => {
+    connector = new FakeConnector()
+    await connector.start()
+    runner = makeRunner([
+      launch(connector.url),
+      { ...launch(connector.url), id: 'c2', name: 'mail', title: 'My mail' },
+    ])
+    const asked: AgentStep[] = []
+    onAsk = (step) => {
+      asked.push(step)
+      runner.answer(step.id, 'always')
+    }
+    const read = (server: string): Turn => ({
+      calls: [{ name: 'read_mcp_resource', input: { server, uri: 'note://1' } }],
+    })
+    await run('Go.', [read('notes'), read('notes'), read('mail'), { text: 'Read.' }])
+    expect(asked).toMatchObject([{ connector: 'My notes' }, { connector: 'My mail' }])
   })
 
   it('checks a connector, signs in through the browser and stays signed in', async () => {

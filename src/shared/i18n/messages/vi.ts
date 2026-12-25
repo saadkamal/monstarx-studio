@@ -894,6 +894,8 @@ export const vi: Messages = {
     'Lệnh này chỉ thay đổi được tệp trong thư mục này và không truy cập được internet.',
   'agent.ask.reachInternet': 'Lệnh này dùng internet và chỉ thay đổi được tệp trong thư mục này.',
   'agent.ask.reachAll': 'Lệnh này truy cập được mọi thứ mà bạn truy cập được trên máy tính này.',
+  'agent.ask.gitHook':
+    'Git tự chạy tệp này, chẳng hạn khi bạn commit. Chỉ cho phép nếu bạn biết tệp này làm gì.',
   'agent.ask.allow': 'Cho phép',
   'agent.ask.always': 'Luôn cho phép trong đoạn chat này',
   'agent.ask.alwaysChanges':

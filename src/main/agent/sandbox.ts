@@ -12,9 +12,10 @@
  * them, or starting programs outside the sandbox.
  */
 
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { CommandAccess } from '@shared/types'
+import { gitFolderElsewhere, hooksFolders, mayBeRepository, worktreeOf } from './git'
+import { isWithin } from './guard'
 
 export const SANDBOX_EXEC = '/usr/bin/sandbox-exec'
 
@@ -25,10 +26,20 @@ export interface SandboxOptions {
   temp: string
   /** For what package managers download. */
   cache: string
+  /** Where the full text of long outputs is kept. Commands may only read here. */
+  output: string
   /** The user's home folder. */
   home: string
   /** The system's own temporary folder for this user, where Apple's tools keep small caches. */
   systemTemp: string
+}
+
+/** The repositories found in the chosen folder. */
+export interface Repositories {
+  /** Folders with a `.git` in them. */
+  worktrees: string[]
+  /** Those Git may take for a repository themselves, under a name of their own. */
+  bare: string[]
 }
 
 /**
@@ -114,38 +125,95 @@ const NETWORK_SERVICES = [
 
 const quote = (text: string) => `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`
 const subpaths = (paths: string[]) => paths.map((path) => `(subpath ${quote(path)})`).join(' ')
-/** Text as a literal part of a regular expression in a profile. */
-const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\"]/g, '\\$&')
+/** Text as a literal part of a regular expression in a profile, which cannot hold a quote. */
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll('"', '.')
 const regex = (source: string) => `(regex #"${source}")`
 
-/** In a repository, by its path: where programs are named that Git runs, later and outside the sandbox. */
-const GIT_RUNS = '(.*/)?(hooks(/|$)|(config(\\.worktree)?(\\.lock)?|commondir)$)'
-/** `.git`, however it is written. */
-const GIT = '/\\.[Gg][Ii][Tt]'
+/**
+ * In a repository, by its path: where programs are named that Git runs, later
+ * and outside the sandbox. A rebase that was begun runs what its list says.
+ */
+const GIT_RUNS = '(.*/)?((hooks|rebase-merge)(/|$)|(config(\\.worktree)?(\\.lock)?|commondir)$)'
+/** Branches may have any of these names. */
+const GIT_REFS = '(logs/)?refs/'
+/** Where a repository has a file called HEAD. */
+const GIT_HEADS = '((worktrees/[^/]+/)?(logs/)?|(logs/)?refs/remotes/[^/]+/)HEAD$'
+/**
+ * What of a repository may not be deleted or moved: its history, and folders
+ * with a HEAD in them. `HEAD` itself is not among it, as Git replaces that all
+ * the time.
+ */
+const GIT_STAYS = `(${[
+  'logs(/HEAD|/refs(/remotes(/[^/]+)?)?)?',
+  'refs(/heads|/remotes(/[^/]+)?)?',
+  'worktrees(/[^/]+(/logs)?)?',
+  'objects(/pack|/[0-9a-f][0-9a-f](/[0-9a-f]+)?|/pack/[^/]+\\.(pack|idx|rev))?',
+].join('|')})$`
 
 /**
  * What commands may not do to a repository, though it is in the folder: name
  * programs for Git to run, put another repository in its place, or throw away
  * its history, of which no copy is kept. What remains is enough to find every
  * commit again.
+ *
+ * Nor may they make a new one. Git takes any folder with a HEAD and a few
+ * others in it for a repository, and obeys the settings there. So a HEAD can
+ * be made nowhere else, and no folder with one be moved or cloned.
  */
-function gitRules(elsewhere: string | null): string {
-  const inRepository = [`${GIT}/`, ...(elsewhere ? [`^${literal(elsewhere)}/`] : [])]
-  // `HEAD` itself is not among it, as Git replaces that all the time.
-  const history =
-    '(logs(/HEAD)?|refs(/heads)?|objects(/pack|/[0-9a-f][0-9a-f](/[0-9a-f]+)?|/pack/[^/]+\\.(pack|idx|rev))?)$'
-  return `(deny file-write*
-  ${[`${GIT}$`, `${GIT}/modules(/[^/]+)*$`, ...inRepository.map((start) => start + GIT_RUNS)].map(regex).join('\n  ')})
-(deny file-write-unlink ${inRepository.map((start) => regex(start + history)).join(' ')})`
+function gitRules(options: SandboxOptions, elsewhere: string | null, found: Repositories): string {
+  const { folder, temp, cache, systemTemp } = options
+  const places = [folder, temp, cache].map(literal).concat(`${literal(systemTemp)}/tmp\\.[^/]*`)
+  // `.git` and `project.git`, however they are written.
+  const git = `^(${places.join('|')})/(.*/)?[^/]*\\.[Gg][Ii][Tt]`
+  const others = [...(elsewhere ? [elsewhere] : []), ...found.bare]
+  const repositories = [`${git}/`, ...others.map((path) => `^${literal(path)}/`)]
+  const all = (rest: string) => repositories.map((start) => regex(start + rest))
+  const none = (rules: string[]) => rules.map((rule) => `(require-not ${rule})`).join(' ')
+
+  const worktree = worktreeOf(folder)
+  const hooks = [...(worktree ? [worktree] : []), ...found.worktrees]
+    .flatMap((each) => hooksFolders(each, options.home))
+    .filter((path) => path !== folder && isWithin(folder, path))
+  const around = [...hooks, ...found.bare]
+    .filter((path) => path !== folder)
+    .flatMap((path) => parents(path).filter((each) => each !== folder && isWithin(folder, each)))
+  const deny = (what: string, rules: string[]) =>
+    rules.length > 0 ? `(deny ${what}\n  ${[...new Set(rules)].join('\n  ')})` : ''
+  return [
+    deny('file-write*', [regex(`${git}$`), regex(`${git}/modules(/[^/]+)*$`)]),
+    ...all(GIT_RUNS).map((rule, index) =>
+      deny('file-write*', [
+        `(require-all ${rule} (require-not ${regex((repositories[index] ?? '') + GIT_REFS)}))`,
+      ]),
+    ),
+    deny('file-write*', [
+      `(require-all ${regex('/[Hh][Ee][Aa][Dd]$')} (require-not (vnode-type DIRECTORY)) ${none(all(GIT_HEADS))})`,
+    ]),
+    deny('file-clone', ['(vnode-type DIRECTORY)']),
+    deny('file-write-unlink', all(GIT_STAYS)),
+    deny(
+      'file-write*',
+      hooks.map((path) => `(subpath ${quote(path)})`),
+    ),
+    // Nor by moving a folder around them away for a moment.
+    deny(
+      'file-write-unlink',
+      around.map((path) => `(literal ${quote(path)})`),
+    ),
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 /** The sandbox profile for a command with this access, in Apple's profile language. */
 export function sandboxProfile(
   options: SandboxOptions,
   access: Exclude<CommandAccess, 'full'>,
+  found: Repositories = { worktrees: [], bare: [] },
 ): string {
-  const { folder, temp, cache, home, systemTemp } = options
+  const { folder, temp, cache, output, home, systemTemp } = options
   const git = gitFolderElsewhere(folder)
+  const bare = mayBeRepository(folder) ? [folder, ...found.bare] : found.bare
   const writable = [folder, temp, cache, ...(git ? [git] : [])]
   // Apple's compilers keep their caches beside the user's temporary folder, in `C`.
   const systemCache = join(dirname(systemTemp), 'C')
@@ -165,7 +233,9 @@ export function sandboxProfile(
 ; Reading: programs and the system, but not the user's own files.
 (allow file-read* file-test-existence file-map-executable)
 (deny file-read-data ${subpaths(['/Users', '/Volumes', '/private/var/folders', home])})
-(allow file-read-data ${subpaths(writable)})
+(allow file-read-data ${subpaths([...writable, output])})
+; What is typed into the user's own terminals.
+(deny file-read-data (require-all (regex #"^/dev/ttys") (require-not (extension "com.apple.sandbox.pty"))))
 (allow file-read-data ${subpaths(TOOLS_IN_HOME.map((name) => join(home, name)))})
 (allow file-read-data ${subpaths([join(systemCache, 'clang')])})
 (allow file-read-data (regex #"^${literal(systemTemp)}/(xcrun_db|tmp\\.)"))
@@ -184,9 +254,9 @@ export function sandboxProfile(
   (regex #"^/dev/fd/")
   ; Only terminals it opened itself, not those of other programs.
   (require-all (regex #"^/dev/ttys") (extension "com.apple.sandbox.pty")))
-; Another folder in the place of this one would be open to the next command.
-(deny file-write-unlink (literal ${quote(folder)}))
-${gitRules(git)}
+; Another folder in the place of one of these would be open to the next command, or to the app.
+(deny file-write-unlink ${[folder, temp, cache].map((path) => `(literal ${quote(path)})`).join(' ')})
+${gitRules(options, git, { ...found, bare })}
 
 ; Programs may talk to servers they start themselves, on this computer.
 (allow network-bind network-inbound (local ip "localhost:*"))
@@ -211,33 +281,5 @@ function parents(folder: string): string[] {
   for (let at = dirname(folder); ; at = dirname(at)) {
     above.push(at)
     if (at === dirname(at)) return above
-  }
-}
-
-/**
- * The repository a Git worktree belongs to, which is outside its folder. Git
- * needs it for anything at all.
- *
- * The worktree's own `.git` file says where it is, and a folder from a
- * stranger could name any place there. So it only counts when that place is
- * Git's record of a worktree and names this folder in turn.
- */
-export function gitFolderElsewhere(folder: string): string | null {
-  try {
-    const pointer = /^gitdir: (.+)$/m.exec(readFileSync(join(folder, '.git'), 'utf8'))?.[1]?.trim()
-    if (!pointer) return null
-    const record = realpathSync.native(resolve(folder, pointer))
-    const back = readFileSync(join(record, 'gitdir'), 'utf8').trim()
-    const named = isAbsolute(back) ? back : resolve(record, back)
-    if (realpathSync.native(named) !== realpathSync.native(join(folder, '.git'))) return null
-    const common = resolve(record, readFileSync(join(record, 'commondir'), 'utf8').trim())
-    const repository = realpathSync.native(common)
-    // The record must be in that repository, or the folder could have brought its own.
-    if (dirname(dirname(record)) !== repository) return null
-    return existsSync(join(repository, 'HEAD')) && existsSync(join(repository, 'objects'))
-      ? repository
-      : null
-  } catch {
-    return null // not a worktree, or a repository of its own
   }
 }

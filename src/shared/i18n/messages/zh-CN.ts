@@ -827,6 +827,7 @@ export const zhCN: Messages = {
   'agent.ask.reachFolder': '这条命令只能更改此文件夹中的文件，且无法访问互联网。',
   'agent.ask.reachInternet': '这条命令会使用互联网，且只能更改此文件夹中的文件。',
   'agent.ask.reachAll': '这条命令可以访问你在这台电脑上能访问的一切内容。',
+  'agent.ask.gitHook': 'Git 会自行运行此文件，例如在你提交时。只有清楚它的作用时才允许。',
   'agent.ask.allow': '允许',
   'agent.ask.always': '在此对话中始终允许',
   'agent.ask.alwaysChanges': '在此对话接下来的过程中，允许对此文件夹中文件的所有更改',

@@ -912,6 +912,8 @@ export const lb: Messages = {
   'agent.ask.reachInternet':
     'E benotzt den Internet a kann nëmmen an dësem Dossier Fichieren änneren.',
   'agent.ask.reachAll': 'En huet op dësem Computer Zougang zu allem, wouzou Dir och Zougang hutt.',
+  'agent.ask.gitHook':
+    'Git féiert dëse Fichier vu selwer aus, zum Beispill bei engem Commit. Erlaabt dat nëmmen, wann Dir wësst, wat e mécht.',
   'agent.ask.allow': 'Erlaben',
   'agent.ask.always': 'Ëmmer an dësem Chat',
   'agent.ask.alwaysChanges':

@@ -69,6 +69,8 @@ export const agent = {
   'agent.ask.reachFolder': 'It can change files only in this folder, and has no internet access.',
   'agent.ask.reachInternet': 'It uses the internet, and can change files only in this folder.',
   'agent.ask.reachAll': 'It can reach everything on this computer that you can.',
+  'agent.ask.gitHook':
+    'Git runs this file by itself, for example when you commit. Allow it only if you know what it does.',
   'agent.ask.allow': 'Allow',
   'agent.ask.always': 'Always in this chat',
   // What "Always in this chat" covers.

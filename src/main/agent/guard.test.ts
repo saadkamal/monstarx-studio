@@ -65,6 +65,19 @@ describe('FolderGuard', () => {
     expect(guard.toRead('.git/config')).toBe(join(folder, '.git', 'config'))
   })
 
+  it('makes no repository under another name, and changes none', () => {
+    expect(() => guard.toChange('project.git/config')).toThrow(/belongs to Git/)
+    for (const name of ['HEAD', 'notes/Head']) {
+      expect(() => guard.checkName(guard.toChange(name)), name).toThrow(/Git uses/)
+    }
+    expect(guard.toChange('config')).toBe(join(folder, 'config'))
+    writeFileSync(join(folder, 'notes', 'HEAD'), 'ref: refs/heads/main')
+    for (const name of ['config', 'hooks/pre-commit', 'objects', 'refs/heads', 'commondir']) {
+      expect(() => guard.toChange(`notes/${name}`), name).toThrow(/belongs to Git/)
+    }
+    expect(guard.toChange('notes/a.txt')).toBe(join(folder, 'notes', 'a.txt'))
+  })
+
   it('does not change the chosen folder itself', () => {
     expect(() => guard.toChange('.')).toThrow(/chosen folder itself/)
   })

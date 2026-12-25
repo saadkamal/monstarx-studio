@@ -54,8 +54,12 @@ export interface AgentSpace {
   session: string
   /** Holds a folder of copies for each reply, by its id. */
   changes: string
+  /** Temporary files of its commands. */
   temp: string
+  /** What its commands download, kept for the folder they work in. */
   cache: string
+  /** The full text of long outputs. Commands can read it, but not change it. */
+  output: string
   /** For what runs outside the sandbox: connectors, and commands with full access. Nothing in it can write here. */
   outside: string
   systemTemp: string

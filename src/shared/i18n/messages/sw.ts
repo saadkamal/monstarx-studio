@@ -907,6 +907,8 @@ export const sw: Messages = {
   'agent.ask.reachInternet':
     'Inatumia intaneti, na inaweza kubadilisha faili kwenye folda hii pekee.',
   'agent.ask.reachAll': 'Inaweza kufikia kila kitu unachoweza kufikia kwenye kompyuta hii.',
+  'agent.ask.gitHook':
+    'Git huendesha faili hii yenyewe, kwa mfano unapofanya commit. Ruhusu tu ikiwa unajua inachofanya.',
   'agent.ask.allow': 'Ruhusu',
   'agent.ask.always': 'Kila mara katika gumzo hili',
   'agent.ask.alwaysChanges':

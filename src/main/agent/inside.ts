@@ -14,10 +14,13 @@
  */
 
 import {
+  accessSync,
+  chmodSync,
   closeSync,
   constants,
   copyFileSync,
   createReadStream,
+  fchmodSync,
   fstatSync,
   lstatSync,
   mkdirSync,
@@ -26,15 +29,18 @@ import {
   readlinkSync,
   renameSync,
   rmdirSync,
-  rmSync,
+  statSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, isAbsolute, join } from 'node:path'
 import { promisify } from 'node:util'
+import { cloneNow } from './clone'
 
 const windows = process.platform === 'win32'
+/** A smaller file is copied before the program that clones has started. */
+const WORTH_CLONING = 4 * 1024 * 1024
 /** Not defined on Windows. Without waiting, as opening a pipe would. */
 const CAREFULLY = (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0)
 
@@ -91,6 +97,11 @@ export function streamInside(full: string): NodeJS.ReadableStream {
 export function writeInside(full: string, data: string | Uint8Array, mode?: number): void {
   const how = mode === undefined ? constants.O_TRUNC : constants.O_EXCL
   from(full, (path) => {
+    const there = mode === undefined ? lstatSync(path, { throwIfNoEntry: false }) : undefined
+    if (there?.isFile() && there.nlink > 1) {
+      replace(path, data, there.mode)
+      return
+    }
     const flags = constants.O_WRONLY | constants.O_CREAT | how | CAREFULLY
     const fd = openSync(path, flags, mode ?? 0o666)
     try {
@@ -102,28 +113,35 @@ export function writeInside(full: string, data: string | Uint8Array, mode?: numb
 }
 
 /**
- * Copies a file to a place outside the folder that nothing can swap. With
- * `clone`, only when the disk can do so without taking space.
+ * Writes a file anew under its name. One with a second name elsewhere on the
+ * disk is the same file there, which writing in place would change too.
  */
-export async function copyOut(full: string, target: string, clone: boolean): Promise<void> {
-  if (!clone) {
-    writeFileSync(target, await readInside(full))
-    return
+function replace(path: string, data: string | Uint8Array, mode: number): void {
+  accessSync(path, constants.W_OK)
+  const beside = join(dirname(path), `.writing-${process.pid}-${Date.now()}`)
+  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | CAREFULLY
+  const fd = openSync(beside, flags, 0o600)
+  try {
+    writeFileSync(fd, data)
+    fchmodSync(fd, mode & 0o7777)
+    closeSync(fd)
+    renameSync(beside, path)
+  } catch (error) {
+    unlinkSync(beside)
+    throw error
   }
-  from(full, (path) => {
-    if (!lstatSync(path).isFile()) throw new Error('This is not a file.')
-    copyFileSync(path, target, constants.COPYFILE_FICLONE_FORCE)
-  })
-  // Had it been swapped just now, this would be a link or a folder.
-  if (lstatSync(target).isFile()) return
-  rmSync(target, { recursive: true, force: true })
-  throw new Error('This is not a file.')
+}
+
+/** Copies a file to a place outside the folder that nothing can swap. */
+export async function copyOut(full: string, target: string): Promise<void> {
+  writeFileSync(target, await readInside(full))
 }
 
 /** Copies a file kept outside the folder into it, under a name nothing has yet. */
 export function copyIn(source: string, full: string): void {
   from(full, (path) => {
-    copyFileSync(source, path, constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE)
+    if (statSync(source).size >= WORTH_CLONING && cloneNow(source, path) === 'done') return
+    copyFileSync(source, path, constants.COPYFILE_EXCL)
   })
 }
 
@@ -132,7 +150,20 @@ export const deleteInside = (full: string): void => from(full, unlinkSync)
 export const deleteFolderInside = (full: string): void => from(full, rmdirSync)
 export const readLinkInside = (full: string): string => from(full, (path) => readlinkSync(path))
 export const linkInside = (full: string, target: string): void =>
-  from(full, (path) => symlinkSync(target, path))
+  from(full, (path) => symlinkSync(target, path, junctionFor(target)))
+
+/** On Windows only administrators may make other links, but anyone this kind to a folder. */
+function junctionFor(target: string): 'junction' | undefined {
+  if (!windows || !isAbsolute(target)) return undefined
+  return statSync(target, { throwIfNoEntry: false })?.isDirectory() ? 'junction' : undefined
+}
+
+/** Gives a file or folder these permissions. */
+export const chmodInside = (full: string, mode: number): void =>
+  from(full, (path) => {
+    if (lstatSync(path).isSymbolicLink()) throw new Error('This is a link.')
+    chmodSync(path, mode & 0o777)
+  })
 
 /** Makes a folder with those around it, and gives the ones that were not there, outermost first. */
 export function makeFolderInside(root: string, full: string): string[] {
@@ -145,8 +176,14 @@ export function makeFolderInside(root: string, full: string): string[] {
   return missing
 }
 
-/** Moves a file, link or folder within `root`. The caller has made sure nothing is at `to`. */
+/**
+ * Moves a file, link or folder within `root`, never in the place of another.
+ * Looked at right before: someone may have saved a file there since the last time.
+ */
 export function moveInside(root: string, source: string, to: string): void {
+  from(to, (path) => {
+    if (isOther(source, path)) throw new Error(`"${basename(to)}" already exists.`)
+  })
   if (dirname(source) === dirname(to)) {
     from(source, (path) => renameSync(path, windows ? to : basename(to)))
     return
@@ -164,4 +201,14 @@ export function moveInside(root: string, source: string, to: string): void {
     from(source, (path) => renameSync(between, path))
     throw error
   }
+}
+
+/** Whether something else than `source` is at `path`: a name may change in its capitals only. */
+function isOther(source: string, path: string): boolean {
+  const there = lstatSync(path, { bigint: true, throwIfNoEntry: false })
+  if (!there) return false
+  const plain = (name: string) => name.normalize().toLowerCase()
+  if (plain(basename(source)) !== plain(basename(path))) return true
+  const own = lstatSync(source, { bigint: true, throwIfNoEntry: false })
+  return own?.ino !== there.ino || own.dev !== there.dev
 }

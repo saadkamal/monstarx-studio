@@ -387,6 +387,11 @@ function Approval({
             {reach(step)}
           </p>
         )}
+        {step.warning && (
+          <p className="text-[12.5px] text-warn">
+            {step.warning === 'hook' ? t('agent.ask.gitHook') : t('agent.undoPartial')}
+          </p>
+        )}
       </div>
       <div className="mt-3.5 flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={answered} onClick={() => answer('once')}>

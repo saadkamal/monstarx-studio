@@ -9,6 +9,7 @@ import {
   readlinkSync,
   realpathSync,
   renameSync,
+  rmdirSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -18,7 +19,8 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ReplyChanges, savedChanges, undoChanges } from './changes'
+import { ReplyChanges } from './changes'
+import { savedChanges, undoChanges } from './undo'
 
 let base: string
 let folder: string
@@ -42,11 +44,38 @@ function put(path: string, text: string): void {
   writeFileSync(at(path), text)
 }
 /** Changes a file the way a file tool does. */
-async function edit(path: string, text: string) {
+async function edit(path: string, text: string | null) {
   const earlier = existsSync(at(path)) ? { text: read(path) } : null
-  await changes.before(at(path))
-  put(path, text)
+  await changes.begin([await changes.keep(at(path))])
+  if (text === null) unlinkSync(at(path))
+  else put(path, text)
   return changes.after(at(path), earlier)
+}
+/** Moves a file the way a file tool does. */
+async function move(from: string, to: string) {
+  await changes.begin([await changes.keep(at(from)), await changes.keep(at(to))], true)
+  mkdirSync(join(at(to), '..'), { recursive: true })
+  renameSync(at(from), at(to))
+  return changes.moved(new Map([[at(from), at(to)]]))
+}
+/** Changes files the way a command does. */
+async function command(run: () => void) {
+  await changes.lookOver()
+  await changes.commandStarts()
+  run()
+  return changes.afterCommand()
+}
+/** As on a disk where copies take space, with only files that are too large for one. */
+const withoutCopies = () => Object.assign(changes, { copyAll: async () => new Map() })
+
+/** Everything in the folder: what is in files, and `/` for folders. */
+function all(): Record<string, string> {
+  const found = readdirSync(folder, { recursive: true, withFileTypes: true }).map((entry) => {
+    const full = join(entry.parentPath, entry.name)
+    const path = full.slice(folder.length + 1).replaceAll('\\', '/')
+    return [path, entry.isDirectory() ? '/' : readFileSync(full, 'utf8')]
+  })
+  return Object.fromEntries(found.sort(([a = ''], [b = '']) => (a < b ? -1 : 1)))
 }
 
 /** What the Trash was given: the files in it, by their paths. */
@@ -160,12 +189,13 @@ describe('changes by file tools', () => {
   it('refuses to undo in another folder than the reply worked in', async () => {
     await edit('notes.txt', 'two')
     await changes.finish()
-    await expect(undo(store, join(folder, 'sub'))).rejects.toThrow(/nothing to undo/)
+    await expect(undo(store, join(folder, 'sub'))).rejects.toThrow(/another folder/)
     expect(read('notes.txt')).toBe('two')
   })
 
   it('keeps nothing for a reply that changed nothing', async () => {
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     expect(await changes.afterCommand()).toEqual([])
     await changes.finish()
     expect(existsSync(store)).toBe(false)
@@ -177,7 +207,8 @@ describe('changes by commands', () => {
     put('gone.txt', 'gone')
     put('moved.txt', 'the same')
     if (process.platform !== 'win32') chmodSync(at('gone.txt'), 0o755)
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     put('notes.txt', 'changed by a command')
     put('made/by/command.txt', 'new')
     rmSync(at('gone.txt'))
@@ -195,7 +226,8 @@ describe('changes by commands', () => {
 
     // A second command, and a file tool in between.
     await edit('notes.txt', 'by a tool')
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     put('notes.txt', 'again')
     expect((await changes.afterCommand()).map((change) => change.diff)).toEqual([
       '@@ -1 +1 @@\n-by a tool\n+again',
@@ -211,7 +243,8 @@ describe('changes by commands', () => {
   })
 
   it('ignores generated folders and files that were only touched', async () => {
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     put('node_modules/x/index.js', 'x')
     put('.git/HEAD', 'ref')
     put('notes.txt', 'one')
@@ -221,7 +254,8 @@ describe('changes by commands', () => {
   it('restores a file whose name only changed its capitals', async () => {
     put('README.MD', 'readme')
     put('Docs/a.txt', 'a')
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     renameSync(at('README.MD'), at('README.md'))
     renameSync(at('Docs'), at('docs'))
     await changes.afterCommand()
@@ -234,11 +268,12 @@ describe('changes by commands', () => {
 
   it('moves back what it could keep no copy of', async () => {
     // As on a disk where copies take space, and the file is too large for one.
-    Object.assign(changes, { copy: async () => null })
+    withoutCopies()
     put('video.mov', 'much')
     put('project/node_modules/x/index.js', 'x')
     put('project/a.txt', 'a')
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     mkdirSync(at('films'))
     renameSync(at('video.mov'), at('films/video.mov'))
     renameSync(at('project'), at('renamed'))
@@ -260,7 +295,8 @@ describe('changes by commands', () => {
     put('target/results.txt', 'by hand')
     put('rust/Cargo.toml', '')
     put('rust/target/debug.o', 'generated')
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     for (const path of ['.git', 'target', 'rust/target']) rmSync(at(path), { recursive: true })
     const found = await changes.afterCommand()
     expect(found.map(({ path, kind }) => [path, kind])).toEqual(
@@ -279,7 +315,8 @@ describe('changes by commands', () => {
   it('restores a file that became a folder, and the files after it', async () => {
     put('config', 'settings')
     put('zoo.txt', 'zoo')
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     rmSync(at('config'))
     put('config/part.txt', 'part')
     rmSync(at('zoo.txt'))
@@ -291,7 +328,8 @@ describe('changes by commands', () => {
   })
 
   it('leaves what the user saved during a command in the Trash', async () => {
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     put('notes.txt', 'an essay')
     put('new.txt', 'also mine')
     await changes.afterCommand()
@@ -303,12 +341,13 @@ describe('changes by commands', () => {
   })
 
   it('counts a file that was moved once, also from the record on disk', async () => {
-    await changes.beforeCommand()
+    await changes.lookOver()
+    await changes.commandStarts()
     renameSync(at('notes.txt'), at('sub/notes.txt'))
     rmSync(at('sub/keep.txt'))
     await changes.afterCommand()
     expect(await changes.summary()).toEqual({ changedFiles: 2, partial: false })
-    expect(await savedChanges(store)).toBe(2)
+    expect(await savedChanges(store)).toEqual({ changedFiles: 2, partial: false })
   })
 
   describe.skipIf(process.platform === 'win32')('with links and pipes', () => {
@@ -317,7 +356,8 @@ describe('changes by commands', () => {
       mkdirSync(outside)
       writeFileSync(join(outside, 'mine.txt'), 'mine')
       put('d/evil.txt', 'evil')
-      await changes.beforeCommand()
+      await changes.lookOver()
+      await changes.commandStarts()
       rmSync(at('d'), { recursive: true })
       put('notes.txt', 'two')
       await changes.afterCommand()
@@ -332,7 +372,8 @@ describe('changes by commands', () => {
 
     it('puts a link back as a link', async () => {
       symlinkSync('notes.txt', at('link'))
-      await changes.beforeCommand()
+      await changes.lookOver()
+      await changes.commandStarts()
       unlinkSync(at('link'))
       expect(await changes.afterCommand()).toMatchObject([{ path: 'link', kind: 'deleted' }])
       await changes.finish()
@@ -341,10 +382,354 @@ describe('changes by commands', () => {
     })
 
     it('does not wait for a pipe in the place of a file', async () => {
-      await changes.beforeCommand()
+      await changes.lookOver()
+      await changes.commandStarts()
       rmSync(at('notes.txt'))
       execFileSync('mkfifo', [at('notes.txt')])
       expect(await changes.afterCommand()).toMatchObject([{ path: 'notes.txt', kind: 'deleted' }])
     })
   })
+})
+
+describe('moves', () => {
+  /** Each leaves the files `a`, `b` and so on somewhere else, or replaces them. */
+  const moves: Record<string, () => void> = {
+    'one after the other': () => {
+      renameSync(at('c.mov'), at('d.mov'))
+      renameSync(at('b.mov'), at('c.mov'))
+      renameSync(at('a.mov'), at('b.mov'))
+    },
+    'in a circle': () => {
+      renameSync(at('a.mov'), at('spare'))
+      renameSync(at('b.mov'), at('a.mov'))
+      renameSync(at('c.mov'), at('b.mov'))
+      renameSync(at('spare'), at('c.mov'))
+    },
+    'with something new at the old name': () => {
+      renameSync(at('a.mov'), at('sub/a.mov'))
+      put('a.mov', 'a preview')
+    },
+    'with a folder at the old name': () => {
+      renameSync(at('a.mov'), at('spare'))
+      mkdirSync(at('a.mov'))
+      renameSync(at('spare'), at('a.mov/a.mov'))
+    },
+  }
+  for (const [name, run] of Object.entries(moves)) {
+    for (const copies of [true, false]) {
+      it(`${name} are undone ${copies ? 'with' : 'without'} copies`, async () => {
+        if (!copies) withoutCopies()
+        for (const file of ['a', 'b', 'c']) put(`${file}.mov`, `film ${file}`)
+        const before = all()
+        await command(run)
+        expect(await changes.summary()).toMatchObject({ partial: false })
+        await changes.finish()
+        expect((await undo()).skipped).toEqual([])
+        expect(all()).toEqual(before)
+      })
+    }
+  }
+
+  it('over one that has no copy bring back the one that was moved', async () => {
+    withoutCopies()
+    put('a.mov', 'film a')
+    put('b.mov', 'film b')
+    await command(() => renameSync(at('a.mov'), at('b.mov')))
+    expect(await changes.summary()).toEqual({ changedFiles: 2, partial: true })
+    await changes.finish()
+    expect((await undo()).skipped).toEqual(['b.mov'])
+    expect(read('a.mov')).toBe('film a')
+  })
+
+  it('are followed through several commands and tools', async () => {
+    withoutCopies()
+    put('a.mov', 'film a')
+    const before = all()
+    await command(() => renameSync(at('a.mov'), at('b.mov')))
+    expect(await move('b.mov', 'films/c.mov')).toMatchObject([
+      { kind: 'moved', from: 'b.mov', path: 'films/c.mov' },
+    ])
+    await command(() => renameSync(at('films/c.mov'), at('sub/d.mov')))
+    expect((await changes.summary()).changedFiles).toBe(1)
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(all()).toEqual(before)
+  })
+
+  it('stay as they are, all of them, when the user changed one since', async () => {
+    withoutCopies()
+    put('a.mov', 'film a')
+    put('b.mov', 'film b')
+    await command(() => {
+      renameSync(at('b.mov'), at('c.mov'))
+      renameSync(at('a.mov'), at('b.mov'))
+    })
+    await changes.finish()
+    put('c.mov', 'cut by the user')
+    const now = all()
+    expect((await undo()).skipped.sort()).toEqual(['a.mov', 'b.mov', 'c.mov'])
+    expect(all()).toEqual(now)
+  })
+
+  it('by a tool take folders along, empty ones too', async () => {
+    put('project/a.txt', 'a')
+    mkdirSync(at('project/empty'))
+    const before = all()
+    const [from, to] = [at('project/a.txt'), at('new/a.txt')]
+    await changes.begin([await changes.keep(from), await changes.keep(to)], true)
+    renameSync(at('project'), at('new'))
+    await changes.moved(
+      new Map([[from, to]]),
+      ['', '/empty'].map((path) => ({
+        from: at(`project${path}`),
+        to: at(`new${path}`),
+        mode: 0o755,
+      })),
+    )
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(all()).toEqual(before)
+  })
+})
+
+describe('what someone else saves', () => {
+  it('between two changes goes to the Trash, not away', async () => {
+    await edit('notes.txt', 'two')
+    put('notes.txt', 'an essay')
+    await edit('notes.txt', 'three')
+    put('notes.txt', 'another essay')
+    await command(() => put('notes.txt', 'four'))
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(read('notes.txt')).toBe('one')
+    expect(Object.values(trashed).sort()).toEqual(['an essay', 'another essay', 'four'])
+  })
+
+  it('in the place of a file that was moved keeps both', async () => {
+    withoutCopies()
+    put('a.mov', 'film a')
+    await command(() => renameSync(at('a.mov'), at('b.mov')))
+    await changes.finish()
+    put('a.mov', 'mine')
+    expect((await undo()).skipped.sort()).toEqual(['a.mov', 'b.mov'])
+    expect([read('a.mov'), read('b.mov')]).toEqual(['mine', 'film a'])
+  })
+})
+
+describe('when it ends in the middle', () => {
+  it('of a command, what that did is found out and undone', async () => {
+    put('gone.txt', 'gone')
+    mkdirSync(at('empty'))
+    const before = all()
+    await edit('sub/keep.txt', 'kept')
+    await changes.lookOver()
+    await changes.commandStarts()
+    put('notes.txt', 'two')
+    put('made/new.txt', 'new')
+    rmSync(at('gone.txt'))
+    rmSync(at('empty'), { recursive: true })
+    // Nothing more is heard of the process.
+    expect(await savedChanges(store)).toEqual({ changedFiles: 4, partial: false })
+    expect(await savedChanges(store)).toEqual({ changedFiles: 4, partial: false })
+    expect((await undo()).skipped).toEqual([])
+    expect(all()).toEqual(before)
+  })
+
+  it('of a change by a tool, before or after it was made', async () => {
+    for (const made of [false, true]) {
+      changes = new ReplyChanges(folder, store, patch)
+      await changes.begin([await changes.keep(at('notes.txt'))])
+      if (made) put('notes.txt', 'half')
+      expect((await savedChanges(store)).changedFiles).toBe(made ? 1 : 0)
+      await undo()
+      expect(read('notes.txt')).toBe('one')
+    }
+  })
+
+  it('of an undo, the next one goes on from there', async () => {
+    withoutCopies()
+    put('a.mov', 'film a')
+    put('b.mov', 'film b')
+    const before = all()
+    await command(() => {
+      renameSync(at('b.mov'), at('c.mov'))
+      renameSync(at('a.mov'), at('b.mov'))
+      put('new.txt', 'new')
+    })
+    await changes.finish()
+    // As it is when everything was put aside, and nothing put back yet.
+    const record = JSON.parse(readFileSync(join(store, 'changes.json'), 'utf8'))
+    writeFileSync(join(store, 'changes.json'), JSON.stringify({ ...record, aside: 'Undone' }))
+    mkdirSync(at('Undone'))
+    for (const file of ['b.mov', 'c.mov', 'new.txt']) renameSync(at(file), at(`Undone/${file}`))
+    expect((await undo()).skipped).toEqual([])
+    expect(all()).toEqual(before)
+    expect(trashed).toEqual({ 'new.txt': 'new' })
+  })
+
+  it('leaves the rest alone when the folder is not there now', async () => {
+    await changes.lookOver()
+    await changes.commandStarts()
+    put('notes.txt', 'two')
+    renameSync(folder, join(base, 'elsewhere'))
+    expect((await savedChanges(store)).changedFiles).toBe(0)
+    renameSync(join(base, 'elsewhere'), folder)
+    expect((await savedChanges(store)).changedFiles).toBe(1)
+  })
+})
+
+describe('what cannot all be kept', () => {
+  it('is nothing on a Mac’s own disk, however large a file is', async () => {
+    writeFileSync(at('large.mov'), Buffer.alloc(30 * 1024 * 1024, 1))
+    expect(await changes.lookOver()).toBe(process.platform === 'darwin')
+    await changes.commandStarts()
+    rmSync(at('large.mov'))
+    await changes.afterCommand()
+    await changes.finish()
+    expect((await undo()).skipped).toEqual(process.platform === 'darwin' ? [] : ['large.mov'])
+    expect(existsSync(at('large.mov'))).toBe(process.platform === 'darwin')
+  })
+
+  it('is said before a command runs, and again after it', async () => {
+    withoutCopies()
+    expect(await changes.lookOver()).toBe(false)
+    Object.assign(changes, { mostFiles: 1 })
+    expect(await changes.lookOver()).toBe(false)
+    await changes.commandStarts()
+    put('notes.txt', 'two')
+    expect(await changes.afterCommand()).toEqual([])
+    expect(await changes.summary()).toEqual({ changedFiles: 0, partial: true })
+    await changes.finish()
+    expect(await savedChanges(store)).toEqual({ changedFiles: 0, partial: true })
+  })
+
+  it('does not keep what was there from being undone when a command makes very many files', async () => {
+    Object.assign(changes, { mostFiles: 5 })
+    await command(() => {
+      put('notes.txt', 'two')
+      rmSync(at('sub/keep.txt'))
+      for (let number = 0; number < 10; number += 1) put(`many/${number}`, 'x')
+    })
+    expect((await changes.summary()).partial).toBe(true)
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(read('notes.txt')).toBe('one')
+    expect(read('sub/keep.txt')).toBe('keep')
+  })
+
+  it('is known for each file before a tool changes it', async () => {
+    withoutCopies()
+    expect((await changes.keep(at('notes.txt'))).covered).toBe(false)
+    expect((await changes.keep(at('new.txt'))).covered).toBe(true)
+    await edit('new.txt', 'new')
+    expect((await changes.keep(at('new.txt'))).covered).toBe(true) // its own work
+    put('new.txt', 'by the user')
+    expect((await changes.keep(at('new.txt'))).covered).toBe(false)
+  })
+})
+
+describe('a change that fails', () => {
+  it('leaves the file as it was, and nothing to undo', async () => {
+    await changes.begin([await changes.keep(at('notes.txt'))])
+    put('notes.txt', '')
+    await changes.failed()
+    expect(read('notes.txt')).toBe('one')
+    expect((await changes.summary()).changedFiles).toBe(0)
+    await changes.finish()
+    expect(existsSync(store)).toBe(false)
+  })
+})
+
+describe('names and permissions', () => {
+  it('are undone when only the accents are written differently', async () => {
+    const [composed, apart] = ['caf\u00e9.txt', 'cafe\u0301.txt']
+    put(composed, 'menu')
+    await command(() => renameSync(at(composed), at(apart)))
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect(readdirSync(folder)).toContain(composed)
+    expect(read(composed)).toBe('menu')
+  })
+
+  it.skipIf(process.platform === 'win32')('are put back for files and folders', async () => {
+    const mode = (path: string) => (statSync(at(path)).mode & 0o777).toString(8)
+    chmodSync(at('notes.txt'), 0o600)
+    chmodSync(at('sub'), 0o700)
+    await command(() => {
+      chmodSync(at('notes.txt'), 0o666)
+      chmodSync(at('sub'), 0o777)
+      chmodSync(at('sub/keep.txt'), 0o755)
+      put('sub/keep.txt', 'changed')
+    })
+    expect((await changes.summary()).changedFiles).toBe(2)
+    await changes.finish()
+    expect((await undo()).skipped).toEqual([])
+    expect([mode('notes.txt'), mode('sub'), mode('sub/keep.txt')]).toEqual(['600', '700', '644'])
+    expect(read('sub/keep.txt')).toBe('keep')
+  })
+})
+
+/** Anything at all, many times: undoing always gives back exactly what there was. */
+describe('at random', () => {
+  /** The same numbers every time, from a seed. */
+  const numbers = (seed: number) => () => {
+    seed = (seed * 48271) % 2147483647
+    return seed / 2147483647
+  }
+  const PLACES = ['a', 'b', 'c', 'd/a', 'd/b', 'd/e/a', 'f/a', 'f/b']
+
+  it.each([true, false])(
+    'with copies: %s',
+    async (copies) => {
+      for (let seed = 1; seed <= 15; seed += 1) {
+        const next = numbers(seed)
+        const pick = <T>(from: T[]): T => from[Math.floor(next() * from.length)] as T
+        rmSync(folder, { recursive: true })
+        rmSync(store, { recursive: true, force: true })
+        mkdirSync(folder)
+        for (const place of PLACES) if (next() < 0.6) put(place, `${place} at first`)
+        if (next() < 0.5) mkdirSync(at('empty'))
+        const before = all()
+        changes = new ReplyChanges(folder, store, patch)
+        if (!copies) withoutCopies()
+
+        let count = 0
+        const files = () => Object.keys(all()).filter((path) => all()[path] !== '/')
+        const free = () => PLACES.filter((place) => !existsSync(at(place)))
+        const act = () => {
+          count += 1
+          const what = pick(copies ? ['write', 'delete', 'move', 'move', 'tidy'] : ['move', 'new'])
+          const [file, place] = [pick(files()), pick(free())]
+          if (what === 'write') put(pick(PLACES), `${count}`)
+          if (what === 'new' && place) put(place, `${count}`)
+          if (what === 'delete' && file) rmSync(at(file))
+          if (what === 'move' && file && place) {
+            mkdirSync(join(at(place), '..'), { recursive: true })
+            renameSync(at(file), at(place))
+          }
+          if (what === 'tidy') {
+            for (const name of ['d/e', 'd', 'f', 'empty']) {
+              if (existsSync(at(name)) && readdirSync(at(name)).length === 0) rmdirSync(at(name))
+            }
+          }
+        }
+        for (let step = 0; step < 5; step += 1) {
+          const kind = next()
+          const [file, place] = [pick(files()), pick(free())]
+          if (kind < 0.6) {
+            await command(() => {
+              for (let left = Math.floor(next() * 5); left >= 0; left -= 1) act()
+            })
+          } else if (kind < 0.8 && file && place) await move(file, place)
+          else if (place) await edit(place, `edit ${step}`)
+        }
+        const { partial } = await changes.summary()
+        expect(partial, `seed ${seed}`).toBe(false)
+        await changes.finish()
+        expect((await undo()).skipped, `seed ${seed}`).toEqual([])
+        expect(all(), `seed ${seed}`).toEqual(before)
+      }
+    },
+    60_000,
+  )
 })

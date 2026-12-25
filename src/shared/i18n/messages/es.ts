@@ -899,6 +899,8 @@ export const es: Messages = {
     'Solo puede cambiar archivos de esta carpeta y no tiene acceso a internet.',
   'agent.ask.reachInternet': 'Usa internet y solo puede cambiar archivos de esta carpeta.',
   'agent.ask.reachAll': 'Puede acceder a todo lo que está a tu alcance en este equipo.',
+  'agent.ask.gitHook':
+    'Git ejecuta este archivo por su cuenta, por ejemplo al hacer un commit. Permítelo solo si sabes lo que hace.',
   'agent.ask.allow': 'Permitir',
   'agent.ask.always': 'Siempre en este chat',
   'agent.ask.alwaysChanges':

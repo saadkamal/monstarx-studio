@@ -918,6 +918,8 @@ export const de: Messages = {
     'Er kann nur in diesem Ordner Dateien ändern und hat keinen Internetzugriff.',
   'agent.ask.reachInternet': 'Er nutzt das Internet und kann nur in diesem Ordner Dateien ändern.',
   'agent.ask.reachAll': 'Er hat Zugriff auf alles, worauf du auf diesem Computer zugreifen kannst.',
+  'agent.ask.gitHook':
+    'Git führt diese Datei von selbst aus, zum Beispiel bei einem Commit. Erlaube das nur, wenn du weißt, was sie tut.',
   'agent.ask.allow': 'Erlauben',
   'agent.ask.always': 'Immer in diesem Chat',
   'agent.ask.alwaysChanges':

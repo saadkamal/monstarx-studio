@@ -896,6 +896,8 @@ export const mt: Messages = {
     "Jista' jbiddel fajls f'dan il-folder biss, u m'għandux aċċess għall-internet.",
   'agent.ask.reachInternet': "Juża l-internet, u jista' jbiddel fajls f'dan il-folder biss.",
   'agent.ask.reachAll': "Jista' jaċċessa dak kollu li tista' taċċessa int fuq dan il-kompjuter.",
+  'agent.ask.gitHook':
+    "Git iħaddem dan il-fajl waħdu, pereżempju meta tagħmel commit. Ippermettih biss jekk taf x'jagħmel.",
   'agent.ask.allow': 'Ippermetti',
   'agent.ask.always': "Dejjem f'din iċ-chat",
   'agent.ask.alwaysChanges':

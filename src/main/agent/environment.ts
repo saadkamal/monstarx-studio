@@ -134,6 +134,10 @@ export async function commandEnvironment(
     GIT_PAGER: 'cat',
     GIT_TERMINAL_PROMPT: '0',
     GIT_EDITOR: 'true',
+    // Files in the folder can pose as a repository, whose settings name programs to run.
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'safe.bareRepository',
+    GIT_CONFIG_VALUE_0: 'explicit',
     npm_config_update_notifier: 'false',
     npm_config_fund: 'false',
     PIP_DISABLE_PIP_VERSION_CHECK: '1',

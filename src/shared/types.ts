@@ -516,6 +516,13 @@ export type AgentStepKind =
  */
 export type CommandAccess = 'folder' | 'internet' | 'full'
 
+/**
+ * What the user should know before they allow a step: `noUndo` when something
+ * it may change could not be put back, `hook` when Git would run the file by
+ * itself later.
+ */
+export type AgentWarning = 'noUndo' | 'hook'
+
 export type AgentStepStatus =
   /** The model is still writing the step. */
   | 'preparing'
@@ -552,6 +559,8 @@ export interface AgentStep {
   access?: CommandAccess
   /** The model's reason, or a connector call's input, shown when it asks. */
   detail?: string
+  /** Set while it asks. */
+  warning?: AgentWarning
   status: AgentStepStatus
   /** What came back, shortened. */
   output: string

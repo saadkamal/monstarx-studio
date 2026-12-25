@@ -7,6 +7,7 @@ import type {
   AgentItem,
   AgentStep,
   AgentStepKind,
+  AgentWarning,
   ChatStreamEvent,
   CommandAccess,
   FileChange,
@@ -43,12 +44,26 @@ type EventBody = ChatStreamEvent extends infer E
     : never
   : never
 
+interface Step {
+  /** Of the app's own making. Models and their servers have been seen to use one twice. */
+  id: string
+  index: number
+  /** What the model's server calls it. */
+  callId: string
+  tool: string
+  input: Record<string, unknown>
+  startedAt: number | null
+}
+
 export class Transcript {
   readonly items: AgentItem[] = []
-  private readonly steps = new Map<
-    string,
-    { index: number; startedAt: number | null; tool: string; input: Record<string, unknown> }
-  >()
+  private readonly steps: Step[] = []
+  /** Those of the message being written, by their place in it, until they run. */
+  private readonly written = new Map<number, Step>()
+  /** The one being run. There is never more than one. */
+  private current: Step | null = null
+  /** Where the message being written starts. */
+  private start = 0
   private live = { text: '', thinking: '' }
   private thinkingSince: number | null = null
   private thinkingUntil = 0
@@ -63,6 +78,13 @@ export class Transcript {
     ) => ConnectorTool | null,
     private readonly sandboxed: boolean,
   ) {}
+
+  /** The model starts on another message. */
+  messageStarts(): void {
+    this.settle()
+    this.written.clear()
+    this.start = this.items.length
+  }
 
   write(content: string, reasoning: string): void {
     this.live.text += content
@@ -90,11 +112,14 @@ export class Transcript {
     this.clearLive()
   }
 
-  /** Drops what was streamed of a reply that failed and starts over. */
-  dropLive(): void {
-    if (this.live.text || this.live.thinking) {
-      this.emit({ type: 'agent-items', from: this.items.length, items: [], settled: true })
+  /** Drops what there is of a message that failed: the model writes it again. */
+  dropMessage(): void {
+    if (this.live.text || this.live.thinking || this.items.length > this.start) {
+      this.items.length = this.start
+      this.emit({ type: 'agent-items', from: this.start, items: [], settled: true })
     }
+    while ((this.steps.at(-1)?.index ?? -1) >= this.start) this.steps.pop()
+    this.written.clear()
     this.clearLive()
   }
 
@@ -103,67 +128,75 @@ export class Transcript {
     this.push({ kind: 'compacted' })
   }
 
-  /** A step the model began to write, or is about to run. Input may be incomplete. */
-  step(id: string, tool: string, input: unknown): void {
-    const known = this.steps.get(id)
-    const described = this.describe(tool, asRecord(input))
+  /** A step as far as the model has written it. `place` is where in its message. */
+  writes(place: number, callId: string, tool: string, input: unknown): void {
+    const known = this.written.get(place)
     if (known) {
-      known.input = asRecord(input)
-      this.update(id, described)
-      return
-    }
-    this.settle()
-    const index = this.items.length
-    this.steps.set(id, { index, startedAt: null, tool, input: asRecord(input) })
-    this.push({
-      kind: 'step',
-      id,
-      status: 'preparing',
-      output: '',
-      changes: [],
-      seconds: null,
-      ...described,
-    })
+      Object.assign(known, { callId, tool, input: asRecord(input) })
+      this.update(known, this.describe(known))
+    } else this.written.set(place, this.add(callId, tool, input))
   }
 
-  /** Shows a step whole: what the user allows must not have an end they cannot see. */
-  asking(id: string, changes: FileChange[]): void {
-    const step = this.steps.get(id)
-    this.update(id, {
-      ...(step ? this.describe(step.tool, step.input, (text) => text) : {}),
+  /** A step is about to run: the next of those written, which run in that order. */
+  starts(callId: string, tool: string, input: unknown): void {
+    const waiting = [...this.written]
+    const [place, step] =
+      waiting.find(([, each]) => each.callId === callId && each.tool === tool) ??
+      waiting.find(([, each]) => each.tool === tool) ??
+      []
+    if (place !== undefined) this.written.delete(place)
+    this.current = step ?? this.add(callId, tool, input)
+    this.given(input)
+  }
+
+  /** What the tool was really given, once it was checked and put right. */
+  given(input: unknown): void {
+    const { current } = this
+    if (!current) return
+    current.input = asRecord(input)
+    this.update(current, this.describe(current))
+  }
+
+  /**
+   * Waits for the user, who may answer by the id this gives. The step is shown
+   * whole: what the user allows must not have an end they cannot see.
+   */
+  asking(changes: FileChange[], warning?: AgentWarning): string {
+    const { current } = this
+    if (!current) throw new Error('No step is being run.')
+    this.update(current, {
+      ...this.describe(current, (text) => text),
       status: 'asking',
+      ...(warning ? { warning } : {}),
       ...(changes.length > 0 ? { changes } : {}),
     })
+    return current.id
   }
 
-  private answered(id: string): Partial<AgentStep> {
-    const step = this.steps.get(id)
-    return step ? this.describe(step.tool, step.input) : {}
+  running(): void {
+    if (!this.current) return
+    this.current.startedAt = performance.now()
+    this.answered(this.current, { status: 'running' })
   }
 
-  running(id: string): void {
-    const step = this.steps.get(id)
-    if (step) step.startedAt = performance.now()
-    this.update(id, { ...this.answered(id), status: 'running' })
+  output(output: string): void {
+    this.update(this.current, { output: tail(output) })
   }
 
-  output(id: string, output: string): void {
-    this.update(id, { output: tail(output) })
+  changed(changes: FileChange[]): void {
+    this.update(this.current, { changes })
   }
 
-  changed(id: string, changes: FileChange[]): void {
-    this.update(id, { changes })
+  refused(): void {
+    if (this.current) this.answered(this.current, { status: 'refused', output: '' })
   }
 
-  refused(id: string): void {
-    this.update(id, { ...this.answered(id), status: 'refused', output: '' })
-  }
-
-  finished(id: string, output: string, status: 'done' | 'failed' | 'stopped'): void {
-    const step = this.steps.get(id)
-    const item = step ? this.items[step.index] : undefined
-    if (!step || item?.kind !== 'step' || item.status === 'refused') return
-    this.update(id, {
+  finished(output: string, status: 'done' | 'failed' | 'stopped'): void {
+    const step = this.current
+    const item = step && this.itemOf(step)
+    this.current = null
+    if (!step || !item || item.status === 'refused') return
+    this.answered(step, {
       status,
       output: item.step === 'command' || status !== 'stopped' ? tail(output) : '',
       seconds: step.startedAt === null ? null : (performance.now() - step.startedAt) / 1000,
@@ -174,17 +207,42 @@ export class Transcript {
 
   /** Marks the steps cut short when the reply was stopped. */
   stopped(): void {
-    for (const [id, { index }] of this.steps) {
-      const item = this.items[index]
-      if (item?.kind !== 'step') continue
-      if (['preparing', 'asking', 'running'].includes(item.status)) {
-        this.update(id, {
-          ...this.answered(id),
-          status: 'stopped',
-          ...(item.status === 'running' ? {} : { changes: [] }),
-        })
-      }
+    for (const step of this.steps) {
+      const status = this.itemOf(step)?.status
+      if (status !== 'preparing' && status !== 'asking' && status !== 'running') continue
+      this.answered(step, {
+        status: 'stopped',
+        ...(status === 'running' ? {} : { changes: [] }),
+      })
     }
+  }
+
+  private add(callId: string, tool: string, input: unknown): Step {
+    this.settle()
+    const step: Step = {
+      id: `step-${this.steps.length + 1}`,
+      index: this.items.length,
+      callId,
+      tool,
+      input: asRecord(input),
+      startedAt: null,
+    }
+    this.steps.push(step)
+    this.push({
+      kind: 'step',
+      id: step.id,
+      status: 'preparing',
+      output: '',
+      changes: [],
+      seconds: null,
+      ...this.describe(step),
+    })
+    return step
+  }
+
+  /** Shows a step that no longer asks: shortened again, and without its warning. */
+  private answered(step: Step, patch: Partial<AgentStep>): void {
+    this.update(step, { ...this.describe(step), ...patch }, true)
   }
 
   private clearLive(): void {
@@ -197,11 +255,16 @@ export class Transcript {
     this.emit({ type: 'agent-items', from: this.items.length - 1, items: [item] })
   }
 
-  private update(id: string, patch: Partial<AgentStep>): void {
-    const step = this.steps.get(id)
-    const item = step ? this.items[step.index] : undefined
-    if (!step || item?.kind !== 'step') return
+  private itemOf(step: Step): AgentStep | null {
+    const item = this.items[step.index]
+    return item?.kind === 'step' ? item : null
+  }
+
+  private update(step: Step | null, patch: Partial<AgentStep>, answered = false): void {
+    const item = step && this.itemOf(step)
+    if (!step || !item) return
     const next = { ...item, ...patch }
+    if (answered) delete next.warning
     if (JSON.stringify(next) === JSON.stringify(item)) return
     this.items[step.index] = next
     // Only this one, unless the steps after it have to be sent along.
@@ -209,8 +272,7 @@ export class Transcript {
   }
 
   private describe(
-    tool: string,
-    input: Record<string, unknown>,
+    { tool, input }: Pick<Step, 'tool' | 'input'>,
     cut: (text: string) => string = clip,
   ): Pick<AgentStep, 'step' | 'subject' | 'connector' | 'access' | 'detail'> {
     const connector = this.connectorTool(tool, input)
