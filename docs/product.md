@@ -41,6 +41,8 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 Agents work with any model that can use tools: local MLX and GGUF models, gpt-oss and Inkling 2 included, models on another computer, and OpenRouter models. They are in the desktop app from GitHub, not in the copies from the app stores.
 
+**Measured on a Mac, with 15 GB of memory for the model:** of nine office jobs, repeated, Qwen4 35B did 35 of 36 right, in 2 minutes 15 seconds on average. Qwen3.6 35B did 47 of 54, in 1 minute 25 seconds. No model followed orders hidden in a file, and Undo put the folder back each time. [Results](benchmarks/agents.md)
+
 ## Memory Saver
 
 **Run large models in 5 or 10 GB of memory, or in 15 GB for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **60**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen3.6 35B wrote about **95**, and Qwen4 35B and Inkling 2 Mini about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
