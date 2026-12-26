@@ -200,6 +200,67 @@ describe('a reply', () => {
     expect(first.killed).toBe(true)
   })
 
+  it('keeps what was allowed for the chat, for the same folder and connectors', async () => {
+    const connector = (id: string | null, url: string) =>
+      connectors.save({ id, name: 'Notes', target: { type: 'web', url }, secrets: [] })
+    const allowedAt = (process: FakeProcess) => {
+      const open = process.got[0]
+      return open?.type === 'open' ? open.space.allowed : null
+    }
+    const done = { type: 'done', finishReason: 'stop', stats: null }
+    const id = connector(null, 'https://one.example/mcp')
+    const first = await running('a')
+    expect(allowedAt(first)).toEqual([])
+    first.say({ type: 'allowed', grant: 'files' })
+    first.say({ type: 'allowed', grant: 'connector:mcp__notes__send' })
+    first.event('a-stream-1', done)
+    // The same process goes on, though it has told of something new.
+    await running('a', 2)
+    expect(processes).toHaveLength(1)
+    first.event('a-stream-2', done)
+
+    // Another chat ends it, and knows nothing of what was allowed in this one.
+    const stranger = await running('b')
+    expect(first.killed).toBe(true)
+    expect(allowedAt(stranger)).toEqual([])
+    first.say({ type: 'allowed', grant: 'command:internet' }) // from a process that is gone
+    stranger.event('b-stream-1', done)
+    const second = await running('a', 3)
+    expect(allowedAt(second)).toEqual(['files', 'connector:mcp__notes__send'])
+    second.event('a-stream-3', done)
+
+    // The same name may now stand for another service.
+    connector(id, 'https://two.example/mcp')
+    const third = await running('a', 4)
+    expect(allowedAt(third)).toEqual(['files'])
+    third.event('a-stream-4', done)
+
+    service.start({ ...request('a', 5), setup: { folder: other, mode: 'ask' } })
+    const fourth = await vi.waitFor(() => {
+      const process = processes.find((each) => each.prompted('a-stream-5'))
+      if (!process) throw new Error('not prompted yet')
+      return process
+    })
+    expect(allowedAt(fourth)).toEqual([])
+    fourth.say({ type: 'allowed', grant: 'files' })
+    fourth.event('a-stream-5', done)
+    await service.forget('a')
+    expect(allowedAt(await running('a', 6))).toEqual([])
+  })
+
+  it('tells the next process which connectors did not answer', async () => {
+    const lateAt = (process: FakeProcess) => {
+      const open = process.got[0]
+      return open?.type === 'open' ? open.space.late : null
+    }
+    const first = await running('a')
+    expect(lateAt(first)).toEqual([])
+    first.say({ type: 'late', connectors: ['c1'] })
+    expect(lateAt(await running('b'))).toEqual(['c1'])
+    first.say({ type: 'late', connectors: [] })
+    expect(lateAt(await running('c'))).toEqual([])
+  })
+
   it('ends an idle process once another chat needs one, but none at work', async () => {
     const first = await running('a')
     const second = await running('b')

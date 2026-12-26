@@ -27,7 +27,7 @@ import { FolderGuard, isWithin } from './guard'
 import { type Action, asksFirst, grantFor, warningOf } from './permissions'
 import type { Progress } from './progress'
 import { agentPrompt, withNews } from './prompt'
-import type { AgentPrompt, AgentSpace, FromAgent, ModelRoute } from './protocol'
+import type { AgentPrompt, AgentSpace, ConnectorLaunch, FromAgent, ModelRoute } from './protocol'
 import type { SandboxOptions } from './sandbox'
 import { createTools } from './tools'
 import { type ConnectorTool, Transcript } from './transcript'
@@ -42,6 +42,8 @@ const CONNECTOR_PREFIX = 'mcp__'
 /** These only ask what a connector has, and tell it nothing. */
 const LISTS = new Set(['list_mcp_resources', 'list_mcp_resource_templates'])
 const READ = 'read_mcp_resource'
+/** Before these run, the harness waits for every connector it has, however long that takes. */
+const REACHES_ALL = new Set(['tool_search', READ, ...LISTS])
 
 /** How the app's engines say that a conversation no longer fits. */
 const CONTEXT_FULL = /This conversation needs [\d,]+ tokens but the context limit/
@@ -67,10 +69,22 @@ export class AgentRunner {
   private reply: Reply | null = null
   /** Resolves once the last reply has ended, and reported what it changed. */
   private replied: Promise<void> = Promise.resolve()
-  private readonly grants = new Set<string>()
+  private readonly grants: Set<string>
   private readonly guard: FolderGuard
   private readonly sandbox: SandboxOptions | null
   private connectorTools = (): { name: string }[] => []
+  /** Gives the open session a connector, or takes it away. */
+  private connect = (_connector: ConnectorLaunch): void => {}
+  private disconnect = (_name: string): void => {}
+  /** The connectors the open session has, by their id. */
+  private readonly given = new Set<string>()
+  /** Those that did not connect in time, by their id. They join in when they do connect. */
+  private readonly late: Set<string>
+  /** What the app core knows of them. */
+  private lateTold: string
+  /** The session that has waited for its connectors. */
+  private waited: Harness.AgentSession | null = null
+  private endWait = (): void => {}
   private readonly documents = new Map<number, (result: DocumentRead) => void>()
   private documentCount = 0
   private lastShown: { path: string; shown: string } | null = null
@@ -80,7 +94,11 @@ export class AgentRunner {
   constructor(
     private readonly space: AgentSpace,
     private readonly send: (message: FromAgent) => void,
+    private readonly connectorWaitMs = CONNECTOR_WAIT_MS,
   ) {
+    this.grants = new Set(space.allowed)
+    this.late = new Set(space.late)
+    this.lateTold = [...this.late].join()
     this.guard = new FolderGuard(space.folder, [space.temp, space.output])
     this.sandbox =
       process.platform === 'darwin'
@@ -136,6 +154,7 @@ export class AgentRunner {
         await session.waitForIdle()
       }
       leaf = session.sessionManager.getLeafId()
+      this.noteJoined()
     } catch (error) {
       reply.failure ??= describe(error)
       leaf = this.session?.sessionManager.getLeafId() ?? null
@@ -168,6 +187,7 @@ export class AgentRunner {
     const { reply } = this
     if (!reply) return
     reply.stopped = true
+    this.endWait()
     for (const answer of reply.questions.values()) answer('no')
     void this.session?.abort()
   }
@@ -373,7 +393,7 @@ export class AgentRunner {
               harness.createMcpExtension({
                 credentials: this.credentials(),
                 logPath: join(space.home, 'connectors.log'),
-                startupWaitMs: CONNECTOR_WAIT_MS,
+                startupWaitMs: 0, // `connectorsReady` has waited
                 openUrl: (url) => this.send({ type: 'open-url', url }),
               }),
             ]
@@ -467,7 +487,7 @@ export class AgentRunner {
 
   /** The app's part in the harness: its connectors, its rules for them, and the request's fields. */
   private extend(pi: Harness.ExtensionAPI): void {
-    for (const connector of this.space.connectors) {
+    this.connect = (connector) => {
       const { target, secrets, direct } = connector
       const exposure = direct ? 'direct' : 'deferred'
       try {
@@ -492,8 +512,15 @@ export class AgentRunner {
       } catch (error) {
         this.notices.push(describe(error))
       }
+      this.given.add(connector.id)
     }
+    this.disconnect = (name) => pi.unregisterMcpServer(name)
     this.connectorTools = () => pi.getAllTools()
+    this.given.clear()
+    for (const connector of this.space.connectors) {
+      // The others are waited for as one, so these come after that; see `connectorsReady`.
+      if (!this.late.has(connector.id)) this.connect(connector)
+    }
     pi.on('before_provider_request', (event) => {
       const { reasoning: _a, reasoning_effort: _b, ...payload } = asRecord(event.payload)
       return { ...payload, ...this.route?.body }
@@ -513,6 +540,7 @@ export class AgentRunner {
     })
     pi.on('tool_call', async ({ toolName, input }) => {
       this.reply?.transcript.given(input)
+      if (REACHES_ALL.has(toolName)) this.dropLate()
       if (OWN_TOOLS.has(toolName)) return undefined // these ask for themselves
       if (LISTS.has(toolName)) return undefined
       // One tool reads what any of the connectors has.
@@ -532,18 +560,55 @@ export class AgentRunner {
     return { TMPDIR: temp, TEMP: temp, TMP: temp }
   }
 
-  /** Waits a while for connectors to connect; those that take longer join in later. */
+  /**
+   * Waits a while for connectors to connect, once in a session. Those that
+   * take longer join in later, and are not waited for again.
+   */
   private async connectorsReady(session: Harness.AgentSession): Promise<void> {
-    if (this.space.connectors.length === 0) return
-    let timer: ReturnType<typeof setTimeout> | undefined
-    // The command lists every connector once each has connected or failed.
-    await Promise.race([
-      session.prompt('/mcp'),
-      new Promise((resolve) => {
-        timer = setTimeout(resolve, CONNECTOR_WAIT_MS)
-      }),
-    ])
-    clearTimeout(timer)
+    const { connectors } = this.space
+    if (connectors.length === 0) return
+    if (this.waited !== session) {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const end = await Promise.race([
+        // The command lists every connector once each has connected or failed.
+        session.prompt('/mcp').then(() => 'ready'),
+        new Promise((resolve) => {
+          timer = setTimeout(() => resolve('late'), this.connectorWaitMs)
+          this.endWait = () => resolve('stopped')
+        }),
+      ])
+      clearTimeout(timer)
+      if (end === 'stopped') return
+      this.waited = session
+      if (end === 'late') for (const { id } of connectors) this.late.add(id)
+    }
+    this.noteJoined()
+    for (const each of connectors) if (!this.given.has(each.id)) this.connect(each)
+  }
+
+  /** Forgets that connectors were late once they are there, and tells the app core what changed. */
+  private noteJoined(): void {
+    for (const each of this.space.connectors) if (this.hasTools(each)) this.late.delete(each.id)
+    const late = [...this.late]
+    if (late.join() === this.lateTold) return
+    this.lateTold = late.join()
+    this.send({ type: 'late', connectors: late })
+  }
+
+  private hasTools({ name }: ConnectorLaunch): boolean {
+    return this.connectorTools().some((tool) =>
+      tool.name.startsWith(`${CONNECTOR_PREFIX}${name}__`),
+    )
+  }
+
+  /** Goes on without the connectors that are still not there. The next message tries them again. */
+  private dropLate(): void {
+    for (const connector of this.space.connectors) {
+      const { id, name } = connector
+      if (!this.late.has(id) || !this.given.has(id) || this.hasTools(connector)) continue
+      this.given.delete(id)
+      this.disconnect(name)
+    }
   }
 
   /** Sign-ins to connectors, which the app core keeps encrypted. */
@@ -623,7 +688,10 @@ export class AgentRunner {
           'The user did not allow this. Do not try to do it another way. Go on without it, or ask what they would like instead.',
         )
       }
-      if (answer === 'always') this.grants.add(grant)
+      if (answer === 'always') {
+        this.grants.add(grant)
+        this.send({ type: 'allowed', grant })
+      }
     }
     reply.transcript.running()
     return asks

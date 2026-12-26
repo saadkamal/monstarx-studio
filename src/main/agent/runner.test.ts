@@ -51,7 +51,11 @@ interface Outcome {
   end: ChatStreamEvent
 }
 
-function makeRunner(connectors: ConnectorLaunch[] = [], signIns = ''): AgentRunner {
+function makeRunner(
+  connectors: ConnectorLaunch[] = [],
+  signIns = '',
+  known: { late?: string[]; allowed?: string[]; waitMs?: number } = {},
+): AgentRunner {
   const made: AgentRunner = new AgentRunner(
     {
       harness: HARNESS,
@@ -66,6 +70,8 @@ function makeRunner(connectors: ConnectorLaunch[] = [], signIns = ''): AgentRunn
       systemTemp: realpathSync.native(tmpdir()),
       connectors,
       signIns,
+      late: known.late ?? [],
+      allowed: known.allowed ?? [],
     },
     (message) => {
       messages.push(message)
@@ -79,6 +85,7 @@ function makeRunner(connectors: ConnectorLaunch[] = [], signIns = ''): AgentRunn
         if (item.kind === 'step' && item.status === 'asking') setImmediate(() => onAsk(item))
       }
     },
+    known.waitMs,
   )
   return made
 }
@@ -294,6 +301,47 @@ describe('the agent', () => {
     await run('Write.', [write('a'), write('b'), { text: 'Done.' }], { mode: 'ask' })
     expect(asked).toBe(1)
     expect(existsSync(at('b'))).toBe(true)
+  })
+
+  it('keeps to what was allowed for the chat in a process before this one', async () => {
+    const write = (name: string): Turn => ({
+      calls: [{ name: 'write', input: { path: name, content: 'x' } }],
+    })
+    onAsk = (step) => runner.answer(step.id, 'always')
+    await run('Go.', [write('a.txt'), { text: 'Done.' }], { mode: 'ask' })
+    const allowed = messages.flatMap((message) =>
+      message.type === 'allowed' ? [message.grant] : [],
+    )
+    expect(allowed).toEqual(['files'])
+    await runner.dispose()
+    runner = makeRunner([], '', { allowed })
+    onAsk = (step) => {
+      throw new Error(`Asked about ${step.subject}`)
+    }
+    await run('Go on.', [write('b.txt'), { text: 'Done.' }], { mode: 'ask' })
+    expect(existsSync(at('b.txt'))).toBe(true)
+  })
+
+  it('gives up on a search that would take hours, and says why', async () => {
+    writeFileSync(at('long.txt'), `${'a'.repeat(60)}!\nab*c\n`)
+    const search = (pattern: string): Turn => ({
+      calls: [{ name: 'search_files', input: { pattern } }],
+    })
+    const reply = await run('Find.', [
+      search('^(a+)+$'),
+      search('^ab.c$'),
+      search('^ab\\*c$'),
+      search('ab*c('),
+      search('ab*c'),
+      { text: 'Done.' },
+    ])
+    expect(steps(reply)).toMatchObject([
+      { status: 'failed', output: expect.stringContaining('too long in long.txt') },
+      { status: 'done', output: 'long.txt:2: ab*c' },
+      { status: 'done', output: 'long.txt:2: ab*c' },
+      { status: 'done', output: 'Nothing found.' },
+      { status: 'done', output: 'Nothing found.' },
+    ])
   })
 
   it('keeps steps apart that the model’s server gives the same id', async () => {
@@ -884,7 +932,11 @@ describe('connectors', () => {
     direct: true,
   })
   let connector: FakeConnector
-  afterEach(() => connector.stop())
+  let silent: FakeConnector | null = null
+  afterEach(() => {
+    connector.stop()
+    silent?.stop()
+  })
 
   it('gives the agent their tools, and asks before each is used', async () => {
     connector = new FakeConnector()
@@ -935,6 +987,109 @@ describe('connectors', () => {
     })
     await run('Go.', [read('notes'), read('notes'), read('mail'), { text: 'Read.' }])
     expect(asked).toMatchObject([{ connector: 'My notes' }, { connector: 'My mail' }])
+  })
+
+  describe('that do not answer', { timeout: 30_000 }, () => {
+    let both: ConnectorLaunch[]
+    const WAIT_MS = 3000
+    const lateOnes = () =>
+      messages.flatMap((message) => (message.type === 'late' ? [message.connectors] : []))
+    const offered = (request: number) =>
+      (model.requests[request]?.tools ?? []).map((tool) => tool.function.name)
+    /** Runs a message and tells how long it took. */
+    const timed = async (...given: Parameters<typeof run>): Promise<[number, Outcome]> => {
+      const from = performance.now()
+      const reply = await run(...given)
+      return [performance.now() - from, reply]
+    }
+    const since = (reply: Outcome): AgentHistoryEntry[] => [
+      { role: 'user', content: 'Hi.' },
+      { role: 'assistant', content: 'Hello.', leaf: reply.result.leaf },
+    ]
+
+    beforeEach(async () => {
+      connector = new FakeConnector()
+      await connector.start()
+      silent = new FakeConnector()
+      silent.silent = true
+      await silent.start()
+      both = [
+        launch(connector.url),
+        { ...launch(silent.url), id: 'c2', name: 'mail', title: 'My mail' },
+      ]
+      runner = makeRunner(both, '', { waitMs: WAIT_MS })
+    })
+
+    it('are waited for once, and the others are there all the time', async () => {
+      const [first, reply] = await timed('Hi.', [{ text: 'Hello.' }])
+      expect(first).toBeGreaterThan(WAIT_MS - 100)
+      expect(first).toBeLessThan(2 * WAIT_MS)
+      expect(lateOnes()).toEqual([['c2']])
+      const [second, next] = await timed('Hi.', [{ text: 'Hello.' }], { history: since(reply) })
+      expect(second).toBeLessThan(WAIT_MS / 2)
+      // Another mode makes another session, which connects anew.
+      const [third] = await timed('Hi.', [{ text: 'Hello.' }], {
+        history: [...since(reply), ...since(next)],
+        mode: 'ask',
+      })
+      expect(third).toBeLessThan(WAIT_MS / 2)
+      for (const request of [0, 1, 2]) {
+        expect(offered(request)).toContain('mcp__notes__find_note')
+        expect(offered(request)).not.toContain('mcp__mail__find_note')
+      }
+    })
+
+    it('are not waited for by another process, and join in once they do answer', async () => {
+      await runner.dispose()
+      runner = makeRunner(both, '', { late: ['c2'], waitMs: WAIT_MS })
+      const [first, reply] = await timed('Hi.', [{ text: 'Hello.' }])
+      expect(first).toBeLessThan(WAIT_MS / 2)
+      expect(lateOnes()).toEqual([])
+      expect(offered(0)).toContain('mcp__notes__find_note')
+
+      await runner.dispose()
+      if (silent) silent.silent = false
+      runner = makeRunner(both, '', { late: ['c2'], waitMs: WAIT_MS })
+      let last = reply
+      await expect
+        .poll(async () => {
+          last = await run('Hi.', [{ text: 'Hello.' }], { history: since(last) })
+          return lateOnes()
+        })
+        .toEqual([[]])
+      await run('Hi.', [{ text: 'Hello.' }], { history: since(last), mode: 'ask' })
+      expect(offered(model.requests.length - 1)).toContain('mcp__mail__find_note')
+    })
+
+    it('do not hold up a search for tools', async () => {
+      await runner.dispose()
+      const searched = both.map((each) => ({ ...each, direct: false }))
+      runner = makeRunner(searched, '', { waitMs: WAIT_MS })
+      const search: Turn = { calls: [{ name: 'tool_search', input: { query: 'find note' } }] }
+      const [first, reply] = await timed('Hi.', [search, { text: 'Hello.' }])
+      expect(first).toBeLessThan(2 * WAIT_MS)
+      expect(steps(reply)).toMatchObject([{ status: 'done' }])
+      expect(JSON.stringify(steps(reply))).toContain('mcp__notes__find_note')
+
+      await runner.dispose()
+      runner = makeRunner(both, '', { late: ['c2'], waitMs: WAIT_MS })
+      const list: Turn = { calls: [{ name: 'list_mcp_resources', input: {} }] }
+      const [second, next] = await timed('Hi.', [list, { text: 'Hello.' }], {
+        history: since(reply),
+      })
+      expect(second).toBeLessThan(WAIT_MS / 2)
+      expect(steps(next)[0]?.output).toContain('note://1')
+    })
+
+    it('do not keep a reply from being stopped', async () => {
+      await runner.dispose()
+      runner = makeRunner(both, '', { waitMs: 20_000 })
+      setTimeout(() => runner.stop(), 300)
+      const [time, reply] = await timed('Hi.', [{ text: 'Hello.' }])
+      expect(time).toBeLessThan(5000)
+      expect(reply.end).toMatchObject({ type: 'done', stopped: true })
+      expect(lateOnes()).toEqual([])
+    })
   })
 
   it('checks a connector, signs in through the browser and stays signed in', async () => {

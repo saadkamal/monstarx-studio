@@ -374,6 +374,14 @@ try {
   await page.getByText('A boat trip.').waitFor()
   await settled()
   assert.match(JSON.stringify(requests.at(-1).messages.at(-1)), /Boat trip 48 euros/)
+  // A search that would take hours ends by itself.
+  await writeFile(join(folder, 'long.txt'), `${'a'.repeat(60)}!\n`)
+  script.push({ calls: [['search_files', { pattern: '^(a+)+$' }]] }, { text: 'Too slow.' })
+  await ask('Look for it')
+  await page.getByText('Too slow.').waitFor()
+  await settled()
+  assert.match(JSON.stringify(requests.at(-1).messages.at(-1)), /too long in long\.txt/)
+  await rm(join(folder, 'long.txt'))
 
   console.log('6. A refusal is respected, and the model hears of it')
   script.push({ calls: [['delete_file', { path: 'notes.txt' }]] }, { text: 'I left it.' })

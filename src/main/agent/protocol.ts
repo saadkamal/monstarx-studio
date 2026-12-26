@@ -66,6 +66,10 @@ export interface AgentSpace {
   connectors: ConnectorLaunch[]
   /** Sign-ins to connectors, as the harness keeps them. */
   signIns: string
+  /** Connectors that did not connect in time before, by their id. Nothing waits for them. */
+  late: string[]
+  /** What the user allowed for the rest of the chat, as `grantFor` names it. */
+  allowed: string[]
 }
 
 export interface AgentPrompt {
@@ -101,6 +105,10 @@ export type FromAgent =
   | { type: 'read-document'; id: number; name: string; data: Uint8Array }
   /** A sign-in to a connector that is new, renewed or, with null, gone. */
   | { type: 'sign-in'; key: string; state: unknown }
+  /** The connectors that did not connect in time, by their id: all of them, each time. */
+  | { type: 'late'; connectors: string[] }
+  /** Something the user allowed for the rest of the chat. */
+  | { type: 'allowed'; grant: string }
   /** A connector's sign-in page, for the user's browser. */
   | { type: 'open-url'; url: string }
   | { type: 'checked'; result: ConnectorCheck }

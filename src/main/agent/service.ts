@@ -24,7 +24,8 @@ import type {
 } from '@shared/types'
 import type { ConnectorStore } from './connectors'
 import type { AgentFolders } from './folders'
-import type { AgentSpace, FromAgent, ModelRoute, ToAgent } from './protocol'
+import { isForConnector } from './permissions'
+import type { AgentSpace, ConnectorLaunch, FromAgent, ModelRoute, ToAgent } from './protocol'
 import { savedChanges, undoChanges } from './undo'
 
 const IDLE_MS = 10 * 60 * 1000
@@ -93,8 +94,20 @@ interface Worker {
   ended: Promise<void>
 }
 
+/** What the user allowed for the rest of a chat, and what that was about. */
+interface Allowed {
+  folder: string
+  /** Which services and programs the connectors' names stood for. */
+  connectors: string
+  grants: Set<string>
+}
+
 export class AgentService {
   private readonly workers = new Map<string, Worker>()
+  /** By chat. Kept while the app runs, and never on disk. */
+  private readonly allowed = new Map<string, Allowed>()
+  /** Connectors that did not connect in time the last time, by their id. */
+  private late: string[] = []
   /** Every reply being prepared or written, by its stream. */
   private readonly replies = new Map<string, Reply>()
 
@@ -192,6 +205,7 @@ export class AgentService {
   async forget(chatId: string): Promise<void> {
     const worker = this.workers.get(chatId)
     this.dispose(chatId)
+    this.allowed.delete(chatId)
     await worker?.ended // it saves its record as it ends
     await rm(this.chatFolder(chatId), { recursive: true, force: true })
   }
@@ -252,6 +266,7 @@ export class AgentService {
       })
     })
     connectors.setCheck(id, result)
+    if (result.state !== 'failed') this.late = this.late.filter((each) => each !== id)
     // Chats open now were started without what this may have changed.
     this.disposeIdle()
   }
@@ -290,8 +305,13 @@ export class AgentService {
     // A model on this computer answers one at a time, so idle processes only cost memory.
     this.disposeIdle(chatId)
     const launches = this.options.connectors.launches()
-    const space = this.space(chatId, folder, launches)
-    const { signIns: _changesByItself, ...fixed } = space
+    const space = {
+      ...this.space(chatId, folder, launches),
+      late: this.late,
+      allowed: [...this.allowedIn(chatId, folder, launches)],
+    }
+    // These change by themselves.
+    const { signIns: _signIns, late: _late, allowed: _allowed, ...fixed } = space
     const key = JSON.stringify(fixed)
     const open = this.workers.get(chatId)
     if (open?.space === key) return open
@@ -330,9 +350,32 @@ export class AgentService {
     })
   }
 
+  /**
+   * What the user allowed in this chat before. It was about the folder and the
+   * connectors as they were then, and does not carry over to others.
+   */
+  private allowedIn(chatId: string, folder: string, launches: ConnectorLaunch[]): Set<string> {
+    const connectors = JSON.stringify(launches.map(({ id, name, target }) => [id, name, target]))
+    const before = this.allowed.get(chatId)
+    const grants = new Set(before?.folder === folder ? before.grants : [])
+    if (before?.connectors !== connectors) {
+      for (const grant of grants) if (isForConnector(grant)) grants.delete(grant)
+    }
+    this.allowed.set(chatId, { folder, connectors, grants })
+    return grants
+  }
+
   private onMessage(chatId: string, worker: Worker, message: FromAgent): void {
     if (message.type === 'asking') {
       this.options.onAttention('asking', chatId)
+      return
+    }
+    if (message.type === 'allowed') {
+      if (this.workers.get(chatId) === worker) this.allowed.get(chatId)?.grants.add(message.grant)
+      return
+    }
+    if (message.type === 'late') {
+      this.late = message.connectors
       return
     }
     if (message.type === 'read-document') {
@@ -442,6 +485,8 @@ export class AgentService {
       systemTemp,
       connectors,
       signIns: this.options.connectors.signIns(),
+      late: [],
+      allowed: [],
     }
   }
 }

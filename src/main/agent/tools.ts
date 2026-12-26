@@ -12,6 +12,7 @@ import { isUtf8 } from 'node:buffer'
 import { constants, lstatSync } from 'node:fs'
 import { access, lstat, readdir } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve } from 'node:path'
+import { createContext, Script } from 'node:vm'
 import type * as Harness from '@earendil-works/pi-coding-agent'
 import type { CommandAccess, DocumentRead, FileChange } from '@shared/types'
 import type { Kept, ReplyChanges } from './changes'
@@ -71,6 +72,8 @@ const MAX_SEARCH_BYTES = 2 * 1024 * 1024
 const MAX_MATCHES = 200
 const MAX_LISTED = 1000
 const MAX_LINE = 300
+/** How long a search may take over one file. An ordinary one takes a few milliseconds. */
+const MAX_MATCH_MS = 1000
 const DEFAULT_TIMEOUT_S = 600
 
 type Input = Record<string, unknown>
@@ -265,12 +268,11 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
           if (!matches) {
             found.push(shown)
           } else {
-            const content = await searchable(full)
-            content?.split('\n').forEach((line, index) => {
-              if (found.length <= MAX_MATCHES && matches(line)) {
-                found.push(`${shown}:${index + 1}: ${line.trim().slice(0, MAX_LINE)}`)
-              }
-            })
+            const lines = (await searchable(full))?.split('\n') ?? []
+            for (const index of matches(lines, shown)) {
+              if (found.length > MAX_MATCHES) break
+              found.push(`${shown}:${index + 1}: ${lines[index]?.trim().slice(0, MAX_LINE)}`)
+            }
           }
           if (found.length > MAX_MATCHES) break
         }
@@ -543,20 +545,52 @@ function nameMatcher(glob: string): (name: string) => boolean {
   const last = glob.split('/').at(-1) ?? glob
   const source = last
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replaceAll('*', '.*')
+    .replace(/\*+/g, '.*')
     .replaceAll('?', '.')
   const pattern = new RegExp(`^${source}$`, 'i')
   return (name) => pattern.test(name)
 }
 
+/** Finds the lines of a file that match, by their index. */
+type LineMatcher = (lines: string[], file: string) => number[]
+
+const indexesOf = (lines: string[], matches: (line: string) => boolean) =>
+  lines.flatMap((line, index) => (matches(line) ? [index] : []))
+
 /** A pattern that is not a regular expression is looked for as it is written. */
-function lineMatcher(pattern: string, ignoreCase: boolean): (line: string) => boolean {
+function lineMatcher(pattern: string, ignoreCase: boolean): LineMatcher {
+  let expression: RegExp
   try {
-    const expression = new RegExp(pattern, ignoreCase ? 'i' : '')
-    return (line) => expression.test(line)
+    expression = new RegExp(pattern, ignoreCase ? 'i' : '')
   } catch {
     const fold = (value: string) => (ignoreCase ? value.toLowerCase() : value)
-    return (line) => fold(line).includes(fold(pattern))
+    return (lines) => indexesOf(lines, (line) => fold(line).includes(fold(pattern)))
+  }
+  // Only one that repeats something can take long.
+  if (!/[*+?{]/.test(pattern)) return (lines) => indexesOf(lines, (line) => expression.test(line))
+  return timedMatcher(expression)
+}
+
+/**
+ * Some patterns, such as `(a+)+$`, take hours over a single line, and nothing
+ * else in the process runs meanwhile, not even a stop. Only a script run by
+ * `vm` can be given a time limit.
+ */
+function timedMatcher(expression: RegExp): LineMatcher {
+  const context = createContext({ expression, lines: [] })
+  const script = new Script(
+    'lines.flatMap((line, index) => (expression.test(line) ? [index] : []))',
+  )
+  return (lines, file) => {
+    context.lines = lines
+    try {
+      return script.runInContext(context, { timeout: MAX_MATCH_MS })
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw error
+      throw new Error(
+        `This pattern takes too long in ${file}. Use a simpler one, without repeats inside repeats, or search a smaller folder.`,
+      )
+    }
   }
 }
 

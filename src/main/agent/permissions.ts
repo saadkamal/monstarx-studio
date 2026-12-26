@@ -41,6 +41,9 @@ export function grantFor(action: Action): string {
   return warning ? `${kindOf(action)} (${warning})` : kindOf(action)
 }
 
+/** Whether what was allowed is a connector's tool. */
+export const isForConnector = (grant: string): boolean => grant.startsWith('connector:')
+
 function kindOf(action: Action): string {
   switch (action.type) {
     case 'files':

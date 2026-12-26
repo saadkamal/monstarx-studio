@@ -110,6 +110,8 @@ export class FakeConnector {
   readonly headers: Record<string, unknown>[] = []
   /** What clients called themselves when they registered. */
   readonly clients: Record<string, unknown>[] = []
+  /** Takes requests, and answers none of them. */
+  silent = false
   private server: Server | null = null
   url = ''
 
@@ -154,6 +156,7 @@ export class FakeConnector {
         return
       }
       this.headers.push(request.headers)
+      if (this.silent) return
       if (this.needsSignIn && request.headers.authorization !== 'Bearer token-1') {
         reply({ error: 'unauthorized' }, 401, {
           'www-authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
