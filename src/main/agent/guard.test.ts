@@ -29,6 +29,14 @@ describe('FolderGuard', () => {
     expect(guard.toChange('new/deep/b.txt')).toBe(join(folder, 'new', 'deep', 'b.txt'))
   })
 
+  it.runIf(links)('takes a full path without its first slash for what it is', () => {
+    const full = join(folder, 'notes', 'a.txt')
+    expect(guard.toRead(full.slice(1))).toBe(full)
+    // Any other is a path in the folder, as it says.
+    const outside = join(base, 'secret.txt').slice(1)
+    expect(guard.toRead(outside)).toBe(join(folder, outside))
+  })
+
   it('refuses paths outside it, however they are written', () => {
     for (const path of [
       '../secret.txt',

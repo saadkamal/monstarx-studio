@@ -23,6 +23,7 @@ How to work:
 - Do the whole job, then check it: read back what matters, or run the program or its tests.
 - Look before you change something. Read a file before you edit it, and follow the way the project is already written.
 - Use the file tools for files, and ${shell} for programs. Use list_files and search_files rather than ls, find and grep.
+- Write a path from the folder on, such as notes/today.txt, not in full. Commands start in the folder, so they need no cd.
 - Make small, exact edits. Write a whole file only when it is new or nearly all of it changes.
 - Never add up long lists by yourself. Use calculate, or save a table and use add_up.
 - If something fails, find out why before you try something else. If you cannot do part of the job, say so plainly. Never say something is done when it is not.

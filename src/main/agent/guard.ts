@@ -122,6 +122,8 @@ export class FolderGuard {
   private locate(path: string): string {
     let given = path.trim()
     if (given === '~' || given.startsWith('~/')) given = join(homedir(), given.slice(1))
+    // Models sometimes leave out the slash that a full path starts with.
+    else if (sep === '/' && isWithin(this.root, `/${given}`)) given = `/${given}`
     const full = resolve(this.root, given)
     // Merely looking at a path on another computer signs in there, so this is refused unseen.
     if (process.platform === 'win32' && full.startsWith('\\\\') && !isWithin(this.root, full)) {
@@ -164,7 +166,7 @@ export class FolderGuard {
 
   private outside(path: string): PathError {
     return new PathError(
-      `"${path}" is outside the folder you may use, which is ${this.root}. If you need it, ask the user to choose a folder that includes it.`,
+      `"${path}" is outside the folder you may use, which is ${this.root}. For a file in that folder, give only its path inside it. If you need this one, ask the user to choose a folder that includes it.`,
     )
   }
 }
