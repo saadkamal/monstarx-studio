@@ -16,7 +16,14 @@ import { EXTRA_ENGINES, MAIN_ENGINE } from '../engine/catalog'
 import supported from '../engine/llama/architectures.json'
 import { pathExists } from '../files'
 import { temporaryFolder, writeFiles } from '../testing'
-import { buildFor, CATALOG, type CatalogEntry, folderName, readCatalog } from './catalog'
+import {
+  buildFor,
+  CATALOG,
+  type CatalogEntry,
+  folderName,
+  readCatalog,
+  toCatalogModel,
+} from './catalog'
 import { MANIFEST_FILE } from './download'
 import { Hub, isWantedFile } from './hub'
 import { ModelLibrary } from './library'
@@ -162,7 +169,14 @@ const ENTRY: CatalogEntry = {
   contextWindow: 40_960,
   capabilities: { thinking: true, vision: false, tools: true },
   released: '2025-04-29',
-  mlx: { repo: REPO, revision: REVISION, sizeBytes: SIZE, architecture: 'qwen3', engine: 'main' },
+  mlx: {
+    repo: REPO,
+    revision: REVISION,
+    sizeBytes: SIZE,
+    architecture: 'qwen3',
+    engine: 'main',
+    tools: true,
+  },
   gguf: null,
 }
 
@@ -343,6 +357,12 @@ describe('the download list', () => {
       const repos = CATALOG.flatMap((entry) => buildFor(entry, format)?.repo ?? [])
       expect(new Set(repos.map(folderName)).size, format).toBe(repos.length)
     }
+  })
+
+  it("offers no tools with a model whose calls the Mac's engine cannot read", () => {
+    const llama = CATALOG.find(({ id }) => id === 'llama-3.1-8b') as CatalogEntry
+    expect(toCatalogModel(llama, 'mlx')?.capabilities.tools).toBe(false)
+    expect(toCatalogModel(llama, 'gguf')?.capabilities.tools).toBe(true)
   })
 
   it('names, for each MLX build, the engine that runs its architecture', () => {

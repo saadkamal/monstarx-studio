@@ -817,7 +817,8 @@
         "repo": "mlx-community/Llama-3.1-8B-Instruct-4bit",
         "revision": "90215b22ec18e72f623dde2ea7af4097025160e2",
         "sizeBytes": 4534808112,
-        "architecture": "llama"
+        "architecture": "llama",
+        "tools": false
       },
       "gguf": {
         "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
@@ -1057,7 +1058,8 @@
         "repo": "mlx-community/Phi-4-mini-instruct-4bit",
         "revision": "ac1c269cb4222a4e136a3d09edad301056c1f36a",
         "sizeBytes": 2179993199,
-        "architecture": "phi3"
+        "architecture": "phi3",
+        "tools": false
       },
       "gguf": {
         "repo": "unsloth/Phi-4-mini-instruct-GGUF",
@@ -1177,7 +1179,8 @@
         "repo": "mlx-community/Llama-3.3-70B-Instruct-4bit",
         "revision": "de2dfaf56839b7d0e834157d2401dee02726874d",
         "sizeBytes": 39705992854,
-        "architecture": "llama"
+        "architecture": "llama",
+        "tools": false
       },
       "gguf": {
         "repo": "unsloth/Llama-3.3-70B-Instruct-GGUF",

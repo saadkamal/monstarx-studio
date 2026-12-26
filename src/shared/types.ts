@@ -405,6 +405,8 @@ export interface AssistantMessage {
    * It is shown, but never sent back to the model.
    */
   greeting?: boolean
+  /** What the agent did for this reply. `content` is then its closing message. */
+  agent?: AgentWork
 }
 
 export type ChatMessage = UserMessage | AssistantMessage
@@ -435,6 +437,8 @@ export interface OpenRouterChat {
 
 export interface Chat {
   openRouter?: OpenRouterChat
+  /** Set when the model works in a folder, as an agent. */
+  agent?: AgentSetup
   id: string
   title: string
   createdAt: number
@@ -444,6 +448,8 @@ export interface Chat {
 
 export type ChatSummary = Pick<Chat, 'id' | 'title' | 'updatedAt'> & {
   destination?: 'openrouter' | 'comparison'
+  /** The folder an agent chat works in. */
+  folder?: string
 }
 
 /** Part of a message in the OpenAI format: text, or an image as a `data:` URL. */
@@ -460,10 +466,209 @@ export interface ChatRequest {
 
 export type ChatStreamEvent = { streamId: string } & (
   | { type: 'reading'; processed: number; total: number }
+  /** The agent's model writes a step, which shows once it is complete. */
+  | { type: 'writing'; tokens: number }
   | { type: 'delta'; content: string; reasoning: string }
+  /**
+   * The agent's steps from `from` on are now these. `settled` means the text
+   * and thinking streamed so far are among them, so the live copy is dropped.
+   */
+  | { type: 'agent-items'; from: number; items: AgentItem[]; settled?: true }
+  /** Sent once as the agent finishes, before `done` or `error`. */
+  | { type: 'agent-result'; result: AgentResult }
   | { type: 'done'; stopped?: boolean; finishReason: FinishReason | null; stats: ReplyStats | null }
   | { type: 'error'; error: AppError }
 )
+
+// --- Agent ------------------------------------------------------------------
+
+/**
+ * How much the agent may do by itself in its folder. `ask`: it asks before
+ * every change and command. `auto`: it changes files and runs commands kept
+ * to the folder without asking, and asks for anything that reaches further.
+ */
+export type AgentMode = 'ask' | 'auto'
+
+export interface AgentSetup {
+  /** The folder the user chose for it to work in. */
+  folder: string
+  mode: AgentMode
+}
+
+export type AgentStepKind =
+  | 'read'
+  | 'list'
+  | 'search'
+  | 'write'
+  | 'edit'
+  | 'move'
+  | 'delete'
+  | 'folder'
+  | 'sum'
+  | 'command'
+  | 'connector'
+  | 'other'
+
+/**
+ * What a command may reach. `folder`: the chosen folder, and no network.
+ * `internet`: the folder and the internet. `full`: everything the user can,
+ * the only kind there is where the system has no sandbox for commands.
+ */
+export type CommandAccess = 'folder' | 'internet' | 'full'
+
+/**
+ * What the user should know before they allow a step: `noUndo` when something
+ * it may change could not be put back, `hook` when Git would run the file by
+ * itself later.
+ */
+export type AgentWarning = 'noUndo' | 'hook'
+
+export type AgentStepStatus =
+  /** The model is still writing the step. */
+  | 'preparing'
+  /** Waits for the user's answer. */
+  | 'asking'
+  | 'running'
+  | 'done'
+  | 'failed'
+  /** The user did not allow it. */
+  | 'refused'
+  | 'stopped'
+
+/** A change to one file. Paths are relative to the agent's folder. */
+export interface FileChange {
+  path: string
+  kind: 'created' | 'changed' | 'deleted' | 'moved'
+  /** Where a moved file was. */
+  from?: string
+  added: number
+  removed: number
+  /** The changed lines as a unified diff; null for a file that is not text, or too large. */
+  diff: string | null
+}
+
+export interface AgentStep {
+  kind: 'step'
+  id: string
+  step: AgentStepKind
+  /** What it works on: a path, a command, the text searched for, or a connector's tool. */
+  subject: string
+  /** The connector a `connector` step uses. */
+  connector?: string
+  /** Set for a `command`. */
+  access?: CommandAccess
+  /** The model's reason, or a connector call's input, shown when it asks. */
+  detail?: string
+  /** Set while it asks. */
+  warning?: AgentWarning
+  status: AgentStepStatus
+  /** What came back, shortened. */
+  output: string
+  changes: FileChange[]
+  seconds: number | null
+}
+
+/** One part of an agent's reply, in the order it happened. */
+export type AgentItem =
+  | { kind: 'text'; text: string }
+  | { kind: 'thinking'; text: string; seconds: number | null }
+  /** The earlier conversation was summarised to make room. */
+  | { kind: 'compacted' }
+  | AgentStep
+
+export interface AgentResult {
+  /** Where the reply ends in the agent's own record of the conversation, to go on from. */
+  leaf: string | null
+  /** The files this reply left changed, all told. */
+  changedFiles: number
+  /** Some of the changes were not kept a copy of, so they cannot be undone. */
+  partial?: true
+}
+
+export interface AgentWork extends AgentResult {
+  items: AgentItem[]
+  /** The folder it worked in, as the chat may work in another by now. */
+  folder?: string
+  /** Every change was undone. */
+  undone?: true
+  /** The changes were undone, but not of these files: they had changed since. Undoing can be tried again. */
+  left?: string[]
+}
+
+/** An earlier message, for the agent's record of the conversation. */
+export interface AgentHistoryEntry {
+  role: 'user' | 'assistant'
+  content: string
+  leaf?: string | null
+  undone?: true
+  left?: string[]
+}
+
+export interface AgentRequest {
+  streamId: string
+  chatId: string
+  /** The reply this fills, which its changes are undone by. */
+  messageId: string
+  setup: AgentSetup
+  /** An OpenRouter model's id, or null for the loaded model. */
+  openRouterModel: string | null
+  history: AgentHistoryEntry[]
+  text: string
+  /** Pictures sent with the message, as `data:` URLs. */
+  images: string[]
+  params: GenerationParams
+}
+
+/** The user's answer to a step that asks. `always` holds for the rest of the chat. */
+export type AgentAnswer = 'once' | 'always' | 'no'
+
+export interface AgentUndoResult {
+  /** Files put back as they were. */
+  restored: number
+  /** Files left alone, because they changed again since or no copy was kept. */
+  skipped: string[]
+  /** The name of the folder with what was there until then, and whether it is in the Trash or still beside the files. */
+  replaced?: { name: string; trashed: boolean }
+  /** The copies are deleted by now, so nothing was put back. */
+  gone?: true
+}
+
+/** A PDF or Office file the agent reads, for the window to take the text out of. */
+export interface DocumentRequest {
+  id: string
+  name: string
+  data: Uint8Array
+}
+
+/** Its text, or a word for why there is none, such as `noText` or `locked`. */
+export type DocumentRead = { text: string } | { problem: string }
+
+/** A service or program that gives the agent more tools, through the Model Context Protocol. */
+export interface Connector {
+  id: string
+  /** What the user calls it. */
+  name: string
+  enabled: boolean
+  /** A web address, or a program on this computer. */
+  target: { type: 'web'; url: string } | { type: 'program'; command: string; args: string[] }
+  /** The names of the headers or environment variables set for it. The values stay in the app core. */
+  secrets: string[]
+  /** What it said when it was last checked. */
+  check: ConnectorCheck | null
+}
+
+export type ConnectorCheck =
+  | { state: 'connected'; tools: string[] }
+  | { state: 'sign-in' }
+  | { state: 'failed'; reason: string }
+
+/** A connector as the user types it. A secret with a null value keeps the one saved. */
+export interface ConnectorDraft {
+  id: string | null
+  name: string
+  target: Connector['target']
+  secrets: { name: string; value: string | null }[]
+}
 
 // --- Updates ----------------------------------------------------------------
 

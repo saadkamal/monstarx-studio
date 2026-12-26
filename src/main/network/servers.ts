@@ -5,7 +5,7 @@
  * Any server that speaks the OpenAI API works. A few say more about
  * themselves, and the app uses it: another MonstarX Studio describes the
  * model it shares, so its controls work as they do here; LM Studio and Ollama
- * say how much context a model takes and whether it reads images.
+ * say how much context a model takes, and whether it reads images and calls tools.
  */
 
 import type {
@@ -46,6 +46,8 @@ export interface RemoteModelEntry {
   /** The longest context the server says the model takes, or null. */
   contextWindow: number | null
   acceptsImages: boolean
+  /** The server says the model can call tools. */
+  tools: boolean
   /** Set for a model shared by another MonstarX Studio. */
   peer: PeerModelDetails | null
 }
@@ -142,6 +144,7 @@ export async function probeAt(address: ServerAddress, key: string | null): Promi
           name: peer?.name ?? entry.id,
           contextWindow: peer?.contextWindow ?? null,
           acceptsImages: peer?.acceptsImages ?? false,
+          tools: peer?.tools ?? false,
           peer,
         }
       }),
@@ -165,6 +168,9 @@ export async function probeAt(address: ServerAddress, key: string | null): Promi
             name: entry.id,
             contextWindow: positive(details.max_context_length),
             acceptsImages: details.type === 'vlm',
+            // Versions before 0.3.16 do not say, and then it is worth a try.
+            tools:
+              !Array.isArray(details.capabilities) || details.capabilities.includes('tool_use'),
             peer: null,
           }
         }),
@@ -185,6 +191,7 @@ export async function probeAt(address: ServerAddress, key: string | null): Promi
         name: entry.id,
         contextWindow: null,
         acceptsImages: false,
+        tools: false,
         peer: null,
       })),
   }
@@ -210,6 +217,7 @@ export async function describeOllamaModel(
     return {
       ...entry,
       acceptsImages: capabilities.includes('vision'),
+      tools: capabilities.includes('tools'),
       contextWindow: contextKey ? positive(info[contextKey]) : entry.contextWindow,
     }
   } catch {
@@ -266,7 +274,7 @@ export function remoteTarget(
         contextWindow: entry.contextWindow,
         capabilities: {
           reasoning: peer?.reasoning ?? null,
-          tools: peer?.tools ?? false,
+          tools: entry.tools,
           vision: entry.acceptsImages,
         },
         sampling: { temperature: peer?.temperature ?? null, topP: peer?.topP ?? null },

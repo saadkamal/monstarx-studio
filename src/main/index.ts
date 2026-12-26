@@ -3,11 +3,12 @@
  * its own module and knows nothing about windows or IPC.
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
-import { userInfo } from 'node:os'
+import { tmpdir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import { ABOUT } from '@shared/about'
+import { canUseTools, joinCommand, revealHidden } from '@shared/agent'
 import { getLocale, resolveLocale, setLocale, t } from '@shared/i18n'
 import type { IpcEvent, IpcEvents } from '@shared/ipc'
 import { yourModels } from '@shared/models'
@@ -17,6 +18,7 @@ import { reportLink } from '@shared/report'
 import type {
   AppInfo,
   EnvironmentState,
+  GenerationParams,
   LoadTarget,
   MenuCommand,
   Settings,
@@ -28,6 +30,7 @@ import {
   dialog,
   Menu,
   type NativeImage,
+  Notification,
   nativeImage,
   nativeTheme,
   type OpenDialogOptions,
@@ -35,7 +38,14 @@ import {
   shell,
 } from 'electron'
 import { PickedPaths } from './access'
-import { ChatService, ReplyStreams } from './chat/service'
+import { ConnectorStore } from './agent/connectors'
+import { DocumentReader } from './agent/documents'
+import { AgentFolders } from './agent/folders'
+import { FolderGuard } from './agent/guard'
+import { agentLauncher } from './agent/launch'
+import { engineRoute } from './agent/route'
+import { AgentService } from './agent/service'
+import { ChatService, describeAgentError, ReplyStreams } from './chat/service'
 import { MAIN_ENGINE } from './engine/catalog'
 import { Engines } from './engine/engines'
 import type { GraphicsCard } from './engine/llama/backend'
@@ -75,8 +85,10 @@ import { MenuBarIcon } from './tray/tray'
 import { canInstallUpdates, createUpdateSource } from './updates/electron'
 import { UpdateManager } from './updates/manager'
 import {
+  toAgentRequest,
   toChatRequest,
   toConnectRequest,
+  toId,
   toLoadRequest,
   toParams,
   toProbeRequest,
@@ -103,6 +115,9 @@ const engineKind = engineKindFor(process.platform, process.arch, process.env.MON
  * to date, so it never updates itself.
  */
 const store = process.mas === true ? 'mac' : process.windowsStore === true ? 'windows' : null
+
+// Windows shows notifications only of an app it knows by the name on its shortcut.
+if (process.platform === 'win32' && !store) app.setAppUserModelId('com.monstarx.studio')
 
 /** How long to wait for Chromium's complete report on the graphics cards. */
 const GPU_INFO_TIMEOUT_MS = 8000
@@ -337,6 +352,90 @@ async function start(): Promise<void> {
   const shareInfo = () => ({ state: share.getState(), key: keys.shareKey() })
   const chats = new ChatStore(paths.chatsFolder())
 
+  const agentFolders = new AgentFolders({
+    file: join(paths.agentFolder(), 'folders.json'),
+    home: paths.agentHome(),
+    appData: app.getPath('userData'),
+  })
+  const connectors = new ConnectorStore(join(paths.agentFolder(), 'connectors.json'), codec)
+  await Promise.all([agentFolders.load(), connectors.load()])
+  const remoteHost = () => {
+    const state = engine.getState()
+    const remote = state.phase === 'ready' ? state.target.model.remote : undefined
+    return remote ? { host: remote.host } : null
+  }
+  const documents = new DocumentReader((request) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return false
+    send('agent:document', request)
+    return true
+  })
+  const agent = new AgentService({
+    root: paths.agentFolder(),
+    harness: paths.agentHarness(),
+    systemTemp: realpathSync.native(tmpdir()),
+    launch: agentLauncher(paths.agentProcess()),
+    folders: agentFolders,
+    connectors,
+    route: async (request) => {
+      if (request.openRouterModel) return router.route(request.openRouterModel, request.params)
+      const state = engine.getState()
+      if (state.phase !== 'ready') throw new Error(t('chat.error.noModel.message'))
+      const { model } = state.target
+      if (!canUseTools(model)) throw new Error(t('agent.noTools', { model: model.name }))
+      const key = model.remote ? keys.serverKey(new URL(model.remote.baseUrl).origin) : null
+      return engineRoute(state, toParams(request.params, model), key)
+    },
+    describeError: (reason, { openRouterModel }) =>
+      describeAgentError(reason, openRouterModel ? { host: 'OpenRouter' } : remoteHost()),
+    emit: (event) => send('chat:event', event),
+    onAttention: (reason) => {
+      if (mainWindow?.isFocused() || !Notification.isSupported()) return
+      const notification = new Notification({
+        title: app.name,
+        body: reason === 'asking' ? t('agent.notify.asking') : t('agent.notify.done'),
+      })
+      notification.on('click', () => void showWindow())
+      notification.show()
+    },
+    openUrl: (url) => {
+      if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
+    },
+    readDocument: (name, data) => documents.read(name, data),
+    trash: (path) => shell.trashItem(path),
+  })
+  void agent
+    .tidy((id) => chats.has(id))
+    .catch((error) => console.error('Old agent files could not be deleted:', error))
+  /** Stops the replies of the model in the app's engine, before it is another or none. */
+  const stopLocalReplies = () => {
+    chat.stopAll()
+    agent.stopAll('engine')
+  }
+  /**
+   * A connector's program can do whatever the user can, and the interface
+   * shows text from models. So the user confirms it outside the interface.
+   */
+  const mayStart = async (command: string[]): Promise<boolean> => {
+    const line = revealHidden(joinCommand(command))
+    const shown = line.length > 1500 ? `${line.slice(0, 700)}\n…\n${line.slice(-700)}` : line
+    const options = {
+      type: 'warning' as const,
+      message: t('dialog.startProgram.title'),
+      detail: `${shown}\n\n${t('dialog.startProgram.body')}`,
+      buttons: [t('dialog.startProgram.button'), t('common.cancel')],
+      defaultId: 1,
+      cancelId: 1,
+    }
+    const { response } = mainWindow
+      ? await dialog.showMessageBox(mainWindow, options)
+      : await dialog.showMessageBox(options)
+    return response === 0
+  }
+  /** The stores do not allow an app to run the commands an agent needs. */
+  const requireAgent = () => {
+    if (store) throw new Error('Agents are not part of the store version.')
+  }
+
   const installsItself = await canInstallUpdates()
   const updates = new UpdateManager({
     source: app.isPackaged && !store ? createUpdateSource(installsItself) : null,
@@ -384,7 +483,7 @@ async function start(): Promise<void> {
       throw new Error(t('memorySaver.incompatible'))
     }
     const generation = toParams(raw, target.model)
-    chat.stopAll()
+    stopLocalReplies()
     await engine.load(
       { ...target, ...memorySaverSettings(generation) },
       generation,
@@ -438,7 +537,7 @@ async function start(): Promise<void> {
         void showWindow('open-models')
         return
       case 'unload':
-        chat.stopAll()
+        stopLocalReplies()
         void engine.unload()
         return
       case 'load':
@@ -630,7 +729,7 @@ async function start(): Promise<void> {
         await loadModel(request.modelPath, request.adapterPath, request.params)
       },
       'engine:unload': async () => {
-        chat.stopAll()
+        stopLocalReplies()
         await engine.unload()
       },
       'engine:log': () => engine.getLog(),
@@ -646,11 +745,67 @@ async function start(): Promise<void> {
       'chat:stop': (streamId) => {
         chat.stop(String(streamId))
         hostedChat.stop(String(streamId))
+        agent.stop(String(streamId))
+      },
+
+      'agent:folders': () => agentFolders.recent(),
+      'agent:choose-folder': async () => {
+        requireAgent()
+        const folder = await pickPath({
+          title: t('dialog.chooseAgentFolder.title'),
+          buttonLabel: t('dialog.chooseModelsFolder.button'),
+          properties: ['openDirectory', 'createDirectory'],
+        })
+        return folder ? agentFolders.allow(folder) : null
+      },
+      'agent:new-folder': () => {
+        requireAgent()
+        return agentFolders.create()
+      },
+      'agent:show': async (folder, path) => {
+        const guard = new FolderGuard(await agentFolders.require(folder))
+        shell.showItemInFolder(guard.toRead(String(path)))
+      },
+      'agent:start': (raw) => {
+        requireAgent()
+        const request = toAgentRequest(raw)
+        // The settings are fitted to the model once it is known; see `route`.
+        agent.start({ ...request, params: request.params as GenerationParams })
+      },
+      'agent:answer': (streamId, stepId, answer) => {
+        if (answer !== 'once' && answer !== 'always' && answer !== 'no') return
+        agent.answer(String(streamId), String(stepId), answer)
+      },
+      'agent:document-read': (id, result) => documents.answer(String(id), result),
+      'agent:undo': async (chatId, messageId, folder) =>
+        agent.undo(toId(chatId), toId(messageId), await agentFolders.require(folder)),
+
+      'connectors:list': () => connectors.list(),
+      'connectors:save': async (draft) => {
+        requireAgent()
+        const program = connectors.newProgram(draft)
+        if (program && !(await mayStart(program))) return null
+        await agent.check(connectors.save(draft), false)
+        return connectors.list()
+      },
+      'connectors:enable': (id, enabled) => {
+        connectors.enable(id, enabled === true)
+        return connectors.list()
+      },
+      'connectors:delete': (id) => {
+        connectors.delete(id)
+        return connectors.list()
+      },
+      'connectors:check': async (id, options) => {
+        requireAgent()
+        await agent.check(connectors.get(id).id, asRecord(options).signIn === true)
+        return connectors.list()
       },
       'openrouter:connected': () => router.connected,
       'openrouter:connect': (key) => router.connect(key),
       'openrouter:disconnect': async () => {
         hostedChat.stopAll()
+        agent.stopAll('openrouter')
         await router.disconnect()
       },
       'openrouter:models': () => router.models(),
@@ -662,9 +817,18 @@ async function start(): Promise<void> {
         ),
 
       'chats:list': () => chats.list(),
-      'chats:get': (id) => chats.get(String(id)),
+      'chats:get': async (id) => {
+        const saved = await chats.get(String(id))
+        if (!saved?.agent) return saved
+        if (!store) return agent.withChanges(saved)
+        const { agent: _notHere, ...plain } = saved
+        return plain
+      },
       'chats:save': (saved) => chats.save(saved),
-      'chats:delete': (id) => chats.delete(String(id)),
+      'chats:delete': async (id) => {
+        await chats.delete(String(id))
+        await agent.forget(toId(id))
+      },
 
       'settings:get': () => settings.get(),
       'settings:update': (raw) => {
@@ -719,7 +883,7 @@ async function start(): Promise<void> {
         }
         // A key that worked is kept for next time; an empty one forgets the old.
         if (request.key !== null) keys.setServerKey(origin, request.key || null)
-        chat.stopAll()
+        stopLocalReplies()
         await engine.connect(connection.target, connection.api, acceptsImages)
       },
       'network:find': (options) => findServers({ scan: asRecord(options).scan === true }),
@@ -755,6 +919,7 @@ async function start(): Promise<void> {
     const stopWindowReplies = () => {
       hostedChat.stopAll()
       chat.stopAll()
+      agent.stopAll()
     }
     window.webContents.on('render-process-gone', stopWindowReplies)
     window.on('closed', () => {
@@ -805,9 +970,21 @@ async function start(): Promise<void> {
     // closing the window quits, unless the app lives on in the system tray.
     if (process.platform !== 'darwin' && !settings.get().menuBar) app.quit()
   })
-  app.on('before-quit', () => {
+  app.on('before-quit', (event) => {
     hostedChat.stopAll()
     chat.stopAll()
+    if (agent.working) {
+      // What its last command changed is noted first, so that it can be undone.
+      event.preventDefault()
+      void agent
+        .close()
+        // The window saves the reply as it ended.
+        .then(() => new Promise((resolve) => setTimeout(resolve, 200)))
+        .then(() => chats.list())
+        .finally(() => app.quit())
+      return
+    }
+    agent.dispose()
     presence.leave()
     void share.stop()
     engine.dispose()

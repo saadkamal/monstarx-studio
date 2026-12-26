@@ -3,9 +3,10 @@
 import { t } from '@shared/i18n'
 import type { ChatSummary } from '@shared/types'
 import clsx from 'clsx'
-import { Box, Cloud, Columns2, PanelLeft, Settings, SquarePen, Trash2 } from 'lucide-react'
+import { Box, Cloud, Columns2, Folder, PanelLeft, Settings, SquarePen, Trash2 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { groupByDay } from '../lib/chat'
+import { selectIsAsking } from '../state/agent'
 import {
   deleteChat,
   installUpdate,
@@ -27,6 +28,7 @@ export function Sidebar() {
   const chats = useStudio((state) => state.chats)
   const activeChatId = useStudio((state) => state.activeChatId)
   const streamingChatId = useStudio(selectStreamingChatId)
+  const asking = useStudio(selectIsAsking)
   const isMac = useStudio((state) => state.app?.platform === 'darwin')
   const groups = useMemo(() => groupByDay(chats, new Date()), [chats])
 
@@ -72,6 +74,7 @@ export function Sidebar() {
                   chat={chat}
                   active={chat.id === activeChatId}
                   streaming={chat.id === streamingChatId}
+                  asking={asking && chat.id === streamingChatId}
                 />
               ))}
             </section>
@@ -144,10 +147,13 @@ function ChatRow({
   chat,
   active,
   streaming,
+  asking,
 }: {
   chat: ChatSummary
   active: boolean
   streaming: boolean
+  /** Its agent waits for the user. */
+  asking: boolean
 }) {
   // Deleting takes two clicks; the second must come while "Delete" is showing.
   const [confirming, setConfirming] = useState(false)
@@ -176,10 +182,21 @@ function ChatRow({
         {chat.destination === 'comparison' && (
           <Columns2 size={13} aria-hidden="true" className="shrink-0 text-faint" />
         )}
+        {chat.folder && <Folder size={13} aria-hidden="true" className="shrink-0 text-faint" />}
         <span dir="auto" className="truncate">
           {chat.title || t('sidebar.untitledChat')}
         </span>
-        {streaming && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-ink" />}
+        {streaming && !asking && (
+          <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-ink" />
+        )}
+        {asking && (
+          <span
+            role="img"
+            aria-label={t('agent.status.asking')}
+            title={t('agent.status.asking')}
+            className="size-2 shrink-0 rounded-full bg-warn"
+          />
+        )}
       </button>
       {confirming ? (
         <button

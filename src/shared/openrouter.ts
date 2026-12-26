@@ -19,7 +19,11 @@ export function hostedModel(model: OpenRouterModel): ModelInfo {
     quantization: null,
     sizeBytes: 0,
     contextWindow: model.contextWindow,
-    capabilities: { vision: model.images, tools: false, reasoning: null },
+    capabilities: {
+      vision: model.images,
+      tools: model.parameters.includes('tools'),
+      reasoning: null,
+    },
     sampling: { temperature: null, topP: null },
     memory: null,
     needsEngineSetup: false,

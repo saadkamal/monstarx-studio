@@ -2,7 +2,14 @@
 
 import { t } from '@shared/i18n'
 import { hostedModel, matchesLocal } from '@shared/openrouter'
-import type { AssistantMessage, Chat, EngineState, OpenRouterChat } from '@shared/types'
+import type {
+  AgentSetup,
+  AssistantMessage,
+  Chat,
+  EngineState,
+  ModelInfo,
+  OpenRouterChat,
+} from '@shared/types'
 import {
   ArrowDown,
   ArrowLeftRight,
@@ -18,14 +25,17 @@ import {
   openAnswer,
   openModel,
   selectActiveChat,
+  selectIsStreamingHere,
   selectStreamingChatId,
   setModelViewOpen,
   setRouterOpen,
   stopAnswer,
+  stopReply,
   useStudio,
 } from '../state/store'
+import { EmptyAgentChat } from './AgentControls'
 import { DropZone } from './Attachments'
-import { Composer } from './Composer'
+import { Composer, RoundButton, useParams } from './Composer'
 import { Message } from './Message'
 import { Button, IconButton, Spinner } from './ui'
 
@@ -45,15 +55,19 @@ export function Conversation() {
       ? engine.target
       : null
   const messages = chat?.messages ?? []
+  // A greeting alone is no conversation yet.
+  const newAgentChat = chat?.agent && !messages.some((message) => message.role === 'user')
   const canAsk = ready && !streaming
 
   const scroller = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  const size = useRef('')
   const [atBottom, setAtBottom] = useState(true)
 
   const onScroll = () => {
     const element = scroller.current
-    if (!element) return
+    // While the window is being resized the text moves by itself. The observer below follows that.
+    if (!element || size.current !== `${element.clientWidth}x${element.clientHeight}`) return
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight
     pinned.current = distance < STICK_DISTANCE
     setAtBottom(pinned.current)
@@ -71,11 +85,27 @@ export function Conversation() {
   useLayoutEffect(() => {
     if (pinned.current) scrollToBottom(false)
   }, [messages])
+  // Stays at the end when the window is resized: a question from the agent must not slip out of view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the function reads only references
+  useEffect(() => {
+    const element = scroller.current
+    if (!element) return
+    const observer = new ResizeObserver(() => {
+      size.current = `${element.clientWidth}x${element.clientHeight}`
+      if (pinned.current) scrollToBottom(false)
+      else onScroll()
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <DropZone enabled={ready}>
-      <div ref={scroller} onScroll={onScroll} className="flex-1 overflow-y-auto">
-        {messages.length === 0 ? (
+      {/* Positioned, so that labels for screen readers in it scroll along and do not stretch the window. */}
+      <div ref={scroller} onScroll={onScroll} className="relative flex-1 overflow-y-auto">
+        {newAgentChat && chat.agent && target ? (
+          <NewAgentChat setup={chat.agent} model={target.model} />
+        ) : messages.length === 0 ? (
           route ? (
             <div className="m-auto flex h-full max-w-lg flex-col items-center justify-center gap-2 px-6 pb-10 text-center">
               {route.local ? (
@@ -147,6 +177,7 @@ export function Conversation() {
             >
               {!connected ? t('connect.connect') : t('conversation.chooseModel')}
             </Button>
+            <StopButton />
           </div>
         ) : (
           <NoModelBar engine={engine} />
@@ -154,6 +185,10 @@ export function Conversation() {
       </div>
     </DropZone>
   )
+}
+
+function NewAgentChat({ setup, model }: { setup: AgentSetup; model: ModelInfo }) {
+  return <EmptyAgentChat setup={setup} model={model} params={useParams(model)} />
 }
 
 function ChatMessages({
@@ -309,6 +344,18 @@ function NoModelBar({ engine }: { engine: EngineState }) {
       <Button variant={loading ? 'secondary' : 'primary'} onClick={() => setModelViewOpen(true)}>
         {loading ? t('conversation.showLoading') : t('conversation.chooseModel')}
       </Button>
+      <StopButton />
     </div>
+  )
+}
+
+/** An agent can still be at work, on a long command for one, when its model has gone. */
+function StopButton() {
+  const working = useStudio(selectIsStreamingHere)
+  if (!working) return null
+  return (
+    <RoundButton label={t('composer.stop')} onClick={stopReply}>
+      <Square size={12} fill="currentColor" />
+    </RoundButton>
   )
 }

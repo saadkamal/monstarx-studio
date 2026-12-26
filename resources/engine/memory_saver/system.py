@@ -2,11 +2,22 @@
 
 import ctypes
 import json
+import mmap
 import os
 import struct
 
 MIB = 1024**2
 LIBC = ctypes.CDLL(None)
+LIBC.mmap.restype = ctypes.c_void_p
+LIBC.mmap.argtypes = [
+    ctypes.c_void_p,
+    ctypes.c_size_t,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_longlong,
+]
+MAP_FIXED = 0x10  # From sys/mman.h. Python does not have it.
 
 
 class ProcessUsage(ctypes.Structure):
@@ -28,6 +39,21 @@ class ProcessUsage(ctypes.Structure):
         if LIBC.proc_pid_rusage(os.getpid(), 4, ctypes.byref(usage)):
             raise OSError("Could not read process memory usage")
         return usage
+
+
+def fresh_pages(memory, start):
+    """Replace a private mapping from `start` on with pages that take no memory yet.
+
+    The address stays the same, and the old pages are freed when nothing uses
+    them any more, such as a GPU buffer.
+    """
+    if start >= len(memory):
+        return
+    address = ctypes.addressof(ctypes.c_char.from_buffer(memory)) + start
+    protection = mmap.PROT_READ | mmap.PROT_WRITE
+    flags = mmap.MAP_ANON | mmap.MAP_PRIVATE | MAP_FIXED
+    if LIBC.mmap(address, len(memory) - start, protection, flags, -1, 0) != address:
+        raise OSError("Could not give memory back")
 
 
 def safetensors_header(file):

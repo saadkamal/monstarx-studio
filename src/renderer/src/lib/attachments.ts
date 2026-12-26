@@ -4,7 +4,7 @@
  * file meets parsers that cannot reach the rest of the computer.
  */
 
-import type { Attachment, DocumentAttachment, ImageAttachment } from '@shared/types'
+import type { Attachment, DocumentAttachment, DocumentRead, ImageAttachment } from '@shared/types'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import {
   DocumentError,
@@ -76,6 +76,16 @@ export async function readAttachment(
   }
   if (CONVERT_FIRST.has(extension)) throw new AttachmentError('convertFirst')
   return readDocument(file, extension)
+}
+
+/** The text of a document the agent reads, or a word for why there is none. */
+export async function documentText(name: string, data: Uint8Array): Promise<DocumentRead> {
+  try {
+    const file = new File([data as Uint8Array<ArrayBuffer>], name)
+    return { text: (await readDocument(file, extensionOf(name))).text }
+  } catch (error) {
+    return { problem: error instanceof AttachmentError ? error.problem : 'unreadable' }
+  }
 }
 
 async function readDocument(file: File, extension: string): Promise<DocumentAttachment> {

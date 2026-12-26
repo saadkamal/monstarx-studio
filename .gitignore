@@ -9,6 +9,7 @@ __pycache__/
 build/vcruntime/
 build/llama/
 build/mlx/
+build/agent/
 # The Mac App Store provisioning profile; see docs/releasing.md.
 build/*.provisionprofile
 

@@ -842,4 +842,146 @@ export const ms: Messages = {
   'reasoning.effort.high': 'Tinggi',
   'reasoning.effort.xhigh': 'Sangat tinggi',
   'reasoning.effort.max': 'Maksimum',
+
+  // Chats in which the model works as an agent.
+  'agent.pill': 'Ejen',
+  'agent.menuTitle': 'Biarkan model melakukan kerjanya',
+  'agent.menuBody':
+    'Dalam folder yang anda pilih, model membaca, menulis dan menyusun fail, menjalankan perintah serta menggunakan penyambung anda.',
+  'agent.chooseFolder': 'Pilih folder…',
+  'agent.newFolder': 'Mulakan dengan folder kosong',
+  'agent.recentFolders': 'Folder terkini',
+  'agent.connectors': 'Penyambung…',
+  'agent.turnOff': 'Matikan',
+  'agent.noTools':
+    '{model} tidak boleh menggunakan alat, jadi ia tidak boleh bekerja sebagai ejen. Pilih model yang boleh.',
+  'agent.mode.label': 'Bila ejen bertanya',
+  'agent.mode.ask': 'Tanya dahulu',
+  'agent.mode.askHint':
+    'Anda melihat setiap perubahan dan perintah, lalu membenarkannya, sebelum ia dijalankan.',
+  'agent.mode.auto': 'Bekerja sendiri',
+  'agent.mode.autoHint':
+    'Ejen mengubah fail dan menjalankan perintah dalam folder ini tanpa bertanya. Ejen bertanya sebelum melakukan apa-apa yang capaiannya lebih jauh.',
+  'agent.mode.autoHintCommands':
+    'Ejen mengubah fail dalam folder ini tanpa bertanya. Ejen bertanya sebelum menjalankan setiap perintah.',
+  'agent.empty.title': 'Apakah yang perlu dibuat?',
+  'agent.empty.body':
+    '{model} bekerja dalam “{folder}”. Anda melihat setiap langkah, dan boleh membuat asal apa yang diubahnya.',
+  'agent.empty.context':
+    'Model ini kini mempunyai ruang untuk {count} token. Ejen bekerja lebih baik dengan ruang yang lebih besar.',
+  'agent.empty.raise': 'Gunakan {count}',
+  'agent.sentTo':
+    'Apa yang dibacanya dalam folder ini dihantar ke {place}, tempat model ini berjalan.',
+  'agent.placeholder': 'Terangkan tugasan',
+  'agent.contextHint':
+    '{used} daripada {limit} token digunakan. Apabila sembang melebihi konteks, bahagian awalnya diringkaskan.',
+  'agent.step.read': 'Baca',
+  'agent.step.list': 'Senaraikan',
+  'agent.step.search': 'Cari',
+  'agent.step.write': 'Tulis',
+  'agent.step.edit': 'Edit',
+  'agent.step.move': 'Alihkan',
+  'agent.step.delete': 'Padam',
+  'agent.step.folder': 'Folder baharu',
+  'agent.step.sum': 'Kira',
+  'agent.step.command': 'Jalankan',
+  'agent.status.preparing': 'Sedang ditulis',
+  'agent.status.asking': 'Menunggu anda',
+  'agent.status.running': 'Sedang berjalan',
+  'agent.status.done': 'Selesai',
+  'agent.status.failed': 'Gagal',
+  'agent.status.refused': 'Tidak dibenarkan',
+  'agent.status.stopped': 'Dihentikan',
+  'agent.step.noOutput': 'Tiada output',
+  'agent.step.notShown': 'Kandungannya tidak ditunjukkan: ia bukan teks, atau terlalu besar.',
+  'agent.writing': 'Menulis langkah seterusnya, {count} token',
+  'agent.compacted': 'Bahagian awal sembang ini telah diringkaskan untuk memberi ruang.',
+  'agent.ask.change': 'Benarkan perubahan ini?',
+  'agent.ask.command': 'Jalankan perintah ini?',
+  'agent.ask.connector': 'Gunakan {connector}?',
+  'agent.ask.reachFolder':
+    'Perintah ini hanya boleh mengubah fail dalam folder ini, dan tiada akses internet.',
+  'agent.ask.reachInternet':
+    'Perintah ini menggunakan internet, dan hanya boleh mengubah fail dalam folder ini.',
+  'agent.ask.reachAll':
+    'Perintah ini boleh mencapai semua yang boleh anda capai pada komputer ini.',
+  'agent.ask.gitHook':
+    'Git menjalankan fail ini dengan sendirinya, contohnya apabila anda membuat commit. Benarkan hanya jika anda tahu apa yang dilakukannya.',
+  'agent.ask.allow': 'Benarkan',
+  'agent.ask.always': 'Sentiasa dalam sembang ini',
+  'agent.ask.alwaysChanges':
+    'Membenarkan setiap perubahan fail dalam folder ini hingga akhir sembang ini',
+  'agent.ask.alwaysCommands':
+    'Membenarkan setiap perintah yang capaiannya tidak melebihi perintah ini hingga akhir sembang ini',
+  'agent.ask.alwaysThis':
+    'Hanya membenarkan perkara yang betul-betul sama dengan ini hingga akhir sembang ini',
+  'agent.ask.alwaysTool':
+    'Membenarkan alat ini, apa sahaja yang diminta daripadanya, hingga akhir sembang ini',
+  'agent.ask.no': 'Jangan benarkan',
+  'agent.changed': 'Fail yang diubah: {count}',
+  'agent.undo': 'Buat asal',
+  'agent.undone': 'Perubahan telah dibuat asal',
+  'agent.undoSkipped': 'Dibiarkan seadanya kerana telah berubah lagi selepas itu: {files}',
+  'agent.replaced.trash': 'Kandungan sebelum ini kini berada dalam Tong Sampah: {name}',
+  'agent.replaced.recycleBin': 'Kandungan sebelum ini kini berada dalam Tong Kitar Semula: {name}',
+  'agent.replaced.folder': 'Kandungan sebelum ini kini berada dalam folder {name}',
+  'agent.undoPartial':
+    'Salinan sesetengah fail tidak dapat disimpan, jadi tidak semuanya boleh dibuat asal.',
+  'agent.undoFirst': 'Buat asal apa yang diubah oleh balasan ini dahulu, atau tulis mesej baharu.',
+  'agent.notify.asking': 'Ejen memerlukan kebenaran anda',
+  'agent.notify.done': 'Ejen telah selesai',
+  'agent.error.folderTooWide':
+    'Ejen tidak boleh bekerja dalam folder ini kerana ia mengandungi fail sistem, kunci atau semua yang anda ada. Pilih folder yang hanya mengandungi apa yang diperlukan oleh ejen.',
+  'agent.error.folderGone': 'Folder ini tiada lagi di situ: {folder}',
+  'agent.error.busy': 'Ejen masih bekerja dalam sembang ini.',
+  'agent.error.nothingToUndo': 'Tiada apa-apa lagi untuk dibuat asal.',
+  'agent.undoneFolder': 'Perubahan yang dibuat asal {time}',
+  'agent.error.ended': 'Ejen terhenti secara tidak dijangka. Hantar mesej untuk meneruskan.',
+  'dialog.chooseAgentFolder.title': 'Pilih folder tempat ejen bekerja',
+  'dialog.startProgram.title': 'Mulakan program ini untuk ejen?',
+  'dialog.startProgram.body':
+    'Program ini bermula setiap kali ejen bekerja, dan boleh melakukan semua yang boleh anda lakukan pada komputer ini. Teruskan hanya jika anda tahu apakah program ini.',
+  'dialog.startProgram.button': 'Mulakan',
+  'connectors.title': 'Penyambung',
+  'connectors.hint':
+    'Perkhidmatan dan program yang memberi ejen lebih banyak alat, seperti nota, kalendar atau hos kod anda. Apa-apa sahaja yang menyokong MCP, iaitu Model Context Protocol, boleh digunakan.',
+  'connectors.add': 'Tambah…',
+  'connectors.tools': 'Alat: {count}',
+  'connectors.connecting': 'Menyambung…',
+  'connectors.needsSignIn': 'Penyambung ini memerlukan anda mendaftar masuk.',
+  'connectors.signIn': 'Daftar Masuk…',
+  'connectors.finishInBrowser': 'Selesaikan daftar masuk dalam pelayar anda.',
+  'connectors.check': 'Semak semula',
+  'connectors.edit': 'Edit {name}',
+  'connectors.remove': 'Alih keluar',
+  'connectors.addTitle': 'Tambah penyambung',
+  'connectors.editTitle': 'Edit penyambung',
+  'connectors.name': 'Nama',
+  'connectors.kind': 'Jenis',
+  'connectors.web': 'Perkhidmatan di web',
+  'connectors.program': 'Program pada komputer ini',
+  'connectors.address': 'Alamat',
+  'connectors.command': 'Perintah',
+  'connectors.commandHint': 'Seperti yang anda taip dalam terminal.',
+  'connectors.keys': 'Kunci',
+  'connectors.keysHintWeb':
+    'Hanya jika diminta oleh perkhidmatan: dihantar sebagai pengepala. Perkhidmatan yang mempunyai daftar masuk sendiri akan dibuka dalam pelayar anda. Disimpan secara tersulit.',
+  'connectors.keysHintProgram':
+    'Hanya jika diminta oleh program: diberikan sebagai pemboleh ubah persekitaran. Disimpan secara tersulit.',
+  'connectors.addKey': 'Tambah kunci',
+  'connectors.keyName': 'Nama kunci',
+  'connectors.keyValue': 'Nilai',
+  'connectors.keySaved': 'Disimpan',
+  'connectors.removeKey': 'Alih keluar {name}',
+  'connectors.trustWeb':
+    'Ejen boleh menghantar apa yang dibacanya ke perkhidmatan ini. Tambah hanya perkhidmatan yang anda percayai.',
+  'connectors.trustProgram':
+    'Program ini boleh melakukan semua yang boleh anda lakukan pada komputer ini. Tambah hanya program yang anda percayai.',
+  'connectors.save': 'Simpan',
+  'connectors.error.name': 'Berikan nama kepada penyambung ini.',
+  'connectors.error.address': 'Masukkan alamat penuh, bermula dengan https://',
+  'connectors.error.program': 'Masukkan perintah yang memulakan program ini.',
+  'connectors.error.secret':
+    '“{name}” tidak boleh digunakan. Semak sama ada terdapat ruang atau pemisah baris pada nama dan nilainya.',
+  'connectors.error.timeout': 'Tiada respons dalam tempoh yang ditetapkan.',
 }

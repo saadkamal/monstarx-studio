@@ -35,6 +35,8 @@ Any interpreter with mlx-lm works for `MXS_E2E_PYTHON`, including the one the ap
 
 After building, run `node e2e/openrouter.mjs` to exercise the hosted chat UI against a simulated OpenRouter service. Set the same model and Python variables to include side-by-side comparisons with a real local model.
 
+For a change to agents, run `node e2e/agent.mjs` after building. It drives agent chats in the app with a scripted model, so it needs no engine. Set `MXS_E2E_APP` to a packaged app's executable to test that instead, which also covers the files `scripts/bundle-agent.mjs` lays out.
+
 For a change to Memory Saver, compare the listed mixture-of-experts models with and without it. The script downloads no weights, and takes the Python of the engine the models are listed for:
 
 ```bash
@@ -47,6 +49,12 @@ For a change to draft models or to how Memory Saver uses them, also check that w
 python -I scripts/check-drafts.py
 ```
 
+For a change to how Memory Saver takes and gives back memory, check that it still counts it right. This takes seconds and about 2 GB of memory:
+
+```bash
+python -I scripts/check-expert-memory.py
+```
+
 Then test the app with a real one, such as the 4-bit MLX Inkling 2 Mini or Qwen4 35B-A3B. Point `MXS_E2E_MODEL` at its folder, set `MXS_E2E_PYTHON` as above, and run `node e2e/memory-saver.mjs` after building. The test loads both presets in an isolated Studio profile.
 
 For a change that reads or writes files, starts a process or opens a connection, also run the Mac App Store build in its sandbox, which blocks those unless the app has the right to them. It ships its own MLX engine, which `scripts/bundle-mlx.mjs` builds, and needs a small MLX model, such as `mlx-community/Qwen3-0.6B-4bit`:
@@ -55,6 +63,12 @@ For a change that reads or writes files, starts a process or opens a connection,
 npm run build && node scripts/bundle-mlx.mjs
 npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml
 MXS_E2E_MODEL=/path/to/small-mlx-model node e2e/sandbox.mjs
+```
+
+For a change to how the engine reads replies or requests, check that tool calls still work, whole, broken and cut off. This takes seconds and no model, with the Python of each engine:
+
+```bash
+python -I scripts/check-tool-calls.py
 ```
 
 `npm run format` fixes formatting and import order.
@@ -113,7 +127,7 @@ The models the app offers to download are listed in [`src/main/library/catalog.j
    - **Identity:** a short `id`, the `name` people know it by, its `maker`, the original model as `sourceRepo`, and the original's licence.
    - **From its files:** `contextWindow` (`max_position_embeddings`, or `model_max_length`), `released` (the original's publication date) and `capabilities`. For `capabilities`, `thinking` and `tools` come from what its chat template reads; `vision` says whether the engine shows the model images, which `scripts/check-models.py` checks: its config needs a `vision_config` and the engine an image processor for its architecture.
    - **What it is:** a `strength` (`everyday`, `reasoning`, `coding` or `lightweight`), `parameters` in billions (`active` only for a mixture-of-experts model), and a `description`. The description is one or two plain sentences in English, taken from the original model's card, with no claims the card does not make.
-2. **Pick an MLX build** on Hugging Face, usually a 4-bit one from `mlx-community`. It must be public and not gated. In `mlx`, give its `repo`, `revision`, `sizeBytes` and `architecture` (`model_type` in its `config.json`). Pin it: `revision` is the repository's current commit, from `https://huggingface.co/api/models/<repo>` (the `sha` field). The app downloads exactly that commit, so a later change to the repository cannot reach users unchecked. Set `engine` only for a model the main engine cannot run, using the `name` of an engine in [`src/main/engine/catalog.ts`](src/main/engine/catalog.ts).
+2. **Pick an MLX build** on Hugging Face, usually a 4-bit one from `mlx-community`. It must be public and not gated. In `mlx`, give its `repo`, `revision`, `sizeBytes` and `architecture` (`model_type` in its `config.json`). Pin it: `revision` is the repository's current commit, from `https://huggingface.co/api/models/<repo>` (the `sha` field). The app downloads exactly that commit, so a later change to the repository cannot reach users unchecked. Set `engine` only for a model the main engine cannot run, using the `name` of an engine in [`src/main/engine/catalog.ts`](src/main/engine/catalog.ts). Set `"tools": false` for a model that uses tools whose calls the engine cannot read; `scripts/check-models.py` tells you.
 3. **Pick a GGUF build** of the same model, not a fine-tune or a merge: the maker's own, then `ggml-org`, `unsloth`, `bartowski` or `lmstudio-community`, in that order. Take the quantization that matches the MLX build, `Q4_K_M` for a 4-bit one. Read its chat template too: some repositories change it, such as by adding a default system prompt, and one that keeps the maker's template is the better pick. In `gguf`, give its `repo` and `revision`, the `quantization`, the `architecture` (`general.architecture` in the file's header) and its `files`, every part in order, each with its `path`, `sizeBytes` and `sha256` from `https://huggingface.co/api/models/<repo>/tree/<revision>?recursive=1&expand=true`. For a model that reads images, add its `mmproj` file as `projector`.
 4. **Check the MLX build** with the Python of its engine. Any engine the app has installed is in `~/Library/Application Support/MonstarX Studio/engine/environments`:
 

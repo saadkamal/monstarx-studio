@@ -37,6 +37,15 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   main: {
     resolve: { alias },
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve(import.meta.dirname, 'src/main/index.ts'),
+          // The agent runs in a process of its own.
+          agent: resolve(import.meta.dirname, 'src/main/agent/process.ts'),
+        },
+      },
+    },
   },
   preload: {
     resolve: { alias },

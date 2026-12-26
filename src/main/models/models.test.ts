@@ -6,7 +6,12 @@ import { compareAdapter, inspectAdapter, layerSize } from './adapter'
 import { type Host, inspectModel } from './inspect'
 import { displayName } from './name'
 import { parseHeader, readSafetensorsHeader } from './safetensors'
-import { detectReasoning, detectTools, templateFromTokenizerConfig } from './template'
+import {
+  detectReasoning,
+  detectTools,
+  mlxReadsCalls,
+  templateFromTokenizerConfig,
+} from './template'
 
 const HOST: Host = {
   memoryLimitBytes: 40_000_000_000,
@@ -32,7 +37,8 @@ async function mlxModel(files: Record<string, string | Buffer | object> = {}) {
       quantization: { group_size: 64, bits: 4 },
     },
     'model.safetensors': safetensors(layer('model.layers.0.self_attn.o_proj')),
-    'chat_template.jinja': '{% if enable_thinking %}<think>{% endif %}{% if tools %}…{% endif %}',
+    'chat_template.jinja':
+      '{% if enable_thinking %}<think>{% endif %}{% if tools %}<tool_call><arg_key>{% endif %}',
     'generation_config.json': { temperature: 0.6, top_p: 0.95 },
     ...files,
   })
@@ -99,6 +105,31 @@ describe('chat template detection', () => {
     expect(detectReasoning('{{ messages }}')).toBeNull()
     expect(detectTools('{% if tools %}')).toBe(true)
     expect(detectTools('{{ messages }}')).toBe(false)
+  })
+
+  it.each([
+    ['Qwen4', "{{ '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}"],
+    ['Qwen3', `{{ '<tool_call>\\n{"name": "' + tool_call.name + '"' }}`],
+    ['Gemma 4', "{{ '<|tool_call>call:' + name }}{{ '<tool_call|>' }}"],
+    ['GLM', "{{ '<tool_call>' + name + '<arg_key>' }}"],
+    ['Mistral', "{{ '[TOOL_CALLS]' + name }}"],
+    ['Muse', '<atem:function_calls>'],
+    ['LFM2', '{% if tools %}List of tools: ['],
+    ['Inkling 2', "{{ '<|content_invoke_tool_json|>' }}"],
+    ['gpt-oss', "{{ '<|channel|>commentary json<|message|>' + arguments + '<|call|>' }}"],
+  ])("knows that the Mac's engine reads the tool calls of %s", (_name, template) => {
+    expect(mlxReadsCalls(template)).toBe(true)
+  })
+
+  it.each([
+    [
+      'Llama 3.1',
+      `{{- '{"name": "' + tool_call.name + '", ' }}{{- '"parameters": ' }}{{- '<|python_tag|>' }}`,
+    ],
+    ['Phi-4 mini', "{{ '<|tool|>' + message['tools'] + '<|/tool|>' }}"],
+    ['Command R7B', '<|START_ACTION|>[{"tool_call_id": "0", "tool_name": tool_call.name}]'],
+  ])('knows that it does not read those of %s', (_name, template) => {
+    expect(mlxReadsCalls(template)).toBe(false)
   })
 
   it('reads the template from tokenizer_config.json in both of its forms', () => {

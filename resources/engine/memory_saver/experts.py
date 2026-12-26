@@ -38,12 +38,10 @@ from .chat import REPLY_START, ContextMemory, LastChat, Mark, only_plain
 from . import drafts, targets
 from .draft import DFlash
 from .guesses import FEW_TOKENS, Guesses
-from .system import MIB, ProcessUsage, memory_pressure, safetensors_header
+from .system import MIB, ProcessUsage, fresh_pages, memory_pressure, safetensors_header
 
 # Weights only images and sound need. They are read when a request has some.
 MEDIA = re.compile(r"vision|visual|audio|image|multi_modal")
-# From sys/mman.h: memory that is not needed for now, and that is needed again.
-REUSABLE, REUSE = 7, 8
 # Below this share of its experts, a model would wait for the SSD at every layer.
 SMALLEST_SHARE = 0.03
 # How many seconds the experts stay in memory for a next message.
@@ -277,21 +275,28 @@ class ExpertCache:
             np.frombuffer(memory, np.uint8, slots * part.bytes).reshape(slots, part.bytes)
             for part, memory in zip(parts, self.memory)
         ]
-        self.advise(REUSE, before, slots)
         arrays = [mx.from_dlpack(part, copy=False) for part in rows]
         self.bank.resize(arrays)
         for i, (part, array) in enumerate(zip(parts, arrays)):
             view = array.view(part.dtype).reshape(slots, *part.shape[1:])
             for layer in self.layers:
                 layer.parts[i].owner[part.key] = view
-        self.advise(REUSABLE, slots, before)
+        if slots < before:
+            self.give_back(slots)
 
-    def advise(self, use, start, end):
-        """Tell macOS what will happen to the memory of some slots."""
+    def give_back(self, slots):
+        """Give the memory after so many slots back to macOS.
+
+        New pages take the place of the old ones. It is not enough to tell macOS
+        that the old ones are not needed (MADV_FREE_REUSABLE). The GPU driver
+        holds them for a moment longer and marks them as changed when it lets go,
+        so macOS keeps them. When memory runs short it compresses them and counts
+        them again. The experts then seemed to take less than they did, the rest of
+        the process more, and each time the experts had to give up more memory,
+        until a short chat was said not to fit.
+        """
         for part, memory in zip(self.layers[0].parts, self.memory):
-            pages = [math.ceil(n * part.bytes / mmap.PAGESIZE) for n in (start, end)]
-            if pages[0] < pages[1]:
-                memory.madvise(use, *(n * mmap.PAGESIZE for n in (pages[0], pages[1] - pages[0])))
+            fresh_pages(memory, math.ceil(slots * part.bytes / mmap.PAGESIZE) * mmap.PAGESIZE)
 
     def bytes(self):
         """What the experts take that are in memory."""
@@ -445,7 +450,9 @@ class ExpertMemory:
             return
         self.next_check = time.monotonic() + 1
         pressure = memory_pressure()
-        if pressure > self.pressure or ProcessUsage.read().footprint > self.limit:
+        # Act a little below the target: a long reply's context takes more for a
+        # moment each time it moves to a larger place.
+        if pressure > self.pressure or ProcessUsage.read().footprint + SPARE / 2 > self.limit:
             mx.synchronize()
             self.allocate(reserve)
         self.pressure = pressure

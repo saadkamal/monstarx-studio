@@ -90,6 +90,8 @@ export function toRequestMessages(
 export function tokensInContext(messages: ChatMessage[]): number | null {
   for (const message of messages.toReversed()) {
     if (message.role === 'assistant' && !message.greeting && message.stats?.promptTokens != null) {
+      // An agent's replies add up many turns, which the last one had already read.
+      if (message.agent) return message.stats.promptTokens
       return message.stats.promptTokens + message.stats.replyTokens
     }
   }

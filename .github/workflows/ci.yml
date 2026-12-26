@@ -44,6 +44,8 @@ jobs:
 
       - name: Hosted chat, key storage and reconnect
         run: node e2e/openrouter.mjs
+      - name: Agent chats, with real files and commands
+        run: node e2e/agent.mjs
 
       # A small model with thinking, so every step of the test has something
       # to do. Pinned, and checked against its checksum.
@@ -194,6 +196,8 @@ jobs:
         run: node e2e/smoke.mjs
         env:
           MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
+      - name: Agent chats in the installed app
+        run: node e2e/agent.mjs
 
       - name: Keep the screenshots
         if: always()
@@ -250,6 +254,8 @@ jobs:
         env:
           MXS_E2E_MODEL: ${{ steps.model.outputs.path }}
           MXS_E2E_PYTHON: ${{ github.workspace }}/build/mlx/python/bin/python3
+      - name: Agent chats, with real files and sandboxed commands
+        run: node e2e/agent.mjs
       - name: Build it, unsigned
         run: npx electron-builder --mac mas --arm64 --config e2e/electron-builder.sandbox.yml --publish never
       - name: Run it in its sandbox

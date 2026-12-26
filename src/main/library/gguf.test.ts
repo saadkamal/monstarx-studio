@@ -94,6 +94,7 @@ async function setup(folder?: string) {
           sizeBytes: 1,
           architecture: 'qwen3',
           engine: 'main',
+          tools: true,
         },
       },
     ],

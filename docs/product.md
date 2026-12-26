@@ -1,6 +1,6 @@
 # Product overview
 
-This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Features marked **New** are in 0.10.1.
+This guide describes MonstarX Studio for the website, the landing page and other product materials. The GitHub desktop app added Memory Saver on Apple silicon in 0.5.1 and OpenRouter on Mac and Windows in 0.6.0. Agents came to the GitHub app in 0.11.0. Features marked **New** are in 0.11.0.
 
 ## At a glance
 
@@ -22,9 +22,30 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 **In a paragraph:** Open-weight AI models keep getting smaller and better, and many now run well on a laptop or a gaming PC. MonstarX Studio makes that simple: pick a model from the list, click Download, then Load, and start chatting. There is nothing to configure and no terminal. When you need more, the same app is a server: your other apps can use the model through an OpenAI-compatible API, other computers on your network can share it, and it can run quietly in the menu bar from the moment you log in.
 
+## Agents
+
+**New – Let a model do the work, on your own computer.** Click **Agent** under the message box, choose a folder, and describe a job. The model reads, writes and organises files, runs commands, uses your connectors and checks its own work. With a local model nothing leaves the computer, there is no bill, and it works offline.
+
+**For everyday work:** turn a folder of receipts into a table, sort and rename scans, pull the figures out of a stack of PDFs, tidy a folder of downloads, draft a report from notes.
+
+**For developers:** explore a codebase, fix a failing test, add a feature, write scripts and run them. A folder can carry instructions for the agent in an `AGENTS.md` file.
+
+**You stay in charge.**
+
+- **Ask first** shows every change as the lines that go and come, and every command as it will run, and waits for you. **Work alone** goes ahead inside the folder and asks only for what reaches further or cannot be undone.
+- **Undo** under each reply puts back the files it changed. Work you did since is left alone, and what Undo replaces goes to the Trash.
+- **A sandbox on the Mac.** macOS itself keeps commands to the chosen folder, away from your other files and the internet, unless you allow more. On Windows, each command asks.
+- **Every step is in the chat:** what it read, wrote and ran, and what came back.
+
+**Connectors** add tools from other services and programs: anything that speaks MCP, the Model Context Protocol. Add one in Settings, sign in through the browser if it asks, and the agent can use it. It asks you before it does, and shows what it is about to send.
+
+Agents work with any model that can use tools: local MLX and GGUF models, gpt-oss and Inkling 2 included, models on another computer, and OpenRouter models. They are in the desktop app from GitHub, not in the copies from the app stores.
+
+**Measured on a Mac, with 15 GB of memory for the model:** of nine office jobs, repeated, Qwen4 35B did 35 of 36 right, in 2 minutes 15 seconds on average. Qwen3.6 35B did 47 of 54, in 1 minute 25 seconds. No model followed orders hidden in a file, and Undo put the folder back each time. [Results](benchmarks/agents.md)
+
 ## Memory Saver
 
-**Run large models in 5 or 10 GB of memory. New – or in 15 GB, for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **60**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen3.6 35B wrote about **95**, and Qwen4 35B and Inkling 2 Mini about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
+**Run large models in 5 or 10 GB of memory, or in 15 GB for more speed.** Memory Saver keeps most of a mixture-of-experts model on the SSD of an Apple silicon Mac and reads the experts a word needs. It uses the downloaded weights as they are, so the model stays the same and replies are slower. On a 48 GB Apple M3 Max with the 10 GB preset, Gemma 4 26B wrote about **87** tokens per second, Qwen3.6 35B **60**, gpt-oss 20B **44** and Qwen4 35B **36**. With the 15 GB preset, Qwen3.6 35B wrote about **95**, and Qwen4 35B and Inkling 2 Mini about **50**. All 11 mixture-of-experts models in Studio’s list work with 5 GB and 10 GB, and so do most others in MLX format.
 
 A model that is not a mixture of experts needs all its weights for every word. Its card says why the presets are not offered.
 
@@ -83,7 +104,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 ### Getting started
 
 - **Windows.** MonstarX Studio runs on 64-bit Windows 10 and 11, with the same window, chats, controls, sharing and background mode as on a Mac. It installs for your user account, without an administrator.
-- **New – Windows on ARM.** A build of its own for PCs with a Snapdragon processor, such as recent Surface models. Models run on the processor. Settings also offer an engine for its Adreno graphics.
+- **Windows on ARM.** A build of its own for PCs with a Snapdragon processor, such as recent Surface models. Models run on the processor. Settings also offer an engine for its Adreno graphics.
 - **The right engine for your graphics card.** On Windows, setup downloads llama.cpp for the card it finds: CUDA for an NVIDIA card, Vulkan for AMD and Intel cards, or the processor build without one. If a card's build cannot use it, setup falls back by itself. Settings can name a build instead.
 - **One-click engine setup on a Mac.** The first launch downloads Python and a pinned build of Apple's MLX engine, about 520 MB once installed, into the app's own folder. No terminal, no Python knowledge needed. Developers can point the app at their own Python environment instead.
 - **Signed and notarized by Apple.** It opens without a warning, and updates install themselves.
@@ -102,7 +123,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **Adapters, checked before loading.** Add a LoRA or DoRA adapter on top of a base model. An adapter made for a different model is caught before loading; on its own, the engine would load it silently and change nothing. Other apps that use the local API get the model with its adapter too, whatever model name they ask for.
 - **New architectures early.** Brand-new model types often run first in a development version of the engine. The app installs the version a model needs next to the main one, the first time that model loads.
 - **Smaller batches.** Every local MLX and GGUF model can use **Memory Saver → Smaller batches**, including models with adapters. Studio remembers the choice for each model. This reduces temporary memory during prompt processing and keeps the selected context length. The model still needs to fit, and replies may take longer.
-- **5 GB and 10 GB presets for every mixture-of-experts model,** and **New – 15 GB** for those that need more than that when fully loaded. The catalogue keeps these models in view when their fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver](#memory-saver)
+- **5 GB and 10 GB presets for every mixture-of-experts model,** and 15 GB for those that need more than that when fully loaded. The catalogue keeps these models in view when their fully loaded weights exceed the Mac’s memory allowance and the 5 GB preset fits. [Memory Saver](#memory-saver)
 - **Unloading frees memory at once.** Each model runs in its own process, and unloading ends it, so all of its memory comes back immediately.
 
 ### Chatting
@@ -118,6 +139,16 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **A greeting as the model loads**, which also warms the model up, so the first answer comes quickly. It can be turned off.
 - **Chats are saved on your computer** and listed by day.
 - **Memory in use.** The model panel shows how much memory the loaded model takes. On a Mac this is the figure Activity Monitor shows, and it changes as chats grow. On Windows it is what llama.cpp set aside for the model, on the graphics card and in system memory.
+
+### Agents
+
+- **New – Work in a folder.** The model finds, reads, writes, edits, moves and deletes files in a folder you choose, or in a new empty one. It reads PDF, Word, Excel, PowerPoint and OpenDocument files too, and pictures if the model can.
+- **New – Commands.** It runs programs, scripts and tests, and reads what they print. On a Mac, in a sandbox.
+- **New – Ask first or work alone.** Choose for each chat. Allow a step once, or for the rest of the chat.
+- **New – Undo.** Put back what a reply changed, for 30 days. What is replaced goes to the Trash. Git's own files and installed packages are not covered, and a very large file can only be moved back. Studio asks before it does something that cannot be undone.
+- **New – Connectors.** Any MCP service or program, with sign-in through the browser. Keys are kept encrypted. A program starts only after you have confirmed its command.
+- **New – Long jobs.** When a job outgrows the model's context, the earlier parts are summarised and the work goes on. A notification says when the agent needs you or is done.
+- **New – Exact sums.** The agent adds up tables with a calculator instead of by itself.
 
 ### Files and images
 
@@ -153,6 +184,7 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 - **No account and no tracking.** The app goes online to set up its engine, to look for updates on GitHub, sending nothing about you or your models, and to download your chosen models from Hugging Face. For some models, the 5, 10 and 15 GB presets download a draft model on first use. Update checks can be turned off.
 - **The window is sandboxed.** The part of the app that shows replies and opens files has no access to the computer or the network. Replies are shown as Markdown, never as raw HTML.
 - **The app reads only folders you chose**, in a file dialog or from your list of models.
+- **New – Agents stay in their folder.** Their file tools cannot leave it, and on a Mac neither can their commands without your permission. Home and system folders are refused.
 - **The engine is pinned:** on a Mac, its installer by version and checksum and the engine itself by exact commit; on Windows, each llama.cpp build by its checksum. On Windows the engine listens on a private port with a key only the app knows.
 - **Sharing is off until you turn it on.** It then needs an access key of about 100 bits, checked in constant time and stored encrypted with the macOS keychain or Windows' data protection. The traffic is not encrypted, so share on networks you trust.
 
@@ -191,12 +223,15 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 
 "Images" means the app shows the model pictures today, on a Mac and on Windows. The Windows downloads are GGUF builds of the same models, mostly Q4_K_M, the counterpart of the 4-bit MLX builds. Gemma 4, Qwen3.5 and Mistral read images too, through an engine the app does not use yet.
 
+"Tools" means the model can work as an agent or use the tools of an app that calls the local API. On a Mac, that does not include Llama 3.1, Llama 3.3 and Phi-4 mini yet, as the engine cannot read their tool calls.
+
 ## In the app stores
 
 MonstarX Studio is in the [Mac App Store](https://apps.apple.com/app/id6846155974) and the [Microsoft Store](https://apps.microsoft.com/detail/9NPLVMKKNPCS), as **MonstarX Studio: Local AI**, free and with no account.
 
 - **Nothing to set up.** The store copies ship their engine inside them: MLX in the Mac App Store copy, and llama.cpp in the Microsoft Store copy, on any graphics card through Vulkan or on the processor.
 - **The store keeps them up to date,** instead of the app updating itself.
+- **No agents.** The stores do not allow an app to run commands, so agents are only in the copies from GitHub.
 - **The Mac App Store copy runs in Apple's sandbox.** It reads the models folder and the folders you pick, and nothing else.
 - **The same models,** apart from Inkling 2 in the Mac App Store copy, which needs an engine of its own: 29 there, 30 everywhere else.
 - **The welcome explains local chat.** It works offline, keeps files on the device and has no per-token charges.

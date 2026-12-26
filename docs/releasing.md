@@ -136,7 +136,7 @@ To build, on a Mac:
 npm run dist:mas
 ```
 
-It runs `scripts/bundle-mlx.mjs`, then builds the app into `dist/mas-arm64`, signs it with the Mac App Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/mas-arm64/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. An afterPack step (`scripts/readable.mjs`) makes every file readable by everyone first: the store installs the app as root, and App Store Connect refuses a package with files only their owner can read (ITMS-90255). Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Mac App Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
+It runs `scripts/bundle-mlx.mjs`, then builds the app into `dist/mas-arm64`, signs it with the Mac App Distribution certificate and the sandbox entitlements in `build/entitlements.mas*.plist`, and wraps it in `dist/mas-arm64/MonstarX-Studio-<version>-mas.pkg`, signed with the installer certificate. An afterPack step (`scripts/store-pack.mjs`) first takes out what agents run on, as the stores do not allow an app to run commands, and makes every file readable by everyone: the store installs the app as root, and App Store Connect refuses a package with files only their owner can read (ITMS-90255). Certificates that are not in the keychain can be given as files: `CSC_LINK` and `CSC_KEY_PASSWORD` for the Mac App Distribution certificate, and `CSC_INSTALLER_LINK` and `CSC_INSTALLER_KEY_PASSWORD` for the installer one.
 
 Before uploading, run the sandbox test against an unsigned build of the same code:
 

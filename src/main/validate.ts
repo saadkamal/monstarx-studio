@@ -9,6 +9,8 @@
 import { IMAGE_DATA_URL } from '@shared/attachments'
 import { memorySaverSettings, reconcileParams } from '@shared/params'
 import type {
+  AgentHistoryEntry,
+  AgentRequest,
   ChatRequest,
   ContentPart,
   EditableSettings,
@@ -34,6 +36,54 @@ export function toChatRequest(raw: unknown, model: ModelInfo): ChatRequest {
     messages,
     params: toParams(record.params, model),
     continueLast: record.continueLast === true,
+  }
+}
+
+const ID = /^[A-Za-z0-9-]{1,64}$/
+
+/** Ids become file names, so anything but letters, digits and hyphens is refused. */
+export function toId(value: unknown): string {
+  if (typeof value !== 'string' || !ID.test(value)) throw new Error('This needs a valid id.')
+  return value
+}
+
+/** The settings stay as they came: which model they are for is known only later. */
+export function toAgentRequest(raw: unknown): Omit<AgentRequest, 'params'> & { params: unknown } {
+  const record = asRecord(raw)
+  const { folder, mode } = asRecord(record.setup)
+  if (typeof folder !== 'string' || typeof record.text !== 'string') {
+    throw new Error('An agent request needs a folder and a message.')
+  }
+  const images = Array.isArray(record.images) ? record.images : []
+  return {
+    streamId: toId(record.streamId),
+    chatId: toId(record.chatId),
+    messageId: toId(record.messageId),
+    setup: { folder, mode: mode === 'auto' ? 'auto' : 'ask' },
+    openRouterModel: typeof record.openRouterModel === 'string' ? record.openRouterModel : null,
+    history: (Array.isArray(record.history) ? record.history : []).map((entry) => {
+      const { role, content, leaf, undone, left } = asRecord(entry)
+      if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') {
+        throw new Error('A chat message needs a role and text.')
+      }
+      const known: AgentHistoryEntry = { role, content }
+      if (typeof leaf === 'string') known.leaf = leaf
+      if (undone === true) known.undone = true
+      if (Array.isArray(left)) known.left = left.map(String)
+      return known
+    }),
+    text: record.text,
+    images: images.map((url) => {
+      if (
+        typeof url !== 'string' ||
+        url.length > MAX_IMAGE_URL_LENGTH ||
+        !IMAGE_DATA_URL.test(url)
+      ) {
+        throw new Error('A chat message can hold only text and images.')
+      }
+      return url
+    }),
+    params: record.params,
   }
 }
 

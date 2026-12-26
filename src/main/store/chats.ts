@@ -3,17 +3,25 @@
  * history readable, easy to back up and free of native dependencies.
  */
 
+import { existsSync } from 'node:fs'
 import { mkdir, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { IMAGE_DATA_URL, MAX_ATTACHMENTS } from '@shared/attachments'
 import { summarizeChat } from '@shared/chat-summary'
 import type {
+  AgentItem,
+  AgentSetup,
+  AgentStep,
+  AgentStepKind,
+  AgentStepStatus,
+  AgentWork,
   AppError,
   AssistantMessage,
   Attachment,
   Chat,
   ChatMessage,
   ChatSummary,
+  FileChange,
   OpenRouterChat,
   ReplyStats,
 } from '@shared/types'
@@ -40,6 +48,10 @@ export class ChatStore {
     await this.writes
     const summaries = await this.loadSummaries()
     return [...summaries.values()].sort((a, b) => b.updatedAt - a.updatedAt)
+  }
+
+  has(id: string): boolean {
+    return CHAT_ID.test(id) && existsSync(this.fileFor(id))
   }
 
   async get(id: string): Promise<Chat | null> {
@@ -102,9 +114,11 @@ export function normalizeChat(raw: unknown): Chat | null {
   if (!Array.isArray(record.messages)) return null
   const openRouter = normalizeRoute(record.openRouter)
   if (record.openRouter !== undefined && !openRouter) return null
+  const agent = normalizeSetup(record.agent)
   const now = Date.now()
   return {
     ...(openRouter ? { openRouter } : {}),
+    ...(agent ? { agent } : {}),
     id: record.id,
     title: (typeof record.title === 'string' ? record.title : '').slice(0, MAX_TITLE_LENGTH),
     createdAt: asNumber(record.createdAt) ?? now,
@@ -143,6 +157,12 @@ function normalizeRoute(raw: unknown): OpenRouterChat | null {
   return { model, local: { path, adapter, name } }
 }
 
+function normalizeSetup(raw: unknown): AgentSetup | null {
+  const { folder, mode } = asRecord(raw)
+  if (typeof folder !== 'string' || !folder) return null
+  return { folder, mode: mode === 'auto' ? 'auto' : 'ask' }
+}
+
 function normalizeMessage(raw: unknown): ChatMessage | null {
   const record = asRecord(raw)
   if (typeof record.id !== 'string' || typeof record.content !== 'string') return null
@@ -158,6 +178,7 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
   if (record.role !== 'assistant') return null
 
   const statuses: AssistantMessage['status'][] = ['complete', 'stopped', 'failed']
+  const agent = normalizeWork(record.agent)
   return {
     ...base,
     role: 'assistant',
@@ -173,6 +194,85 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
     stats: normalizeStats(record.stats),
     error: normalizeError(record.error),
     ...(record.greeting === true ? { greeting: true } : {}),
+    ...(agent ? { agent } : {}),
+  }
+}
+
+function normalizeWork(raw: unknown): AgentWork | null {
+  const record = asRecord(raw)
+  if (!Array.isArray(record.items)) return null
+  return {
+    items: record.items.map(normalizeItem).filter((item): item is AgentItem => item !== null),
+    leaf: typeof record.leaf === 'string' ? record.leaf : null,
+    changedFiles: asNumber(record.changedFiles) ?? 0,
+    ...(typeof record.folder === 'string' ? { folder: record.folder } : {}),
+    ...(record.partial === true ? { partial: true } : {}),
+    ...(record.undone === true ? { undone: true } : {}),
+    ...(Array.isArray(record.left) ? { left: record.left.map(String) } : {}),
+  }
+}
+
+const STEPS: AgentStepKind[] = [
+  'read',
+  'list',
+  'search',
+  'write',
+  'edit',
+  'move',
+  'delete',
+  'folder',
+  'sum',
+  'command',
+  'connector',
+  'other',
+]
+const OPEN_STATUSES: AgentStepStatus[] = ['preparing', 'asking', 'running']
+const STATUSES: AgentStepStatus[] = [...OPEN_STATUSES, 'done', 'failed', 'refused', 'stopped']
+
+function normalizeItem(raw: unknown): AgentItem | null {
+  const record = asRecord(raw)
+  const { kind, text } = record
+  if (kind === 'compacted') return { kind }
+  if (kind === 'text' && typeof text === 'string') return { kind, text }
+  if (kind === 'thinking' && typeof text === 'string') {
+    return { kind, text, seconds: asNumber(record.seconds) }
+  }
+  const step = STEPS.find((each) => each === record.step)
+  const status = STATUSES.find((each) => each === record.status)
+  if (kind !== 'step' || !step || !status || typeof record.id !== 'string') return null
+  const word = (name: 'subject' | 'output' | 'connector' | 'detail') =>
+    typeof record[name] === 'string' ? record[name] : ''
+  const access = (['folder', 'internet', 'full'] as const).find((each) => each === record.access)
+  const normalized: AgentStep = {
+    kind,
+    id: record.id,
+    step,
+    subject: word('subject'),
+    // Like the reply it is in: one saved on the way was cut off, unless a later save says otherwise.
+    status: OPEN_STATUSES.includes(status) ? 'stopped' : status,
+    output: word('output'),
+    changes: (Array.isArray(record.changes) ? record.changes : [])
+      .map(normalizeChange)
+      .filter((change): change is FileChange => change !== null),
+    seconds: asNumber(record.seconds),
+  }
+  if (typeof record.connector === 'string') normalized.connector = record.connector
+  if (access) normalized.access = access
+  if (typeof record.detail === 'string') normalized.detail = record.detail
+  return normalized
+}
+
+function normalizeChange(raw: unknown): FileChange | null {
+  const { path, kind, from, added, removed, diff } = asRecord(raw)
+  const known = (['created', 'changed', 'deleted', 'moved'] as const).find((each) => each === kind)
+  if (typeof path !== 'string' || !known) return null
+  return {
+    path,
+    kind: known,
+    ...(typeof from === 'string' ? { from } : {}),
+    added: asNumber(added) ?? 0,
+    removed: asNumber(removed) ?? 0,
+    diff: typeof diff === 'string' ? diff : null,
   }
 }
 

@@ -859,4 +859,147 @@ export const fr: Messages = {
   'reasoning.effort.high': 'Élevée',
   'reasoning.effort.xhigh': 'Très élevée',
   'reasoning.effort.max': 'Maximale',
+
+  // Chats in which the model works as an agent.
+  'agent.pill': 'Agent',
+  'agent.menuTitle': 'Laissez le modèle faire le travail',
+  'agent.menuBody':
+    'Dans le dossier de votre choix, il lit, écrit et organise des fichiers, exécute des commandes et utilise vos connecteurs.',
+  'agent.chooseFolder': 'Choisir un dossier…',
+  'agent.newFolder': 'Commencer avec un dossier vide',
+  'agent.recentFolders': 'Dossiers récents',
+  'agent.connectors': 'Connecteurs…',
+  'agent.turnOff': 'Désactiver',
+  'agent.noTools':
+    "{model} ne peut pas utiliser d'outils et ne peut donc pas travailler comme agent. Choisissez un modèle qui le peut.",
+  'agent.mode.label': "Quand l'agent demande votre autorisation",
+  'agent.mode.ask': "Demander d'abord",
+  'agent.mode.askHint':
+    'Vous voyez et autorisez chaque modification et chaque commande avant leur exécution.',
+  'agent.mode.auto': 'Travailler seul',
+  'agent.mode.autoHint':
+    'Il modifie des fichiers et exécute des commandes dans le dossier sans demander. Il demande avant toute action qui va plus loin.',
+  'agent.mode.autoHintCommands':
+    'Il modifie des fichiers dans le dossier sans demander. Il demande avant chaque commande.',
+  'agent.empty.title': 'Que faut-il faire ?',
+  'agent.empty.body':
+    '{model} travaille dans « {folder} ». Vous voyez chaque étape et pouvez annuler ses modifications.',
+  'agent.empty.context':
+    'Ce modèle a actuellement de la place pour {count} tokens. Un agent travaille mieux avec davantage.',
+  'agent.empty.raise': 'Passer à {count}',
+  'agent.sentTo': "Ce qu'il lit dans le dossier est envoyé à {place}, où ce modèle s'exécute.",
+  'agent.placeholder': 'Décrivez une tâche',
+  'agent.contextHint':
+    "{used} tokens utilisés sur {limit}. Lorsqu'une conversation dépasse le contexte, ses parties les plus anciennes sont résumées.",
+  'agent.step.read': 'Lire',
+  'agent.step.list': 'Lister',
+  'agent.step.search': 'Rechercher',
+  'agent.step.write': 'Écrire',
+  'agent.step.edit': 'Modifier',
+  'agent.step.move': 'Déplacer',
+  'agent.step.delete': 'Supprimer',
+  'agent.step.folder': 'Nouveau dossier',
+  'agent.step.sum': 'Calculer',
+  'agent.step.command': 'Exécuter',
+  'agent.status.preparing': 'En préparation',
+  'agent.status.asking': 'En attente de votre autorisation',
+  'agent.status.running': 'En cours',
+  'agent.status.done': 'Terminé',
+  'agent.status.failed': 'Échec',
+  'agent.status.refused': 'Non autorisé',
+  'agent.status.stopped': 'Interrompu',
+  'agent.step.noOutput': 'Rien à afficher',
+  'agent.step.notShown':
+    "Le contenu n'est pas affiché : ce n'est pas du texte, ou il est trop volumineux.",
+  'agent.writing': "Rédaction de l'étape suivante, {count} tokens",
+  'agent.compacted':
+    'Les parties les plus anciennes de cette conversation ont été résumées pour libérer de la place.',
+  'agent.ask.change': 'Autoriser cette modification ?',
+  'agent.ask.command': 'Exécuter cette commande ?',
+  'agent.ask.connector': 'Utiliser {connector} ?',
+  'agent.ask.reachFolder':
+    "Elle ne peut modifier des fichiers que dans ce dossier et n'a pas accès à Internet.",
+  'agent.ask.reachInternet':
+    'Elle utilise Internet et ne peut modifier des fichiers que dans ce dossier.',
+  'agent.ask.reachAll': 'Elle a accès à tout ce à quoi vous avez accès sur cet ordinateur.',
+  'agent.ask.gitHook':
+    'Git exécute ce fichier de lui-même, par exemple lors d’un commit. Autorisez-le seulement si vous savez ce qu’il fait.',
+  'agent.ask.allow': 'Autoriser',
+  'agent.ask.always': 'Toujours dans cette conversation',
+  'agent.ask.alwaysChanges':
+    'Autorise toutes les modifications de fichiers dans ce dossier pour la suite de cette conversation',
+  'agent.ask.alwaysCommands':
+    'Autorise toutes les commandes qui ne vont pas plus loin que celle-ci pour la suite de cette conversation',
+  'agent.ask.alwaysThis': 'Autorise exactement ceci pour la suite de cette conversation',
+  'agent.ask.alwaysTool':
+    "Autorise cet outil, quoi qu'on lui demande, pour la suite de cette conversation",
+  'agent.ask.no': 'Ne pas autoriser',
+  'agent.changed': 'Fichiers modifiés : {count}',
+  'agent.undo': 'Annuler',
+  'agent.undone': 'Les modifications ont été annulées',
+  'agent.undoSkipped': 'Laissés tels quels, car ils ont changé depuis : {files}',
+  'agent.replaced.trash': 'Ce qui se trouvait là avant est dans la corbeille : {name}',
+  'agent.replaced.recycleBin': 'Ce qui se trouvait là avant est dans la Corbeille : {name}',
+  'agent.replaced.folder': 'Ce qui se trouvait là avant est maintenant dans le dossier {name}',
+  'agent.undoPartial':
+    'Impossible de conserver une copie de certains fichiers : tout ne peut donc pas être annulé.',
+  'agent.undoFirst':
+    "Annulez d'abord ce que cette réponse a modifié ou écrivez un nouveau message.",
+  'agent.notify.asking': "L'agent a besoin de votre autorisation",
+  'agent.notify.done': "L'agent a terminé",
+  'agent.error.folderTooWide':
+    "Un agent ne peut pas travailler dans ce dossier, car il contient des fichiers système, des clés ou tous vos fichiers. Choisissez un dossier qui ne contient que ce dont l'agent a besoin.",
+  'agent.error.folderGone': "Ce dossier n'est plus là : {folder}",
+  'agent.error.busy': "L'agent travaille encore dans cette conversation.",
+  'agent.error.nothingToUndo': "Il n'y a plus rien à annuler.",
+  'agent.undoneFolder': 'Modifications annulées {time}',
+  'agent.error.ended':
+    "L'agent s'est arrêté de façon inattendue. Envoyez un message pour continuer.",
+  'dialog.chooseAgentFolder.title': "Choisissez le dossier dans lequel l'agent travaillera",
+  'dialog.startProgram.title': "Lancer ce programme pour l'agent ?",
+  'dialog.startProgram.body':
+    "Il se lance chaque fois qu'un agent travaille et peut faire tout ce que vous pouvez faire sur cet ordinateur. Continuez seulement si vous savez ce que c'est.",
+  'dialog.startProgram.button': 'Lancer',
+  'connectors.title': 'Connecteurs',
+  'connectors.hint':
+    "Services et programmes qui donnent plus d'outils à l'agent, comme vos notes, votre calendrier ou votre plateforme de code. Tous ceux qui utilisent MCP, le Model Context Protocol, conviennent.",
+  'connectors.add': 'Ajouter…',
+  'connectors.tools': 'Outils : {count}',
+  'connectors.connecting': 'Connexion…',
+  'connectors.needsSignIn': 'Vous devez vous identifier.',
+  'connectors.signIn': "S'identifier…",
+  'connectors.finishInBrowser': "Terminez l'identification dans votre navigateur.",
+  'connectors.check': 'Vérifier à nouveau',
+  'connectors.edit': 'Modifier {name}',
+  'connectors.remove': 'Retirer',
+  'connectors.addTitle': 'Ajouter un connecteur',
+  'connectors.editTitle': 'Modifier le connecteur',
+  'connectors.name': 'Nom',
+  'connectors.kind': 'Type',
+  'connectors.web': 'Service web',
+  'connectors.program': 'Programme sur cet ordinateur',
+  'connectors.address': 'Adresse',
+  'connectors.command': 'Commande',
+  'connectors.commandHint': 'Telle que vous la saisiriez dans un terminal.',
+  'connectors.keys': 'Clés',
+  'connectors.keysHintWeb':
+    "Seulement si le service les demande : elles sont envoyées comme en-têtes. Si le service a sa propre page d'identification, elle s'ouvre dans votre navigateur. Les clés sont conservées chiffrées.",
+  'connectors.keysHintProgram':
+    "Seulement si le programme les demande : il les reçoit comme variables d'environnement. Elles sont conservées chiffrées.",
+  'connectors.addKey': 'Ajouter une clé',
+  'connectors.keyName': 'Nom de la clé',
+  'connectors.keyValue': 'Valeur',
+  'connectors.keySaved': 'Enregistrée',
+  'connectors.removeKey': 'Retirer {name}',
+  'connectors.trustWeb':
+    "L'agent peut envoyer ce qu'il lit à ce service. N'ajoutez que des services auxquels vous faites confiance.",
+  'connectors.trustProgram':
+    "Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. N'ajoutez que des programmes auxquels vous faites confiance.",
+  'connectors.save': 'Enregistrer',
+  'connectors.error.name': 'Donnez un nom au connecteur.',
+  'connectors.error.address': "Saisissez l'adresse complète, en commençant par https://",
+  'connectors.error.program': 'Saisissez la commande qui lance le programme.',
+  'connectors.error.secret':
+    "Impossible d'utiliser « {name} ». Vérifiez si son nom et sa valeur contiennent des espaces ou des sauts de ligne.",
+  'connectors.error.timeout': "Il n'a pas répondu à temps.",
 }

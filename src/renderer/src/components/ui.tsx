@@ -309,10 +309,12 @@ interface PopoverProps {
   children: (close: () => void) => ReactNode
   /** Where the popover sits relative to its trigger. */
   placement?: 'above-start' | 'below-end'
+  /** For the box around the trigger. */
+  className?: string
 }
 
 /** A small floating panel that closes on Escape or a click outside it. */
-export function Popover({ trigger, children, placement = 'above-start' }: PopoverProps) {
+export function Popover({ trigger, children, placement = 'above-start', className }: PopoverProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
@@ -335,7 +337,7 @@ export function Popover({ trigger, children, placement = 'above-start' }: Popove
   }, [open])
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className={clsx('relative', className)}>
       {trigger({ open, toggle: () => setOpen((value) => !value) })}
       {open && (
         <div
@@ -391,15 +393,18 @@ interface DialogProps {
 export function Dialog({ title, header, footer, onClose, children }: DialogProps) {
   const titleId = useId()
   const closeButton = useRef<HTMLButtonElement>(null)
+  // The newest one, without taking the focus back each time what is around the dialog changes.
+  const close = useRef(onClose)
+  close.current = onClose
 
   useEffect(() => {
     closeButton.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose?.()
+      if (event.key === 'Escape') close.current?.()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [])
 
   return (
     <div

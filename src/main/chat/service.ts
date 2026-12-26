@@ -302,6 +302,26 @@ async function describeEngineError(response: Response): Promise<AppError> {
   return describeReason(reason.trim(), response.status)
 }
 
+/** What the harness and Node say when nothing answers at an address. */
+const NO_ANSWER =
+  /^(?:Connection error|fetch failed|terminated|Request timed out)|ECONNREFUSED|ECONNRESET/
+
+/** Why the agent's model did not answer, in the words of the other chats. */
+export function describeAgentError(reason: string, source: { host: string } | null): AppError {
+  if (!NO_ANSWER.test(reason)) return describeReason(reason)
+  return source
+    ? {
+        message: t('network.error.lost', source),
+        hint: t('network.error.lostHint'),
+        details: reason,
+      }
+    : {
+        message: t('chat.error.notResponding.message'),
+        hint: t('chat.error.notResponding.hint'),
+        details: reason,
+      }
+}
+
 /** Shows a short reason as it is, and a long one as details. */
 function describeReason(reason: string, status?: number): AppError {
   const overLimit = OVER_CONTEXT_LIMIT.exec(reason)
