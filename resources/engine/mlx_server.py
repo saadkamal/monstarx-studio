@@ -15,7 +15,8 @@ On top of stock mlx_lm.server it:
   * lists that model once in /v1/models, under --model-id.
   * enforces a context limit: --context-length, or "context_length" in a
     request body. It drops the oldest turns that don't fit and caps the reply
-    so that prompt plus reply stay within the limit.
+    so that prompt plus reply stay within the limit. With "keep_all_turns" in
+    the request it drops nothing and refuses a conversation that doesn't fit.
   * enforces a thinking limit: --thinking-budget, or "thinking_budget" in a
     request body. Once the model has thought that many tokens, it is made to
     close its thinking and answer.
@@ -25,7 +26,10 @@ On top of stock mlx_lm.server it:
   * reads Inkling 2's replies, whose thinking and answer arrive as separate
     messages, until the mlx-lm release that runs Inkling also reads them;
     Muse Glimmer's, which mlx-lm reads for Muse Spark but not for Glimmer; and
-    gpt-oss's "harmony", which mlx-lm does not read yet.
+    gpt-oss's "harmony", which mlx-lm does not read yet. For Inkling 2 and
+    gpt-oss that includes their tool calls.
+  * tells a client that offers tools how far a tool call is, which mlx-lm sends
+    only once it is complete, and sends a call it cannot read as text.
   * warms the model up as part of loading, so the first reply is not slow.
   * prints one-line JSON events for the app on stdout, prefixed "@@mxs ":
     starting, loading, loaded (with whether the model reads images),
@@ -42,6 +46,7 @@ import ctypes
 import json
 import logging
 import os
+import re
 import socket
 import sys
 import threading
@@ -230,8 +235,8 @@ def _cache_bytes_per_token(cache) -> int | None:
 # mlx-lm pull request #2115 teaches mlx-lm to read this, but the model itself
 # runs on #2086, which lacks it. Without it the headers and the thinking would
 # arrive as the answer. These are #2115's rules, with a tool call shown as text,
-# since this engine has no tool parser for it. An mlx-lm that knows a format
-# for the model keeps its own.
+# for a chat that offers no tools. An mlx-lm that knows a format for the model
+# keeps its own.
 _INKLING_REPLY_FORMAT = {
     "initial_state": "normal",
     "transitions": {
@@ -250,6 +255,23 @@ _INKLING_REPLY_FORMAT = {
         "reasoning": [("<|end_message|>", "normal")],
     },
 }
+# In a chat with tools, a call is a message of its own, also as in #2115:
+#
+#   <|message_model|>get_time<|content_invoke_tool_json|>{"name":"get_time","args":{…}}<|end_message|>
+_INKLING_TOOL_FORMAT = {
+    "initial_state": "normal",
+    "transitions": {
+        **_INKLING_REPLY_FORMAT["transitions"],
+        "header": [
+            ("<|content_thinking|>", "reasoning"),
+            ("<|content_text|>", "normal"),
+            ("<|content_tool_error|>", "normal"),
+            ("<|content_invoke_tool_text|>", "normal"),
+            ("<|content_invoke_tool_json|>", "tool"),
+            ("<|end_message|>", "normal"),
+        ],
+    },
+}
 _INKLING_MARKERS = ("<|message_model|>", "<|content_thinking|>", "<|content_text|>", "<|end_message|>")
 
 # Muse Glimmer writes as Muse Spark does: each message of a reply has a header
@@ -260,6 +282,7 @@ _INKLING_MARKERS = ("<|message_model|>", "<|content_thinking|>", "<|content_text
 # mlx-lm reads this format for Muse Spark, whose model names it, but not for
 # Glimmer, so the headers and the reasoning would arrive as the answer. Glimmer's
 # chat template gives it away: it writes earlier reasoning back to "self".
+# mlx-lm does know its tool calls, by the template.
 _MUSE_MARKERS = ("to=self<|message|>", "<|eom|>")
 
 # gpt-oss writes "harmony": each message of a reply names its channel, and
@@ -268,9 +291,9 @@ _MUSE_MARKERS = ("to=self<|message|>", "<|eom|>")
 #   <|channel|>analysis<|message|>…<|end|><|start|>assistant<|channel|>final<|message|>…<|return|>
 #
 # mlx-lm reads no harmony yet, so the headers and the reasoning would arrive as
-# the answer. A "commentary" message is a preamble for the user and is shown; a
-# tool call, which names a recipient, stays in its header, since the app's
-# chats offer no tools. The stop tokens <|return|> and <|call|> end the reply.
+# the answer. A "commentary" message is a preamble for the user and is shown. A
+# tool call, which names a recipient, stays in its header in a chat that offers
+# no tools. The stop tokens <|return|> and <|call|> end the reply.
 _HARMONY_REPLY_FORMAT = {
     "initial_state": "header",
     "transitions": {
@@ -281,6 +304,22 @@ _HARMONY_REPLY_FORMAT = {
         ],
         "reasoning": [("<|end|>", "header")],
         "normal": [("<|end|>", "header")],
+    },
+}
+# In a chat with tools, a call names its function before or after the channel:
+#
+#   <|start|>assistant<|channel|>commentary to=functions.get_time <|constrain|>json<|message|>{…}<|call|>
+#   <|start|>assistant to=functions.get_time<|channel|>commentary json<|message|>{…}<|call|>
+#
+# These are the rules of mlx-lm pull request #2049, except that any recipient
+# starts a call. When the model calls something it was not offered, the client
+# should hear of it rather than get an empty reply.
+_HARMONY_TOOL_FORMAT = {
+    "initial_state": "header",
+    "transitions": {
+        **_HARMONY_REPLY_FORMAT["transitions"],
+        "header": [*_HARMONY_REPLY_FORMAT["transitions"]["header"], ("to=", "tool")],
+        "tool": [("<|end|>", "header")],
     },
 }
 _HARMONY_MARKERS = ("<|start|>", "<|channel|>", "<|message|>", "<|end|>")
@@ -295,6 +334,130 @@ def _muse_reply_format():
     return RESPONSE_FORMAT
 
 
+def _json_object(text: str) -> dict:
+    # Not strict: models write line breaks inside a string as they are.
+    value, _ = json.JSONDecoder(strict=False).raw_decode(text.strip())
+    if not isinstance(value, dict):
+        raise ValueError("not a JSON object")
+    return value
+
+
+def _inkling_call(text: str, tools=None) -> dict:
+    """The name and arguments of an Inkling 2 tool call, as in mlx-lm pull request #2115."""
+    call = _json_object(text)
+    name, arguments = call.get("name"), call.get("args", call.get("arguments", {}))
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("no function name")
+    if not isinstance(arguments, dict):
+        raise ValueError("the arguments are not a JSON object")
+    return {"name": name.strip(), "arguments": arguments}
+
+
+def _harmony_call(text: str, tools=None) -> dict:
+    """The name and arguments of a gpt-oss tool call, after mlx-lm pull request #2049.
+
+    The channel and the type of the content stand between the two, in more than
+    one order, and say nothing a client needs. After many calls the model
+    sometimes writes dots or a question mark behind the name, or ends the call
+    there. Without arguments, the function tells it what is missing, and it
+    tries again.
+    """
+    header, _, arguments = text.partition("<|message|>")
+    name = re.match(r"(?:functions\.)?([\w-]+(?:\.[\w-]+)*)", header)
+    if name is None:
+        raise ValueError("no function name")
+    return {"name": name.group(1), "arguments": _json_object(arguments) if arguments.strip() else {}}
+
+
+def _harmony_messages(messages: list) -> list:
+    """The messages of a chat with tool calls, in the shape gpt-oss's template can write.
+
+    The template refuses a call with both analysis and `content`: it writes
+    either one as the analysis. mlx-lm pull request #2049 leaves the content out
+    then; here it joins the analysis.
+    The template also writes only the first call of a message, and gives every
+    result the name of the last call, so each call becomes a message of its own
+    with its result after it.
+    """
+    ready, rest = [], list(messages)
+    while rest:
+        message = rest.pop(0)
+        if message.get("role") != "assistant":
+            ready.append(message)
+            continue
+        message = dict(message)
+        calls = message.pop("tool_calls", None)
+        if not calls:
+            ready.append(message)
+            continue
+        # A client sends the analysis back under one of these names, which transformers knows too.
+        names = [name for name in ("reasoning_content", "thinking", "reasoning") if message.get(name)]
+        if names and message.get("content"):
+            message.update({name: f"{message[name]}\n\n{message['content']}" for name in names}, content="")
+        results = []
+        while rest and rest[0].get("role") == "tool":
+            results.append(rest.pop(0))
+        for call in calls:
+            ready.append({**message, "tool_calls": [call]})
+            message = {"role": "assistant", "content": ""}
+            result = next((r for r in results if r.get("tool_call_id") == call.get("id")), None)
+            if result is not None:
+                results.remove(result)
+                ready.append(result)
+        ready += results
+    return ready
+
+
+_MUSE_ARGUMENT = re.compile(
+    r'<atem:invoke name="(?P<tool>[^"]+)"'
+    r'|(?P<start><atem:parameter name="(?P<name>[^"]+)"[^>]*>)(?P<value>.*?)(?P<end></atem:parameter>)',
+    re.DOTALL,
+)
+
+
+def _muse_call(text: str, tools=None):
+    """Muse's tool calls, with text arguments kept as they are.
+
+    mlx-lm's parser reads each argument as JSON if it can, whatever the tool
+    asks for. A file with the text `7319` or `{"a": 1}` would arrive as a
+    number or an object. Text in quotes comes out of that parser as it went in.
+
+    The template's example is a call of `tool.function`, so the model sometimes
+    writes `write_file.write_file` for a plain `write_file`.
+    """
+    from mlx_lm.tool_parsers.muse_spark import parse_tool_call
+
+    functions = {tool["function"]["name"]: tool["function"] for tool in tools or [] if "function" in tool}
+    properties = {}
+
+    def offered(name):
+        last = name.rpartition(".")[2]
+        return last if name not in functions and last in functions else name
+
+    def quote(match):
+        nonlocal properties
+        if match["tool"]:
+            properties = (functions.get(offered(match["tool"]), {}).get("parameters") or {}).get("properties") or {}
+        elif (properties.get(match["name"]) or {}).get("type") == "string":
+            return match["start"] + json.dumps(match["value"]) + match["end"]
+        return match[0]
+
+    calls = parse_tool_call(_MUSE_ARGUMENT.sub(quote, text), tools)
+    calls = calls if isinstance(calls, list) else [calls]
+    return [{**call, "name": offered(call["name"])} for call in calls]
+
+
+def _add_tool_calls(tokenizer, reply_format, start, end, parser, messages=None) -> None:
+    """Lets a tokenizer read tool calls, and keeps its present rules for chats without tools."""
+    from mlx_lm.generate import TextStateMachine
+
+    tokenizer._without_tools = TextStateMachine.from_tokenizer(tokenizer)
+    tokenizer._response_format = reply_format
+    tokenizer._tool_call_start, tokenizer._tool_call_end = start, end
+    tokenizer._tool_parser = parser
+    tokenizer._messages_with_tools = messages
+
+
 def _add_reply_format(tokenizer) -> None:
     """Gives Inkling 2, Muse Glimmer and gpt-oss tokenizers the reply formats mlx-lm does not ship for them."""
     if not hasattr(tokenizer, "response_transitions") or tokenizer.response_transitions:
@@ -305,14 +468,111 @@ def _add_reply_format(tokenizer) -> None:
         return
     if all(marker in vocab for marker in _INKLING_MARKERS):
         tokenizer._response_format = _INKLING_REPLY_FORMAT
+        if not tokenizer.has_tool_calling:
+            _add_tool_calls(
+                tokenizer, _INKLING_TOOL_FORMAT, "<|content_invoke_tool_json|>", "<|end_message|>", _inkling_call
+            )
         return
     template = getattr(tokenizer, "chat_template", None)
     if not isinstance(template, str):
         return
     if all(marker in template for marker in _MUSE_MARKERS):
         tokenizer._response_format = _muse_reply_format() or {}
+        if tokenizer.has_tool_calling:
+            tokenizer._tool_parser = _muse_call
     elif all(marker in vocab for marker in _HARMONY_MARKERS) and "<|channel|>" in template:
         tokenizer._response_format = _HARMONY_REPLY_FORMAT
+        if not tokenizer.has_tool_calling and "<|call|>" in vocab:
+            _add_tool_calls(tokenizer, _HARMONY_TOOL_FORMAT, "to=", "<|call|>", _harmony_call, _harmony_messages)
+            # A model without a generation_config.json would go on after a call.
+            tokenizer.eos_token_ids = {*tokenizer.eos_token_ids, vocab["<|call|>"]}
+
+
+# --- tool calls ----------------------------------------------------------------
+
+_orig_apply_chat_template = TokenizerWrapper.apply_chat_template
+
+
+def _apply_chat_template(self, messages, *args, **kwargs):
+    prepare = getattr(self, "_messages_with_tools", None)
+    if prepare and any("tool_calls" in message for message in messages):
+        messages = prepare(messages)
+    return _orig_apply_chat_template(self, messages, *args, **kwargs)
+
+
+# How often a client hears that a tool call is still being written, in seconds.
+_TOOL_CALL_NEWS = 2.0
+
+
+class _ToolCalls:
+    """Reads a reply that may call tools: mlx-lm's own reader, with two additions.
+
+    mlx-lm sends a call once it is complete, and that can take minutes, for a
+    file say. Until then this sends comments, `: tool-call <tokens so far>`, so
+    that a client neither gives up nor seems stuck.
+
+    mlx-lm drops a call that it cannot read, and the client would get an empty
+    reply. This sends it as text, and also a call that the length limit cut off,
+    which some parsers would take for a complete one.
+    """
+
+    def __init__(self, ctx, request):
+        self.machine, self.parse, self.tools = ctx.text_sm, ctx.tool_parser, request.tools
+        self.comment = getattr(request, "comment", None)
+        self.cut_off = False
+        self.has_content = False
+        self.tokens, self.next_news = 0, 0.0
+
+    def reader(self, *, state):
+        self.inner = self.machine.reader(state=state)
+        return self
+
+    def feed(self, text):
+        return self.check(self.inner.feed(text))
+
+    def finish(self, text=""):
+        # A call that is still open after the last text has no end marker. That
+        # is as it should be when a stop token ended it.
+        delta = self.feed(text)
+        return delta + self.check(self.inner.finish(), self.cut_off)
+
+    def check(self, delta, cut_off=False):
+        calls, content = [], delta.content
+        for text in delta.tool_calls:
+            try:
+                if cut_off:
+                    raise ValueError("the reply ended inside it")
+                calls.append(self.parse(text, self.tools))
+            except Exception as e:  # noqa: BLE001 - parsers raise all kinds of errors for broken text
+                logging.warning(f"Sent a tool call that could not be read as text ({type(e).__name__}: {e})")
+                # Markers such as <|message|> would have a meaning when the client sends this back.
+                text = re.sub(r"(\s*<\|\w+\|>\s*)+", " ", text).strip()
+                content += f"\n\n{text}" if content or self.has_content else text
+        self.has_content = self.has_content or bool(content)
+        return type(delta)(content=content, reasoning=delta.reasoning, tool_calls=tuple(calls))
+
+    def report(self):
+        """Called after every token, once the client has what it brought."""
+        if getattr(self.inner, "_state", None) != "tool":
+            self.tokens, self.next_news = 0, 0.0
+            return
+        self.tokens += 1
+        if self.comment and time.monotonic() >= self.next_news:
+            self.comment(f"tool-call {self.tokens}")
+            self.next_news = time.monotonic() + _TOOL_CALL_NEWS
+
+
+def _read_tool_calls(tokenizer, ctx, request):
+    """Sets how the reply to a request is read. Returns the reader when it may call tools."""
+    if not request.tools:
+        ctx.text_sm = getattr(tokenizer, "_without_tools", None) or ctx.text_sm
+        return None
+    if ctx.tool_parser is None:
+        return None
+    calls = _ToolCalls(ctx, request)
+    # The calls it passes on are parsed.
+    ctx.text_sm, ctx.tool_parser = calls, lambda call, tools: call
+    return calls
 
 
 def _config(model_path) -> dict:
@@ -414,6 +674,8 @@ def _models(self):
 _orig_tokenize = S.ResponseGenerator._tokenize
 _orig_chat_request = S.APIHandler.handle_chat_completions
 _FIXED_ROLES = ("system", "developer")
+# A shorter limit than this, in tokens, would cut most replies off.
+_LEAST_REPLY = 256
 
 
 def _oldest_droppable(messages) -> int | None:
@@ -438,6 +700,11 @@ def _chat_request_with_limit(self):
     # of starting a new turn, so a reply cut off at the length limit can go on.
     if self.body.get("continue_last_message") is True:
         request.continue_last_message = True
+    # "keep_all_turns": refuse a conversation that does not fit instead of
+    # dropping its oldest turns. An agent's first message is its task, and it
+    # shortens a long conversation in a better way itself.
+    if self.body.get("keep_all_turns") is True:
+        request.keep_all_turns = True
     # "thinking_budget": the most tokens the model may think before it answers;
     # 0 means no limit. Without it, the --thinking-budget default applies.
     budget = self.body.get("thinking_budget")
@@ -529,8 +796,21 @@ def _tokenize_within_limit(self, tokenizer, request, args):
         limit = saver_limit
     elif limit <= 0:
         return out
+    if getattr(request, "keep_all_turns", False):
+        needed = len(out[0]) + min(args.max_tokens, _LEAST_REPLY)
+        if needed > limit:
+            raise ValueError(
+                f"This conversation needs {needed:,} tokens but the context limit is {limit:,}. "
+                + (
+                    "Memory Saver has no room for more. Shorten its context or select more memory."
+                    if saver_limits
+                    else "Start a new chat, shorten the message or raise the context limit."
+                )
+            )
+        args.max_tokens = min(args.max_tokens, limit - len(out[0]))
+        return out
     # Keep room for a useful reply: the requested length, or a quarter of the window.
-    room = min(args.max_tokens, max(256, limit // 4))
+    room = min(args.max_tokens, max(_LEAST_REPLY, limit // 4))
     dropped = 0
     if request.request_type == "chat":
         while len(out[0]) + room > limit:
@@ -565,6 +845,12 @@ _orig_handle_completion = S.APIHandler.handle_completion
 
 
 def _completion_that_reports(self, request, stop_words):
+    def comment(text):
+        self.wfile.write(f": {text}\n\n".encode())
+        self.wfile.flush()
+
+    if self.stream:
+        request.comment = comment
     try:
         _orig_handle_completion(self, request, stop_words)
     except MemoryError as e:
@@ -692,9 +978,10 @@ def _logits_processors_with_limit(args):
 _orig_generate = S.ResponseGenerator.generate
 
 
-def _generate_with_stats(self, *args, **kwargs):
+def _generate_with_stats(self, request, *args, **kwargs):
     t0 = time.perf_counter()
-    ctx, response = _orig_generate(self, *args, **kwargs)
+    ctx, response = _orig_generate(self, request, *args, **kwargs)
+    calls = _read_tool_calls(self.model_provider.tokenizer, ctx, request)
 
     def counted():
         n, t_first, t_last = 0, None, None
@@ -704,7 +991,11 @@ def _generate_with_stats(self, *args, **kwargs):
                 if t_first is None:
                     t_first = t_last
                 n += 1
+                if calls:
+                    calls.cut_off = gen.finish_reason == "length"
                 yield gen
+                if calls:
+                    calls.report()
         finally:
             if n:
                 prompt = len(getattr(ctx, "prompt", None) or [])
@@ -810,6 +1101,7 @@ S.ResponseGenerator._tokenize = _tokenize_for_request
 S._make_logits_processors = _logits_processors_with_limit
 S.ResponseGenerator.generate = _generate_with_stats
 TokenizerWrapper.detokenizer = property(_detokenizer)
+TokenizerWrapper.apply_chat_template = _apply_chat_template
 _cache_mod.LRUPromptCache.fetch_nearest_cache = _fetch_leaving_one_token
 
 if __name__ == "__main__":
