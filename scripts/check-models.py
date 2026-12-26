@@ -16,8 +16,9 @@ changes from resources/engine/mlx_server.py. The reasoning and the answer must
 come back apart and unchanged, with no special tokens left in them, and the
 reply must end on a token the engine stops at. A model whose reasoning would
 show up in its answer, or whose replies would never end, fails here. The
-engine must also read a tool call the way the template writes it, or have no
-parser for the model's tool calls at all, which the model's line then says.
+engine must also read a tool call the way the template writes it. If it has no
+parser for the calls of a model that uses tools, the list must say so, with
+`"tools": false` in the model's `mlx` build.
 
 Run it with the Python of the engine the models are listed for:
 
@@ -120,6 +121,9 @@ def check(entry: dict) -> str:
             raise ValueError(f"the list says vision is {entry['capabilities']['vision']}, the engine says {images}")
         replies = check_replies(tokenizer, thinks=entry["capabilities"]["thinking"])
         calls = check_tool_calls(tokenizer)
+        tools = build.get("tools", True)
+        if entry["capabilities"]["tools"] and tools != tokenizer.has_tool_calling:
+            raise ValueError(f"the list says tools is {tools}, the engine says {tokenizer.has_tool_calling}")
         tensors = sum(len(t) for t in specs.values())
         reads = "text and images" if images else "text"
         return f"{tensors} tensors, prompt of {len(tokenizer.encode(prompt))} tokens, reads {reads}, {replies}, {calls}"

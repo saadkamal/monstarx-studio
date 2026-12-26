@@ -94,12 +94,14 @@ function wrap<Execute>(definition: { execute: Execute }, execute: Execute): Tool
   return { ...definition, execute } as unknown as ToolDefinition
 }
 
-/** The harness's own words for its tool, with what this app adds to it. */
-function described<Tool extends { description: string }>(definition: Tool): Tool {
-  return {
-    ...definition,
-    description: `${definition.description} Also gives the text of PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and OpenDocument files.`,
-  }
+const READS_DOCUMENTS =
+  'Also gives the text of PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and OpenDocument files.'
+/** The chat template of gpt-oss shows a list of objects as `any[]`, without what is in them. */
+const EDITS_LOOK_SO = 'Each edit is an object: {"oldText": "…", "newText": "…"}.'
+
+/** The harness's own words for its tool, with what this app adds to them. */
+function described<Tool extends { description: string }>(definition: Tool, more: string): Tool {
+  return { ...definition, description: `${definition.description} ${more}` }
 }
 
 export function createTools(harness: typeof Harness, host: ToolHost): ToolDefinition[] {
@@ -185,7 +187,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
   const write = harness.createWriteToolDefinition(cwd)
 
   const tools: ToolDefinition[] = [
-    wrap(described(read), async (callId, input, signal, onUpdate, context) => {
+    wrap(described(read, READS_DOCUMENTS), async (callId, input, signal, onUpdate, context) => {
       const full = guard.toRead(input.path)
       const info = infoOf(full)
       if (info?.isDirectory()) {
@@ -278,7 +280,7 @@ export function createTools(harness: typeof Harness, host: ToolHost): ToolDefini
       },
     ),
 
-    wrap(edit, async (callId, input, signal, onUpdate, context) => {
+    wrap(described(edit, EDITS_LOOK_SO), async (callId, input, signal, onUpdate, context) => {
       const full = fileToChange(input.path)
       const kept = await host.changes().keep(full)
       // It writes nowhere: the result is shown first, and then written as it was shown.

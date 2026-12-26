@@ -39,7 +39,7 @@ This guide describes MonstarX Studio for the website, the landing page and other
 
 **Connectors** add tools from other services and programs: anything that speaks MCP, the Model Context Protocol. Add one in Settings, sign in through the browser if it asks, and the agent can use it. It asks you before it does, and shows what it is about to send.
 
-Agents work with any model that can use tools: local MLX and GGUF models, models on another computer, and OpenRouter models. They are in the desktop app from GitHub, not in the copies from the app stores.
+Agents work with any model that can use tools: local MLX and GGUF models, gpt-oss and Inkling 2 included, models on another computer, and OpenRouter models. They are in the desktop app from GitHub, not in the copies from the app stores.
 
 ## Memory Saver
 
@@ -220,6 +220,8 @@ Local chats stay local. OpenRouter chats send the hosted model’s conversation 
 | OpenAI            | gpt-oss 120B                   |      65.8 GB |          63.4 GB | Reasoning   |    ✓     |        |   ✓   |
 
 "Images" means the app shows the model pictures today, on a Mac and on Windows. The Windows downloads are GGUF builds of the same models, mostly Q4_K_M, the counterpart of the 4-bit MLX builds. Gemma 4, Qwen3.5 and Mistral read images too, through an engine the app does not use yet.
+
+"Tools" means the model can work as an agent or use the tools of an app that calls the local API. On a Mac, that does not include Llama 3.1, Llama 3.3 and Phi-4 mini yet, as the engine cannot read their tool calls.
 
 ## In the app stores
 

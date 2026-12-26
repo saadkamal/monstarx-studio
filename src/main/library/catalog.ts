@@ -22,6 +22,8 @@ export interface MlxBuild {
   architecture: string
   /** `name` of an engine in engine/catalog.ts. */
   engine: string
+  /** Whether the engine reads the model's tool calls, for a model that has them. */
+  tools: boolean
 }
 
 /** A GGUF file the download takes, with the checksum Hugging Face publishes for it. */
@@ -124,6 +126,7 @@ export function readCatalog(raw: unknown): CatalogEntry[] {
         sizeBytes: size(build),
         architecture: text(build, 'architecture'),
         engine: build.engine === undefined ? 'main' : text(build, 'engine'),
+        tools: build.tools !== false,
       }
     }
     let gguf: GgufBuild | null = null
@@ -207,7 +210,7 @@ export function ggufHubFiles(build: GgufBuild): HubFile[] {
 export function toCatalogModel(entry: CatalogEntry, format: ModelFormat): CatalogModel | null {
   const build = buildFor(entry, format)
   if (!build) return null
-  const { mlx: _mlx, gguf, ...model } = entry
+  const { mlx, gguf, ...model } = entry
   return {
     ...model,
     repo: build.repo,
@@ -218,6 +221,7 @@ export function toCatalogModel(entry: CatalogEntry, format: ModelFormat): Catalo
       ...model.capabilities,
       // llama.cpp shows a GGUF model images only with its image encoder.
       vision: model.capabilities.vision && (format !== 'gguf' || gguf?.projector != null),
+      tools: model.capabilities.tools && (format !== 'mlx' || mlx?.tools === true),
     },
   }
 }

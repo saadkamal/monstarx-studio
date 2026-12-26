@@ -32,7 +32,12 @@ import { inspectGgufModel, isGgufFile } from './inspect-gguf'
 import { describeMemory } from './memory'
 import { displayName } from './name'
 import { readSafetensorsHeader } from './safetensors'
-import { detectReasoning, detectTools, templateFromTokenizerConfig } from './template'
+import {
+  detectReasoning,
+  detectTools,
+  mlxReadsCalls,
+  templateFromTokenizerConfig,
+} from './template'
 
 /** What inspection needs to know about this computer and its engines. */
 export interface Host {
@@ -349,7 +354,7 @@ async function readCapabilities(
     ''
   return {
     reasoning: detectReasoning(template),
-    tools: detectTools(template),
+    tools: detectTools(template) && mlxReadsCalls(template),
     // A model converted without its image encoder has no vision_config.
     vision:
       'vision_config' in config &&

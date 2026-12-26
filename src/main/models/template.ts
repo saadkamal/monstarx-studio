@@ -43,6 +43,37 @@ export function detectTools(template: string): boolean {
 }
 
 /**
+ * How the tool calls that the Mac's engine reads look in a chat template.
+ * These are mlx-lm's own rules (`_infer_tool_parser`), then those for the
+ * formats that `mlx_server.py` adds. It gives any other call, such as Llama's,
+ * out as text. llama.cpp reads those too.
+ */
+const MLX_CALLS = [
+  /<minimax:tool_call>/,
+  /<\|tool_call>[\s\S]*<tool_call\|>/,
+  /<start_function_call>/,
+  /<longcat_tool_call>/,
+  /<arg_key>/,
+  /<\|tool_list_start\|>|<\|tool_call_start\|>/,
+  /<tool_call>(?:\n|\\n)<function=/,
+  /<\|tool_calls_section_begin\|>/,
+  /<function name="[\s\S]*<param name="/,
+  /\[TOOL_CALLS\]/,
+  /<atem:function_calls>/,
+  /<tool_call>[\s\S]*tool_call\.name|tool_call\.name[\s\S]*<tool_call>/,
+  // LFM2, which mlx-lm knows by its tokens.
+  /List of tools: \[/,
+  // Inkling 2 and gpt-oss.
+  /<\|content_invoke_tool_json\|>/,
+  /<\|channel\|>[\s\S]*<\|call\|>/,
+]
+
+/** Whether the Mac's engine reads the tool calls of a model with this template. */
+export function mlxReadsCalls(template: string): boolean {
+  return MLX_CALLS.some((call) => call.test(template))
+}
+
+/**
  * The template text from `tokenizer_config.json`, which stores it as a string
  * or as a list of named templates.
  */

@@ -90,7 +90,7 @@ The model reads and writes files, moves and deletes them, searches them, takes t
 
 **Connectors give it more tools.** In **Settings → Connectors**, add any service or program that speaks [MCP](https://modelcontextprotocol.io), such as your notes, calendar or code host. Studio opens the sign-in page of a service that has one, and keeps keys and sign-ins encrypted. The agent always asks before it uses a connector’s tool, and shows what it is about to send. You can allow a tool for the rest of the chat. Before a program is added as a connector, Studio shows its command in a separate window and starts it only if you say yes.
 
-**Which models can do this?** Any that can use tools: on this computer, on another one through MonstarX Studio, LM Studio, Ollama or another OpenAI-compatible server, or through OpenRouter. A model’s card shows **Tools** when it can. Bigger models do far better. An agent also needs room to work: Studio offers to raise the context to 32k tokens when it is set lower. When a long job outgrows it, the earlier parts are summarised and the work goes on.
+**Which models can do this?** Any that can use tools: on this computer, on another one through MonstarX Studio, LM Studio, Ollama or another OpenAI-compatible server, or through OpenRouter. A model’s card shows **Tools** when it can. On a Mac, Studio cannot yet read the tool calls of a few models, such as Llama 3 and Phi-4 mini, so they only chat. Bigger models do far better. An agent also needs room to work: Studio offers to raise the context to 32k tokens when it is set lower. When a long job outgrows it, the earlier parts are summarised and the work goes on.
 
 A folder can carry its own instructions for the agent in a file named `AGENTS.md`.
 
